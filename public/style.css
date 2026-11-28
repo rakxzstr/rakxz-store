@@ -74,23 +74,31 @@ body {
   color: #171311;
 }
 
+/* TEXT */
+
 .muted,
 .hint {
   color: var(--muted);
   line-height: 1.6;
 }
 
-/* MENU ORDER CENTER */
+.hint {
+  font-size: 12px;
+}
+
+/* MENU UTAMA */
 
 .order-menu {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 0 0 18px;
+  width: 100%;
 }
 
 .menu-link {
   min-height: 54px;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,7 +106,7 @@ body {
   text-decoration: none;
   font-size: 13px;
   font-weight: 800;
-  padding: 12px 8px;
+  padding: 12px;
   border-radius: 10px;
   transition: .2s;
 }
@@ -108,8 +116,10 @@ body {
   filter: brightness(.97);
 }
 
+/* PANEL */
+
 .panel {
-  background: #fffdf9;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 24px;
@@ -127,14 +137,16 @@ body {
 h2 {
   margin: 5px 0 18px;
   font-size: 24px;
-  color: #171311;
+  color: var(--text);
 }
 
 .live {
-  color: #a51f25;
+  color: var(--accent2);
   font-size: 12px;
   font-weight: 800;
 }
+
+/* KATALOG PRODUK */
 
 .plans {
   display: grid;
@@ -149,9 +161,9 @@ h2 {
   text-align: left;
   gap: 8px;
   background: #fff8ef;
-  border: 1px solid #ead7c5;
+  border: 1px solid var(--line);
   border-radius: 13px;
-  color: #171311;
+  color: var(--text);
   padding: 18px;
   cursor: pointer;
   min-height: 120px;
@@ -159,7 +171,7 @@ h2 {
 }
 
 .plan:hover {
-  border-color: #c62828;
+  border-color: var(--accent);
   transform: translateY(-2px);
   background: #fff1e8;
 }
@@ -167,13 +179,13 @@ h2 {
 .plan span {
   font-size: 11px;
   letter-spacing: 1px;
-  color: #655951;
+  color: var(--muted);
   font-weight: 800;
 }
 
 .plan b {
   font-size: 24px;
-  color: #b4232b;
+  color: var(--accent);
 }
 
 .plan small {
@@ -198,11 +210,13 @@ h2 {
   width: 100%;
 }
 
+/* BUTTON */
+
 .choose,
 .primary {
-  background: #c62828;
-  color: #ffffff;
-  border: 1px solid #c62828;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
   border-radius: 10px;
   padding: 13px 17px;
   font-weight: 800;
@@ -212,8 +226,8 @@ h2 {
 
 .choose:hover,
 .primary:hover {
-  background: #a51f25;
-  border-color: #a51f25;
+  background: var(--accent2);
+  border-color: var(--accent2);
 }
 
 .choose {
@@ -225,16 +239,32 @@ h2 {
   border-color: #d9a5a0;
 }
 
+.secondary {
+  background: #f4e8d9;
+  border: 1px solid #e2cdb9;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.secondary:hover {
+  background: #ead8c5;
+}
+
 .hidden {
   display: none !important;
 }
+
+/* FORM */
 
 label {
   display: block;
   font-size: 13px;
   font-weight: 700;
   margin: 18px 0;
-  color: #171311;
+  color: var(--text);
 }
 
 input:not([type=range]):not([type=file]) {
@@ -245,12 +275,12 @@ input:not([type=range]):not([type=file]) {
   border: 1px solid #ddcbbb;
   border-radius: 10px;
   padding: 14px;
-  color: #171311;
+  color: var(--text);
   outline: none;
 }
 
 input:focus {
-  border-color: #c62828;
+  border-color: var(--accent);
 }
 
 input[type=file] {
@@ -261,7 +291,7 @@ input[type=file] {
   background: #fffaf4;
   border: 1px dashed #c9a99b;
   border-radius: 10px;
-  color: #655951;
+  color: var(--muted);
 }
 
 .actions {
@@ -274,19 +304,7 @@ input[type=file] {
   flex: 1;
 }
 
-.secondary {
-  background: #f4e8d9;
-  border: 1px solid #e2cdb9;
-  color: #171311;
-  border-radius: 10px;
-  padding: 12px 16px;
-  cursor: pointer;
-  font-weight: 800;
-}
-
-.secondary:hover {
-  background: #ead8c5;
-}
+/* RINGKASAN PESANAN */
 
 .order-summary {
   padding: 15px;
@@ -295,8 +313,10 @@ input[type=file] {
   border-radius: 10px;
   line-height: 1.9;
   margin: 15px 0;
-  color: #171311;
+  color: var(--text);
 }
+
+/* QRIS */
 
 .qr-wrap {
   text-align: center;
@@ -313,12 +333,14 @@ input[type=file] {
   padding: 8px;
 }
 
+/* SUKSES */
+
 .success-mark {
   width: 54px;
   height: 54px;
   border-radius: 50%;
   background: #f8e5df;
-  color: #a51f25;
+  color: var(--accent2);
   display: grid;
   place-items: center;
   font-size: 30px;
@@ -330,12 +352,15 @@ input[type=file] {
   letter-spacing: 2px;
   padding: 16px;
   background: #fff5e9;
-  color: #171311;
-  border: 1px dashed #c62828;
+  color: var(--text);
+  border: 1px dashed var(--accent);
   border-radius: 10px;
   margin: 16px 0;
   text-align: center;
+  overflow-wrap: anywhere;
 }
+
+/* RIWAYAT ORDER */
 
 .orders {
   display: grid;
@@ -349,17 +374,17 @@ input[type=file] {
   border-radius: 12px;
   padding: 16px;
   overflow-wrap: anywhere;
-  color: #171311;
+  color: var(--text);
 }
 
 .order-card h3 {
   margin: 0 0 10px;
-  color: #171311;
+  color: var(--text);
 }
 
 .order-card p {
   margin: 6px 0;
-  color: #655951;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -372,14 +397,14 @@ input[type=file] {
 
 .order-card select {
   background: #fffaf4;
-  color: #171311;
+  color: var(--text);
   padding: 10px;
   border: 1px solid #ddcbbb;
   border-radius: 8px;
 }
 
 .status {
-  color: #b4232b;
+  color: var(--accent);
   font-weight: 800;
 }
 
@@ -387,22 +412,7 @@ input[type=file] {
   padding: 8px 12px;
 }
 
-footer {
-  text-align: center;
-  color: #655951;
-  font-size: 12px;
-  padding: 30px;
-}
-
-footer a {
-  color: #b4232b;
-}
-
-.hint {
-  font-size: 12px;
-}
-
-/* IKON TELEGRAM DAN WHATSAPP */
+/* KONTAK */
 
 .contact-link {
   display: flex;
@@ -427,9 +437,26 @@ footer a {
   transition: .2s;
 }
 
+/* FOOTER */
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 30px;
+}
+
+footer a {
+  color: var(--accent);
+}
+
 /* RESPONSIVE */
 
-@media(max-width: 600px) {
+@media (max-width: 600px) {
+  .top {
+    padding: 0 15px;
+  }
+
   .plans {
     grid-template-columns: 1fr;
   }
@@ -451,12 +478,13 @@ footer a {
   }
 
   .order-menu {
-    gap: 7px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .menu-link {
     min-height: 58px;
-    padding: 9px 5px;
+    padding: 9px 6px;
     font-size: 11px;
     overflow-wrap: anywhere;
   }
