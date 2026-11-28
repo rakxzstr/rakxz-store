@@ -1,8 +1,20 @@
 
-import { createHmac, timingSafeEqual } from "node:crypto";
+import {
+  createHmac,
+  timingSafeEqual
+} from "node:crypto";
+
 import { db, json } from "./_shared.mjs";
 
 function verifySignature(rawBody, signature, timestamp, secret) {
+  if (
+    typeof timestamp !== "string" ||
+    !/^\d+$/.test(timestamp) ||
+    typeof signature !== "string"
+  ) {
+    return false;
+  }
+
   const age = Math.abs(Date.now() / 1000 - Number(timestamp));
 
   if (!Number.isFinite(age) || age > 300) {
@@ -13,15 +25,21 @@ function verifySignature(rawBody, signature, timestamp, secret) {
     .update(`${timestamp}.${rawBody}`)
     .digest("hex");
 
-  const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(String(signature || ""), "utf8");
+  const a = Buffer.from(expected, "hex");
+  const b = Buffer.from(signature, "hex");
 
-  return a.length === b.length && timingSafeEqual(a, b);
+  return (
+    a.length === 32 &&
+    b.length === 32 &&
+    timingSafeEqual(a, b)
+  );
 }
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method tidak diizinkan." });
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
   }
 
   try {
@@ -32,12 +50,13 @@ export async function handler(event) {
     }
 
     const headers = event.headers || {};
+
     const signature =
-      headers["x-naysyam-signature"] ||
+      headers["x-nayssyam-signature"] ||
       headers["X-NaySyam-Signature"];
 
     const timestamp =
-      headers["x-naysyam-timestamp"] ||
+      headers["x-nayssyam-timestamp"] ||
       headers["X-NaySyam-Timestamp"];
 
     const rawBody = event.isBase64Encoded
@@ -45,23 +64,36 @@ export async function handler(event) {
       : event.body || "";
 
     if (!verifySignature(rawBody, signature, timestamp, secret)) {
-      return json(401, { error: "Signature tidak valid." });
+      return json(401, {
+        error: "Signature tidak valid."
+      });
     }
 
     const payload = JSON.parse(rawBody);
 
-    // Saat ini hanya memproses pembayaran berhasil.
-    if (payload.event !== "invoice.paid" || payload.status !== "paid") {
-      return json(200, { ok: true, ignored: true });
+    if (
+      payload.event !== "invoice.paid" ||
+      payload.status !== "paid"
+    ) {
+      return json(200, {
+        ok: true,
+        ignored: true
+      });
     }
 
     if (
       typeof payload.id !== "string" ||
       typeof payload.external_id !== "string" ||
-      !Number.isInteger(payload.amount) ||
-      payload.currency !== "IDR"
+      !Number.isSafeInteger(payload.amount) ||
+      !Number.isSafeInteger(payload.paid_amount) ||
+      payload.amount <= 0 ||
+      payload.paid_amount < payload.amount ||
+      payload.currency !== "IDR" ||
+      payload.metadata?.order_id !== payload.external_id
     ) {
-      return json(400, { error: "Data invoice tidak valid." });
+      return json(400, {
+        error: "Data invoice tidak valid."
+      });
     }
 
     const supabase = db();
@@ -75,25 +107,39 @@ export async function handler(event) {
     if (findError) throw findError;
 
     if (!order) {
-      return json(404, { error: "Invoice tidak ditemukan." });
+      return json(404, {
+        error: "Invoice tidak ditemukan."
+      });
     }
 
     if (
       order.order_id !== payload.external_id ||
-      order.price !== payload.amount ||
-      payload.metadata?.order_id !== order.order_id
+      order.order_id !== payload.metadata.order_id ||
+      order.price !== payload.amount
     ) {
-      return json(400, { error: "Data pembayaran tidak cocok." });
+      return json(400, {
+        error: "Data pembayaran tidak cocok."
+      });
     }
 
-    // Webhook berulang tidak mengubah pesanan yang sudah diproses.
     if (order.payment_status === "Pembayaran Berhasil") {
-      return json(200, { ok: true, duplicate: true });
+      return json(200, {
+        ok: true,
+        duplicate: true
+      });
+    }
+
+    if (order.payment_status !== "Menunggu Pembayaran") {
+      return json(409, {
+        error: "Status pembayaran tidak dapat diperbarui."
+      });
     }
 
     const { data: updated, error: updateError } = await supabase
       .from("orders")
-      .update({ payment_status: "Pembayaran Berhasil" })
+      .update({
+        payment_status: "Pembayaran Berhasil"
+      })
       .eq("id", order.id)
       .eq("payment_status", "Menunggu Pembayaran")
       .select("id")
