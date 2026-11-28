@@ -28,9 +28,15 @@ export async function handler(event) {
 
     const { data, error } = await db()
       .from("orders")
-      .select(
-        "order_id, product, license, price, status, created_at"
-      )
+      .select(`
+        order_id,
+        product,
+        license,
+        price,
+        status,
+        rejection_reason,
+        created_at
+      `)
       .eq("order_id", cleanOrderId)
       .maybeSingle();
 
@@ -49,6 +55,10 @@ export async function handler(event) {
         license: data.license,
         price: data.price,
         status: data.status,
+        rejection_reason:
+          data.status === "Ditolak"
+            ? data.rejection_reason
+            : null,
         created_at: data.created_at
       }
     });
