@@ -15,19 +15,15 @@ export async function handler(event) {
   }
 
   try {
-    const { id, status } = JSON.parse(event.body || "{}");
+    const { id, status, rejectionReason } =
+      JSON.parse(event.body || "{}");
 
-    // Validasi ID pesanan
-    if (
-      !Number.isInteger(id) ||
-      id <= 0
-    ) {
+    if (!Number.isInteger(id) || id <= 0) {
       return json(400, {
         error: "ID pesanan tidak valid."
       });
     }
 
-    // Validasi status
     const allowedStatuses = [
       "Menunggu",
       "Diproses",
@@ -41,9 +37,32 @@ export async function handler(event) {
       });
     }
 
+    const reason =
+      typeof rejectionReason === "string"
+        ? rejectionReason.trim()
+        : "";
+
+    if (status === "Ditolak" && !reason) {
+      return json(400, {
+        error: "Alasan penolakan wajib diisi."
+      });
+    }
+
+    if (reason.length > 500) {
+      return json(400, {
+        error: "Alasan maksimal 500 karakter."
+      });
+    }
+
+    const updateData = {
+      status,
+      rejection_reason:
+        status === "Ditolak" ? reason : null
+    };
+
     const { data, error } = await db()
       .from("orders")
-      .update({ status })
+      .update(updateData)
       .eq("id", id)
       .select("id")
       .maybeSingle();
