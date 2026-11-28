@@ -3,25 +3,18 @@ import { db, json, isAdmin } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, {
-      error: "Method tidak diizinkan."
-    });
+    return json(405, { error: "Method tidak diizinkan." });
   }
 
   if (!isAdmin(event)) {
-    return json(401, {
-      error: "Akses admin ditolak."
-    });
+    return json(401, { error: "Akses admin ditolak." });
   }
 
   try {
-    const { id, accountStatus } =
-      JSON.parse(event.body || "{}");
+    const { id, accountStatus } = JSON.parse(event.body || "{}");
 
     if (!Number.isInteger(id) || id <= 0) {
-      return json(400, {
-        error: "ID pesanan tidak valid."
-      });
+      return json(400, { error: "ID pesanan tidak valid." });
     }
 
     const allowedStatuses = [
@@ -31,27 +24,38 @@ export async function handler(event) {
     ];
 
     if (!allowedStatuses.includes(accountStatus)) {
-      return json(400, {
-        error: "Status pembuatan akun tidak valid."
-      });
+      return json(400, { error: "Status akun tidak valid." });
     }
 
-    const { data, error } = await db()
+    const supabase = db();
+
+    const { data: order, error: findError } = await supabase
       .from("orders")
-      .update({
-        account_status: accountStatus
-      })
+      .select("id, payment_status")
       .eq("id", id)
-      .select("id")
       .maybeSingle();
 
-    if (error) throw error;
+    if (findError) throw findError;
 
-    if (!data) {
-      return json(404, {
-        error: "Pesanan tidak ditemukan."
+    if (!order) {
+      return json(404, { error: "Pesanan tidak ditemukan." });
+    }
+
+    if (
+      order.payment_status !== "Pembayaran Berhasil" &&
+      accountStatus !== "Belum Dibuat"
+    ) {
+      return json(403, {
+        error: "Akun hanya dapat diproses setelah pembayaran berhasil."
       });
     }
+
+    const { error: updateError } = await supabase
+      .from("orders")
+      .update({ account_status: accountStatus })
+      .eq("id", id);
+
+    if (updateError) throw updateError;
 
     return json(200, {
       ok: true,
@@ -62,7 +66,7 @@ export async function handler(event) {
     console.error("Update account status error:", error);
 
     return json(500, {
-      error: "Gagal memperbarui status pembuatan akun."
+      error: "Gagal memperbarui status akun."
     });
   }
 }
