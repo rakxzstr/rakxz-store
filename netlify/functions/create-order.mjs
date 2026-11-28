@@ -1,11 +1,16 @@
 
-import { randomBytes, createHash, randomUUID } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method tidak diizinkan." });
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
   }
+
+  const supabase = db();
+  let createdId = null;
 
   try {
     const b = JSON.parse(event.body || "{}");
@@ -92,7 +97,11 @@ export async function handler(event) {
     }
 
     const baseUrl = siteUrl.replace(/\/+$/, "");
-    const supabase = db();
+
+    // Kunci idempotensi tetap untuk ID Order yang sama.
+    const idempotencyKey = createHash("sha256")
+      .update(`rakxz-order-${orderId}`)
+      .digest("hex");
 
     const accessCode = randomBytes(32).toString("hex");
 
@@ -100,25 +109,200 @@ export async function handler(event) {
       .update(accessCode)
       .digest("hex");
 
-    const { data: created, error: insertError } = await supabase
+    // Cari pesanan yang mungkin sudah pernah dibuat.
+    let { data: order, error: findError } = await supabase
       .from("orders")
-      .insert({
-        order_id: orderId,
+      .select(`
+        id,
+        order_id,
         product,
         license,
-        price: validPrice,
-        username: username.trim(),
-        request_password: password,
-        access_token_hash: accessHash,
-        status: "Menunggu",
-        payment_status: "Menunggu Pembayaran",
-        account_status: "Belum Dibuat"
-      })
-      .select("id")
-      .single();
+        price,
+        username,
+        request_password,
+        payment_status,
+        payment_invoice_id,
+        payment_checkout_url,
+        payment_expires_at
+      `)
+      .eq("order_id", orderId)
+      .maybeSingle();
 
-    if (insertError) throw insertError;
+    if (findError) throw findError;
 
+    if (order) {
+      // Pastikan ID yang sama tidak dipakai untuk data berbeda.
+      if (
+        order.product !== product ||
+        order.license !== license ||
+        Number(order.price) !== validPrice ||
+        order.username !== username.trim() ||
+        order.request_password !== password
+      ) {
+        return json(409, {
+          error: "ID Order sudah digunakan untuk data pesanan lain."
+        });
+      }
+
+      if (order.payment_status === "Pembayaran Berhasil") {
+        return json(409, {
+          error: "Pesanan ini sudah dibayar."
+        });
+      }
+
+      if (
+        ![
+          "Menunggu Pembayaran",
+          "Gagal Membuat Invoice"
+        ].includes(order.payment_status)
+      ) {
+        return json(409, {
+          error: "Status pesanan tidak dapat diproses ulang."
+        });
+      }
+
+      // Jika invoice sudah tersimpan, gunakan invoice yang sama.
+      if (
+        order.payment_invoice_id &&
+        order.payment_checkout_url
+      ) {
+        const { error: tokenError } = await supabase
+          .from("orders")
+          .update({
+            access_token_hash: accessHash
+          })
+          .eq("id", order.id);
+
+        if (tokenError) throw tokenError;
+
+        return json(200, {
+          ok: true,
+          orderId,
+          accessCode,
+          checkoutUrl: order.payment_checkout_url,
+          expiresAt: order.payment_expires_at
+        });
+      }
+
+      // Perbarui token akses dan status sebelum mencoba invoice lagi.
+      const { error: retryError } = await supabase
+        .from("orders")
+        .update({
+          access_token_hash: accessHash,
+          payment_status: "Menunggu Pembayaran"
+        })
+        .eq("id", order.id);
+
+      if (retryError) throw retryError;
+
+      createdId = order.id;
+
+    } else {
+      // Buat pesanan baru hanya jika ID belum ada.
+      const { data: created, error: insertError } = await supabase
+        .from("orders")
+        .insert({
+          order_id: orderId,
+          product,
+          license,
+          price: validPrice,
+          username: username.trim(),
+          request_password: password,
+          access_token_hash: accessHash,
+          status: "Menunggu",
+          payment_status: "Menunggu Pembayaran",
+          account_status: "Belum Dibuat"
+        })
+        .select("id")
+        .single();
+
+      if (insertError) {
+        // Jika terjadi benturan UNIQUE, ambil pesanan yang sudah ada.
+        if (insertError.code !== "23505") {
+          throw insertError;
+        }
+
+        const { data: existing, error: retryFindError } =
+          await supabase
+            .from("orders")
+            .select(`
+              id,
+              order_id,
+              product,
+              license,
+              price,
+              username,
+              request_password,
+              payment_status,
+              payment_invoice_id,
+              payment_checkout_url,
+              payment_expires_at
+            `)
+            .eq("order_id", orderId)
+            .maybeSingle();
+
+        if (retryFindError) throw retryFindError;
+
+        if (!existing) throw insertError;
+
+        if (
+          existing.product !== product ||
+          existing.license !== license ||
+          Number(existing.price) !== validPrice ||
+          existing.username !== username.trim() ||
+          existing.request_password !== password
+        ) {
+          return json(409, {
+            error: "ID Order sudah digunakan untuk data pesanan lain."
+          });
+        }
+
+        if (existing.payment_status === "Pembayaran Berhasil") {
+          return json(409, {
+            error: "Pesanan ini sudah dibayar."
+          });
+        }
+
+        if (
+          existing.payment_invoice_id &&
+          existing.payment_checkout_url
+        ) {
+          const { error: tokenError } = await supabase
+            .from("orders")
+            .update({
+              access_token_hash: accessHash
+            })
+            .eq("id", existing.id);
+
+          if (tokenError) throw tokenError;
+
+          return json(200, {
+            ok: true,
+            orderId,
+            accessCode,
+            checkoutUrl: existing.payment_checkout_url,
+            expiresAt: existing.payment_expires_at
+          });
+        }
+
+        const { error: retryUpdateError } = await supabase
+          .from("orders")
+          .update({
+            access_token_hash: accessHash,
+            payment_status: "Menunggu Pembayaran"
+          })
+          .eq("id", existing.id);
+
+        if (retryUpdateError) throw retryUpdateError;
+
+        createdId = existing.id;
+
+      } else {
+        createdId = created.id;
+      }
+    }
+
+    // Buat atau ambil kembali invoice dengan kunci yang sama.
     const invoiceResponse = await fetch(
       "https://api.naysyam.com/v1/invoices",
       {
@@ -126,7 +310,7 @@ export async function handler(event) {
         headers: {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "Idempotency-Key": randomUUID()
+          "Idempotency-Key": idempotencyKey
         },
         body: JSON.stringify({
           external_id: orderId,
@@ -153,7 +337,7 @@ export async function handler(event) {
         .update({
           payment_status: "Gagal Membuat Invoice"
         })
-        .eq("id", created.id);
+        .eq("id", createdId);
 
       console.error("Nayssyam invoice error:", invoice);
 
@@ -169,7 +353,7 @@ export async function handler(event) {
         payment_checkout_url: invoice.checkout_url,
         payment_expires_at: invoice.expires_at || null
       })
-      .eq("id", created.id);
+      .eq("id", createdId);
 
     if (updateError) throw updateError;
 
