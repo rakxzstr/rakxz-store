@@ -33,6 +33,20 @@ function generateOrderId() {
   return "RKZ-" + random;
 }
 
+// MEMBUAT BARIS RINGKASAN
+function addSummaryLine(container, label, value, strong = false) {
+  const line = document.createElement("div");
+  const title = document.createElement("b");
+
+  title.textContent = label + ": ";
+
+  const content = document.createElement(strong ? "strong" : "span");
+  content.textContent = value;
+
+  line.append(title, content);
+  container.appendChild(line);
+}
+
 // PILIH PRODUK
 document.querySelectorAll(".plan[data-license]").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -109,11 +123,13 @@ if ($("requestForm")) {
     requestData = { username, password };
     orderId = generateOrderId();
 
-    $("summary").innerHTML =
-      `<b>ID Order:</b> ${orderId}<br>` +
-      `<b>Produk:</b> SYAM<br>` +
-      `<b>Lisensi:</b> ${selected.name}<br>` +
-      `<b>Total:</b> <strong>${money(selected.price)}</strong>`;
+    const summary = $("summary");
+    summary.replaceChildren();
+
+    addSummaryLine(summary, "ID Order", orderId);
+    addSummaryLine(summary, "Produk", "SYAM");
+    addSummaryLine(summary, "Lisensi", selected.name);
+    addSummaryLine(summary, "Total", money(selected.price), true);
 
     show("paymentPanel");
   });
@@ -225,6 +241,25 @@ if ($("backToCatalog")) {
     selected = null;
     requestData = null;
 
+    if ($("requestForm")) $("requestForm").reset();
+    if ($("paymentForm")) $("paymentForm").reset();
+
+    if ($("days")) {
+      $("days").value = 1;
+    }
+
+    if ($("customPrice")) {
+      $("customPrice").textContent = money(3000);
+    }
+
+    if ($("customDays")) {
+      $("customDays").textContent = "1 hari";
+    }
+
+    if ($("copyOrder")) {
+      $("copyOrder").textContent = "Salin ID Order";
+    }
+
     if ($("loginResult")) $("loginResult").remove();
     if ($("liveOrderStatus")) $("liveOrderStatus").remove();
 
@@ -308,6 +343,8 @@ function renderOrderResult(order) {
 async function checkOrderStatus() {
   if (!orderId) return;
 
+  const checkingOrderId = orderId;
+
   try {
     const res = await fetch("/.netlify/functions/order-result", {
       method: "POST",
@@ -315,10 +352,12 @@ async function checkOrderStatus() {
         "Content-Type": "application/json"
       },
       cache: "no-store",
-      body: JSON.stringify({ orderId })
+      body: JSON.stringify({ orderId: checkingOrderId })
     });
 
     const data = await res.json();
+
+    if (orderId !== checkingOrderId) return;
 
     if (!res.ok) {
       throw new Error(data.error || "Gagal memeriksa status.");
