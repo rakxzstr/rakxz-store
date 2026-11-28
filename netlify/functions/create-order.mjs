@@ -18,7 +18,6 @@ export async function handler(event) {
       password
     } = b;
 
-    // VALIDASI ID ORDER
     if (
       typeof orderId !== "string" ||
       !/^RKZ-[A-F0-9]{32}$/.test(orderId)
@@ -28,14 +27,12 @@ export async function handler(event) {
       });
     }
 
-    // VALIDASI PRODUK
     if (product !== "SYAM") {
       return json(400, {
         error: "Produk tidak valid."
       });
     }
 
-    // VALIDASI HARGA DARI SERVER
     const fixedPrices = {
       "Member 1 Hari": 3000,
       "Member 7 Hari": 15000,
@@ -60,7 +57,6 @@ export async function handler(event) {
       });
     }
 
-    // VALIDASI USERNAME
     if (
       typeof username !== "string" ||
       !username.trim() ||
@@ -72,7 +68,6 @@ export async function handler(event) {
       });
     }
 
-    // VALIDASI PASSWORD REQUEST
     if (
       typeof password !== "string" ||
       !/^\S{4,120}$/.test(password)
@@ -83,14 +78,22 @@ export async function handler(event) {
     }
 
     const apiKey = process.env.NAYSYAM_API_KEY;
+    const siteUrl = process.env.SITE_URL;
 
     if (!apiKey) {
       throw new Error("Nayssyam API key belum dikonfigurasi.");
     }
 
+    if (
+      !siteUrl ||
+      !/^https:\/\/rakxzstore\.netlify\.app\/?$/.test(siteUrl)
+    ) {
+      throw new Error("SITE_URL belum dikonfigurasi dengan benar.");
+    }
+
+    const baseUrl = siteUrl.replace(/\/+$/, "");
     const supabase = db();
 
-    // SIMPAN PESANAN
     const accessCode = randomBytes(32).toString("hex");
 
     const accessHash = createHash("sha256")
@@ -116,7 +119,6 @@ export async function handler(event) {
 
     if (insertError) throw insertError;
 
-    // BUAT INVOICE NAYSSYAM
     const invoiceResponse = await fetch(
       "https://api.naysyam.com/v1/invoices",
       {
@@ -130,6 +132,8 @@ export async function handler(event) {
           external_id: orderId,
           amount: validPrice,
           description: `Pembayaran ${license} - ${orderId}`,
+          success_url: `${baseUrl}/`,
+          failure_url: `${baseUrl}/`,
           metadata: {
             order_id: orderId
           }
@@ -158,7 +162,6 @@ export async function handler(event) {
       });
     }
 
-    // SIMPAN DATA INVOICE
     const { error: updateError } = await supabase
       .from("orders")
       .update({
@@ -171,12 +174,12 @@ export async function handler(event) {
     if (updateError) throw updateError;
 
     return json(200, {
-  ok: true,
-  orderId,
-  accessCode,
-  checkoutUrl: invoice.checkout_url,
-  expiresAt: invoice.expires_at || null
-});
+      ok: true,
+      orderId,
+      accessCode,
+      checkoutUrl: invoice.checkout_url,
+      expiresAt: invoice.expires_at || null
+    });
 
   } catch (error) {
     console.error("Create order error:", error);
