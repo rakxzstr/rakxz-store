@@ -240,20 +240,27 @@ if ($("historyForm")) {
 
       const status = document.createElement("p");
       status.className = "status";
-      status.textContent = "Status: " + o.status;
+      status.textContent = "Status Order: " + o.status;
 
-      const details = document.createElement("p");
-      details.textContent =
-        "Produk: " + o.product + " — " + o.license;
+      card.append(title, status);
 
-      const price = document.createElement("p");
-      price.textContent = "Total: " + money(o.price);
+      // DOWNLOAD HANYA MUNCUL JIKA STATUS BERHASIL
+      if (o.status === "Berhasil") {
+        const instruction = document.createElement("p");
+        instruction.textContent =
+          "SILAHKAN DOWNLOAD APLIKASI NYA DI BAWAH JIKA BELUM DOWNLOAD, LALU LOGIN.";
 
-      const date = document.createElement("p");
-      date.textContent =
-        "Waktu: " + new Date(o.created_at).toLocaleString("id-ID");
+        const download = document.createElement("a");
+        download.href =
+          "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
+        download.target = "_blank";
+        download.rel = "noopener noreferrer";
+        download.className = "primary";
+        download.textContent = "DOWNLOAD APLIKASI SYAM";
 
-      card.append(title, status, details, price, date);
+        card.append(instruction, download);
+      }
+
       result.replaceChildren(card);
 
     } catch (err) {
