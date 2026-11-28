@@ -8,9 +8,9 @@ import { db, json } from "./_shared.mjs";
 
 function verifySignature(rawBody, signature, timestamp, secret) {
   if (
+    typeof signature !== "string" ||
     typeof timestamp !== "string" ||
-    !/^\d+$/.test(timestamp) ||
-    typeof signature !== "string"
+    !/^\d+$/.test(timestamp)
   ) {
     return false;
   }
@@ -23,15 +23,13 @@ function verifySignature(rawBody, signature, timestamp, secret) {
 
   const expected = createHmac("sha256", secret)
     .update(`${timestamp}.${rawBody}`)
-    .digest("hex");
+    .digest();
 
-  const a = Buffer.from(expected, "hex");
-  const b = Buffer.from(signature, "hex");
+  const received = Buffer.from(signature, "hex");
 
   return (
-    a.length === 32 &&
-    b.length === 32 &&
-    timingSafeEqual(a, b)
+    received.length === expected.length &&
+    timingSafeEqual(expected, received)
   );
 }
 
@@ -42,34 +40,65 @@ export async function handler(event) {
     });
   }
 
+  const supabase = db();
+
   try {
+    const headers = event.headers || {};
+
     const secret = process.env.NAYSYAM_WEBHOOK_SECRET;
 
     if (!secret) {
       throw new Error("Webhook secret belum dikonfigurasi.");
     }
 
-    const headers = event.headers || {};
-
     const signature =
-      headers["x-nayssyam-signature"] ||
-      headers["X-NaySyam-Signature"];
+      headers["x-nayssyam-signature"];
 
     const timestamp =
-      headers["x-nayssyam-timestamp"] ||
-      headers["X-NaySyam-Timestamp"];
+      headers["x-nayssyam-timestamp"];
+
+    const deliveryId =
+      headers["x-nayssyam-delivery"];
+
+    const eventHeader =
+      headers["x-nayssyam-event"];
 
     const rawBody = event.isBase64Encoded
       ? Buffer.from(event.body || "", "base64").toString("utf8")
       : event.body || "";
 
-    if (!verifySignature(rawBody, signature, timestamp, secret)) {
+    if (
+      !verifySignature(
+        rawBody,
+        signature,
+        timestamp,
+        secret
+      )
+    ) {
       return json(401, {
         error: "Signature tidak valid."
       });
     }
 
+    if (
+      typeof deliveryId !== "string" ||
+      !/^whd_[A-Za-z0-9_-]+$/.test(deliveryId)
+    ) {
+      return json(400, {
+        error: "Delivery ID tidak valid."
+      });
+    }
+
     const payload = JSON.parse(rawBody);
+
+    if (
+      eventHeader &&
+      eventHeader !== payload.event
+    ) {
+      return json(400, {
+        error: "Event header tidak cocok."
+      });
+    }
 
     if (
       payload.event !== "invoice.paid" ||
@@ -92,17 +121,16 @@ export async function handler(event) {
       payload.metadata?.order_id !== payload.external_id
     ) {
       return json(400, {
-        error: "Data invoice tidak valid."
+        error: "Data pembayaran tidak valid."
       });
     }
 
-    const supabase = db();
-
-    const { data: order, error: findError } = await supabase
-      .from("orders")
-      .select("id, order_id, price, payment_status")
-      .eq("payment_invoice_id", payload.id)
-      .maybeSingle();
+    const { data: order, error: findError } =
+      await supabase
+        .from("orders")
+        .select("id, order_id, price, payment_status")
+        .eq("payment_invoice_id", payload.id)
+        .maybeSingle();
 
     if (findError) throw findError;
 
@@ -122,6 +150,25 @@ export async function handler(event) {
       });
     }
 
+    const { error: deliveryError } =
+      await supabase
+        .from("webhook_deliveries")
+        .insert({
+          delivery_id: deliveryId,
+          event_type: payload.event
+        });
+
+    if (deliveryError) {
+      if (deliveryError.code === "23505") {
+        return json(200, {
+          ok: true,
+          duplicate: true
+        });
+      }
+
+      throw deliveryError;
+    }
+
     if (order.payment_status === "Pembayaran Berhasil") {
       return json(200, {
         ok: true,
@@ -131,19 +178,20 @@ export async function handler(event) {
 
     if (order.payment_status !== "Menunggu Pembayaran") {
       return json(409, {
-        error: "Status pembayaran tidak dapat diperbarui."
+        error: "Status pembayaran tidak dapat diubah."
       });
     }
 
-    const { data: updated, error: updateError } = await supabase
-      .from("orders")
-      .update({
-        payment_status: "Pembayaran Berhasil"
-      })
-      .eq("id", order.id)
-      .eq("payment_status", "Menunggu Pembayaran")
-      .select("id")
-      .maybeSingle();
+    const { data: updated, error: updateError } =
+      await supabase
+        .from("orders")
+        .update({
+          payment_status: "Pembayaran Berhasil"
+        })
+        .eq("id", order.id)
+        .eq("payment_status", "Menunggu Pembayaran")
+        .select("id")
+        .maybeSingle();
 
     if (updateError) throw updateError;
 
