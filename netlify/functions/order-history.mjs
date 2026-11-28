@@ -3,23 +3,36 @@ import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method tidak diizinkan." });
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
   }
 
   try {
     const { orderId } = JSON.parse(event.body || "{}");
 
+    const cleanOrderId =
+      typeof orderId === "string" ? orderId.trim() : "";
+
+    // Menerima format ID baru dan format ID lama
+    const validNewId = /^RKZ-[A-F0-9]{32}$/;
+    const validOldId = /^RKZ-[A-Z0-9]+-[A-Z0-9]+$/;
+
     if (
-      typeof orderId !== "string" ||
-      !/^RKZ-[A-Z0-9]{8,40}$/.test(orderId.trim())
+      !validNewId.test(cleanOrderId) &&
+      !validOldId.test(cleanOrderId)
     ) {
-      return json(400, { error: "Format ID Order tidak valid." });
+      return json(400, {
+        error: "Format ID Order tidak valid."
+      });
     }
 
     const { data, error } = await db()
       .from("orders")
-      .select("order_id, product, license, price, status, created_at")
-      .eq("order_id", orderId.trim())
+      .select(
+        "order_id, product, license, price, status, created_at"
+      )
+      .eq("order_id", cleanOrderId)
       .maybeSingle();
 
     if (error) throw error;
@@ -30,7 +43,9 @@ export async function handler(event) {
       });
     }
 
-    return json(200, { order: data });
+    return json(200, {
+      order: data
+    });
 
   } catch (error) {
     console.error(error);
