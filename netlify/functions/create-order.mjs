@@ -2,6 +2,27 @@
 import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
+// Membuat UUID konsisten untuk setiap ID Order.
+function stableIdempotencyKey(orderId) {
+  const bytes = createHash("sha256")
+    .update(`rakxz-order-${orderId}`)
+    .digest()
+    .subarray(0, 16);
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x50;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  const hex = bytes.toString("hex");
+
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20)
+  ].join("-");
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
@@ -98,10 +119,8 @@ export async function handler(event) {
 
     const baseUrl = siteUrl.replace(/\/+$/, "");
 
-    // Kunci idempotensi tetap untuk ID Order yang sama.
-    const idempotencyKey = createHash("sha256")
-      .update(`rakxz-order-${orderId}`)
-      .digest("hex");
+    // UUID idempotensi yang tetap untuk ID Order yang sama.
+    const idempotencyKey = stableIdempotencyKey(orderId);
 
     const accessCode = randomBytes(32).toString("hex");
 
@@ -131,7 +150,6 @@ export async function handler(event) {
     if (findError) throw findError;
 
     if (order) {
-      // Pastikan ID yang sama tidak dipakai untuk data berbeda.
       if (
         order.product !== product ||
         order.license !== license ||
@@ -161,7 +179,7 @@ export async function handler(event) {
         });
       }
 
-      // Jika invoice sudah tersimpan, gunakan invoice yang sama.
+      // Gunakan invoice yang sudah tersimpan.
       if (
         order.payment_invoice_id &&
         order.payment_checkout_url
@@ -184,7 +202,6 @@ export async function handler(event) {
         });
       }
 
-      // Perbarui token akses dan status sebelum mencoba invoice lagi.
       const { error: retryError } = await supabase
         .from("orders")
         .update({
@@ -198,7 +215,6 @@ export async function handler(event) {
       createdId = order.id;
 
     } else {
-      // Buat pesanan baru hanya jika ID belum ada.
       const { data: created, error: insertError } = await supabase
         .from("orders")
         .insert({
@@ -217,7 +233,6 @@ export async function handler(event) {
         .single();
 
       if (insertError) {
-        // Jika terjadi benturan UNIQUE, ambil pesanan yang sudah ada.
         if (insertError.code !== "23505") {
           throw insertError;
         }
@@ -242,7 +257,6 @@ export async function handler(event) {
             .maybeSingle();
 
         if (retryFindError) throw retryFindError;
-
         if (!existing) throw insertError;
 
         if (
@@ -302,7 +316,7 @@ export async function handler(event) {
       }
     }
 
-    // Buat atau ambil kembali invoice dengan kunci yang sama.
+    // Buat invoice dengan kunci yang sama untuk ID Order ini.
     const invoiceResponse = await fetch(
       "https://api.naysyam.com/v1/invoices",
       {
