@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 
 let selected = null;
 let orderId = null;
+let accessCode = null;
 let requestData = null;
 let statusTimer = null;
 
@@ -11,7 +12,7 @@ const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 const DOWNLOAD_URL =
   "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
 
-// TAMPILKAN PANEL ORDER
+// TAMPILKAN PANEL
 const show = id => {
   ["catalog", "requestPanel", "paymentPanel", "successPanel"].forEach(x => {
     const el = $(x);
@@ -21,7 +22,7 @@ const show = id => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-// GENERATE ID ORDER ACAK
+// GENERATE ID ORDER
 function generateOrderId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
 
@@ -33,7 +34,7 @@ function generateOrderId() {
   return "RKZ-" + random;
 }
 
-// MEMBUAT BARIS RINGKASAN
+// RINGKASAN PESANAN
 function addSummaryLine(container, label, value, strong = false) {
   const line = document.createElement("div");
   const title = document.createElement("b");
@@ -82,11 +83,17 @@ if ($("days")) {
 if ($("customChoose")) {
   $("customChoose").addEventListener("click", () => {
     const d = Number($("days").value);
+
+    if (!Number.isInteger(d) || d < 1 || d > 5) {
+      alert("Member Custom hanya tersedia 1 sampai 5 hari.");
+      return;
+    }
+
     choose(`Member Custom ${d} Hari`, d * 3000);
   });
 }
 
-// NAVIGASI FORM
+// NAVIGASI
 if ($("backCatalog")) {
   $("backCatalog").onclick = () => show("catalog");
 }
@@ -109,7 +116,7 @@ if ($("requestForm")) {
       return;
     }
 
-    if (!/^\S{4,}$/.test(password)) {
+    if (!/^\S{4,120}$/.test(password)) {
       alert("Password minimal 4 karakter dan tidak boleh mengandung spasi.");
       $("password").focus();
       return;
@@ -135,7 +142,20 @@ if ($("requestForm")) {
   });
 }
 
-// PEMBAYARAN
+// NONAKTIFKAN INPUT BUKTI PEMBAYARAN LAMA
+if ($("proof")) {
+  $("proof").required = false;
+
+  const proofLabel = $("proof").closest("label");
+
+  if (proofLabel) {
+    proofLabel.classList.add("hidden");
+  } else {
+    $("proof").classList.add("hidden");
+  }
+}
+
+// PEMBUATAN INVOICE DAN PEMBAYARAN NAYSSYAM
 if ($("paymentForm")) {
   $("paymentForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -146,71 +166,55 @@ if ($("paymentForm")) {
       return;
     }
 
-    const file = $("proof").files[0];
-
-    if (!file) {
-      return alert("Pilih bukti pembayaran terlebih dahulu.");
-    }
-
-    if (file.size > 4 * 1024 * 1024) {
-      return alert("Ukuran file maksimal 4 MB.");
-    }
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      return alert("Format file harus JPG, PNG, atau WEBP.");
-    }
-
     const btn = $("sendOrder");
+
     btn.disabled = true;
-    btn.textContent = "Mengirim...";
+    btn.textContent = "Membuat invoice...";
 
     try {
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-
-        reader.onload = () => {
-          resolve(reader.result.split(",")[1]);
-        };
-
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const res = await fetch("/.netlify/functions/create-order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          orderId,
-          product: "SYAM",
-          license: selected.name,
-          price: selected.price,
-          username: requestData.username,
-          password: requestData.password,
-          proofBase64: base64,
-          proofType: file.type
-        })
-      });
+      const res = await fetch(
+        "/.netlify/functions/create-order",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            orderId,
+            product: "SYAM",
+            license: selected.name,
+            price: selected.price,
+            username: requestData.username,
+            password: requestData.password
+          })
+        }
+      );
 
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Gagal mengirim pesanan.");
+        throw new Error(data.error || "Gagal membuat invoice.");
       }
 
-      sessionStorage.setItem("rkz_active_order", orderId);
+      if (!data.checkoutUrl || !data.accessCode) {
+        throw new Error("Data pembayaran dari server tidak lengkap.");
+      }
 
-      $("finalOrderId").textContent = orderId;
+      // SIMPAN DATA UNTUK PENGECEKAN SETELAH KEMBALI
+      sessionStorage.setItem("rkz_active_order", data.orderId);
+      sessionStorage.setItem("rkz_access_code", data.accessCode);
 
-      show("successPanel");
-      startStatusChecking();
+      orderId = data.orderId;
+      accessCode = data.accessCode;
+
+      // BUKA HALAMAN CHECKOUT NAYSSYAM
+      window.location.assign(data.checkoutUrl);
 
     } catch (err) {
-      alert(err.message || "Terjadi kesalahan saat mengirim pesanan.");
-    } finally {
+      alert(err.message || "Terjadi kesalahan saat membuat invoice.");
+
       btn.disabled = false;
-      btn.textContent = "Kirim pesanan";
+      btn.textContent = "Bayar Sekarang";
     }
   });
 }
@@ -236,25 +240,19 @@ if ($("backToCatalog")) {
     statusTimer = null;
 
     sessionStorage.removeItem("rkz_active_order");
+    sessionStorage.removeItem("rkz_access_code");
 
     orderId = null;
+    accessCode = null;
     selected = null;
     requestData = null;
 
     if ($("requestForm")) $("requestForm").reset();
     if ($("paymentForm")) $("paymentForm").reset();
 
-    if ($("days")) {
-      $("days").value = 1;
-    }
-
-    if ($("customPrice")) {
-      $("customPrice").textContent = money(3000);
-    }
-
-    if ($("customDays")) {
-      $("customDays").textContent = "1 hari";
-    }
+    if ($("days")) $("days").value = 1;
+    if ($("customPrice")) $("customPrice").textContent = money(3000);
+    if ($("customDays")) $("customDays").textContent = "1 hari";
 
     if ($("copyOrder")) {
       $("copyOrder").textContent = "Salin ID Order";
@@ -286,74 +284,87 @@ function renderOrderResult(order) {
     $("successPanel").appendChild(resultBox);
   }
 
-  statusBox.textContent = "Status Pesanan: " + order.status;
+  const paymentStatus =
+    order.payment_status || "Menunggu Pembayaran";
+
+  const accountStatus =
+    order.account_status || "Belum Dibuat";
+
+  statusBox.replaceChildren();
+
+  const paymentLine = document.createElement("p");
+  paymentLine.textContent = "Status Pembayaran: " + paymentStatus;
+
+  const accountLine = document.createElement("p");
+  accountLine.textContent = "Status Pembuatan Akun: " + accountStatus;
+
+  statusBox.append(paymentLine, accountLine);
   resultBox.replaceChildren();
 
-  if (order.status === "Berhasil") {
+  if (paymentStatus === "Pembayaran Berhasil") {
     const heading = document.createElement("h3");
-    heading.textContent = "Pesanan Berhasil!";
+    heading.textContent = "Pembayaran Berhasil!";
 
     const instruction = document.createElement("p");
     instruction.textContent =
-      "SILAHKAN DOWNLOAD APLIKASI JIKA BELUM MENDOWNLOAD, LALU SILAHKAN LOGIN.";
+      "Silakan tunggu proses pembuatan akun. Setelah selesai, download aplikasi SYAM dan login menggunakan data berikut.";
 
-    const username = document.createElement("p");
-    username.textContent = "Username: " + (order.username || "");
+    resultBox.append(heading, instruction);
 
-    const password = document.createElement("p");
-    password.textContent = "Password: " + (order.password || "");
+    if (order.username && order.password) {
+      const username = document.createElement("p");
+      username.textContent = "Username: " + order.username;
 
-    const download = document.createElement("a");
-    download.href = DOWNLOAD_URL;
-    download.target = "_blank";
-    download.rel = "noopener noreferrer";
-    download.className = "primary menu-link";
-    download.textContent = "DOWNLOAD APLIKASI SYAM";
+      const password = document.createElement("p");
+      password.textContent = "Password: " + order.password;
 
-    resultBox.append(
-      heading,
-      instruction,
-      username,
-      password,
-      download
-    );
+      resultBox.append(username, password);
+    }
 
-  } else if (order.status === "Ditolak") {
-    const heading = document.createElement("h3");
-    heading.textContent = "Pesanan Ditolak";
+    if (accountStatus === "Pembuatan Akun Berhasil") {
+      const download = document.createElement("a");
+      download.href = DOWNLOAD_URL;
+      download.target = "_blank";
+      download.rel = "noopener noreferrer";
+      download.className = "primary menu-link";
+      download.textContent = "DOWNLOAD APLIKASI SYAM";
 
-    const message = document.createElement("p");
-    message.textContent =
-      order.rejection_reason
-        ? "Alasan penolakan: " + order.rejection_reason
-        : "Silakan hubungi admin untuk informasi lebih lanjut.";
-
-    resultBox.append(heading, message);
+      resultBox.appendChild(download);
+    }
 
   } else {
+    const heading = document.createElement("h3");
+    heading.textContent = "Menunggu Pembayaran";
+
     const message = document.createElement("p");
     message.textContent =
-      "Pesanan sedang diperiksa. Status akan diperbarui otomatis.";
+      "Silakan selesaikan pembayaran melalui halaman checkout Nayssyam. Status akan diperbarui otomatis setelah pembayaran dikonfirmasi.";
 
-    resultBox.appendChild(message);
+    resultBox.append(heading, message);
   }
 }
 
 // CEK STATUS PESANAN
 async function checkOrderStatus() {
-  if (!orderId) return;
+  if (!orderId || !accessCode) return;
 
   const checkingOrderId = orderId;
 
   try {
-    const res = await fetch("/.netlify/functions/order-result", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      cache: "no-store",
-      body: JSON.stringify({ orderId: checkingOrderId })
-    });
+    const res = await fetch(
+      "/.netlify/functions/order-result",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          orderId: checkingOrderId,
+          accessCode
+        })
+      }
+    );
 
     const data = await res.json();
 
@@ -366,8 +377,8 @@ async function checkOrderStatus() {
     renderOrderResult(data.order);
 
     if (
-      data.order.status === "Berhasil" ||
-      data.order.status === "Ditolak"
+      data.order.payment_status === "Pembayaran Berhasil" &&
+      data.order.account_status === "Pembuatan Akun Berhasil"
     ) {
       clearInterval(statusTimer);
       statusTimer = null;
@@ -378,7 +389,7 @@ async function checkOrderStatus() {
   }
 }
 
-// PEMERIKSAAN OTOMATIS SETIAP 5 DETIK
+// CEK OTOMATIS SETIAP 5 DETIK
 function startStatusChecking() {
   clearInterval(statusTimer);
 
@@ -387,13 +398,15 @@ function startStatusChecking() {
   statusTimer = setInterval(checkOrderStatus, 5000);
 }
 
-// PULIHKAN ORDER SETELAH REFRESH
+// PULIHKAN ORDER SETELAH KEMBALI ATAU REFRESH
 function restoreOrder() {
   const savedOrder = sessionStorage.getItem("rkz_active_order");
+  const savedAccess = sessionStorage.getItem("rkz_access_code");
 
-  if (!savedOrder) return;
+  if (!savedOrder || !savedAccess) return;
 
   orderId = savedOrder;
+  accessCode = savedAccess;
 
   if ($("finalOrderId")) {
     $("finalOrderId").textContent = orderId;
@@ -413,7 +426,8 @@ if ($("historyForm")) {
     const result = $("historyResult");
 
     if (!order) {
-      return alert("Masukkan ID Order terlebih dahulu.");
+      alert("Masukkan ID Order terlebih dahulu.");
+      return;
     }
 
     btn.disabled = true;
@@ -421,14 +435,17 @@ if ($("historyForm")) {
     result.textContent = "";
 
     try {
-      const res = await fetch("/.netlify/functions/order-history", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        cache: "no-store",
-        body: JSON.stringify({ orderId: order })
-      });
+      const res = await fetch(
+        "/.netlify/functions/order-history",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          cache: "no-store",
+          body: JSON.stringify({ orderId: order })
+        }
+      );
 
       const data = await res.json();
 
@@ -443,38 +460,18 @@ if ($("historyForm")) {
       const title = document.createElement("h3");
       title.textContent = o.order_id;
 
-      const status = document.createElement("p");
-      status.className = "status";
-      status.textContent = "Status Order: " + o.status;
+      const payment = document.createElement("p");
+      payment.className = "status";
+      payment.textContent =
+        "Status Pembayaran: " +
+        (o.payment_status || o.status || "Belum diketahui");
 
-      card.append(title, status);
+      const account = document.createElement("p");
+      account.textContent =
+        "Status Pembuatan Akun: " +
+        (o.account_status || "Belum Dibuat");
 
-      // ALASAN PENOLAKAN
-      if (o.status === "Ditolak" && o.rejection_reason) {
-        const reason = document.createElement("p");
-        reason.className = "rejection-reason-result";
-        reason.textContent =
-          "Alasan penolakan: " + o.rejection_reason;
-
-        card.appendChild(reason);
-      }
-
-      // JIKA BERHASIL
-      if (o.status === "Berhasil") {
-        const instruction = document.createElement("p");
-        instruction.textContent =
-          "SILAHKAN DOWNLOAD APLIKASI JIKA BELUM MENDOWNLOAD, LALU SILAHKAN LOGIN.";
-
-        const download = document.createElement("a");
-        download.href = DOWNLOAD_URL;
-        download.target = "_blank";
-        download.rel = "noopener noreferrer";
-        download.className = "primary";
-        download.textContent = "DOWNLOAD APLIKASI SYAM";
-
-        card.append(instruction, download);
-      }
-
+      card.append(title, payment, account);
       result.replaceChildren(card);
 
     } catch (err) {
@@ -490,5 +487,8 @@ if ($("historyForm")) {
   });
 }
 
-// PULIHKAN PESANAN JIKA ADA
+// PULIHKAN PESANAN
 restoreOrder();
+
+// PULIHKAN JUGA SAAT KEMBALI DARI CHECKOUT
+window.addEventListener("pageshow", restoreOrder);
