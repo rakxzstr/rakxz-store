@@ -135,7 +135,7 @@ function render(orders) {
 
       <label>
         Status pesanan
-        <select>
+        <select class="order-status">
           <option value="Menunggu">Menunggu</option>
           <option value="Diproses">Diproses</option>
           <option value="Berhasil">Berhasil</option>
@@ -143,17 +143,53 @@ function render(orders) {
         </select>
       </label>
 
+      <div class="rejection-box hidden">
+        <label>
+          Alasan penolakan
+          <textarea
+            class="rejection-reason"
+            maxlength="500"
+            placeholder="Contoh: Bukti pembayaran tidak sesuai."
+          ></textarea>
+        </label>
+        <small>Maksimal 500 karakter.</small>
+      </div>
+
       <button class="secondary small" type="button">
         Simpan status
       </button>
     `;
 
-    const select = card.querySelector("select");
+    const select = card.querySelector(".order-status");
+    const rejectionBox = card.querySelector(".rejection-box");
+    const reasonInput = card.querySelector(".rejection-reason");
     const button = card.querySelector("button");
 
     select.value = order.status;
+    reasonInput.value = order.rejection_reason || "";
 
+    // TAMPILKAN KOLOM ALASAN JIKA DITOLAK
+    function toggleReason() {
+      rejectionBox.classList.toggle(
+        "hidden",
+        select.value !== "Ditolak"
+      );
+    }
+
+    select.addEventListener("change", toggleReason);
+    toggleReason();
+
+    // SIMPAN STATUS
     button.onclick = async () => {
+      const status = select.value;
+      const rejectionReason = reasonInput.value.trim();
+
+      if (status === "Ditolak" && !rejectionReason) {
+        alert("Alasan penolakan wajib diisi.");
+        reasonInput.focus();
+        return;
+      }
+
       button.disabled = true;
       button.textContent = "Menyimpan...";
 
@@ -165,7 +201,8 @@ function render(orders) {
             headers: authHeaders(),
             body: JSON.stringify({
               id: order.id,
-              status: select.value
+              status,
+              rejectionReason
             })
           }
         );
