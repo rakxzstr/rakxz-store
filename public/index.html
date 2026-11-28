@@ -8,118 +8,25 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
   <span class="tag">ORDER CENTER</span>
 </header>
 
 <main class="wrap">
+
   <section class="hero">
     <p class="eyebrow">DIGITAL PRODUCT</p>
     <h1>Pesan <span>SYAM</span></h1>
     <p class="muted">Pilih lisensi, isi data request, lalu selesaikan pembayaran.</p>
   </section>
 
-  <section class="panel" id="catalog">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">PRODUK TERSEDIA</p>
-        <h2>SYAM</h2>
-      </div>
-      <span class="live">● Tersedia</span>
-    </div>
-
-    <div class="plans">
-      <button class="plan" data-license="Member 1 Hari" data-price="3000">
-        <span>MEMBER 1 HARI</span><b>Rp3.000</b><small>Akses 1 hari</small>
-      </button>
-
-      <button class="plan" data-license="Member 7 Hari" data-price="15000">
-        <span>MEMBER 7 HARI</span><b>Rp15.000</b><small>Akses 7 hari</small>
-      </button>
-
-      <button class="plan" data-license="Member 30 Hari" data-price="25000">
-        <span>MEMBER 30 HARI</span><b>Rp25.000</b><small>Akses 30 hari</small>
-      </button>
-
-      <div class="plan custom">
-        <span>MEMBER CUSTOM</span>
-        <b id="customPrice">Rp3.000</b>
-        <small id="customDays">1 hari</small>
-        <input id="days" type="range" min="1" max="5" value="1" step="1" aria-label="Pilih jumlah hari">
-        <div class="range-label"><span>1 hari</span><span>5 hari</span></div>
-        <button id="customChoose" class="choose">Pilih custom</button>
-      </div>
-
-      <button class="plan full" data-license="FULL UP (PERMANENT)" data-price="40000">
-        <span>FULL UP</span><b>Rp40.000</b><small>Permanent / selamanya</small>
-      </button>
-    </div>
-  </section>
-
-  <section class="panel hidden" id="requestPanel">
-    <p class="eyebrow">LANGKAH 02</p>
-    <h2>Request akun</h2>
-    <p class="muted" id="selectedInfo"></p>
-
-    <form id="requestForm">
-      <label>
-        Username yang diminta
-        <input id="username" required maxlength="80" pattern="[^\s]+" title="Username tidak boleh mengandung spasi" autocomplete="off" placeholder="Masukkan username">
-      </label>
-
-      <label>
-        Password yang diminta
-        <input id="password" required minlength="4" maxlength="120" pattern="[^\s]{4,}" title="Password minimal 4 karakter dan tidak boleh mengandung spasi" autocomplete="new-password" placeholder="Minimal 4 karakter, tanpa spasi">
-      </label>
-
-      <div class="actions">
-        <button type="button" class="secondary" id="backCatalog">Kembali</button>
-        <button class="primary" type="submit">Lanjut pembayaran</button>
-      </div>
-    </form>
-  </section>
-
-  <section class="panel hidden" id="paymentPanel">
-    <p class="eyebrow">LANGKAH 03</p>
-    <h2>Pembayaran</h2>
-    <div class="order-summary" id="summary"></div>
-
-    <div class="qr-wrap">
-      <img src="/qris.png" alt="QRIS RAKXZ STORE">
-      <p class="muted">Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.</p>
-    </div>
-
-    <form id="paymentForm">
-      <label>
-        Upload bukti pembayaran
-        <input id="proof" type="file" accept="image/png,image/jpeg,image/webp" required>
-      </label>
-
-      <p class="hint">Format JPG, PNG, atau WEBP. Maksimal 4 MB.</p>
-
-      <div class="actions">
-        <button type="button" class="secondary" id="backRequest">Kembali</button>
-        <button class="primary" type="submit" id="sendOrder">Kirim pesanan</button>
-      </div>
-    </form>
-
-    <p class="hint">Pesanan akan diperiksa admin. Jangan tutup halaman sebelum muncul konfirmasi.</p>
-  </section>
-
-  <section class="panel hidden" id="successPanel">
-    <div class="success-mark">✓</div>
-    <h2>Pesanan terkirim</h2>
-    <p class="muted">Simpan ID Order dan kode akses berikut untuk pengecekan.</p>
-    <div class="order-id" id="finalOrderId"></div>
-    <button class="primary" id="copyOrder">Salin ID Order</button>
-  </section>
-
-  <!-- RIWAYAT PESANAN BUYER -->
+  <!-- RIWAYAT PESANAN -->
   <section class="panel" id="historyPanel">
     <p class="eyebrow">ORDER TRACKING</p>
     <h2>Riwayat Pesanan</h2>
-    <p class="muted">Masukkan ID Order dan kode akses untuk melihat status pesananmu.</p>
+    <p class="muted">Cek status pesananmu menggunakan ID Order dan Kode Akses.</p>
 
     <form id="historyForm">
       <label>
@@ -132,13 +39,216 @@
         <input id="historyAccessCode" required autocomplete="off" placeholder="Masukkan kode akses">
       </label>
 
-      <button class="primary" type="submit" id="checkHistory">Cek Pesanan</button>
+      <button class="primary" type="submit" id="checkHistory">
+        Cek Pesanan
+      </button>
     </form>
 
     <div id="historyResult" class="orders"></div>
   </section>
 
-  <footer>© 2026 RAKXZ STORE · <a href="/admin">Admin</a></footer>
+  <!-- KATALOG PRODUK -->
+  <section class="panel" id="catalog">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">PRODUK TERSEDIA</p>
+        <h2>SYAM</h2>
+      </div>
+      <span class="live">● Tersedia</span>
+    </div>
+
+    <div class="plans">
+
+      <button class="plan" data-license="Member 1 Hari" data-price="3000">
+        <span>MEMBER 1 HARI</span>
+        <b>Rp3.000</b>
+        <small>Akses 1 hari</small>
+      </button>
+
+      <button class="plan" data-license="Member 7 Hari" data-price="15000">
+        <span>MEMBER 7 HARI</span>
+        <b>Rp15.000</b>
+        <small>Akses 7 hari</small>
+      </button>
+
+      <button class="plan" data-license="Member 30 Hari" data-price="25000">
+        <span>MEMBER 30 HARI</span>
+        <b>Rp25.000</b>
+        <small>Akses 30 hari</small>
+      </button>
+
+      <div class="plan custom">
+        <span>MEMBER CUSTOM</span>
+        <b id="customPrice">Rp3.000</b>
+        <small id="customDays">1 hari</small>
+
+        <input
+          id="days"
+          type="range"
+          min="1"
+          max="5"
+          value="1"
+          step="1"
+          aria-label="Pilih jumlah hari"
+        >
+
+        <div class="range-label">
+          <span>1 hari</span>
+          <span>5 hari</span>
+        </div>
+
+        <button id="customChoose" class="choose" type="button">
+          Pilih custom
+        </button>
+      </div>
+
+      <button class="plan full" data-license="FULL UP (PERMANENT)" data-price="40000">
+        <span>FULL UP</span>
+        <b>Rp40.000</b>
+        <small>Permanent / selamanya</small>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- REQUEST AKUN -->
+  <section class="panel hidden" id="requestPanel">
+    <p class="eyebrow">LANGKAH 02</p>
+    <h2>Request akun</h2>
+    <p class="muted" id="selectedInfo"></p>
+
+    <form id="requestForm">
+      <label>
+        Username yang diminta
+        <input
+          id="username"
+          required
+          maxlength="80"
+          pattern="[^\s]+"
+          title="Username tidak boleh mengandung spasi"
+          autocomplete="off"
+          placeholder="Masukkan username"
+        >
+      </label>
+
+      <label>
+        Password yang diminta
+        <input
+          id="password"
+          required
+          minlength="4"
+          maxlength="120"
+          pattern="[^\s]{4,}"
+          title="Password minimal 4 karakter dan tidak boleh mengandung spasi"
+          autocomplete="new-password"
+          placeholder="Minimal 4 karakter, tanpa spasi"
+        >
+      </label>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="backCatalog">
+          Kembali
+        </button>
+        <button class="primary" type="submit">
+          Lanjut pembayaran
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- PEMBAYARAN -->
+  <section class="panel hidden" id="paymentPanel">
+    <p class="eyebrow">LANGKAH 03</p>
+    <h2>Pembayaran</h2>
+
+    <div class="order-summary" id="summary"></div>
+
+    <div class="qr-wrap">
+      <img src="/qris.png" alt="QRIS RAKXZ STORE">
+      <p class="muted">
+        Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.
+      </p>
+    </div>
+
+    <form id="paymentForm">
+      <label>
+        Upload bukti pembayaran
+        <input
+          id="proof"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          required
+        >
+      </label>
+
+      <p class="hint">Format JPG, PNG, atau WEBP. Maksimal 4 MB.</p>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="backRequest">
+          Kembali
+        </button>
+        <button class="primary" type="submit" id="sendOrder">
+          Kirim pesanan
+        </button>
+      </div>
+    </form>
+
+    <p class="hint">
+      Pesanan akan diperiksa admin. Jangan tutup halaman sebelum muncul konfirmasi.
+    </p>
+  </section>
+
+  <!-- PESANAN BERHASIL -->
+  <section class="panel hidden" id="successPanel">
+    <div class="success-mark">✓</div>
+    <h2>Pesanan terkirim</h2>
+    <p class="muted">
+      Simpan ID Order dan kode akses berikut untuk pengecekan.
+    </p>
+
+    <div class="order-id" id="finalOrderId"></div>
+    <button class="primary" id="copyOrder" type="button">
+      Salin ID Order
+    </button>
+  </section>
+
+  <!-- KONTAK DAN SALURAN -->
+  <section class="panel" id="contactPanel">
+    <p class="eyebrow">HUBUNGI KAMI</p>
+    <h2>Butuh Bantuan?</h2>
+    <p class="muted">
+      Hubungi Customer Service atau ikuti saluran resmi RAKXZ STORE.
+    </p>
+
+    <div class="actions">
+      <a
+        class="primary contact-link"
+        href="https://t.me/rakxzstr"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21.9 4.6 18.7 19c-.2 1-1 1.2-1.8.7l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6.1 12.4l-5-1.6c-1.1-.3-1.1-1.1.2-1.6L20.6 2.8c.9-.3 1.7.2 1.3 1.8Z"/>
+        </svg>
+        CS Telegram
+      </a>
+
+      <a
+        class="secondary contact-link"
+        href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.2 1.6 6L0 24l6.3-1.8a11.8 11.8 0 0 0 5.8 1.5h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.5-8.4ZM12.1 21.7c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.3-.4a9.8 9.8 0 1 1 8.5 4.6Z"/>
+        </svg>
+        Saluran WhatsApp
+      </a>
+    </div>
+  </section>
+
+  <footer>© 2026 RAKXZ STORE</footer>
+
 </main>
 
 <script src="/app.js"></script>
