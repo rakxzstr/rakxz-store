@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RAKXZ STORE — Order SYAM</title>
+  <title>RAKXZ STORE — Digital Product</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -17,10 +17,11 @@
 <main class="wrap">
 
   <section class="hero">
-    <p class="eyebrow">DIGITAL PRODUCT</p>
-    <h1>Pesan <span>SYAM</span></h1>
+    <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
+    <h1>Digital <span>Product</span></h1>
     <p class="muted">
-      Pilih lisensi, isi data request, lalu selesaikan pembayaran.
+      Temukan produk digital yang kamu butuhkan.
+      Pilih kategori, tentukan lisensi, lalu selesaikan pembayaran.
     </p>
   </section>
 
@@ -35,67 +36,77 @@
     </a>
   </nav>
 
-  <!-- KATALOG PRODUK -->
+  <!-- KATEGORI PRODUK -->
   <section class="panel" id="catalog">
     <div class="section-head">
       <div>
-        <p class="eyebrow">PRODUK TERSEDIA</p>
-        <h2>SYAM</h2>
+        <p class="eyebrow">KATEGORI PRODUK</p>
+        <h2>Pilih Produk</h2>
       </div>
       <span class="live">● Tersedia</span>
     </div>
 
-    <div class="plans">
-
-      <button class="plan" data-license="Member 1 Hari" data-price="3000">
-        <span>MEMBER 1 HARI</span>
-        <b>Rp3.000</b>
-        <small>Akses 1 hari</small>
-      </button>
-
-      <button class="plan" data-license="Member 7 Hari" data-price="15000">
-        <span>MEMBER 7 HARI</span>
-        <b>Rp15.000</b>
-        <small>Akses 7 hari</small>
-      </button>
-
-      <button class="plan" data-license="Member 30 Hari" data-price="25000">
-        <span>MEMBER 30 HARI</span>
-        <b>Rp25.000</b>
-        <small>Akses 30 hari</small>
-      </button>
-
-      <button class="plan full" data-license="FULL UP (PERMANENT)" data-price="40000">
-        <span>FULL UP</span>
-        <b>Rp40.000</b>
-        <small>Permanent / selamanya</small>
-      </button>
-
-      <div class="plan custom">
-        <span>MEMBER CUSTOM</span>
-        <b id="customPrice">Rp3.000</b>
-        <small id="customDays">1 hari</small>
-
-        <input
-          id="days"
-          type="range"
-          min="1"
-          max="5"
-          value="1"
-          step="1"
-          aria-label="Pilih jumlah hari"
-        >
-
-        <div class="range-label">
-          <span>1 hari</span>
-          <span>5 hari</span>
+    <!-- KATEGORI SYAM -->
+    <div class="category-group">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">KATEGORI 01</p>
+          <h2>SYAM</h2>
         </div>
-
-        <button id="customChoose" class="choose" type="button">
-          Pilih custom
-        </button>
       </div>
 
+      <div class="plans">
+
+        <button class="plan" data-license="Member 1 Hari" data-price="3000">
+          <span>MEMBER 1 HARI</span>
+          <b>Rp3.000</b>
+          <small>Akses 1 hari</small>
+        </button>
+
+        <button class="plan" data-license="Member 7 Hari" data-price="15000">
+          <span>MEMBER 7 HARI</span>
+          <b>Rp15.000</b>
+          <small>Akses 7 hari</small>
+        </button>
+
+        <button class="plan" data-license="Member 30 Hari" data-price="25000">
+          <span>MEMBER 30 HARI</span>
+          <b>Rp25.000</b>
+          <small>Akses 30 hari</small>
+        </button>
+
+        <button class="plan full" data-license="FULL UP (PERMANENT)" data-price="40000">
+          <span>FULL UP</span>
+          <b>Rp40.000</b>
+          <small>Permanent / selamanya</small>
+        </button>
+
+        <div class="plan custom">
+          <span>MEMBER CUSTOM</span>
+          <b id="customPrice">Rp3.000</b>
+          <small id="customDays">1 hari</small>
+
+          <input
+            id="days"
+            type="range"
+            min="1"
+            max="5"
+            value="1"
+            step="1"
+            aria-label="Pilih jumlah hari"
+          >
+
+          <div class="range-label">
+            <span>1 hari</span>
+            <span>5 hari</span>
+          </div>
+
+          <button id="customChoose" class="choose" type="button">
+            Pilih custom
+          </button>
+        </div>
+
+      </div>
     </div>
   </section>
 
