@@ -19,48 +19,21 @@
   <section class="hero">
     <p class="eyebrow">DIGITAL PRODUCT</p>
     <h1>Pesan <span>SYAM</span></h1>
-    <p class="muted">Pilih lisensi, isi data request, lalu selesaikan pembayaran.</p>
+    <p class="muted">
+      Pilih lisensi, isi data request, lalu selesaikan pembayaran.
+    </p>
   </section>
 
-  <!-- MENU UTAMA -->
+  <!-- MENU NAVIGASI -->
   <nav class="order-menu">
-    <a href="#catalog" class="primary menu-link">
-      <span>Order Center</span>
+    <a href="/history.html" class="primary menu-link">
+      <span>Cari Riwayat Order</span>
     </a>
 
-    <a href="#historyPanel" class="secondary menu-link">
-      <span>Riwayat Order</span>
-    </a>
-
-    <a href="#contactPanel" class="secondary menu-link">
-      <span>Butuh Bantuan?</span>
+    <a href="/contact.html" class="secondary menu-link">
+      <span>Hubungi Kami</span>
     </a>
   </nav>
-
-  <!-- RIWAYAT PESANAN -->
-  <section class="panel" id="historyPanel">
-    <p class="eyebrow">ORDER TRACKING</p>
-    <h2>Riwayat Pesanan</h2>
-    <p class="muted">Cek status pesananmu menggunakan ID Order dan Kode Akses.</p>
-
-    <form id="historyForm">
-      <label>
-        ID Order
-        <input id="historyOrderId" required placeholder="Masukkan ID Order">
-      </label>
-
-      <label>
-        Kode Akses
-        <input id="historyAccessCode" required autocomplete="off" placeholder="Masukkan kode akses">
-      </label>
-
-      <button class="primary" type="submit" id="checkHistory">
-        Cek Pesanan
-      </button>
-    </form>
-
-    <div id="historyResult" class="orders"></div>
-  </section>
 
   <!-- KATALOG PRODUK -->
   <section class="panel" id="catalog">
@@ -218,46 +191,21 @@
     <div class="success-mark">✓</div>
     <h2>Pesanan terkirim</h2>
     <p class="muted">
-      Simpan ID Order dan kode akses berikut untuk pengecekan.
+      Simpan ID Order untuk mengecek status pesananmu.
     </p>
 
     <div class="order-id" id="finalOrderId"></div>
+
     <button class="primary" id="copyOrder" type="button">
       Salin ID Order
     </button>
-  </section>
-
-  <!-- KONTAK DAN SALURAN -->
-  <section class="panel" id="contactPanel">
-    <p class="eyebrow">HUBUNGI KAMI</p>
-    <h2>Butuh Bantuan?</h2>
-    <p class="muted">
-      Hubungi Customer Service atau ikuti saluran resmi RAKXZ STORE.
-    </p>
 
     <div class="actions">
-      <a
-        class="primary contact-link"
-        href="https://t.me/rakxzstr"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21.9 4.6 18.7 19c-.2 1-1 1.2-1.8.7l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6.1 12.4l-5-1.6c-1.1-.3-1.1-1.1.2-1.6L20.6 2.8c.9-.3 1.7.2 1.3 1.8Z"/>
-        </svg>
-        CS Telegram
+      <a href="/history.html" class="secondary menu-link">
+        Cari Riwayat Order
       </a>
-
-      <a
-        class="secondary contact-link"
-        href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.2 1.6 6L0 24l6.3-1.8a11.8 11.8 0 0 0 5.8 1.5h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.5-8.4ZM12.1 21.7c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.3-.4a9.8 9.8 0 1 1 8.5 4.6Z"/>
-        </svg>
-        Saluran WhatsApp
+      <a href="/" class="secondary menu-link">
+        Kembali ke Beranda
       </a>
     </div>
   </section>
