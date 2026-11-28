@@ -24,21 +24,52 @@ export async function handler(event) {
       proofType
     } = b;
 
-    // Validasi data dasar
+    // VALIDASI ID ORDER BARU
     if (
       typeof orderId !== "string" ||
-      !/^RKZ-[A-Z0-9]+-[A-Z0-9]+$/.test(orderId) ||
-      product !== "SYAM" ||
-      typeof license !== "string" ||
-      !license ||
-      !Number.isInteger(price) ||
-      price < 3000 ||
-      price > 40000
+      !/^RKZ-[A-F0-9]{32}$/.test(orderId)
     ) {
-      return json(400, { error: "Data pesanan tidak valid." });
+      return json(400, {
+        error: "Format ID Order tidak valid."
+      });
     }
 
-    // Validasi username
+    // VALIDASI PRODUK
+    if (product !== "SYAM") {
+      return json(400, {
+        error: "Produk tidak valid."
+      });
+    }
+
+    // VALIDASI LISENSI DAN HARGA
+    const fixedPrices = {
+      "Member 1 Hari": 3000,
+      "Member 7 Hari": 15000,
+      "Member 30 Hari": 25000,
+      "FULL UP (PERMANENT)": 40000
+    };
+
+    let validPrice = fixedPrices[license];
+
+    if (
+      typeof license === "string" &&
+      /^Member Custom [1-5] Hari$/.test(license)
+    ) {
+      const days = Number(license.match(/[1-5]/)[0]);
+      validPrice = days * 3000;
+    }
+
+    if (
+      validPrice === undefined ||
+      !Number.isInteger(price) ||
+      price !== validPrice
+    ) {
+      return json(400, {
+        error: "Lisensi atau harga tidak valid."
+      });
+    }
+
+    // VALIDASI USERNAME
     if (
       typeof username !== "string" ||
       !username.trim() ||
@@ -50,7 +81,7 @@ export async function handler(event) {
       });
     }
 
-    // Validasi password
+    // VALIDASI PASSWORD REQUEST
     if (
       typeof password !== "string" ||
       !/^\S{4,120}$/.test(password)
@@ -60,24 +91,29 @@ export async function handler(event) {
       });
     }
 
-    // Validasi bukti pembayaran
+    // VALIDASI BUKTI PEMBAYARAN
     if (
       typeof proofBase64 !== "string" ||
       !proofBase64 ||
       !["image/jpeg", "image/png", "image/webp"].includes(proofType)
     ) {
-      return json(400, { error: "Bukti pembayaran tidak valid." });
+      return json(400, {
+        error: "Bukti pembayaran tidak valid."
+      });
     }
 
     const buffer = Buffer.from(proofBase64, "base64");
 
-    if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
+    if (
+      !buffer.length ||
+      buffer.length > 4 * 1024 * 1024
+    ) {
       return json(400, {
         error: "Bukti pembayaran maksimal 4 MB."
       });
     }
 
-    // Membuat kode akses rahasia
+    // MEMBUAT KODE AKSES INTERNAL
     const accessCode = randomBytes(32).toString("hex");
 
     const accessHash = createHash("sha256")
@@ -90,6 +126,7 @@ export async function handler(event) {
       "image/webp": "webp"
     }[proofType];
 
+    // UPLOAD BUKTI KE SUPABASE STORAGE
     supabase = db();
     proofPath = `${orderId}.${ext}`;
 
@@ -100,8 +137,11 @@ export async function handler(event) {
         upsert: false
       });
 
-    if (upload.error) throw upload.error;
+    if (upload.error) {
+      throw upload.error;
+    }
 
+    // SIMPAN PESANAN KE DATABASE
     const { data: created, error } = await supabase
       .from("orders")
       .insert({
@@ -118,12 +158,13 @@ export async function handler(event) {
       .select("id")
       .single();
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     return json(200, {
       ok: true,
-      id: created.id,
-      accessCode
+      id: created.id
     });
 
   } catch (e) {
