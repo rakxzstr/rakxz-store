@@ -19,17 +19,25 @@ export async function handler(event) {
 
     const { data, error } = await supabase
       .from("orders")
-      .select(
-        "id, order_id, product, license, price, username, request_password, proof_path, status, created_at"
-      )
-      .order("created_at", {
-        ascending: false
-      });
+      .select(`
+        id,
+        order_id,
+        product,
+        license,
+        price,
+        username,
+        request_password,
+        proof_path,
+        status,
+        rejection_reason,
+        created_at
+      `)
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 
     const orders = await Promise.all(
-      (data || []).map(async (order) => {
+      (data || []).map(async order => {
         let proof_url = null;
 
         if (order.proof_path) {
@@ -48,9 +56,7 @@ export async function handler(event) {
       })
     );
 
-    return json(200, {
-      orders
-    });
+    return json(200, { orders });
 
   } catch (error) {
     console.error(error);
