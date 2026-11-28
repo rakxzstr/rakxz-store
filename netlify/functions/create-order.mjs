@@ -171,11 +171,12 @@ export async function handler(event) {
     if (updateError) throw updateError;
 
     return json(200, {
-      ok: true,
-      orderId,
-      checkoutUrl: invoice.checkout_url,
-      expiresAt: invoice.expires_at || null
-    });
+  ok: true,
+  orderId,
+  accessCode,
+  checkoutUrl: invoice.checkout_url,
+  expiresAt: invoice.expires_at || null
+});
 
   } catch (error) {
     console.error("Create order error:", error);
