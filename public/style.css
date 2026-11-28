@@ -547,8 +547,7 @@ footer a {
   }
 }
 /* SEMUA TEKS MENJADI HITAM */
-body,
-body * {
+ {
   color: #000000 !important;
 }
 
@@ -567,4 +566,25 @@ hr,
 .hero h1,
 .hero h1 span {
   color: #000000 !important;
+}
+/* TOMBOL MERAH: TEKS PUTIH */
+button.primary,
+a.primary {
+  color: #FFFFFF !important;
+}
+
+/* TOMBOL KUNING: TEKS HITAM */
+button.secondary,
+a.secondary,
+button.choose {
+  color: #000000 !important;
+}
+
+/* WARNA TEKS DI DALAM TOMBOL */
+button.primary *,
+a.primary *,
+button.secondary *,
+a.secondary *,
+button.choose * {
+  color: inherit !important;
 }
