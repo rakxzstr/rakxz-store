@@ -40,8 +40,6 @@ export async function handler(event) {
     });
   }
 
-  const supabase = db();
-
   try {
     const headers = event.headers || {};
 
@@ -51,30 +49,16 @@ export async function handler(event) {
       throw new Error("Webhook secret belum dikonfigurasi.");
     }
 
-    const signature =
-      headers["x-nayssyam-signature"];
-
-    const timestamp =
-      headers["x-nayssyam-timestamp"];
-
-    const deliveryId =
-      headers["x-nayssyam-delivery"];
-
-    const eventHeader =
-      headers["x-nayssyam-event"];
+    const signature = headers["x-nayssyam-signature"];
+    const timestamp = headers["x-nayssyam-timestamp"];
+    const deliveryId = headers["x-nayssyam-delivery"];
+    const eventHeader = headers["x-nayssyam-event"];
 
     const rawBody = event.isBase64Encoded
       ? Buffer.from(event.body || "", "base64").toString("utf8")
       : event.body || "";
 
-    if (
-      !verifySignature(
-        rawBody,
-        signature,
-        timestamp,
-        secret
-      )
-    ) {
+    if (!verifySignature(rawBody, signature, timestamp, secret)) {
       return json(401, {
         error: "Signature tidak valid."
       });
@@ -125,12 +109,13 @@ export async function handler(event) {
       });
     }
 
-    const { data: order, error: findError } =
-      await supabase
-        .from("orders")
-        .select("id, order_id, price, payment_status")
-        .eq("payment_invoice_id", payload.id)
-        .maybeSingle();
+    const supabase = db();
+
+    const { data: order, error: findError } = await supabase
+      .from("orders")
+      .select("order_id, price, payment_status")
+      .eq("payment_invoice_id", payload.id)
+      .maybeSingle();
 
     if (findError) throw findError;
 
@@ -143,61 +128,43 @@ export async function handler(event) {
     if (
       order.order_id !== payload.external_id ||
       order.order_id !== payload.metadata.order_id ||
-      order.price !== payload.amount
+      Number(order.price) !== payload.amount
     ) {
       return json(400, {
         error: "Data pembayaran tidak cocok."
       });
     }
 
-    const { error: deliveryError } =
-      await supabase
-        .from("webhook_deliveries")
-        .insert({
-          delivery_id: deliveryId,
-          event_type: payload.event
-        });
-
-    if (deliveryError) {
-      if (deliveryError.code === "23505") {
-        return json(200, {
-          ok: true,
-          duplicate: true
-        });
+    const { data: result, error: rpcError } = await supabase.rpc(
+      "process_nayssyam_delivery",
+      {
+        p_delivery_id: deliveryId,
+        p_order_id: order.order_id
       }
+    );
 
-      throw deliveryError;
+    if (rpcError) throw rpcError;
+
+    if (
+      ![
+        "updated",
+        "duplicate",
+        "already_paid"
+      ].includes(result)
+    ) {
+      console.error("Webhook result:", result);
+
+      return json(
+        result === "order_not_found" ? 404 : 409,
+        {
+          error: "Status pesanan tidak dapat diperbarui."
+        }
+      );
     }
-
-    if (order.payment_status === "Pembayaran Berhasil") {
-      return json(200, {
-        ok: true,
-        duplicate: true
-      });
-    }
-
-    if (order.payment_status !== "Menunggu Pembayaran") {
-      return json(409, {
-        error: "Status pembayaran tidak dapat diubah."
-      });
-    }
-
-    const { data: updated, error: updateError } =
-      await supabase
-        .from("orders")
-        .update({
-          payment_status: "Pembayaran Berhasil"
-        })
-        .eq("id", order.id)
-        .eq("payment_status", "Menunggu Pembayaran")
-        .select("id")
-        .maybeSingle();
-
-    if (updateError) throw updateError;
 
     return json(200, {
       ok: true,
-      updated: Boolean(updated)
+      result
     });
 
   } catch (error) {
