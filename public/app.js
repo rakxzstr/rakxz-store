@@ -7,6 +7,7 @@ let requestData = null;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
+// TAMPILKAN PANEL ORDER
 const show = id => {
   ["catalog", "requestPanel", "paymentPanel", "successPanel"].forEach(x => {
     const el = $(x);
@@ -16,9 +17,10 @@ const show = id => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-// GENERATE ID ORDER YANG SULIT DITEBAK
+// GENERATE ID ORDER ACAK
 function generateOrderId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
+
   const random = Array.from(bytes)
     .map(b => b.toString(16).padStart(2, "0"))
     .join("")
@@ -29,9 +31,9 @@ function generateOrderId() {
 
 // PILIH PRODUK
 document.querySelectorAll(".plan[data-license]").forEach(btn => {
-  btn.addEventListener("click", () =>
-    choose(btn.dataset.license, Number(btn.dataset.price))
-  );
+  btn.addEventListener("click", () => {
+    choose(btn.dataset.license, Number(btn.dataset.price));
+  });
 });
 
 function choose(name, price) {
@@ -48,8 +50,14 @@ function choose(name, price) {
 if ($("days")) {
   $("days").addEventListener("input", e => {
     const d = Number(e.target.value);
-    $("customPrice").textContent = money(d * 3000);
-    $("customDays").textContent = d + " hari";
+
+    if ($("customPrice")) {
+      $("customPrice").textContent = money(d * 3000);
+    }
+
+    if ($("customDays")) {
+      $("customDays").textContent = d + " hari";
+    }
   });
 }
 
@@ -60,7 +68,7 @@ if ($("customChoose")) {
   });
 }
 
-// NAVIGASI FORM ORDER
+// NAVIGASI FORM
 if ($("backCatalog")) {
   $("backCatalog").onclick = () => show("catalog");
 }
@@ -69,7 +77,7 @@ if ($("backRequest")) {
   $("backRequest").onclick = () => show("requestPanel");
 }
 
-// REQUEST FORM
+// REQUEST AKUN
 if ($("requestForm")) {
   $("requestForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -107,7 +115,7 @@ if ($("requestForm")) {
   });
 }
 
-// PAYMENT FORM
+// PEMBAYARAN
 if ($("paymentForm")) {
   $("paymentForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -132,15 +140,21 @@ if ($("paymentForm")) {
 
     try {
       const base64 = await new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result.split(",")[1]);
-        r.onerror = reject;
-        r.readAsDataURL(file);
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          resolve(reader.result.split(",")[1]);
+        };
+
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
 
       const res = await fetch("/.netlify/functions/create-order", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           orderId,
           product: "SYAM",
@@ -160,15 +174,10 @@ if ($("paymentForm")) {
       }
 
       $("finalOrderId").textContent = orderId;
-
-      // HAPUS KODE AKSES DARI TAMPILAN BUYER
-      const oldBox = $("accessCodeBox");
-      if (oldBox) oldBox.remove();
-
       show("successPanel");
 
     } catch (err) {
-      alert(err.message);
+      alert(err.message || "Terjadi kesalahan saat mengirim pesanan.");
     } finally {
       btn.disabled = false;
       btn.textContent = "Kirim pesanan";
@@ -176,7 +185,7 @@ if ($("paymentForm")) {
   });
 }
 
-// COPY ORDER ID
+// SALIN ID ORDER
 if ($("copyOrder")) {
   $("copyOrder").onclick = async () => {
     if (!orderId) return;
@@ -190,7 +199,7 @@ if ($("copyOrder")) {
   };
 }
 
-// BUYER ORDER HISTORY - HANYA ID ORDER
+// CARI RIWAYAT ORDER MENGGUNAKAN ID
 if ($("historyForm")) {
   $("historyForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -210,7 +219,9 @@ if ($("historyForm")) {
     try {
       const res = await fetch("/.netlify/functions/order-history", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({ orderId: order })
       });
 
@@ -232,7 +243,8 @@ if ($("historyForm")) {
       status.textContent = "Status: " + o.status;
 
       const details = document.createElement("p");
-      details.textContent = "Produk: " + o.product + " — " + o.license;
+      details.textContent =
+        "Produk: " + o.product + " — " + o.license;
 
       const price = document.createElement("p");
       price.textContent = "Total: " + money(o.price);
@@ -249,6 +261,7 @@ if ($("historyForm")) {
       message.className = "hint";
       message.textContent = err.message;
       result.replaceChildren(message);
+
     } finally {
       btn.disabled = false;
       btn.textContent = "Cari Riwayat Order";
