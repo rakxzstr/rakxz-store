@@ -183,7 +183,6 @@ if ($("paymentForm")) {
         throw new Error(data.error || "Gagal mengirim pesanan.");
       }
 
-      // SIMPAN ID ORDER UNTUK PEMULIHAN SETELAH REFRESH
       sessionStorage.setItem("rkz_active_order", orderId);
 
       $("finalOrderId").textContent = orderId;
@@ -285,11 +284,16 @@ function renderOrderResult(order) {
     );
 
   } else if (order.status === "Ditolak") {
+    const heading = document.createElement("h3");
+    heading.textContent = "Pesanan Ditolak";
+
     const message = document.createElement("p");
     message.textContent =
-      "Pesanan ditolak. Silakan hubungi admin untuk informasi lebih lanjut.";
+      order.rejection_reason
+        ? "Alasan penolakan: " + order.rejection_reason
+        : "Silakan hubungi admin untuk informasi lebih lanjut.";
 
-    resultBox.appendChild(message);
+    resultBox.append(heading, message);
 
   } else {
     const message = document.createElement("p");
@@ -406,6 +410,17 @@ if ($("historyForm")) {
 
       card.append(title, status);
 
+      // ALASAN PENOLAKAN
+      if (o.status === "Ditolak" && o.rejection_reason) {
+        const reason = document.createElement("p");
+        reason.className = "rejection-reason-result";
+        reason.textContent =
+          "Alasan penolakan: " + o.rejection_reason;
+
+        card.appendChild(reason);
+      }
+
+      // JIKA BERHASIL
       if (o.status === "Berhasil") {
         const instruction = document.createElement("p");
         instruction.textContent =
