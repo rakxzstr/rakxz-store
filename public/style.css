@@ -546,3 +546,25 @@ footer a {
     flex-direction: column;
   }
 }
+/* SEMUA TEKS MENJADI HITAM */
+body,
+body * {
+  color: #000000 !important;
+}
+
+/* SEMUA GARIS DAN BORDER MENJADI HITAM */
+* {
+  border-color: #000000 !important;
+}
+
+/* GARIS PEMBATAS */
+hr,
+.divider {
+  background-color: #000000 !important;
+}
+
+/* JUDUL UTAMA */
+.hero h1,
+.hero h1 span {
+  color: #000000 !important;
+}
