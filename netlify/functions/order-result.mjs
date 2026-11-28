@@ -23,7 +23,7 @@ export async function handler(event) {
     const { data, error } = await db()
       .from("orders")
       .select(
-        "order_id, status, username, request_password"
+        "order_id, status, username, request_password, rejection_reason"
       )
       .eq("order_id", cleanOrderId)
       .maybeSingle();
@@ -33,6 +33,16 @@ export async function handler(event) {
     if (!data) {
       return json(404, {
         error: "Pesanan tidak ditemukan."
+      });
+    }
+
+    if (data.status === "Ditolak") {
+      return json(200, {
+        order: {
+          order_id: data.order_id,
+          status: data.status,
+          rejection_reason: data.rejection_reason
+        }
       });
     }
 
