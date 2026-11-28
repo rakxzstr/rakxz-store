@@ -15,7 +15,7 @@ export async function handler(event) {
   }
 
   try {
-    const { id, status, rejectionReason } =
+    const { id, accountStatus } =
       JSON.parse(event.body || "{}");
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -25,44 +25,22 @@ export async function handler(event) {
     }
 
     const allowedStatuses = [
-      "Menunggu",
-      "Diproses",
-      "Berhasil",
-      "Ditolak"
+      "Belum Dibuat",
+      "Sedang Dibuat",
+      "Pembuatan Akun Berhasil"
     ];
 
-    if (!allowedStatuses.includes(status)) {
+    if (!allowedStatuses.includes(accountStatus)) {
       return json(400, {
-        error: "Status pesanan tidak valid."
+        error: "Status pembuatan akun tidak valid."
       });
     }
-
-    const reason =
-      typeof rejectionReason === "string"
-        ? rejectionReason.trim()
-        : "";
-
-    if (status === "Ditolak" && !reason) {
-      return json(400, {
-        error: "Alasan penolakan wajib diisi."
-      });
-    }
-
-    if (reason.length > 500) {
-      return json(400, {
-        error: "Alasan maksimal 500 karakter."
-      });
-    }
-
-    const updateData = {
-      status,
-      rejection_reason:
-        status === "Ditolak" ? reason : null
-    };
 
     const { data, error } = await db()
       .from("orders")
-      .update(updateData)
+      .update({
+        account_status: accountStatus
+      })
       .eq("id", id)
       .select("id")
       .maybeSingle();
@@ -76,14 +54,15 @@ export async function handler(event) {
     }
 
     return json(200, {
-      ok: true
+      ok: true,
+      account_status: accountStatus
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Update account status error:", error);
 
     return json(500, {
-      error: "Gagal memperbarui status."
+      error: "Gagal memperbarui status pembuatan akun."
     });
   }
 }
