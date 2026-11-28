@@ -4,8 +4,12 @@ const $ = id => document.getElementById(id);
 let selected = null;
 let orderId = null;
 let requestData = null;
+let statusTimer = null;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
+
+const DOWNLOAD_URL =
+  "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
 
 // TAMPILKAN PANEL ORDER
 const show = id => {
@@ -120,6 +124,12 @@ if ($("paymentForm")) {
   $("paymentForm").addEventListener("submit", async e => {
     e.preventDefault();
 
+    if (!selected || !requestData || !orderId) {
+      alert("Silakan isi ulang request akun.");
+      show("requestPanel");
+      return;
+    }
+
     const file = $("proof").files[0];
 
     if (!file) {
@@ -173,8 +183,13 @@ if ($("paymentForm")) {
         throw new Error(data.error || "Gagal mengirim pesanan.");
       }
 
+      // SIMPAN ID ORDER UNTUK PEMULIHAN SETELAH REFRESH
+      sessionStorage.setItem("rkz_active_order", orderId);
+
       $("finalOrderId").textContent = orderId;
+
       show("successPanel");
+      startStatusChecking();
 
     } catch (err) {
       alert(err.message || "Terjadi kesalahan saat mengirim pesanan.");
@@ -199,7 +214,153 @@ if ($("copyOrder")) {
   };
 }
 
-// CARI RIWAYAT ORDER MENGGUNAKAN ID
+// KEMBALI KE KATALOG
+if ($("backToCatalog")) {
+  $("backToCatalog").onclick = () => {
+    clearInterval(statusTimer);
+    statusTimer = null;
+
+    sessionStorage.removeItem("rkz_active_order");
+
+    orderId = null;
+    selected = null;
+    requestData = null;
+
+    if ($("loginResult")) $("loginResult").remove();
+    if ($("liveOrderStatus")) $("liveOrderStatus").remove();
+
+    show("catalog");
+  };
+}
+
+// TAMPILKAN HASIL PESANAN
+function renderOrderResult(order) {
+  let statusBox = $("liveOrderStatus");
+  let resultBox = $("loginResult");
+
+  if (!statusBox) {
+    statusBox = document.createElement("div");
+    statusBox.id = "liveOrderStatus";
+    statusBox.className = "order-summary";
+    $("successPanel").appendChild(statusBox);
+  }
+
+  if (!resultBox) {
+    resultBox = document.createElement("div");
+    resultBox.id = "loginResult";
+    resultBox.className = "order-summary";
+    $("successPanel").appendChild(resultBox);
+  }
+
+  statusBox.textContent = "Status Pesanan: " + order.status;
+  resultBox.replaceChildren();
+
+  if (order.status === "Berhasil") {
+    const heading = document.createElement("h3");
+    heading.textContent = "Pesanan Berhasil!";
+
+    const instruction = document.createElement("p");
+    instruction.textContent =
+      "SILAHKAN DOWNLOAD APLIKASI JIKA BELUM MENDOWNLOAD, LALU SILAHKAN LOGIN.";
+
+    const username = document.createElement("p");
+    username.textContent = "Username: " + (order.username || "");
+
+    const password = document.createElement("p");
+    password.textContent = "Password: " + (order.password || "");
+
+    const download = document.createElement("a");
+    download.href = DOWNLOAD_URL;
+    download.target = "_blank";
+    download.rel = "noopener noreferrer";
+    download.className = "primary menu-link";
+    download.textContent = "DOWNLOAD APLIKASI SYAM";
+
+    resultBox.append(
+      heading,
+      instruction,
+      username,
+      password,
+      download
+    );
+
+  } else if (order.status === "Ditolak") {
+    const message = document.createElement("p");
+    message.textContent =
+      "Pesanan ditolak. Silakan hubungi admin untuk informasi lebih lanjut.";
+
+    resultBox.appendChild(message);
+
+  } else {
+    const message = document.createElement("p");
+    message.textContent =
+      "Pesanan sedang diperiksa. Status akan diperbarui otomatis.";
+
+    resultBox.appendChild(message);
+  }
+}
+
+// CEK STATUS PESANAN
+async function checkOrderStatus() {
+  if (!orderId) return;
+
+  try {
+    const res = await fetch("/.netlify/functions/order-result", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      cache: "no-store",
+      body: JSON.stringify({ orderId })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Gagal memeriksa status.");
+    }
+
+    renderOrderResult(data.order);
+
+    if (
+      data.order.status === "Berhasil" ||
+      data.order.status === "Ditolak"
+    ) {
+      clearInterval(statusTimer);
+      statusTimer = null;
+    }
+
+  } catch (error) {
+    console.error("Pemeriksaan status:", error);
+  }
+}
+
+// PEMERIKSAAN OTOMATIS SETIAP 5 DETIK
+function startStatusChecking() {
+  clearInterval(statusTimer);
+
+  checkOrderStatus();
+
+  statusTimer = setInterval(checkOrderStatus, 5000);
+}
+
+// PULIHKAN ORDER SETELAH REFRESH
+function restoreOrder() {
+  const savedOrder = sessionStorage.getItem("rkz_active_order");
+
+  if (!savedOrder) return;
+
+  orderId = savedOrder;
+
+  if ($("finalOrderId")) {
+    $("finalOrderId").textContent = orderId;
+  }
+
+  show("successPanel");
+  startStatusChecking();
+}
+
+// CARI RIWAYAT ORDER
 if ($("historyForm")) {
   $("historyForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -222,6 +383,7 @@ if ($("historyForm")) {
         headers: {
           "Content-Type": "application/json"
         },
+        cache: "no-store",
         body: JSON.stringify({ orderId: order })
       });
 
@@ -244,15 +406,13 @@ if ($("historyForm")) {
 
       card.append(title, status);
 
-      // DOWNLOAD HANYA MUNCUL JIKA STATUS BERHASIL
       if (o.status === "Berhasil") {
         const instruction = document.createElement("p");
         instruction.textContent =
-          "SILAHKAN DOWNLOAD APLIKASI NYA DI BAWAH JIKA BELUM DOWNLOAD, LALU LOGIN.";
+          "SILAHKAN DOWNLOAD APLIKASI JIKA BELUM MENDOWNLOAD, LALU SILAHKAN LOGIN.";
 
         const download = document.createElement("a");
-        download.href =
-          "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
+        download.href = DOWNLOAD_URL;
         download.target = "_blank";
         download.rel = "noopener noreferrer";
         download.className = "primary";
@@ -275,3 +435,6 @@ if ($("historyForm")) {
     }
   });
 }
+
+// PULIHKAN PESANAN JIKA ADA
+restoreOrder();
