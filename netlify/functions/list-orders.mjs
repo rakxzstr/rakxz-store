@@ -15,33 +15,45 @@ export async function handler(event) {
   }
 
   try {
-    const { data, error } = await db()
+    const supabase = db();
+
+    const { data, error } = await supabase
       .from("orders")
-      .select(`
-        id,
-        order_id,
-        product,
-        license,
-        price,
-        username,
-        request_password,
-        status,
-        payment_status,
-        account_status,
-        payment_invoice_id,
-        payment_expires_at,
-        created_at
-      `)
-      .order("created_at", { ascending: false });
+      .select(
+        "id, order_id, product, license, price, username, request_password, proof_path, status, created_at"
+      )
+      .order("created_at", {
+        ascending: false
+      });
 
     if (error) throw error;
 
+    const orders = await Promise.all(
+      (data || []).map(async (order) => {
+        let proof_url = null;
+
+        if (order.proof_path) {
+          const { data: signed } = await supabase
+            .storage
+            .from("payment-proofs")
+            .createSignedUrl(order.proof_path, 3600);
+
+          proof_url = signed?.signedUrl || null;
+        }
+
+        return {
+          ...order,
+          proof_url
+        };
+      })
+    );
+
     return json(200, {
-      orders: data || []
+      orders
     });
 
   } catch (error) {
-    console.error("List orders error:", error);
+    console.error(error);
 
     return json(500, {
       error: "Gagal mengambil pesanan."
