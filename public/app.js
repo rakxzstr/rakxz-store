@@ -29,9 +29,7 @@ function choose(name, price) {
 
 $("days").addEventListener("input", e => {
   const d = Number(e.target.value);
-  const p = d * 3000;
-
-  $("customPrice").textContent = money(p);
+  $("customPrice").textContent = money(d * 3000);
   $("customDays").textContent = d + " hari";
 });
 
@@ -43,21 +41,19 @@ $("customChoose").addEventListener("click", () => {
 $("backCatalog").onclick = () => show("catalog");
 $("backRequest").onclick = () => show("requestPanel");
 
-// FORM REQUEST
+// REQUEST FORM
 $("requestForm").addEventListener("submit", e => {
   e.preventDefault();
 
   const username = $("username").value.trim();
   const password = $("password").value;
 
-  // Username tidak boleh mengandung spasi
   if (!username || /\s/.test(username)) {
     alert("Username tidak boleh mengandung spasi.");
     $("username").focus();
     return;
   }
 
-  // Password minimal 4 karakter dan tanpa spasi
   if (!/^\S{4,}$/.test(password)) {
     alert("Password minimal 4 karakter dan tidak boleh mengandung spasi.");
     $("password").focus();
@@ -66,10 +62,8 @@ $("requestForm").addEventListener("submit", e => {
 
   requestData = { username, password };
 
-  orderId =
-    "RKZ-" +
-    Date.now().toString(36).toUpperCase() +
-    "-" +
+  orderId = "RKZ-" +
+    Date.now().toString(36).toUpperCase() + "-" +
     Math.random().toString(36).slice(2, 6).toUpperCase();
 
   $("summary").innerHTML =
@@ -81,20 +75,14 @@ $("requestForm").addEventListener("submit", e => {
   show("paymentPanel");
 });
 
-// FORM PEMBAYARAN
+// PAYMENT FORM
 $("paymentForm").addEventListener("submit", async e => {
   e.preventDefault();
 
   const file = $("proof").files[0];
 
-  if (!file) {
-    return alert("Pilih bukti pembayaran terlebih dahulu.");
-  }
-
-  if (file.size > 4 * 1024 * 1024) {
-    return alert("Ukuran file maksimal 4 MB.");
-  }
-
+  if (!file) return alert("Pilih bukti pembayaran terlebih dahulu.");
+  if (file.size > 4 * 1024 * 1024) return alert("Ukuran file maksimal 4 MB.");
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
     return alert("Format file harus JPG, PNG, atau WEBP.");
   }
@@ -106,7 +94,6 @@ $("paymentForm").addEventListener("submit", async e => {
   try {
     const base64 = await new Promise((resolve, reject) => {
       const r = new FileReader();
-
       r.onload = () => resolve(r.result.split(",")[1]);
       r.onerror = reject;
       r.readAsDataURL(file);
@@ -129,37 +116,34 @@ $("paymentForm").addEventListener("submit", async e => {
 
     const data = await res.json();
 
-    if (!res.ok) {
-      throw new Error(data.error || "Gagal mengirim pesanan.");
+    if (!res.ok) throw new Error(data.error || "Gagal mengirim pesanan.");
+
+    if (!data.accessCode) {
+      throw new Error("Kode akses tidak diterima. Hubungi admin sebelum mengulangi pesanan.");
     }
 
+    accessCode = data.accessCode;
     $("finalOrderId").textContent = orderId;
 
-    // Tampilkan kode akses riwayat pesanan
-    accessCode = data.accessCode;
+    let box = $("accessCodeBox");
 
-    let accessBox = $("accessCodeBox");
-
-    if (!accessBox) {
-      accessBox = document.createElement("div");
-      accessBox.id = "accessCodeBox";
-      accessBox.className = "order-summary";
-      $("finalOrderId").insertAdjacentElement("afterend", accessBox);
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "accessCodeBox";
+      box.className = "order-summary";
+      $("finalOrderId").insertAdjacentElement("afterend", box);
     }
 
-    accessBox.innerHTML = `
+    box.innerHTML = `
       <b>Kode Akses Riwayat:</b>
       <p id="buyerAccessCode" style="word-break:break-all"></p>
-      <button type="button" class="secondary small" id="copyAccessCode">
-        Salin Kode Akses
-      </button>
+      <button type="button" class="secondary small" id="copyAccessCode">Salin Kode Akses</button>
       <p class="hint">Simpan kode ini. Jangan bagikan kepada orang lain.</p>
     `;
 
-    $("buyerAccessCode").textContent = accessCode || "Kode akses tidak tersedia";
+    $("buyerAccessCode").textContent = accessCode;
 
     $("copyAccessCode").onclick = async () => {
-      if (!accessCode) return;
       await navigator.clipboard.writeText(accessCode);
       $("copyAccessCode").textContent = "Tersalin ✓";
     };
@@ -174,8 +158,75 @@ $("paymentForm").addEventListener("submit", async e => {
   }
 });
 
-// SALIN ID ORDER
+// COPY ORDER ID
 $("copyOrder").onclick = async () => {
   await navigator.clipboard.writeText(orderId);
   $("copyOrder").textContent = "Tersalin ✓";
 };
+
+// BUYER ORDER HISTORY
+$("historyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const order = $("historyOrderId").value.trim();
+  const code = $("historyAccessCode").value.trim();
+  const btn = $("checkHistory");
+  const result = $("historyResult");
+
+  if (!order || !code) {
+    return alert("Isi ID Order dan kode akses.");
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Memeriksa...";
+  result.textContent = "";
+
+  try {
+    const res = await fetch("/.netlify/functions/order-history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderId: order,
+        accessCode: code
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error || "Pesanan tidak ditemukan.");
+
+    const o = data.order;
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const title = document.createElement("h3");
+    title.textContent = o.order_id;
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "Status: " + o.status;
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Produk: " + o.product + " — " + o.license;
+
+    const price = document.createElement("p");
+    price.textContent = "Total: " + money(o.price);
+
+    const date = document.createElement("p");
+    date.textContent =
+      "Waktu: " + new Date(o.created_at).toLocaleString("id-ID");
+
+    card.append(title, status, details, price, date);
+    result.replaceChildren(card);
+
+  } catch (err) {
+    const message = document.createElement("p");
+    message.className = "hint";
+    message.textContent = err.message;
+    result.replaceChildren(message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Cek Pesanan";
+  }
+});
