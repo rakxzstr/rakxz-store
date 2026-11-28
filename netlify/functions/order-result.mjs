@@ -1,5 +1,3 @@
-
-import { createHash, timingSafeEqual } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
@@ -10,42 +8,23 @@ export async function handler(event) {
   }
 
   try {
-    const { orderId, accessCode } =
-      JSON.parse(event.body || "{}");
+    const { orderId } = JSON.parse(event.body || "{}");
 
-    if (
-      typeof orderId !== "string" ||
-      !/^RKZ-[A-F0-9]{32}$/.test(orderId.trim())
-    ) {
+    const cleanOrderId =
+      typeof orderId === "string" ? orderId.trim() : "";
+
+    if (!/^RKZ-[A-F0-9]{32}$/.test(cleanOrderId)) {
       return json(400, {
         error: "Format ID Order tidak valid."
       });
     }
 
-    if (
-      typeof accessCode !== "string" ||
-      !/^[a-f0-9]{64}$/.test(accessCode)
-    ) {
-      return json(401, {
-        error: "Kode akses tidak valid."
-      });
-    }
-
-    const accessHash = createHash("sha256")
-      .update(accessCode)
-      .digest("hex");
-
     const { data, error } = await db()
       .from("orders")
-      .select(`
-        order_id,
-        payment_status,
-        account_status,
-        access_token_hash,
-        username,
-        request_password
-      `)
-      .eq("order_id", orderId.trim())
+      .select(
+        "order_id, status, username, request_password, rejection_reason"
+      )
+      .eq("order_id", cleanOrderId)
       .maybeSingle();
 
     if (error) throw error;
@@ -56,36 +35,36 @@ export async function handler(event) {
       });
     }
 
-    const savedHash = String(data.access_token_hash || "");
-
-    const a = Buffer.from(accessHash, "utf8");
-    const b = Buffer.from(savedHash, "utf8");
-
-    if (
-      !savedHash ||
-      a.length !== b.length ||
-      !timingSafeEqual(a, b)
-    ) {
-      return json(401, {
-        error: "Kode akses tidak cocok."
+    if (data.status === "Ditolak") {
+      return json(200, {
+        order: {
+          order_id: data.order_id,
+          status: data.status,
+          rejection_reason: data.rejection_reason
+        }
       });
     }
 
-    const order = {
-      order_id: data.order_id,
-      payment_status: data.payment_status,
-      account_status: data.account_status || "Belum Dibuat"
-    };
-
-    if (data.payment_status === "Pembayaran Berhasil") {
-      order.username = data.username;
-      order.password = data.request_password;
+    if (data.status !== "Berhasil") {
+      return json(200, {
+        order: {
+          order_id: data.order_id,
+          status: data.status
+        }
+      });
     }
 
-    return json(200, { order });
+    return json(200, {
+      order: {
+        order_id: data.order_id,
+        status: data.status,
+        username: data.username,
+        password: data.request_password
+      }
+    });
 
   } catch (error) {
-    console.error("Order result error:", error);
+    console.error(error);
 
     return json(500, {
       error: "Gagal mengambil hasil pesanan."
