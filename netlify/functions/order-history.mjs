@@ -34,7 +34,8 @@ export async function handler(event) {
         license,
         price,
         status,
-        rejection_reason,
+        payment_status,
+        account_status,
         created_at
       `)
       .eq("order_id", cleanOrderId)
@@ -54,17 +55,16 @@ export async function handler(event) {
         product: data.product,
         license: data.license,
         price: data.price,
-        status: data.status,
-        rejection_reason:
-          data.status === "Ditolak"
-            ? data.rejection_reason
-            : null,
+        payment_status:
+          data.payment_status || "Menunggu Pembayaran",
+        account_status:
+          data.account_status || "Belum Dibuat",
         created_at: data.created_at
       }
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Order history error:", error);
 
     return json(500, {
       error: "Gagal memeriksa riwayat pesanan."
