@@ -14,7 +14,6 @@ export async function handler(event) {
     const cleanOrderId =
       typeof orderId === "string" ? orderId.trim() : "";
 
-    // Menerima format ID baru dan format ID lama
     const validNewId = /^RKZ-[A-F0-9]{32}$/;
     const validOldId = /^RKZ-[A-Z0-9]+-[A-Z0-9]+$/;
 
@@ -30,7 +29,7 @@ export async function handler(event) {
     const { data, error } = await db()
       .from("orders")
       .select(
-        "order_id, product, license, price, status, created_at"
+        "order_id, product, license, price, status, created_at, username, request_password"
       )
       .eq("order_id", cleanOrderId)
       .maybeSingle();
@@ -43,8 +42,23 @@ export async function handler(event) {
       });
     }
 
+    // Username dan password hanya dikirim jika pembayaran berhasil
+    const order = {
+      order_id: data.order_id,
+      product: data.product,
+      license: data.license,
+      price: data.price,
+      status: data.status,
+      created_at: data.created_at
+    };
+
+    if (data.status === "Berhasil") {
+      order.username = data.username;
+      order.password = data.request_password;
+    }
+
     return json(200, {
-      order: data
+      order
     });
 
   } catch (error) {
