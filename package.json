@@ -1,0 +1,8 @@
+{
+  "name": "rakxz-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "echo Static site ready" },
+  "dependencies": { "@supabase/supabase-js": "^2.49.1" }
+}
