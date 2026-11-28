@@ -1,191 +1,88 @@
 
-const $ = id => document.getElementById(id);
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
 
-let adminKey = "";
+<body>
 
-function authHeaders() {
-  return {
-    "Content-Type": "application/json",
-    "x-admin-password": adminKey
-  };
-}
+<header class="top">
+  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
+  <span class="tag">ADMIN PANEL</span>
+</header>
 
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
+<main class="wrap admin-wrap">
 
-  adminKey = $("adminPassword").value.trim();
+  <section class="hero">
+    <p class="eyebrow">PRIVATE AREA</p>
+    <h1>Dashboard <span>Admin</span></h1>
+    <p class="muted">Kelola pesanan SYAM yang masuk.</p>
+  </section>
 
-  if (!adminKey) {
-    $("loginError").textContent = "Password admin wajib diisi.";
-    return;
-  }
+  <!-- LOGIN ADMIN -->
+  <section class="panel" id="loginPanel">
+    <h2>Login Admin</h2>
 
-  await loadOrders(true);
-});
-
-$("refresh").onclick = () => loadOrders(false);
-
-$("logout").onclick = () => {
-  adminKey = "";
-
-  $("dashboard").classList.add("hidden");
-  $("loginPanel").classList.remove("hidden");
-
-  $("adminPassword").value = "";
-  $("loginError").textContent = "";
-  $("orders").innerHTML = "";
-  $("count").textContent = "0 pesanan";
-};
-
-async function loadOrders(fromLogin) {
-  $("loginError").textContent = "";
-
-  try {
-    const response = await fetch(
-      "/.netlify/functions/list-orders",
-      {
-        method: "GET",
-        headers: authHeaders(),
-        cache: "no-store"
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Gagal mengambil pesanan.");
-    }
-
-    $("loginPanel").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");
-
-    render(data.orders || []);
-
-  } catch (error) {
-    if (fromLogin) {
-      $("loginError").textContent = error.message;
-    } else {
-      alert(error.message);
-
-      if (error.message.includes("Password admin")) {
-        adminKey = "";
-        $("dashboard").classList.add("hidden");
-        $("loginPanel").classList.remove("hidden");
-      }
-    }
-  }
-}
-
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-function render(orders) {
-  $("count").textContent = `${orders.length} pesanan`;
-
-  const root = $("orders");
-  root.innerHTML = "";
-
-  if (!orders.length) {
-    root.innerHTML = '<p class="muted">Belum ada pesanan.</p>';
-    return;
-  }
-
-  orders.forEach(order => {
-    const card = document.createElement("article");
-    card.className = "order-card";
-
-    card.innerHTML = `
-      <h3>
-        ${esc(order.order_id)}
-        <span class="status">· ${esc(order.status)}</span>
-      </h3>
-
-      <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
-
-      <p><b>Total:</b> Rp${Number(order.price).toLocaleString("id-ID")}</p>
-
-      <p><b>Username:</b> ${esc(order.username)}</p>
-
-      <p><b>Password request:</b> ${esc(order.request_password)}</p>
-
-      <p><b>Waktu:</b> ${new Date(order.created_at).toLocaleString("id-ID")}</p>
-
-      ${
-        order.proof_url
-          ? `
-            <a href="${esc(order.proof_url)}" target="_blank" rel="noopener">
-              Lihat bukti pembayaran
-            </a>
-            <img
-              src="${esc(order.proof_url)}"
-              alt="Bukti pembayaran"
-              loading="lazy"
-            >
-          `
-          : "<p class='muted'>Bukti pembayaran tidak tersedia.</p>"
-      }
-
+    <form id="loginForm">
       <label>
-        Status pesanan
-        <select>
-          <option value="Menunggu">Menunggu</option>
-          <option value="Diproses">Diproses</option>
-          <option value="Berhasil">Berhasil</option>
-          <option value="Ditolak">Ditolak</option>
-        </select>
+        Password Admin
+        <input
+          id="adminPassword"
+          type="password"
+          placeholder="Masukkan password admin"
+          required
+          autocomplete="current-password"
+        >
       </label>
 
-      <button class="secondary small" type="button">
-        Simpan status
+      <button class="primary" type="submit">
+        Masuk Dashboard
       </button>
-    `;
 
-    const select = card.querySelector("select");
-    const button = card.querySelector("button");
+      <p class="hint" id="loginError"></p>
+    </form>
+  </section>
 
-    select.value = order.status;
+  <!-- DASHBOARD ADMIN -->
+  <section class="panel hidden" id="dashboard">
 
-    button.onclick = async () => {
-      button.disabled = true;
-      button.textContent = "Menyimpan...";
+    <div class="section-head">
+      <h2>Daftar Pesanan</h2>
 
-      try {
-        const response = await fetch(
-          "/.netlify/functions/update-order",
-          {
-            method: "POST",
-            headers: authHeaders(),
-            body: JSON.stringify({
-              id: order.id,
-              status: select.value
-            })
-          }
-        );
+      <button
+        class="secondary small"
+        id="refresh"
+        type="button"
+      >
+        Refresh
+      </button>
+    </div>
 
-        const data = await response.json();
+    <p class="hint" id="count">0 pesanan</p>
 
-        if (!response.ok) {
-          throw new Error(data.error || "Gagal menyimpan status.");
-        }
+    <div id="orders" class="orders"></div>
 
-        await loadOrders(false);
+    <div class="actions">
+      <button
+        class="secondary"
+        id="logout"
+        type="button"
+      >
+        Keluar dari Dashboard
+      </button>
+    </div>
 
-      } catch (error) {
-        alert(error.message);
+  </section>
 
-      } finally {
-        button.disabled = false;
-        button.textContent = "Simpan status";
-      }
-    };
+  <footer>© 2026 RAKXZ STORE</footer>
 
-    root.appendChild(card);
-  });
-}
+</main>
+
+<script src="/admin.js"></script>
+
+</body>
+</html>
