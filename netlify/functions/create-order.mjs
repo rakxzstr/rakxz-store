@@ -8,33 +8,78 @@ export async function handler(event) {
   }
 
   let proofPath = null;
+  let supabase = null;
 
   try {
     const b = JSON.parse(event.body || "{}");
+
     const {
-      orderId, product, license, price,
-      username, password, proofBase64, proofType
+      orderId,
+      product,
+      license,
+      price,
+      username,
+      password,
+      proofBase64,
+      proofType
     } = b;
 
+    // Validasi data dasar
     if (
-      !orderId || product !== "SYAM" || !license ||
-      !Number.isInteger(price) || price < 3000 ||
-      price > 40000 || !username || !password || !proofBase64
+      typeof orderId !== "string" ||
+      !/^RKZ-[A-Z0-9]+-[A-Z0-9]+$/.test(orderId) ||
+      product !== "SYAM" ||
+      typeof license !== "string" ||
+      !license ||
+      !Number.isInteger(price) ||
+      price < 3000 ||
+      price > 40000
     ) {
-      return json(400, { error: "Data pesanan belum lengkap." });
+      return json(400, { error: "Data pesanan tidak valid." });
     }
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(proofType)) {
-      return json(400, { error: "Format bukti tidak didukung." });
+    // Validasi username
+    if (
+      typeof username !== "string" ||
+      !username.trim() ||
+      username.length > 80 ||
+      /\s/.test(username)
+    ) {
+      return json(400, {
+        error: "Username wajib diisi dan tidak boleh mengandung spasi."
+      });
+    }
+
+    // Validasi password
+    if (
+      typeof password !== "string" ||
+      !/^\S{4,120}$/.test(password)
+    ) {
+      return json(400, {
+        error: "Password minimal 4 karakter dan tidak boleh mengandung spasi."
+      });
+    }
+
+    // Validasi bukti pembayaran
+    if (
+      typeof proofBase64 !== "string" ||
+      !proofBase64 ||
+      !["image/jpeg", "image/png", "image/webp"].includes(proofType)
+    ) {
+      return json(400, { error: "Bukti pembayaran tidak valid." });
     }
 
     const buffer = Buffer.from(proofBase64, "base64");
 
-    if (buffer.length > 4 * 1024 * 1024) {
-      return json(400, { error: "Bukti pembayaran maksimal 4 MB." });
+    if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
+      return json(400, {
+        error: "Bukti pembayaran maksimal 4 MB."
+      });
     }
 
+    // Membuat kode akses rahasia
     const accessCode = randomBytes(32).toString("hex");
+
     const accessHash = createHash("sha256")
       .update(accessCode)
       .digest("hex");
@@ -45,7 +90,7 @@ export async function handler(event) {
       "image/webp": "webp"
     }[proofType];
 
-    const supabase = db();
+    supabase = db();
     proofPath = `${orderId}.${ext}`;
 
     const upload = await supabase.storage
@@ -64,7 +109,7 @@ export async function handler(event) {
         product,
         license,
         price,
-        username,
+        username: username.trim(),
         request_password: password,
         proof_path: proofPath,
         access_token_hash: accessHash,
@@ -84,9 +129,11 @@ export async function handler(event) {
   } catch (e) {
     console.error(e);
 
-    if (proofPath) {
+    if (proofPath && supabase) {
       try {
-        await db().storage.from("payment-proofs").remove([proofPath]);
+        await supabase.storage
+          .from("payment-proofs")
+          .remove([proofPath]);
       } catch {}
     }
 
