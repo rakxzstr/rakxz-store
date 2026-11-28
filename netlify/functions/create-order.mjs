@@ -1,14 +1,11 @@
 
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, randomUUID } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, { error: "Method tidak diizinkan." });
   }
-
-  let proofPath = null;
-  let supabase = null;
 
   try {
     const b = JSON.parse(event.body || "{}");
@@ -17,14 +14,11 @@ export async function handler(event) {
       orderId,
       product,
       license,
-      price,
       username,
-      password,
-      proofBase64,
-      proofType
+      password
     } = b;
 
-    // VALIDASI ID ORDER BARU
+    // VALIDASI ID ORDER
     if (
       typeof orderId !== "string" ||
       !/^RKZ-[A-F0-9]{32}$/.test(orderId)
@@ -41,7 +35,7 @@ export async function handler(event) {
       });
     }
 
-    // VALIDASI LISENSI DAN HARGA
+    // VALIDASI HARGA DARI SERVER
     const fixedPrices = {
       "Member 1 Hari": 3000,
       "Member 7 Hari": 15000,
@@ -51,21 +45,18 @@ export async function handler(event) {
 
     let validPrice = fixedPrices[license];
 
-    if (
-      typeof license === "string" &&
-      /^Member Custom [1-5] Hari$/.test(license)
-    ) {
-      const days = Number(license.match(/[1-5]/)[0]);
-      validPrice = days * 3000;
+    const customMatch =
+      typeof license === "string"
+        ? license.match(/^Member Custom ([1-5]) Hari$/)
+        : null;
+
+    if (customMatch) {
+      validPrice = Number(customMatch[1]) * 3000;
     }
 
-    if (
-      validPrice === undefined ||
-      !Number.isInteger(price) ||
-      price !== validPrice
-    ) {
+    if (validPrice === undefined) {
       return json(400, {
-        error: "Lisensi atau harga tidak valid."
+        error: "Lisensi tidak valid."
       });
     }
 
@@ -91,95 +82,106 @@ export async function handler(event) {
       });
     }
 
-    // VALIDASI BUKTI PEMBAYARAN
-    if (
-      typeof proofBase64 !== "string" ||
-      !proofBase64 ||
-      !["image/jpeg", "image/png", "image/webp"].includes(proofType)
-    ) {
-      return json(400, {
-        error: "Bukti pembayaran tidak valid."
-      });
+    const apiKey = process.env.NAYSYAM_API_KEY;
+
+    if (!apiKey) {
+      throw new Error("Nayssyam API key belum dikonfigurasi.");
     }
 
-    const buffer = Buffer.from(proofBase64, "base64");
+    const supabase = db();
 
-    if (
-      !buffer.length ||
-      buffer.length > 4 * 1024 * 1024
-    ) {
-      return json(400, {
-        error: "Bukti pembayaran maksimal 4 MB."
-      });
-    }
-
-    // MEMBUAT KODE AKSES INTERNAL
+    // SIMPAN PESANAN
     const accessCode = randomBytes(32).toString("hex");
 
     const accessHash = createHash("sha256")
       .update(accessCode)
       .digest("hex");
 
-    const ext = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp"
-    }[proofType];
-
-    // UPLOAD BUKTI KE SUPABASE STORAGE
-    supabase = db();
-    proofPath = `${orderId}.${ext}`;
-
-    const upload = await supabase.storage
-      .from("payment-proofs")
-      .upload(proofPath, buffer, {
-        contentType: proofType,
-        upsert: false
-      });
-
-    if (upload.error) {
-      throw upload.error;
-    }
-
-    // SIMPAN PESANAN KE DATABASE
-    const { data: created, error } = await supabase
+    const { data: created, error: insertError } = await supabase
       .from("orders")
       .insert({
         order_id: orderId,
         product,
         license,
-        price,
+        price: validPrice,
         username: username.trim(),
         request_password: password,
-        proof_path: proofPath,
         access_token_hash: accessHash,
-        status: "Menunggu"
+        status: "Menunggu",
+        payment_status: "Menunggu Pembayaran",
+        account_status: "Belum Dibuat"
       })
       .select("id")
       .single();
 
-    if (error) {
-      throw error;
+    if (insertError) throw insertError;
+
+    // BUAT INVOICE NAYSSYAM
+    const invoiceResponse = await fetch(
+      "https://api.naysyam.com/v1/invoices",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": randomUUID()
+        },
+        body: JSON.stringify({
+          external_id: orderId,
+          amount: validPrice,
+          description: `Pembayaran ${license} - ${orderId}`,
+          metadata: {
+            order_id: orderId
+          }
+        })
+      }
+    );
+
+    const invoice = await invoiceResponse.json();
+
+    if (
+      !invoiceResponse.ok ||
+      typeof invoice.id !== "string" ||
+      typeof invoice.checkout_url !== "string"
+    ) {
+      await supabase
+        .from("orders")
+        .update({
+          payment_status: "Gagal Membuat Invoice"
+        })
+        .eq("id", created.id);
+
+      console.error("Nayssyam invoice error:", invoice);
+
+      return json(502, {
+        error: "Gagal membuat invoice pembayaran. Silakan coba lagi."
+      });
     }
+
+    // SIMPAN DATA INVOICE
+    const { error: updateError } = await supabase
+      .from("orders")
+      .update({
+        payment_invoice_id: invoice.id,
+        payment_checkout_url: invoice.checkout_url,
+        payment_expires_at: invoice.expires_at || null
+      })
+      .eq("id", created.id);
+
+    if (updateError) throw updateError;
 
     return json(200, {
       ok: true,
-      id: created.id
+      orderId,
+      checkoutUrl: invoice.checkout_url,
+      expiresAt: invoice.expires_at || null
     });
 
-  } catch (e) {
-    console.error(e);
-
-    if (proofPath && supabase) {
-      try {
-        await supabase.storage
-          .from("payment-proofs")
-          .remove([proofPath]);
-      } catch {}
-    }
+  } catch (error) {
+    console.error("Create order error:", error);
 
     return json(500, {
-      error: "Pesanan gagal disimpan. Periksa konfigurasi atau coba lagi."
+      error: "Pesanan gagal dibuat. Silakan coba lagi."
     });
   }
 }
