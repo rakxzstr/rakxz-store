@@ -29,7 +29,7 @@ export async function handler(event) {
     const { data, error } = await db()
       .from("orders")
       .select(
-        "order_id, product, license, price, status, created_at, username, request_password"
+        "order_id, product, license, price, status, created_at"
       )
       .eq("order_id", cleanOrderId)
       .maybeSingle();
@@ -42,23 +42,15 @@ export async function handler(event) {
       });
     }
 
-    // Username dan password hanya dikirim jika pembayaran berhasil
-    const order = {
-      order_id: data.order_id,
-      product: data.product,
-      license: data.license,
-      price: data.price,
-      status: data.status,
-      created_at: data.created_at
-    };
-
-    if (data.status === "Berhasil") {
-      order.username = data.username;
-      order.password = data.request_password;
-    }
-
     return json(200, {
-      order
+      order: {
+        order_id: data.order_id,
+        product: data.product,
+        license: data.license,
+        price: data.price,
+        status: data.status,
+        created_at: data.created_at
+      }
     });
 
   } catch (error) {
