@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -25,6 +24,7 @@
     </p>
   </section>
 
+  <!-- MENU NAVIGASI -->
   <nav class="order-menu">
     <a href="/history.html" class="primary menu-link">
       <span>Cari Riwayat Order</span>
@@ -35,6 +35,7 @@
     </a>
   </nav>
 
+  <!-- KATEGORI PRODUK -->
   <section class="panel" id="catalog">
     <div class="section-head">
       <div>
@@ -44,6 +45,7 @@
       <span class="live">● Tersedia</span>
     </div>
 
+    <!-- KATEGORI SYAM -->
     <div class="category-group">
       <div class="section-head">
         <div>
@@ -107,6 +109,7 @@
     </div>
   </section>
 
+  <!-- REQUEST AKUN -->
   <section class="panel hidden" id="requestPanel">
     <p class="eyebrow">LANGKAH 02</p>
     <h2>Request akun</h2>
@@ -151,6 +154,7 @@
     </form>
   </section>
 
+  <!-- PEMBAYARAN -->
   <section class="panel hidden" id="paymentPanel">
     <p class="eyebrow">LANGKAH 03</p>
     <h2>Pembayaran</h2>
@@ -158,33 +162,45 @@
     <div class="order-summary" id="summary"></div>
 
     <div class="qr-wrap">
+      <img src="/qris.png" alt="QRIS RAKXZ STORE">
       <p class="muted">
-        Klik tombol di bawah untuk melanjutkan pembayaran melalui Nayssyam.
+        Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.
       </p>
     </div>
 
     <form id="paymentForm">
+      <label>
+        Upload bukti pembayaran
+        <input
+          id="proof"
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          required
+        >
+      </label>
+
+      <p class="hint">Format JPG, PNG, atau WEBP. Maksimal 4 MB.</p>
+
       <div class="actions">
         <button type="button" class="secondary" id="backRequest">
           Kembali
         </button>
-
         <button class="primary" type="submit" id="sendOrder">
-          Buat Pembayaran
+          Kirim pesanan
         </button>
       </div>
     </form>
 
     <p class="hint">
-      Setelah invoice dibuat, kamu akan diarahkan ke halaman pembayaran.
-      Pastikan menyimpan ID Order untuk mengecek status pesanan.
+      Pesanan akan diperiksa admin. Jangan tutup halaman sebelum muncul konfirmasi.
     </p>
   </section>
 
+  <!-- PESANAN BERHASIL -->
   <section class="panel hidden" id="successPanel">
     <div class="success-mark">✓</div>
-    <h2>Status Pesanan</h2>
-    <p class="muted" id="successMessage">
+    <h2>Pesanan terkirim</h2>
+    <p class="muted">
       Simpan ID Order untuk mengecek status pesananmu.
     </p>
 
