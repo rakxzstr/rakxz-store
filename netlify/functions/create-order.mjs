@@ -1,4 +1,3 @@
-
 import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
@@ -182,4 +181,4 @@ export async function handler(event) {
       error: "Pesanan gagal disimpan. Periksa konfigurasi atau coba lagi."
     });
   }
-  }
+}
