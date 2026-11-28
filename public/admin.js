@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 let adminKey = "";
@@ -85,11 +84,6 @@ function esc(value) {
   })[char]);
 }
 
-// FORMAT RUPIAH
-function money(value) {
-  return "Rp" + Number(value || 0).toLocaleString("id-ID");
-}
-
 // TAMPILKAN PESANAN
 function render(orders) {
   $("count").textContent = `${orders.length} pesanan`;
@@ -106,67 +100,92 @@ function render(orders) {
     const card = document.createElement("article");
     card.className = "order-card";
 
-    const paymentStatus =
-      order.payment_status || "Menunggu Pembayaran";
-
-    const accountStatus =
-      order.account_status || "Belum Dibuat";
-
     card.innerHTML = `
-      <h3>${esc(order.order_id)}</h3>
+      <h3>
+        ${esc(order.order_id)}
+        <span class="status">· ${esc(order.status)}</span>
+      </h3>
 
       <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
 
-      <p><b>Total:</b> ${money(order.price)}</p>
+      <p><b>Total:</b> Rp${Number(order.price).toLocaleString("id-ID")}</p>
 
       <p><b>Username:</b> ${esc(order.username)}</p>
 
       <p><b>Password request:</b> ${esc(order.request_password)}</p>
 
-      <p><b>Status pembayaran:</b>
-        <span class="status">${esc(paymentStatus)}</span>
-      </p>
+      <p><b>Waktu:</b> ${new Date(order.created_at).toLocaleString("id-ID")}</p>
 
-      <p><b>ID Invoice:</b> ${esc(order.payment_invoice_id || "-")}</p>
+      ${
+        order.proof_url
+          ? `
+            <a href="${esc(order.proof_url)}" target="_blank" rel="noopener noreferrer">
+              Lihat bukti pembayaran
+            </a>
 
-      <p><b>Kedaluwarsa:</b>
-        ${order.payment_expires_at
-          ? esc(new Date(order.payment_expires_at).toLocaleString("id-ID"))
-          : "-"}
-      </p>
-
-      <p><b>Status pembuatan akun:</b></p>
+            <img
+              src="${esc(order.proof_url)}"
+              alt="Bukti pembayaran"
+              loading="lazy"
+            >
+          `
+          : '<p class="muted">Bukti pembayaran tidak tersedia.</p>'
+      }
 
       <label>
-        Atur status akun
-        <select class="account-status">
-          <option value="Belum Dibuat">Belum Dibuat</option>
-          <option value="Sedang Dibuat">Sedang Dibuat</option>
-          <option value="Pembuatan Akun Berhasil">Pembuatan Akun Berhasil</option>
+        Status pesanan
+        <select class="order-status">
+          <option value="Menunggu">Menunggu</option>
+          <option value="Diproses">Diproses</option>
+          <option value="Berhasil">Berhasil</option>
+          <option value="Ditolak">Ditolak</option>
         </select>
       </label>
 
-      <p><b>Waktu pesanan:</b>
-        ${esc(new Date(order.created_at).toLocaleString("id-ID"))}
-      </p>
+      <div class="rejection-box hidden">
+        <label>
+          Alasan penolakan
+          <textarea
+            class="rejection-reason"
+            maxlength="500"
+            placeholder="Contoh: Bukti pembayaran tidak sesuai."
+          ></textarea>
+        </label>
+        <small>Maksimal 500 karakter.</small>
+      </div>
 
-      <button class="secondary small save-status" type="button">
-        Simpan Status Akun
+      <button class="secondary small" type="button">
+        Simpan status
       </button>
     `;
 
-    const select = card.querySelector(".account-status");
-    const button = card.querySelector(".save-status");
+    const select = card.querySelector(".order-status");
+    const rejectionBox = card.querySelector(".rejection-box");
+    const reasonInput = card.querySelector(".rejection-reason");
+    const button = card.querySelector("button");
 
-    select.value = accountStatus;
+    select.value = order.status;
+    reasonInput.value = order.rejection_reason || "";
 
+    // TAMPILKAN KOLOM ALASAN JIKA DITOLAK
+    function toggleReason() {
+      rejectionBox.classList.toggle(
+        "hidden",
+        select.value !== "Ditolak"
+      );
+    }
+
+    select.addEventListener("change", toggleReason);
+    toggleReason();
+
+    // SIMPAN STATUS
     button.onclick = async () => {
-      if (
-        paymentStatus !== "Pembayaran Berhasil" &&
-        select.value !== "Belum Dibuat"
-      ) {
-        alert("Status akun hanya bisa diproses setelah pembayaran berhasil.");
-        select.value = accountStatus;
+      const status = select.value;
+      const rejectionReason = reasonInput.value.trim();
+
+      if (status === "Ditolak" && !rejectionReason) {
+        alert("Alasan penolakan wajib diisi.");
+        reasonInput.focus();
         return;
       }
 
@@ -181,7 +200,8 @@ function render(orders) {
             headers: authHeaders(),
             body: JSON.stringify({
               id: order.id,
-              accountStatus: select.value
+              status,
+              rejectionReason
             })
           }
         );
@@ -189,17 +209,17 @@ function render(orders) {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.error || "Gagal menyimpan status akun."
-          );
+          throw new Error(data.error || "Gagal menyimpan status.");
         }
 
         await loadOrders(false);
 
       } catch (error) {
         alert(error.message);
+
+      } finally {
         button.disabled = false;
-        button.textContent = "Simpan Status Akun";
+        button.textContent = "Simpan status";
       }
     };
 
