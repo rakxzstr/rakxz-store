@@ -4,54 +4,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RAKXZ STORE — Cari Riwayat Order</title>
+  <title>RAKXZ STORE — Riwayat Order</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
-  <span class="tag">ORDER TRACKING</span>
 </header>
 
 <main class="wrap">
-
-  <section class="hero">
-    <p class="eyebrow">ORDER TRACKING</p>
-    <h1>Cari Riwayat <span>Order</span></h1>
-    <p class="muted">
-      Masukkan ID Order untuk melihat status pesananmu.
-    </p>
-  </section>
-
   <section class="panel">
-    <h2>Cari Pesanan</h2>
+    <h2>Cari Riwayat Order</h2>
 
     <form id="historyForm">
-      <label>
-        ID Order
+      <label>ID Order
         <input
           id="historyOrderId"
           required
           autocomplete="off"
-          placeholder="Contoh: RKZ-XXXXXXXX"
+          placeholder="Masukkan ID Order"
         >
       </label>
 
       <button class="primary" type="submit" id="checkHistory">
-        Cari Riwayat Order
+        Cari
       </button>
     </form>
 
     <div id="historyResult" class="orders"></div>
 
     <div class="actions">
-      <a href="/" class="secondary menu-link">Kembali ke Beranda</a>
+      <a href="/" class="secondary menu-link">Kembali</a>
     </div>
   </section>
 
   <footer>© 2026 RAKXZ STORE</footer>
-
 </main>
 
 <script src="/app.js"></script>
