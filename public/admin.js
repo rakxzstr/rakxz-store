@@ -41,6 +41,10 @@ $("logout").onclick = () => {
   $("orders").replaceChildren();
   $("count").textContent = "0 pesanan";
   $("nokosStockMessage").textContent = "";
+
+  $("buyerHistorySearch").value = "";
+  $("buyerHistoryMessage").textContent = "";
+  $("buyerHistoryResults").replaceChildren();
 };
 
 // AMBIL DATA PESANAN
@@ -131,8 +135,7 @@ $("nokosStockForm").addEventListener("submit", async e => {
     }
 
     $("nokosStock").value = data.nokosStock;
-    message.textContent =
-      "Stok NOKOS berhasil diperbarui.";
+    message.textContent = "Stok NOKOS berhasil diperbarui.";
 
   } catch (error) {
     message.textContent = error.message;
@@ -154,7 +157,200 @@ function esc(value) {
   })[char]);
 }
 
-// TAMPILKAN PESANAN
+// FORMAT RUPIAH
+function money(value) {
+  return "Rp" + Number(value || 0).toLocaleString("id-ID");
+}
+
+// FORMAT WAKTU
+function formatDate(value) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "-";
+  }
+
+  return date.toLocaleString("id-ID");
+}
+
+// ==================================================
+// PENCARIAN RIWAYAT ORDER BUYER
+// ==================================================
+
+$("buyerHistoryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const search = $("buyerHistorySearch").value.trim();
+  const button = $("buyerHistoryButton");
+  const message = $("buyerHistoryMessage");
+  const results = $("buyerHistoryResults");
+
+  if (!search) {
+    message.textContent = "Masukkan Order ID atau username.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Mencari...";
+  message.textContent = "";
+  results.replaceChildren();
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/search-buyer-orders?q=" +
+      encodeURIComponent(search),
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mencari riwayat order."
+      );
+    }
+
+    const orders = data.orders || [];
+
+    if (!orders.length) {
+      message.textContent = "Riwayat order tidak ditemukan.";
+      return;
+    }
+
+    message.textContent =
+      `Ditemukan ${orders.length} riwayat pesanan.`;
+
+    renderBuyerHistory(orders);
+
+  } catch (error) {
+    message.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Cari Riwayat Order";
+  }
+});
+
+// TAMPILKAN HASIL PENCARIAN BUYER
+function renderBuyerHistory(orders) {
+  const root = $("buyerHistoryResults");
+  root.replaceChildren();
+
+  orders.forEach(order => {
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const isNokos = order.product === "NOKOS";
+
+    card.innerHTML = `
+      <h3>
+        ${esc(order.order_id)}
+      </h3>
+
+      <p>
+        <b>Produk:</b>
+        ${esc(order.product)} — ${esc(order.license)}
+      </p>
+
+      <p>
+        <b>Total:</b>
+        ${money(order.price)}
+      </p>
+
+      <p>
+        <b>Status:</b>
+        <span class="status">${esc(order.status)}</span>
+      </p>
+
+      <p>
+        <b>Waktu:</b>
+        ${esc(formatDate(order.created_at))}
+      </p>
+
+      <hr>
+
+      ${
+        isNokos
+          ? `
+            <h3>Informasi NOKOS</h3>
+
+            <p>
+              <b>Nomor:</b>
+              ${esc(order.nokos_number || "Belum tersedia")}
+            </p>
+
+            <p>
+              <b>Kode:</b>
+              ${esc(order.nokos_code || "Belum tersedia")}
+            </p>
+          `
+          : `
+            <h3>Informasi Akun SYAM</h3>
+
+            <p>
+              <b>Username:</b>
+              ${esc(order.username || "Belum tersedia")}
+            </p>
+
+            <p>
+              <b>Password:</b>
+              ${esc(order.request_password || "Belum tersedia")}
+            </p>
+          `
+      }
+
+      ${
+        order.rejection_reason
+          ? `
+            <p>
+              <b>Alasan penolakan:</b>
+              ${esc(order.rejection_reason)}
+            </p>
+          `
+          : ""
+      }
+
+      <hr>
+
+      <h3>Bukti Transfer</h3>
+
+      ${
+        order.proof_url
+          ? `
+            <a
+              href="${esc(order.proof_url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Lihat Bukti Transfer
+            </a>
+
+            <img
+              src="${esc(order.proof_url)}"
+              alt="Bukti transfer"
+              loading="lazy"
+            >
+          `
+          : `
+            <p class="muted">
+              Bukti transfer tidak tersedia.
+            </p>
+          `
+      }
+    `;
+
+    root.appendChild(card);
+  });
+}
+
+// ==================================================
+// TAMPILKAN DAFTAR PESANAN ADMIN
+// ==================================================
+
 function render(orders) {
   $("count").textContent = `${orders.length} pesanan`;
 
@@ -189,7 +385,7 @@ function render(orders) {
 
       <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
 
-      <p><b>Total:</b> Rp${Number(order.price).toLocaleString("id-ID")}</p>
+      <p><b>Total:</b> ${money(order.price)}</p>
 
       ${
         isNokos
@@ -226,12 +422,16 @@ function render(orders) {
           `
       }
 
-      <p><b>Waktu:</b> ${new Date(order.created_at).toLocaleString("id-ID")}</p>
+      <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
 
       ${
         order.proof_url
           ? `
-            <a href="${esc(order.proof_url)}" target="_blank" rel="noopener noreferrer">
+            <a
+              href="${esc(order.proof_url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Lihat bukti pembayaran
             </a>
 
@@ -332,7 +532,9 @@ function render(orders) {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || "Gagal menyimpan perubahan.");
+          throw new Error(
+            data.error || "Gagal menyimpan perubahan."
+          );
         }
 
         alert("Perubahan pesanan berhasil disimpan.");
