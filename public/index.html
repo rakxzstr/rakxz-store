@@ -1,8 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
   <title>RAKXZ STORE — Digital Product</title>
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -10,49 +12,60 @@
 
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
-  <span class="tag">ORDER CENTER</span>
+  <button id="menuToggle" class="menu-toggle" type="button"
+    aria-label="Buka menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
 </header>
+
+<nav id="sideMenu" class="side-menu hidden">
+  <a href="/contact.html">Hubungi Kami</a>
+  <a href="/history.html">Cari Riwayat Order</a>
+</nav>
 
 <main class="wrap">
 
-  <section class="hero">
-    <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
-    <h1>Product <span>APK BUG</span></h1>
-    <p class="muted">
-      Temukan apk bug yang kamu butuhkan.
-      Pilih kategori, tentukan lisensi, lalu selesaikan pembayaran.
-    </p>
-  </section>
+  <!-- HALAMAN UTAMA -->
+  <section id="homeView">
+    <section class="hero">
+      <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
+      <h1>Digital <span>Product</span></h1>
+      <p class="muted">
+        Temukan produk digital yang kamu butuhkan.
+        Pilih kategori untuk melihat produk yang tersedia.
+      </p>
+    </section>
 
-  <!-- MENU NAVIGASI -->
-  <nav class="order-menu">
-    <a href="/history.html" class="primary menu-link">
-      <span>Cari Riwayat Order</span>
-    </a>
-
-    <a href="/contact.html" class="secondary menu-link">
-      <span>Hubungi Kami</span>
-    </a>
-  </nav>
-
-  <!-- KATEGORI PRODUK -->
-  <section class="panel" id="catalog">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">KATEGORI PRODUK</p>
-        <h2>Pilih Produk</h2>
-      </div>
-      <span class="live">● Tersedia</span>
-    </div>
-
-    <!-- KATEGORI SYAM -->
-    <div class="category-group">
+    <section class="panel" id="catalog">
       <div class="section-head">
         <div>
-          <p class="eyebrow">KATEGORI 01</p>
-          <h2>SYAM</h2>
+          <p class="eyebrow">KATEGORI PRODUK</p>
+          <h2>Pilih Kategori</h2>
         </div>
+        <span class="live">● Tersedia</span>
       </div>
+
+      <button id="openSyam" class="category-bar" type="button">
+        <span>SYAM</span>
+        <span aria-hidden="true">›</span>
+      </button>
+    </section>
+  </section>
+
+  <!-- HALAMAN KHUSUS SYAM -->
+  <section id="syamView" class="hidden">
+    <div class="page-navigation">
+      <button id="backHome" class="icon-button" type="button"
+        aria-label="Kembali ke halaman utama">←</button>
+      <button id="syamMenuToggle" class="icon-button" type="button"
+        aria-label="Buka menu">☰</button>
+    </div>
+
+    <section class="panel" id="syamCatalog">
+      <p class="eyebrow">KATEGORI PRODUK</p>
+      <h2>Lisensi Produk SYAM</h2>
 
       <div class="plans">
 
@@ -74,7 +87,8 @@
           <small>Akses 30 hari</small>
         </button>
 
-        <button class="plan full" data-license="FULL UP (PERMANENT)" data-price="40000">
+        <button class="plan full"
+          data-license="FULL UP (PERMANENT)" data-price="40000">
           <span>FULL UP</span>
           <b>Rp40.000</b>
           <small>Permanent / selamanya</small>
@@ -85,15 +99,8 @@
           <b id="customPrice">Rp3.000</b>
           <small id="customDays">1 hari</small>
 
-          <input
-            id="days"
-            type="range"
-            min="1"
-            max="5"
-            value="1"
-            step="1"
-            aria-label="Pilih jumlah hari"
-          >
+          <input id="days" type="range" min="1" max="5"
+            value="1" step="1" aria-label="Pilih jumlah hari">
 
           <div class="range-label">
             <span>1 hari</span>
@@ -106,11 +113,16 @@
         </div>
 
       </div>
-    </div>
+    </section>
   </section>
 
   <!-- REQUEST AKUN -->
   <section class="panel hidden" id="requestPanel">
+    <div class="page-navigation">
+      <button type="button" class="icon-button" id="backCatalog"
+        aria-label="Kembali">←</button>
+    </div>
+
     <p class="eyebrow">LANGKAH 02</p>
     <h2>Request akun</h2>
     <p class="muted" id="selectedInfo"></p>
@@ -118,33 +130,22 @@
     <form id="requestForm">
       <label>
         Username yang diminta
-        <input
-          id="username"
-          required
-          maxlength="80"
-          pattern="[^\s]+"
-          title="Username tidak boleh mengandung spasi"
-          autocomplete="off"
-          placeholder="Masukkan username"
-        >
+        <input id="username" required maxlength="80"
+          pattern="[^\s]+" title="Username tidak boleh mengandung spasi"
+          autocomplete="off" placeholder="Masukkan username">
       </label>
 
       <label>
         Password yang diminta
-        <input
-          id="password"
-          required
-          minlength="4"
-          maxlength="120"
+        <input id="password" required minlength="4" maxlength="120"
           pattern="[^\s]{4,}"
           title="Password minimal 4 karakter dan tidak boleh mengandung spasi"
           autocomplete="new-password"
-          placeholder="Minimal 4 karakter, tanpa spasi"
-        >
+          placeholder="Minimal 4 karakter, tanpa spasi">
       </label>
 
       <div class="actions">
-        <button type="button" class="secondary" id="backCatalog">
+        <button type="button" class="secondary" id="backRequest">
           Kembali
         </button>
         <button class="primary" type="submit">
@@ -154,8 +155,13 @@
     </form>
   </section>
 
-  <!-- PEMBAYARAN -->
+  <!-- PEMBAYARAN QRIS MANUAL -->
   <section class="panel hidden" id="paymentPanel">
+    <div class="page-navigation">
+      <button type="button" class="icon-button" id="paymentBack"
+        aria-label="Kembali">←</button>
+    </div>
+
     <p class="eyebrow">LANGKAH 03</p>
     <h2>Pembayaran</h2>
 
@@ -171,18 +177,14 @@
     <form id="paymentForm">
       <label>
         Upload bukti pembayaran
-        <input
-          id="proof"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          required
-        >
+        <input id="proof" type="file"
+          accept="image/png,image/jpeg,image/webp" required>
       </label>
 
       <p class="hint">Format JPG, PNG, atau WEBP. Maksimal 4 MB.</p>
 
       <div class="actions">
-        <button type="button" class="secondary" id="backRequest">
+        <button type="button" class="secondary" id="backRequestPayment">
           Kembali
         </button>
         <button class="primary" type="submit" id="sendOrder">
@@ -211,14 +213,9 @@
     </button>
 
     <div class="actions">
-      <button type="button" class="secondary" id="backToCatalog">
-        Kembali ke Katalog
-      </button>
-
       <a href="/history.html" class="secondary menu-link">
         Cari Riwayat Order
       </a>
-
       <a href="/" class="secondary menu-link">
         Kembali ke Beranda
       </a>
