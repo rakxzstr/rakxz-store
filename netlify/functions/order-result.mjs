@@ -23,7 +23,7 @@ export async function handler(event) {
     const { data, error } = await db()
       .from("orders")
       .select(
-        "order_id, product, status, username, request_password, rejection_reason, nokos_number, nokos_code, payment_status, payment_total, payment_url, qris_image, payment_expires_at"
+        "order_id, product, status, username, request_password, rejection_reason, nokos_number, nokos_code"
       )
       .eq("order_id", cleanOrderId)
       .maybeSingle();
@@ -36,29 +36,6 @@ export async function handler(event) {
       });
     }
 
-    // HASIL NOKOS TETAP MENGGUNAKAN SISTEM LAMA
-    if (data.product === "NOKOS") {
-      return json(200, {
-        order: {
-          order_id: data.order_id,
-          product: data.product,
-          status: data.status,
-          nokos_: data.nokos_ || "",
-          nokos_: data.nokos_ || "",
-          rejection_reason: data.rejection_reason
-        }
-      });
-    }
-
-    // INFORMASI PEMBAYARAN SYAM
-    const payment = {
-      payment_status: data.payment_status || "unpaid",
-      payment_total: data.payment_total || null,
-      payment_url: data.payment_url || null,
-      qris_image: data.qris_image || null,
-      payment_expires_at: data.payment_expires_at || null
-    };
-
     // PESANAN DITOLAK
     if (data.status === "Ditolak") {
       return json(200, {
@@ -66,38 +43,48 @@ export async function handler(event) {
           order_id: data.order_id,
           product: data.product,
           status: data.status,
-          rejection_reason: data.rejection_reason,
-          ...payment
+          rejection_reason: data.rejection_reason
         }
       });
     }
 
-    // PESANAN BELUM BERHASIL DIPROSES ADMIN
-    if (data.status !== "Berhasil") {
+    // HASIL NOKOS
+    if (data.product === "NOKOS") {
       return json(200, {
         order: {
           order_id: data.order_id,
           product: data.product,
           status: data.status,
-          ...payment
+          nokos_number: data.nokos_number || "",
+          nokos_code: data.nokos_code || ""
         }
       });
     }
 
-    // HASIL SYAM
+    // PESANAN SYAM BELUM BERHASIL
+    if (data.status !== "Berhasil") {
+      return json(200, {
+        order: {
+          order_id: data.order_id,
+          product: data.product,
+          status: data.status
+        }
+      });
+    }
+
+    // HASIL SYAM TETAP SEPERTI SEMULA
     return json(200, {
       order: {
         order_id: data.order_id,
         product: data.product,
         status: data.status,
         username: data.username,
-        password: data.request_password,
-        ...payment
+        password: data.request_password
       }
     });
 
   } catch (error) {
-    console.error("Order result:", error);
+    console.error(error);
 
     return json(500, {
       error: "Gagal mengambil hasil pesanan."
