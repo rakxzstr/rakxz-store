@@ -1,3 +1,4 @@
+
 import { db, json, isAdmin } from "./_shared.mjs";
 
 export async function handler(event) {
@@ -26,6 +27,8 @@ export async function handler(event) {
     const allowedStatuses = [
       "Menunggu",
       "Diproses",
+      "Akun Sedang Dibuat",
+      "Akun Berhasil Dibuat",
       "Berhasil",
       "Ditolak"
     ];
