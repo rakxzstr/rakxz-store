@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#FBF3DE">
   <title>RAKXZ STORE — Digital Product</title>
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -22,14 +22,29 @@
 </header>
 
 <nav id="sideMenu" class="side-menu hidden">
-  <a href="/contact.html">Hubungi Kami</a>
-  <a href="/history.html">Cari Riwayat Order</a>
+  <a href="https://t.me/rakxzstr" target="_blank" rel="noopener noreferrer">
+    <span class="menu-icon">✈</span>
+    <span>
+      <b>CS TELEGRAM</b>
+      <small>Hubungi customer service</small>
+    </span>
+  </a>
+
+  <a href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"
+    target="_blank" rel="noopener noreferrer">
+    <span class="menu-icon">◉</span>
+    <span>
+      <b>SALURAN WHATSAPP</b>
+      <small>Ikuti informasi terbaru</small>
+    </span>
+  </a>
 </nav>
 
 <main class="wrap">
 
   <!-- HALAMAN UTAMA -->
   <section id="homeView">
+
     <section class="hero">
       <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
       <h1>Digital <span>Product</span></h1>
@@ -49,20 +64,44 @@
       </div>
 
       <button id="openSyam" class="category-bar" type="button">
-        <span>SYAM</span>
-        <span aria-hidden="true">›</span>
+        <span class="category-icon">S</span>
+
+        <span class="category-content">
+          <small class="category-number">KATEGORI 01</small>
+          <b class="category-name">SYAM</b>
+          <small class="category-description">
+            Lisensi dan akses akun SYAM
+          </small>
+        </span>
+
+        <span class="category-arrow">›</span>
       </button>
+
+      <a href="/history.html" class="history-home">
+        <span class="history-icon">⌕</span>
+        <span class="history-content">
+          <b>CARI RIWAYAT ORDER</b>
+          <small>Periksa status pesananmu</small>
+        </span>
+        <span class="history-arrow">›</span>
+      </a>
     </section>
+
   </section>
 
   <!-- HALAMAN SYAM -->
   <section id="syamView" class="hidden">
+
     <div class="page-navigation">
       <button id="backHome" class="icon-button" type="button"
         aria-label="Kembali ke halaman utama">←</button>
 
-      <button id="syamMenuToggle" class="icon-button" type="button"
-        aria-label="Buka menu" aria-expanded="false">☰</button>
+      <button id="syamMenuToggle" class="menu-toggle" type="button"
+        aria-label="Buka menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
 
     <section class="panel" id="syamCatalog">
