@@ -12,6 +12,7 @@
 
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
+
   <button id="menuToggle" class="menu-toggle" type="button"
     aria-label="Buka menu" aria-expanded="false">
     <span></span>
@@ -54,13 +55,14 @@
     </section>
   </section>
 
-  <!-- HALAMAN KHUSUS SYAM -->
+  <!-- HALAMAN SYAM -->
   <section id="syamView" class="hidden">
     <div class="page-navigation">
       <button id="backHome" class="icon-button" type="button"
         aria-label="Kembali ke halaman utama">←</button>
+
       <button id="syamMenuToggle" class="icon-button" type="button"
-        aria-label="Buka menu">☰</button>
+        aria-label="Buka menu" aria-expanded="false">☰</button>
     </div>
 
     <section class="panel" id="syamCatalog">
@@ -148,6 +150,7 @@
         <button type="button" class="secondary" id="backRequest">
           Kembali
         </button>
+
         <button class="primary" type="submit">
           Lanjut pembayaran
         </button>
@@ -155,7 +158,7 @@
     </form>
   </section>
 
-  <!-- PEMBAYARAN QRIS MANUAL -->
+  <!-- PEMBAYARAN QRIS -->
   <section class="panel hidden" id="paymentPanel">
     <div class="page-navigation">
       <button type="button" class="icon-button" id="paymentBack"
@@ -168,7 +171,12 @@
     <div class="order-summary" id="summary"></div>
 
     <div class="qr-wrap">
+      <p class="qris-notice">
+        Bayar sesuai harga produk yang dipilih
+      </p>
+
       <img src="/qris.png" alt="QRIS RAKXZ STORE">
+
       <p class="muted">
         Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.
       </p>
@@ -187,6 +195,7 @@
         <button type="button" class="secondary" id="backRequestPayment">
           Kembali
         </button>
+
         <button class="primary" type="submit" id="sendOrder">
           Kirim pesanan
         </button>
@@ -202,6 +211,7 @@
   <section class="panel hidden" id="successPanel">
     <div class="success-mark">✓</div>
     <h2>Pesanan terkirim</h2>
+
     <p class="muted">
       Simpan ID Order untuk mengecek status pesananmu.
     </p>
@@ -216,6 +226,7 @@
       <a href="/history.html" class="secondary menu-link">
         Cari Riwayat Order
       </a>
+
       <a href="/" class="secondary menu-link">
         Kembali ke Beranda
       </a>
