@@ -43,8 +43,8 @@ export async function handler(event) {
           order_id: data.order_id,
           product: data.product,
           status: data.status,
-          nokos_number: data.nokos_number || "",
-          nokos_code: data.nokos_code || "",
+          nokos_: data.nokos_ || "",
+          nokos_: data.nokos_ || "",
           rejection_reason: data.rejection_reason
         }
       });
