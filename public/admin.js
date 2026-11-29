@@ -23,7 +23,7 @@ $("loginForm").addEventListener("submit", async e => {
   }
 
   await loadOrders(true);
-}
+});
 
 // REFRESH
 $("refresh").onclick = () => loadOrders(false);
