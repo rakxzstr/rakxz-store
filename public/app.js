@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -21,7 +22,75 @@ const STATUSES = [
   "Ditolak"
 ];
 
+// ==================================================
+// PEMERIKSAAN STATUS TOKO
+// ==================================================
+
+async function checkStoreOpen() {
+  try {
+    const response = await fetch(
+      "/.netlify/functions/store-status",
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gagal memeriksa status toko.");
+    }
+
+    return data.isOpen === true;
+
+  } catch (error) {
+    console.error("Status toko:", error);
+    alert("Gagal memeriksa status toko. Silakan coba lagi.");
+    return null;
+  }
+}
+
+// TAMPILKAN PESAN TOKO TUTUP
+function showStoreClosedMessage() {
+  const home = $("homeView");
+
+  if (!home) return;
+
+  let message = $("storeClosedMessage");
+
+  if (!message) {
+    message = document.createElement("p");
+    message.id = "storeClosedMessage";
+    message.className = "hint";
+    home.prepend(message);
+  }
+
+  message.textContent = "Web sedang tutup";
+}
+
+// HAPUS PESAN TOKO TUTUP
+function hideStoreClosedMessage() {
+  $("storeClosedMessage")?.remove();
+}
+
+// BUKA KATEGORI JIKA TOKO BUKA
+async function openCategory(view) {
+  const isOpen = await checkStoreOpen();
+
+  if (isOpen === null) return;
+
+  if (!isOpen) {
+    show("catalog");
+    showStoreClosedMessage();
+    return;
+  }
+
+  hideStoreClosedMessage();
+  show(view);
+}
+
+// ==================================================
 // NAVIGASI HALAMAN
+// ==================================================
+
 function show(id, updateHash = true) {
   const views = {
     catalog: $("homeView"),
@@ -71,8 +140,11 @@ function show(id, updateHash = true) {
   });
 }
 
+// ==================================================
 // PULIHKAN HALAMAN SETELAH REFRESH
-function restorePage() {
+// ==================================================
+
+async function restorePage() {
   const hash = location.hash;
 
   if (hash === "#order") {
@@ -87,14 +159,31 @@ function restorePage() {
     }
   }
 
-  if (hash === "#syam") {
-    show("syamCatalog", false);
-    return;
-  }
+  if (hash === "#syam" || hash === "#nokos") {
+    const isOpen = await checkStoreOpen();
 
-  if (hash === "#nokos") {
-    show("nokosCatalog", false);
-    return;
+    if (isOpen === null) {
+      show("catalog", false);
+      return;
+    }
+
+    if (!isOpen) {
+      show("catalog", false);
+      showStoreClosedMessage();
+      return;
+    }
+
+    hideStoreClosedMessage();
+
+    if (hash === "#syam") {
+      show("syamCatalog", false);
+      return;
+    }
+
+    if (hash === "#nokos") {
+      show("nokosCatalog", false);
+      return;
+    }
   }
 
   show("catalog", false);
@@ -188,11 +277,11 @@ document.addEventListener("click", e => {
 
 // NAVIGASI KATEGORI
 if ($("openSyam")) {
-  $("openSyam").onclick = () => show("syamCatalog");
+  $("openSyam").onclick = () => openCategory("syamCatalog");
 }
 
 if ($("openNokos")) {
-  $("openNokos").onclick = () => show("nokosCatalog");
+  $("openNokos").onclick = () => openCategory("nokosCatalog");
 }
 
 if ($("backHome")) {
@@ -297,7 +386,7 @@ function choose(name, price, product = "SYAM") {
 
     if (summary) {
       summary.replaceChildren();
- 
+
       addSummaryLine(summary, "Produk", "NOKOS");
       addSummaryLine(summary, "Lisensi", name);
       addSummaryLine(summary, "Total", money(price), true);
