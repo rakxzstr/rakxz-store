@@ -911,6 +911,8 @@ hr,
 
 /* UKURAN DAN KETEBALAN IKON PANAH */
 .icon-button {
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 25px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  font-family: Arial, sans-serif !important;
 }
