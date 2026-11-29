@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -19,7 +20,7 @@
   <section class="hero">
     <p class="eyebrow">PRIVATE AREA</p>
     <h1>Dashboard <span>Admin</span></h1>
-    <p class="muted">Kelola pesanan SYAM yang masuk.</p>
+    <p class="muted">Kelola pesanan SYAM dan NOKOS.</p>
   </section>
 
   <!-- LOGIN ADMIN -->
@@ -48,6 +49,40 @@
 
   <!-- DASHBOARD ADMIN -->
   <section class="panel hidden" id="dashboard">
+
+    <!-- PENGATURAN STOK NOKOS -->
+    <section class="panel">
+      <h2>Pengaturan Stok NOKOS</h2>
+
+      <p class="hint">
+        Atur jumlah stok produk NOKOS WhatsApp Indonesia.
+      </p>
+
+      <form id="nokosStockForm">
+        <label>
+          Jumlah Stok NOKOS
+          <input
+            id="nokosStock"
+            type="number"
+            min="0"
+            max="100000"
+            step="1"
+            value="0"
+            required
+          >
+        </label>
+
+        <button
+          class="primary"
+          id="saveNokosStock"
+          type="submit"
+        >
+          Simpan Stok
+        </button>
+
+        <p class="hint" id="nokosStockMessage"></p>
+      </form>
+    </section>
 
     <div class="section-head">
       <h2>Daftar Pesanan</h2>
