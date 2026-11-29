@@ -36,8 +36,9 @@ $("logout").onclick = () => {
 
   $("adminPassword").value = "";
   $("loginError").textContent = "";
-  $("orders").innerHTML = "";
+  $("orders").replaceChildren();
   $("count").textContent = "0 pesanan";
+  $("nokosStockMessage").textContent = "";
 };
 
 // AMBIL DATA PESANAN
@@ -63,6 +64,8 @@ async function loadOrders(fromLogin) {
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
 
+    $("nokosStock").value = data.nokosStock ?? 0;
+
     render(data.orders || []);
 
   } catch (error) {
@@ -73,6 +76,56 @@ async function loadOrders(fromLogin) {
     }
   }
 }
+
+// SIMPAN STOK NOKOS
+$("nokosStockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const stock = Number($("nokosStock").value);
+  const button = $("saveNokosStock");
+  const message = $("nokosStockMessage");
+
+  if (
+    !Number.isInteger(stock) ||
+    stock < 0 ||
+    stock > 100000
+  ) {
+    message.textContent = "Stok harus angka bulat 0–100000.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/update-nokos-stock",
+      {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ stock })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gagal menyimpan stok.");
+    }
+
+    $("nokosStock").value = data.nokosStock;
+    message.textContent =
+      "Stok NOKOS berhasil diperbarui.";
+
+  } catch (error) {
+    message.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Simpan Stok";
+  }
+});
 
 // AMANKAN TEKS HTML
 function esc(value) {
@@ -90,7 +143,7 @@ function render(orders) {
   $("count").textContent = `${orders.length} pesanan`;
 
   const root = $("orders");
-  root.innerHTML = "";
+  root.replaceChildren();
 
   if (!orders.length) {
     root.innerHTML = '<p class="muted">Belum ada pesanan.</p>';
@@ -110,6 +163,8 @@ function render(orders) {
     const card = document.createElement("article");
     card.className = "order-card";
 
+    const isNokos = order.product === "NOKOS";
+
     card.innerHTML = `
       <h3>
         ${esc(order.order_id)}
@@ -120,11 +175,42 @@ function render(orders) {
 
       <p><b>Total:</b> Rp${Number(order.price).toLocaleString("id-ID")}</p>
 
-      <p><b>Username:</b> ${esc(order.username)}</p>
+      ${
+        isNokos
+          ? `
+            <hr>
 
-      <p><b>Password request:</b> ${esc(order.request_password)}</p>
+            <h3>Informasi NOKOS</h3>
 
-      <p><b>Waktu:</b> ${new Date(order.created_at).toLocaleString("id-ID')}</p>
+            <label>
+              Nomor
+              <input
+                class="nokos-number"
+                type="text"
+                maxlength="100"
+                value="${esc(order.nokos_number || "")}"
+                placeholder="Masukkan nomor NOKOS"
+              >
+            </label>
+
+            <label>
+              Kode
+              <input
+                class="nokos-code"
+                type="text"
+                maxlength="200"
+                value="${esc(order.nokos_code || "")}"
+                placeholder="Masukkan kode"
+              >
+            </label>
+          `
+          : `
+            <p><b>Username:</b> ${esc(order.username)}</p>
+            <p><b>Password request:</b> ${esc(order.request_password)}</p>
+          `
+      }
+
+      <p><b>Waktu:</b> ${new Date(order.created_at).toLocaleString("id-ID")}</p>
 
       ${
         order.proof_url
@@ -163,15 +249,18 @@ function render(orders) {
         <small>Maksimal 500 karakter.</small>
       </div>
 
-      <button class="secondary small" type="button">
-        Simpan status
+      <button class="secondary small save-order" type="button">
+        Simpan perubahan
       </button>
     `;
 
     const select = card.querySelector(".order-status");
     const rejectionBox = card.querySelector(".rejection-box");
     const reasonInput = card.querySelector(".rejection-reason");
-    const button = card.querySelector("button");
+    const button = card.querySelector(".save-order");
+
+    const numberInput = card.querySelector(".nokos-number");
+    const codeInput = card.querySelector(".nokos-code");
 
     select.value = allowedStatuses.includes(order.status)
       ? order.status
@@ -189,7 +278,7 @@ function render(orders) {
     select.addEventListener("change", toggleReason);
     toggleReason();
 
-    // SIMPAN STATUS
+    // SIMPAN STATUS DAN INFORMASI NOKOS
     button.onclick = async () => {
       const status = select.value;
       const rejectionReason = reasonInput.value.trim();
@@ -198,6 +287,17 @@ function render(orders) {
         alert("Alasan penolakan wajib diisi.");
         reasonInput.focus();
         return;
+      }
+
+      const payload = {
+        id: order.id,
+        status,
+        rejectionReason
+      };
+
+      if (isNokos) {
+        payload.nokosNumber = numberInput.value.trim();
+        payload.nokosCode = codeInput.value.trim();
       }
 
       button.disabled = true;
@@ -209,19 +309,17 @@ function render(orders) {
           {
             method: "POST",
             headers: authHeaders(),
-            body: JSON.stringify({
-              id: order.id,
-              status,
-              rejectionReason
-            })
+            body: JSON.stringify(payload)
           }
         );
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || "Gagal menyimpan status.");
+          throw new Error(data.error || "Gagal menyimpan perubahan.");
         }
+
+        alert("Perubahan pesanan berhasil disimpan.");
 
         await loadOrders(false);
 
@@ -230,7 +328,7 @@ function render(orders) {
 
       } finally {
         button.disabled = false;
-        button.textContent = "Simpan status";
+        button.textContent = "Simpan perubahan";
       }
     };
 
