@@ -1,7 +1,8 @@
 
 const $ = id => document.getElementById(id);
 
-let adminKey = "";
+// AMBIL SESI LOGIN YANG TERSIMPAN
+let adminKey = sessionStorage.getItem("rakxz_admin_key") || "";
 
 function authHeaders() {
   return {
@@ -22,7 +23,7 @@ $("loginForm").addEventListener("submit", async e => {
   }
 
   await loadOrders(true);
-});
+}
 
 // REFRESH
 $("refresh").onclick = () => loadOrders(false);
@@ -30,6 +31,7 @@ $("refresh").onclick = () => loadOrders(false);
 // LOGOUT
 $("logout").onclick = () => {
   adminKey = "";
+  sessionStorage.removeItem("rakxz_admin_key");
 
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
@@ -61,6 +63,11 @@ async function loadOrders(fromLogin) {
       throw new Error(data.error || "Gagal mengambil pesanan.");
     }
 
+    // SIMPAN SESI SETELAH LOGIN BERHASIL
+    if (fromLogin) {
+      sessionStorage.setItem("rakxz_admin_key", adminKey);
+    }
+
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
 
@@ -68,12 +75,21 @@ async function loadOrders(fromLogin) {
 
     render(data.orders || []);
 
+    return true;
+
   } catch (error) {
     if (fromLogin) {
+      adminKey = "";
+      sessionStorage.removeItem("rakxz_admin_key");
       $("loginError").textContent = error.message;
+
+      $("dashboard").classList.add("hidden");
+      $("loginPanel").classList.remove("hidden");
     } else {
       alert(error.message);
     }
+
+    return false;
   }
 }
 
@@ -334,4 +350,9 @@ function render(orders) {
 
     root.appendChild(card);
   });
+}
+
+// PULIHKAN LOGIN SETELAH REFRESH
+if (adminKey) {
+  loadOrders(true);
 }
