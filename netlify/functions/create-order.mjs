@@ -2,6 +2,51 @@
 import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
+// KIRIM NOTIFIKASI TELEGRAM
+async function notifyTelegram(order) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!token || !chatId) {
+    console.error("Konfigurasi Telegram belum lengkap.");
+    return;
+  }
+
+  const message = [
+    "🔔 RAKXZ STORE — ORDER BARU",
+    "",
+    `ID Order: ${order.orderId}`,
+    `Produk: ${order.product}`,
+    `Lisensi: ${order.license}`,
+    `Total: Rp${Number(order.price).toLocaleString("id-ID")}`,
+    "Status: Menunggu",
+    "",
+    "Silakan periksa dashboard admin."
+  ].join("\n");
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${token}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message
+        })
+      }
+    );
+
+    if (!response.ok) {
+      console.error("Notifikasi Telegram gagal dikirim.");
+    }
+  } catch (error) {
+    console.error("Gangguan saat mengirim notifikasi Telegram.");
+  }
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
@@ -189,13 +234,21 @@ export async function handler(event) {
         throw error;
       }
 
+      // NOTIFIKASI ORDER NOKOS
+      await notifyTelegram({
+        orderId,
+        product,
+        license,
+        price
+      });
+
       return json(200, {
         ok: true,
         id: data.id
       });
     }
 
-    // SIMPAN PESANAN SYAM (TETAP SEPERTI SEMULA)
+    // SIMPAN PESANAN SYAM
     const { data: created, error } = await supabase
       .from("orders")
       .insert({
@@ -215,6 +268,14 @@ export async function handler(event) {
     if (error) {
       throw error;
     }
+
+    // NOTIFIKASI ORDER SYAM
+    await notifyTelegram({
+      orderId,
+      product,
+      license,
+      price
+    });
 
     return json(200, {
       ok: true,
