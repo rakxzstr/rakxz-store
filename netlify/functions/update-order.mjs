@@ -19,8 +19,8 @@ export async function handler(event) {
       id,
       status,
       rejectionReason,
-      nokosN,
-      nokosC
+      nokosNumber,
+      nokosCode
     } = JSON.parse(event.body || "{}");
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -83,7 +83,7 @@ export async function handler(event) {
 
     if (existing.product === "NOKOS") {
       if (
-        nokos !== undefined &&
+        nokosNumber !== undefined &&
         (
           typeof nokosNumber !== "string" ||
           nokosNumber.length > 100
@@ -95,10 +95,10 @@ export async function handler(event) {
       }
 
       if (
-        nokos !== undefined &&
+        nokosCode !== undefined &&
         (
-          typeof nokos !== "string" ||
-          nokos.length > 200
+          typeof nokosCode !== "string" ||
+          nokosCode.length > 200
         )
       ) {
         return json(400, {
