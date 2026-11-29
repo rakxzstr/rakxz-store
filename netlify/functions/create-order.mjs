@@ -1,9 +1,12 @@
+
 import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method tidak diizinkan." });
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
   }
 
   let proofPath = null;
@@ -23,7 +26,7 @@ export async function handler(event) {
       proofType
     } = b;
 
-    // VALIDASI ID ORDER BARU
+    // VALIDASI ID ORDER
     if (
       typeof orderId !== "string" ||
       !/^RKZ-[A-F0-9]{32}$/.test(orderId)
@@ -34,28 +37,42 @@ export async function handler(event) {
     }
 
     // VALIDASI PRODUK
-    if (product !== "SYAM") {
+    if (!["SYAM", "NOKOS"].includes(product)) {
       return json(400, {
         error: "Produk tidak valid."
       });
     }
 
     // VALIDASI LISENSI DAN HARGA
-    const fixedPrices = {
-      "Member 1 Hari": 3000,
-      "Member 7 Hari": 15000,
-      "Member 30 Hari": 25000,
-      "FULL UP (PERMANENT)": 40000
-    };
+    let validPrice;
 
-    let validPrice = fixedPrices[license];
+    if (product === "SYAM") {
+      const fixedPrices = {
+        "Member 1 Hari": 3000,
+        "Member 7 Hari": 15000,
+        "Member 30 Hari": 25000,
+        "FULL UP (PERMANENT)": 40000
+      };
 
-    if (
-      typeof license === "string" &&
-      /^Member Custom [1-5] Hari$/.test(license)
-    ) {
-      const days = Number(license.match(/[1-5]/)[0]);
-      validPrice = days * 3000;
+      validPrice = fixedPrices[license];
+
+      if (
+        typeof license === "string" &&
+        /^Member Custom [1-5] Hari$/.test(license)
+      ) {
+        const days = Number(license.match(/[1-5]/)[0]);
+        validPrice = days * 3000;
+      }
+    }
+
+    if (product === "NOKOS") {
+      if (license !== "Nokos Whatsapp Indonesia") {
+        return json(400, {
+          error: "Produk NOKOS tidak valid."
+        });
+      }
+
+      validPrice = 5000;
     }
 
     if (
@@ -68,26 +85,27 @@ export async function handler(event) {
       });
     }
 
-    // VALIDASI USERNAME
-    if (
-      typeof username !== "string" ||
-      !username.trim() ||
-      username.length > 80 ||
-      /\s/.test(username)
-    ) {
-      return json(400, {
-        error: "Username wajib diisi dan tidak boleh mengandung spasi."
-      });
-    }
+    // VALIDASI USERNAME DAN PASSWORD KHUSUS SYAM
+    if (product === "SYAM") {
+      if (
+        typeof username !== "string" ||
+        !username.trim() ||
+        username.length > 80 ||
+        /\s/.test(username)
+      ) {
+        return json(400, {
+          error: "Username wajib diisi dan tidak boleh mengandung spasi."
+        });
+      }
 
-    // VALIDASI PASSWORD REQUEST
-    if (
-      typeof password !== "string" ||
-      !/^\S{4,120}$/.test(password)
-    ) {
-      return json(400, {
-        error: "Password minimal 4 karakter dan tidak boleh mengandung spasi."
-      });
+      if (
+        typeof password !== "string" ||
+        !/^\S{4,120}$/.test(password)
+      ) {
+        return json(400, {
+          error: "Password minimal 4 karakter dan tidak boleh mengandung spasi."
+        });
+      }
     }
 
     // VALIDASI BUKTI PEMBAYARAN
@@ -112,7 +130,7 @@ export async function handler(event) {
       });
     }
 
-    // MEMBUAT KODE AKSES INTERNAL
+    // KODE AKSES INTERNAL
     const accessCode = randomBytes(32).toString("hex");
 
     const accessHash = createHash("sha256")
@@ -125,7 +143,7 @@ export async function handler(event) {
       "image/webp": "webp"
     }[proofType];
 
-    // UPLOAD BUKTI KE SUPABASE STORAGE
+    // UPLOAD BUKTI PEMBAYARAN
     supabase = db();
     proofPath = `${orderId}.${ext}`;
 
@@ -140,7 +158,44 @@ export async function handler(event) {
       throw upload.error;
     }
 
-    // SIMPAN PESANAN KE DATABASE
+    // SIMPAN PESANAN NOKOS DENGAN TRANSAKSI ATOMIK
+    if (product === "NOKOS") {
+      const { data, error } = await supabase.rpc(
+        "create_nokos_order",
+        {
+          p_order_id: orderId,
+          p_license: license,
+          p_price: price,
+          p_proof_path: proofPath,
+          p_access_token_hash: accessHash
+        }
+      );
+
+      if (error) {
+        if (
+          String(error.message || "").includes("STOK_NOKOS_HABIS")
+        ) {
+          await supabase.storage
+            .from("payment-proofs")
+            .remove([proofPath]);
+
+          proofPath = null;
+
+          return json(409, {
+            error: "Stok NOKOS sedang habis."
+          });
+        }
+
+        throw error;
+      }
+
+      return json(200, {
+        ok: true,
+        id: data.id
+      });
+    }
+
+    // SIMPAN PESANAN SYAM (TETAP SEPERTI SEMULA)
     const { data: created, error } = await supabase
       .from("orders")
       .insert({
