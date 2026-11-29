@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 
 // AMBIL SESI LOGIN YANG TERSIMPAN
 let adminKey = sessionStorage.getItem("rakxz_admin_key") || "";
+let storeIsOpen = true;
 
 function authHeaders() {
   return {
@@ -10,6 +11,99 @@ function authHeaders() {
     "x-admin-password": adminKey
   };
 }
+
+// ==================================================
+// PENGATURAN STATUS TOKO
+// ==================================================
+
+async function loadStoreStatus() {
+  const button = $("toggleStoreButton");
+  const statusText = $("storeStatusText");
+  const message = $("storeStatusMessage");
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/store-status",
+      {
+        method: "GET",
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gagal mengambil status toko.");
+    }
+
+    storeIsOpen = data.isOpen;
+
+    statusText.textContent = storeIsOpen
+      ? "Status toko: TOKO BUKA"
+      : "Status toko: TOKO TUTUP";
+
+    button.textContent = storeIsOpen
+      ? "Tutup Toko"
+      : "Buka Toko";
+
+    button.disabled = false;
+    message.textContent = "";
+
+  } catch (error) {
+    statusText.textContent = "Status toko gagal dimuat.";
+    button.textContent = "Coba Muat Ulang";
+    button.disabled = false;
+    message.textContent = error.message;
+  }
+}
+
+// TOMBOL BUKA / TUTUP TOKO
+$("toggleStoreButton").addEventListener("click", async () => {
+  const button = $("toggleStoreButton");
+  const message = $("storeStatusMessage");
+
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/update-store-status",
+      {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          isOpen: !storeIsOpen
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gagal mengubah status toko.");
+    }
+
+    storeIsOpen = data.isOpen;
+
+    $("storeStatusText").textContent = storeIsOpen
+      ? "Status toko: TOKO BUKA"
+      : "Status toko: TOKO TUTUP";
+
+    button.textContent = storeIsOpen
+      ? "Tutup Toko"
+      : "Buka Toko";
+
+    message.textContent = "Status toko berhasil diperbarui.";
+
+  } catch (error) {
+    message.textContent = error.message;
+    await loadStoreStatus();
+
+  } finally {
+    button.disabled = false;
+  }
+});
 
 // LOGIN ADMIN
 $("loginForm").addEventListener("submit", async e => {
@@ -76,6 +170,9 @@ async function loadOrders(fromLogin) {
     $("dashboard").classList.remove("hidden");
 
     $("nokosStock").value = data.nokosStock ?? 0;
+
+    // AMBIL STATUS TOKO
+    await loadStoreStatus();
 
     render(data.orders || []);
 
