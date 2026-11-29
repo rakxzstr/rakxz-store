@@ -1,3 +1,4 @@
+
 import { db, json, isAdmin } from "./_shared.mjs";
 
 export async function handler(event) {
@@ -26,6 +27,8 @@ export async function handler(event) {
         price,
         username,
         request_password,
+        nokos_number,
+        nokos_code,
         proof_path,
         status,
         rejection_reason,
@@ -34,6 +37,15 @@ export async function handler(event) {
       .order("created_at", { ascending: false });
 
     if (error) throw error;
+
+    const { data: settings, error: settingsError } =
+      await supabase
+        .from("store_settings")
+        .select("nokos_stock")
+        .eq("id", 1)
+        .single();
+
+    if (settingsError) throw settingsError;
 
     const orders = await Promise.all(
       (data || []).map(async order => {
@@ -55,7 +67,10 @@ export async function handler(event) {
       })
     );
 
-    return json(200, { orders });
+    return json(200, {
+      orders,
+      nokosStock: settings.nokos_stock
+    });
 
   } catch (error) {
     console.error(error);
