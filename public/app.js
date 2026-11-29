@@ -581,7 +581,7 @@ function renderOrderResult(order) {
   statusBox.textContent = "Status Pesanan: " + order.status;
   resultBox.replaceChildren();
 
-  // HASIL NOKOS
+    // HASIL NOKOS
   if (order.product === "NOKOS") {
     if (order.status === "Ditolak") {
       const heading = document.createElement("h3");
@@ -595,6 +595,37 @@ function renderOrderResult(order) {
       resultBox.append(heading, message);
       return;
     }
+
+    const heading = document.createElement("h3");
+
+    if (order.status === "Berhasil") {
+      heading.textContent = "Pesanan NOKOS Berhasil!";
+
+      const number = document.createElement("p");
+      number.textContent =
+        "Nomor: " + (order.nokos_number || "Menunggu nomor");
+
+      const code = document.createElement("p");
+      code.textContent =
+        "Kode: " + (order.nokos_code || "Menunggu kode");
+
+      const message = document.createElement("p");
+      message.textContent =
+        "Informasi Nomor dan Kode diperbarui otomatis.";
+
+      resultBox.append(heading, number, code, message);
+    } else {
+      heading.textContent = "Pesanan NOKOS";
+
+      const message = document.createElement("p");
+      message.textContent =
+        "Nomor dan Kode akan ditampilkan setelah pesanan berhasil.";
+
+      resultBox.append(heading, message);
+    }
+
+    return;
+  }
 
     const heading = document.createElement("h3");
     heading.textContent =
