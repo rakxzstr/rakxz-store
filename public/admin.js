@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 
 let adminKey = "";
@@ -96,6 +97,15 @@ function render(orders) {
     return;
   }
 
+  const allowedStatuses = [
+    "Menunggu",
+    "Diproses",
+    "Akun Sedang Dibuat",
+    "Akun Berhasil Dibuat",
+    "Berhasil",
+    "Ditolak"
+  ];
+
   orders.forEach(order => {
     const card = document.createElement("article");
     card.className = "order-card";
@@ -114,7 +124,7 @@ function render(orders) {
 
       <p><b>Password request:</b> ${esc(order.request_password)}</p>
 
-      <p><b>Waktu:</b> ${new Date(order.created_at).toLocaleString("id-ID")}</p>
+      <p><b>Waktu:</b> ${new Date(order.created_at).toLocaleString("id-ID')}</p>
 
       ${
         order.proof_url
@@ -135,10 +145,9 @@ function render(orders) {
       <label>
         Status pesanan
         <select class="order-status">
-          <option value="Menunggu">Menunggu</option>
-          <option value="Diproses">Diproses</option>
-          <option value="Berhasil">Berhasil</option>
-          <option value="Ditolak">Ditolak</option>
+          ${allowedStatuses.map(status => `
+            <option value="${esc(status)}">${esc(status)}</option>
+          `).join("")}
         </select>
       </label>
 
@@ -164,10 +173,12 @@ function render(orders) {
     const reasonInput = card.querySelector(".rejection-reason");
     const button = card.querySelector("button");
 
-    select.value = order.status;
+    select.value = allowedStatuses.includes(order.status)
+      ? order.status
+      : "Menunggu";
+
     reasonInput.value = order.rejection_reason || "";
 
-    // TAMPILKAN KOLOM ALASAN JIKA DITOLAK
     function toggleReason() {
       rejectionBox.classList.toggle(
         "hidden",
