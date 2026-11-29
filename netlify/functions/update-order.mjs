@@ -15,8 +15,13 @@ export async function handler(event) {
   }
 
   try {
-    const { id, status, rejectionReason } =
-      JSON.parse(event.body || "{}");
+    const {
+      id,
+      status,
+      rejectionReason,
+      nokosNumber,
+      nokosCode
+    } = JSON.parse(event.body || "{}");
 
     if (!Number.isInteger(id) || id <= 0) {
       return json(400, {
@@ -56,26 +61,66 @@ export async function handler(event) {
       });
     }
 
+    const { data: existing, error: findError } = await db()
+      .from("orders")
+      .select("id, product")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (findError) throw findError;
+
+    if (!existing) {
+      return json(404, {
+        error: "Pesanan tidak ditemukan."
+      });
+    }
+
     const updateData = {
       status,
       rejection_reason:
         status === "Ditolak" ? reason : null
     };
 
-    const { data, error } = await db()
+    if (existing.product === "NOKOS") {
+      if (
+        nokosNumber !== undefined &&
+        (
+          typeof nokosNumber !== "string" ||
+          nokosNumber.length > 100
+        )
+      ) {
+        return json(400, {
+          error: "Nomor NOKOS tidak valid."
+        });
+      }
+
+      if (
+        nokosCode !== undefined &&
+        (
+          typeof nokosCode !== "string" ||
+          nokosCode.length > 200
+        )
+      ) {
+        return json(400, {
+          error: "Kode NOKOS tidak valid."
+        });
+      }
+
+      if (nokosNumber !== undefined) {
+        updateData.nokos_number = nokosNumber.trim();
+      }
+
+      if (nokosCode !== undefined) {
+        updateData.nokos_code = nokosCode.trim();
+      }
+    }
+
+    const { error } = await db()
       .from("orders")
       .update(updateData)
-      .eq("id", id)
-      .select("id")
-      .maybeSingle();
+      .eq("id", id);
 
     if (error) throw error;
-
-    if (!data) {
-      return json(404, {
-        error: "Pesanan tidak ditemukan."
-      });
-    }
 
     return json(200, {
       ok: true
@@ -85,7 +130,7 @@ export async function handler(event) {
     console.error(error);
 
     return json(500, {
-      error: "Gagal memperbarui status."
+      error: "Gagal memperbarui pesanan."
     });
   }
 }
