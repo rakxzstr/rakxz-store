@@ -899,6 +899,12 @@ hr,
   }
 }
 
-#catalog {
-  margin-bottom: 30px;
+/* JARAK ANTAR KATEGORI */
+#catalog .category-bar + .category-bar {
+  margin-top: 14px;
+}
+
+/* JARAK KATEGORI DENGAN RIWAYAT ORDER */
+#catalog .history-home {
+  margin-top: 14px;
 }
