@@ -377,12 +377,12 @@ function renderBuyerHistory(orders) {
 
             <p>
               <b>Nomor:</b>
-              ${esc(order.nokos_number || "Belum tersedia")}
+              ${esc(order.nokos_kupon || "Belum tersedia")}
             </p>
 
             <p>
               <b>Kode:</b>
-              ${esc(order.nokos_code || "Belum tersedia")}
+              ${esc(order.nokos_kupon || "Belum tersedia")}
             </p>
           `
           : `
@@ -505,11 +505,11 @@ function render(orders) {
             <label>
               Kode
               <input
-                class="nokos-code"
+                class="nokos-c"
                 type="text"
                 maxlength="200"
-                value="${esc(order.nokos_code || "")}"
-                placeholder="Masukkan kode"
+                value="${esc(order.nokos_ || "")}"
+                placeholder="Masukkan "
               >
             </label>
           `
