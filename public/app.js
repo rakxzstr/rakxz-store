@@ -147,6 +147,13 @@ document.addEventListener("click", e => {
     !$("syamMenuToggle")?.contains(e.target)
   ) {
     menu.classList.add("hidden");
+    
+    [$("menuToggle"), $("syamMenuToggle")].forEach(button => {
+  if (button) {
+    button.setAttribute("aria-expanded", "false");
+  }
+});
+    
   }
 });
 
