@@ -77,6 +77,20 @@
         <span class="category-arrow">›</span>
       </button>
 
+      <button id="openNokos" class="category-bar" type="button">
+        <span class="category-icon">N</span>
+
+        <span class="category-content">
+          <small class="category-number">KATEGORI 02</small>
+          <b class="category-name">NOKOS</b>
+          <small class="category-description">
+            Produk nomor virtual Indonesia
+          </small>
+        </span>
+
+        <span class="category-arrow">›</span>
+      </button>
+
       <a href="/history.html" class="history-home">
         <span class="history-icon">⌕</span>
         <span class="history-content">
@@ -157,7 +171,41 @@
     </section>
   </section>
 
-  <!-- REQUEST AKUN -->
+  <!-- HALAMAN NOKOS -->
+  <section id="nokosView" class="hidden">
+
+    <div class="page-navigation">
+      <button id="backNokosHome" class="icon-button" type="button"
+        aria-label="Kembali ke halaman utama">←</button>
+
+      <button id="nokosMenuToggle" class="menu-toggle" type="button"
+        aria-label="Buka menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <section class="panel" id="nokosCatalog">
+      <p class="eyebrow">KATEGORI PRODUK</p>
+      <h2>Produk NOKOS</h2>
+
+      <div class="plans">
+        <button class="plan"
+          id="nokosProduct"
+          data-license="Nokos Whatsapp Indonesia"
+          data-price="5000"
+          data-product-type="nokos">
+
+          <span>NOKOS WHATSAPP INDONESIA</span>
+          <b>Rp5.000</b>
+          <small>Nomor Indonesia</small>
+        </button>
+      </div>
+    </section>
+  </section>
+
+  <!-- REQUEST AKUN SYAM -->
   <section class="panel hidden" id="requestPanel">
     <div class="page-navigation">
       <button type="button" class="icon-button" id="backCatalog"
