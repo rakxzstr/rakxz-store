@@ -908,3 +908,9 @@ hr,
 #catalog .history-home {
   margin-top: 14px;
 }
+
+/* UKURAN DAN KETEBALAN IKON PANAH */
+.icon-button {
+  font-size: 20px;
+  font-weight: 500;
+}
