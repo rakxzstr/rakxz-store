@@ -6,6 +6,7 @@ let orderId = null;
 let requestData = null;
 let statusTimer = null;
 let historyTimer = null;
+let stockTimer = null;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
@@ -23,17 +24,21 @@ const STATUSES = [
 
 // NAVIGASI HALAMAN
 function show(id, updateHash = true) {
-  const home = $("homeView");
-  const syam = $("syamView");
+  const views = {
+    catalog: $("homeView"),
+    syamCatalog: $("syamView"),
+    nokosCatalog: $("nokosView")
+  };
+
+  Object.entries(views).forEach(([key, el]) => {
+    if (el) el.classList.toggle("hidden", key !== id);
+  });
 
   const panels = [
     "requestPanel",
     "paymentPanel",
     "successPanel"
   ];
-
-  if (home) home.classList.toggle("hidden", id !== "catalog");
-  if (syam) syam.classList.toggle("hidden", id !== "syamCatalog");
 
   panels.forEach(panelId => {
     const el = $(panelId);
@@ -44,6 +49,7 @@ function show(id, updateHash = true) {
     const routes = {
       catalog: "#home",
       syamCatalog: "#syam",
+      nokosCatalog: "#nokos",
       requestPanel: "#request",
       paymentPanel: "#payment",
       successPanel: "#order"
@@ -56,7 +62,14 @@ function show(id, updateHash = true) {
     }
   }
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (id === "nokosCatalog") {
+    loadNokosStock();
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 // PULIHKAN HALAMAN SETELAH REFRESH
@@ -77,6 +90,11 @@ function restorePage() {
 
   if (hash === "#syam") {
     show("syamCatalog", false);
+    return;
+  }
+
+  if (hash === "#nokos") {
+    show("nokosCatalog", false);
     return;
   }
 
@@ -112,7 +130,12 @@ function addSummaryLine(container, label, value, strong = false) {
 // MENU HAMBURGER
 function toggleMenu() {
   const menu = $("sideMenu");
-  const buttons = [$("menuToggle"), $("syamMenuToggle")];
+
+  const buttons = [
+    $("menuToggle"),
+    $("syamMenuToggle"),
+    $("nokosMenuToggle")
+  ];
 
   if (!menu) return;
 
@@ -127,13 +150,15 @@ function toggleMenu() {
   });
 }
 
-if ($("menuToggle")) {
-  $("menuToggle").addEventListener("click", toggleMenu);
-}
-
-if ($("syamMenuToggle")) {
-  $("syamMenuToggle").addEventListener("click", toggleMenu);
-}
+[
+  "menuToggle",
+  "syamMenuToggle",
+  "nokosMenuToggle"
+].forEach(id => {
+  if ($(id)) {
+    $(id).addEventListener("click", toggleMenu);
+  }
+});
 
 // TUTUP MENU SAAT KLIK DI LUAR
 document.addEventListener("click", e => {
@@ -141,23 +166,28 @@ document.addEventListener("click", e => {
 
   if (!menu || menu.classList.contains("hidden")) return;
 
-  if (
-    !menu.contains(e.target) &&
-    !$("menuToggle")?.contains(e.target) &&
-    !$("syamMenuToggle")?.contains(e.target)
-  ) {
+  const buttons = [
+    $("menuToggle"),
+    $("syamMenuToggle"),
+    $("nokosMenuToggle")
+  ];
+
+  const clickedButton = buttons.some(button =>
+    button?.contains(e.target)
+  );
+
+  if (!menu.contains(e.target) && !clickedButton) {
     menu.classList.add("hidden");
-    
-    [$("menuToggle"), $("syamMenuToggle")].forEach(button => {
-  if (button) {
-    button.setAttribute("aria-expanded", "false");
-  }
-});
-    
+
+    buttons.forEach(button => {
+      if (button) {
+        button.setAttribute("aria-expanded", "false");
+      }
+    });
   }
 });
 
-// NAVIGASI BERANDA DAN SYAM
+// NAVIGASI KATEGORI
 if ($("openSyam")) {
   $("openSyam").onclick = () => show("syamCatalog");
 }
@@ -166,19 +196,113 @@ if ($("backHome")) {
   $("backHome").onclick = () => show("catalog");
 }
 
+if ($("backNokosHome")) {
+  $("backNokosHome").onclick = () => show("catalog");
+}
+
+// STOK NOKOS
+function showNokosStock(stock) {
+  const button = $("nokosProduct");
+
+  if (!button) return;
+
+  let stockDisplay = $("nokosStockDisplay");
+
+  if (!stockDisplay) {
+    stockDisplay = document.createElement("small");
+    stockDisplay.id = "nokosStockDisplay";
+    button.appendChild(stockDisplay);
+  }
+
+  const available = Number(stock);
+
+  if (!Number.isInteger(available) || available < 0) {
+    stockDisplay.textContent = "Stok tidak tersedia";
+    button.disabled = true;
+    return;
+  }
+
+  if (available === 0) {
+    stockDisplay.textContent = "STOK NOKOS HABIS";
+    button.disabled = true;
+    button.classList.add("disabled");
+  } else {
+    stockDisplay.textContent = "Stok tersedia: " + available;
+    button.disabled = false;
+    button.classList.remove("disabled");
+  }
+}
+
+async function loadNokosStock() {
+  try {
+    const res = await fetch(
+      "/.netlify/functions/get-nokos-stock",
+      { cache: "no-store" }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Gagal mengambil stok.");
+    }
+
+    showNokosStock(data.stock);
+
+  } catch (error) {
+    console.error("Stok NOKOS:", error);
+  }
+}
+
+loadNokosStock();
+
+stockTimer = setInterval(loadNokosStock, 5000);
+
 // PILIH PRODUK
 document.querySelectorAll(".plan[data-license]").forEach(btn => {
   btn.addEventListener("click", () => {
-    choose(btn.dataset.license, Number(btn.dataset.price));
+    if (btn.disabled) return;
+
+    const product =
+      btn.dataset.productType === "nokos" ? "NOKOS" : "SYAM";
+
+    choose(
+      btn.dataset.license,
+      Number(btn.dataset.price),
+      product
+    );
   });
 });
 
-function choose(name, price) {
-  selected = { name, price };
+function choose(name, price, product = "SYAM") {
+  selected = {
+    name,
+    price,
+    product
+  };
+
+  orderId = generateOrderId();
+  requestData = null;
 
   if ($("selectedInfo")) {
     $("selectedInfo").textContent =
       `${name} — ${money(price)}`;
+  }
+
+  // NOKOS LANGSUNG KE PEMBAYARAN
+  if (product === "NOKOS") {
+    const summary = $("summary");
+
+    if (summary) {
+      summary.replaceChildren();
+
+      addSummaryLine(summary, "ID Order", orderId);
+      addSummaryLine(summary, "Produk", "NOKOS");
+      addSummaryLine(summary, "Lisensi", name);
+      addSummaryLine(summary, "Total", money(price), true);
+    }
+
+    show("paymentPanel");
+    return;
   }
 
   show("requestPanel");
@@ -203,29 +327,39 @@ if ($("customChoose")) {
   $("customChoose").onclick = () => {
     const days = Number($("days").value);
 
-    choose(`Member Custom ${days} Hari`, days * 3000);
+    if (days < 1 || days > 5) {
+      alert("Pilih jumlah hari 1 sampai 5.");
+      return;
+    }
+
+    choose(`Member Custom ${days} Hari`, days * 3000, "SYAM");
   };
 }
 
-// KEMBALI KE SYAM
+// KEMBALI KE KATALOG
 if ($("backCatalog")) {
   $("backCatalog").onclick = () => show("syamCatalog");
 }
 
 if ($("backRequest")) {
-  $("backRequest").onclick = () => show("syamCatalog");
+  $("backRequest").onclick = () => {
+    show(selected?.product === "NOKOS" ? "nokosCatalog" : "syamCatalog");
+  };
 }
 
-// KEMBALI KE REQUEST DARI PEMBAYARAN
 if ($("paymentBack")) {
-  $("paymentBack").onclick = () => show("requestPanel");
+  $("paymentBack").onclick = () => {
+    show(selected?.product === "NOKOS" ? "nokosCatalog" : "requestPanel");
+  };
 }
 
 if ($("backRequestPayment")) {
-  $("backRequestPayment").onclick = () => show("requestPanel");
+  $("backRequestPayment").onclick = () => {
+    show(selected?.product === "NOKOS" ? "nokosCatalog" : "requestPanel");
+  };
 }
 
-// REQUEST AKUN
+// FORM REQUEST SYAM
 if ($("requestForm")) {
   $("requestForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -245,14 +379,16 @@ if ($("requestForm")) {
       return;
     }
 
-    if (!selected) {
-      alert("Pilih produk terlebih dahulu.");
+    if (!selected || selected.product !== "SYAM") {
+      alert("Pilih produk SYAM terlebih dahulu.");
       show("syamCatalog");
       return;
     }
 
-    requestData = { username, password };
-    orderId = generateOrderId();
+    requestData = {
+      username,
+      password
+    };
 
     const summary = $("summary");
     summary.replaceChildren();
@@ -271,8 +407,14 @@ if ($("paymentForm")) {
   $("paymentForm").addEventListener("submit", async e => {
     e.preventDefault();
 
-    if (!selected || !requestData || !orderId) {
-      alert("Silakan isi ulang request akun.");
+    if (!selected || !orderId) {
+      alert("Silakan pilih produk terlebih dahulu.");
+      show("catalog");
+      return;
+    }
+
+    if (selected.product === "SYAM" && !requestData) {
+      alert("Silakan isi request akun terlebih dahulu.");
       show("syamCatalog");
       return;
     }
@@ -310,21 +452,26 @@ if ($("paymentForm")) {
         reader.readAsDataURL(file);
       });
 
+      const payload = {
+        orderId,
+        product: selected.product,
+        license: selected.name,
+        price: selected.price,
+        proofBase64: base64,
+        proofType: file.type
+      };
+
+      if (selected.product === "SYAM") {
+        payload.username = requestData.username;
+        payload.password = requestData.password;
+      }
+
       const res = await fetch("/.netlify/functions/create-order", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-          orderId,
-          product: "SYAM",
-          license: selected.name,
-          price: selected.price,
-          username: requestData.username,
-          password: requestData.password,
-          proofBase64: base64,
-          proofType: file.type
-        })
+        body: JSON.stringify(payload)
       });
 
       const data = await res.json();
@@ -337,11 +484,23 @@ if ($("paymentForm")) {
 
       $("finalOrderId").textContent = orderId;
 
+      if ($("paymentForm")) {
+        $("paymentForm").reset();
+      }
+
       show("successPanel");
       startStatusChecking();
 
+      if (selected.product === "NOKOS") {
+        loadNokosStock();
+      }
+
     } catch (err) {
       alert(err.message || "Terjadi kesalahan saat mengirim pesanan.");
+
+      if (err.message?.includes("Stok NOKOS")) {
+        loadNokosStock();
+      }
 
     } finally {
       btn.disabled = false;
@@ -392,6 +551,7 @@ if ($("backToCatalog")) {
     $("liveOrderStatus")?.remove();
 
     show("catalog");
+    loadNokosStock();
   };
 }
 
@@ -417,6 +577,50 @@ function renderOrderResult(order) {
   statusBox.textContent = "Status Pesanan: " + order.status;
   resultBox.replaceChildren();
 
+  // HASIL NOKOS
+  if (order.product === "NOKOS") {
+    if (order.status === "Ditolak") {
+      const heading = document.createElement("h3");
+      heading.textContent = "Pesanan Ditolak";
+
+      const message = document.createElement("p");
+      message.textContent = order.rejection_reason
+        ? "Alasan penolakan: " + order.rejection_reason
+        : "Silakan hubungi admin untuk informasi lebih lanjut.";
+
+      resultBox.append(heading, message);
+      return;
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent =
+      order.status === "Berhasil"
+        ? "Pesanan NOKOS Berhasil!"
+        : "Pesanan NOKOS";
+
+    const number = document.createElement("p");
+    number.textContent =
+      "Nomor: " + (order.nokos_number || "Menunggu nomor");
+
+    const code = document.createElement("p");
+    code.textContent =
+      "Kode: " + (order.nokos_code || "Menunggu kode");
+
+    const message = document.createElement("p");
+    message.textContent =
+      "Informasi Nomor dan Kode diperbarui otomatis.";
+
+    resultBox.append(
+      heading,
+      number,
+      code,
+      message
+    );
+
+    return;
+  }
+
+  // HASIL SYAM
   if (order.status === "Berhasil") {
     const heading = document.createElement("h3");
     heading.textContent = "Pesanan Berhasil!";
@@ -496,10 +700,20 @@ async function checkOrderStatus() {
 
     renderOrderResult(data.order);
 
+    // SYAM BERHENTI SAAT STATUS AKHIR.
+    // NOKOS TETAP DIPERIKSA AGAR NOMOR/KODE BISA DIPERBARUI.
     if (
-      data.order.status === "Berhasil" ||
-      data.order.status === "Ditolak"
+      data.order.product !== "NOKOS" &&
+      (
+        data.order.status === "Berhasil" ||
+        data.order.status === "Ditolak"
+      )
     ) {
+      clearInterval(statusTimer);
+      statusTimer = null;
+    }
+
+    if (data.order.product === "NOKOS" && data.order.status === "Ditolak") {
       clearInterval(statusTimer);
       statusTimer = null;
     }
@@ -596,7 +810,7 @@ if ($("historyForm")) {
     const status = await checkHistory(order);
 
     btn.disabled = false;
-    btn.textContent = "Cari Riwayat Order";
+    btn.textContent = "Cari";
 
     if (status && status !== "Berhasil" && status !== "Ditolak") {
       historyTimer = setInterval(async () => {
