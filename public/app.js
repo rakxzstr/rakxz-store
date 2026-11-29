@@ -48,22 +48,28 @@ async function checkStoreOpen() {
   }
 }
 
-// TAMPILKAN PESAN TOKO TUTUP
-function showStoreClosedMessage() {
-  const home = $("homeView");
+// TAMPILKAN PESAN TOKO TUTUP DEKAT KATEGORI
+function showStoreClosedMessage(clickedButton) {
+  hideStoreClosedMessage();
 
-  if (!home) return;
+  if (!clickedButton) return;
 
-  let message = $("storeClosedMessage");
-
-  if (!message) {
-    message = document.createElement("p");
-    message.id = "storeClosedMessage";
-    message.className = "hint";
-    home.prepend(message);
-  }
-
+  const message = document.createElement("p");
+  message.id = "storeClosedMessage";
   message.textContent = "Web sedang tutup";
+
+  message.style.fontSize = "20px";
+  message.style.fontWeight = "bold";
+  message.style.color = "#d32f2f";
+  message.style.textAlign = "center";
+  message.style.margin = "12px 0";
+  message.style.padding = "10px";
+  message.style.background = "#fff0f0";
+  message.style.borderRadius = "8px";
+  message.style.width = "100%";
+  message.style.boxSizing = "border-box";
+
+  clickedButton.insertAdjacentElement("afterend", message);
 }
 
 // HAPUS PESAN TOKO TUTUP
@@ -72,14 +78,14 @@ function hideStoreClosedMessage() {
 }
 
 // BUKA KATEGORI JIKA TOKO BUKA
-async function openCategory(view) {
+async function openCategory(view, clickedButton) {
   const isOpen = await checkStoreOpen();
 
   if (isOpen === null) return;
 
   if (!isOpen) {
     show("catalog");
-    showStoreClosedMessage();
+    showStoreClosedMessage(clickedButton);
     return;
   }
 
@@ -169,7 +175,7 @@ async function restorePage() {
 
     if (!isOpen) {
       show("catalog", false);
-      showStoreClosedMessage();
+      showStoreClosedMessage($("openSyam"));
       return;
     }
 
@@ -277,11 +283,13 @@ document.addEventListener("click", e => {
 
 // NAVIGASI KATEGORI
 if ($("openSyam")) {
-  $("openSyam").onclick = () => openCategory("syamCatalog");
+  $("openSyam").onclick = () =>
+    openCategory("syamCatalog", $("openSyam"));
 }
 
 if ($("openNokos")) {
-  $("openNokos").onclick = () => openCategory("nokosCatalog");
+  $("openNokos").onclick = () =>
+    openCategory("nokosCatalog", $("openNokos"));
 }
 
 if ($("backHome")) {
