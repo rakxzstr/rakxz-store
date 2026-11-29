@@ -192,6 +192,10 @@ if ($("openSyam")) {
   $("openSyam").onclick = () => show("syamCatalog");
 }
 
+if ($("openNokos")) {
+  $("openNokos").onclick = () => show("nokosCatalog");
+}
+
 if ($("backHome")) {
   $("backHome").onclick = () => show("catalog");
 }
