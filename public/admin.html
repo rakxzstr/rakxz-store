@@ -84,6 +84,48 @@
       </form>
     </section>
 
+    <!-- PENCARIAN RIWAYAT ORDER BUYER -->
+    <section class="panel" id="buyerHistoryPanel">
+
+      <h2>Riwayat Order Buyer</h2>
+
+      <p class="hint">
+        Cari seluruh riwayat pesanan berdasarkan Order ID atau username buyer.
+      </p>
+
+      <form id="buyerHistoryForm">
+
+        <label>
+          Order ID / Username Buyer
+          <input
+            id="buyerHistorySearch"
+            type="text"
+            placeholder="Masukkan Order ID atau username..."
+            required
+            autocomplete="off"
+          >
+        </label>
+
+        <button
+          class="primary"
+          id="buyerHistoryButton"
+          type="submit"
+        >
+          Cari Riwayat Order
+        </button>
+
+      </form>
+
+      <p class="hint" id="buyerHistoryMessage"></p>
+
+      <div
+        id="buyerHistoryResults"
+        class="orders"
+      ></div>
+
+    </section>
+
+    <!-- DAFTAR PESANAN -->
     <div class="section-head">
       <h2>Daftar Pesanan</h2>
 
