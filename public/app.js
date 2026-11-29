@@ -297,8 +297,7 @@ function choose(name, price, product = "SYAM") {
 
     if (summary) {
       summary.replaceChildren();
-
-      addSummaryLine(summary, "ID Order", orderId);
+ 
       addSummaryLine(summary, "Produk", "NOKOS");
       addSummaryLine(summary, "Lisensi", name);
       addSummaryLine(summary, "Total", money(price), true);
@@ -396,7 +395,6 @@ if ($("requestForm")) {
     const summary = $("summary");
     summary.replaceChildren();
 
-    addSummaryLine(summary, "ID Order", orderId);
     addSummaryLine(summary, "Produk", "SYAM");
     addSummaryLine(summary, "Lisensi", selected.name);
     addSummaryLine(summary, "Total", money(selected.price), true);
