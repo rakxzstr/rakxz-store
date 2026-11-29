@@ -7,19 +7,19 @@
   --muted: #000000;
   --accent: #E63B2E;
   --accent2: #FFD93D;
-
   --shadow: 0 5px 0 rgba(124,124,124,.25);
   --shadow-hover: 0 8px 0 rgba(124,124,124,.22);
 }
 
 * {
   box-sizing: border-box;
+  border-color: #000000;
 }
 
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--text);
+  color: #000000;
   font-family: Inter, Arial, sans-serif;
   min-height: 100vh;
 }
@@ -30,39 +30,85 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 2px solid var(--line);
+  gap: 15px;
+  border-bottom: 2px solid #000000;
   background: var(--panel);
   box-shadow: 0 4px 0 rgba(124,124,124,.12);
+  position: relative;
+  z-index: 20;
 }
 
 .brand {
   font-weight: 900;
   letter-spacing: 1.5px;
-  color: var(--text);
+  color: #000000;
   text-decoration: none;
   font-size: 19px;
 }
 
-.brand span,
-.hero h1 span {
+.brand span {
   color: var(--accent);
 }
 
-.tag,
-.eyebrow {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--text);
-  font-weight: 800;
+/* HAMBURGER MENU */
+
+.menu-toggle {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  background: var(--accent2);
+  border: 2px solid #000000;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #D6B52F;
 }
 
-.tag {
-  border: 2px solid var(--line);
-  border-radius: 30px;
-  padding: 8px 12px;
-  background: var(--panel);
-  box-shadow: 0 3px 0 rgba(124,124,124,.2);
+.menu-toggle span {
+  display: block;
+  width: 21px;
+  height: 3px;
+  background: #000000;
+  border-radius: 5px;
 }
+
+.side-menu {
+  position: absolute;
+  top: 76px;
+  right: max(5vw, 20px);
+  width: 220px;
+  padding: 10px;
+  background: var(--panel);
+  border: 2px solid #000000;
+  border-radius: 14px;
+  box-shadow: 0 7px 0 rgba(124,124,124,.25);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 50;
+}
+
+.side-menu a {
+  display: block;
+  padding: 13px;
+  background: var(--accent2);
+  color: #000000 !important;
+  border: 2px solid #000000;
+  border-radius: 9px;
+  font-weight: 900;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.side-menu a:hover {
+  background: var(--accent);
+  color: #ffffff !important;
+}
+
+/* HALAMAN */
 
 .wrap {
   max-width: 900px;
@@ -77,14 +123,32 @@ body {
 .hero h1 {
   font-size: clamp(32px, 6vw, 52px);
   margin: 8px 0;
-  color: var(--text);
+  color: #000000;
 }
 
-/* TEXT */
+.hero h1 span {
+  color: #000000;
+}
+
+.eyebrow,
+.tag {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #000000;
+  font-weight: 800;
+}
+
+.tag {
+  border: 2px solid #000000;
+  border-radius: 30px;
+  padding: 8px 12px;
+  background: var(--panel);
+  box-shadow: 0 3px 0 rgba(124,124,124,.2);
+}
 
 .muted,
 .hint {
-  color: var(--muted);
+  color: #000000;
   line-height: 1.6;
 }
 
@@ -92,42 +156,66 @@ body {
   font-size: 12px;
 }
 
-/* MENU UTAMA */
+/* KATEGORI BERANDA */
 
-.order-menu {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 0 18px;
+.category-bar {
   width: 100%;
-}
-
-.menu-link {
-  min-height: 54px;
-  width: 100%;
+  min-height: 75px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 800;
-  padding: 12px;
-  border-radius: 12px;
+  justify-content: space-between;
+  padding: 18px 22px;
+  background: var(--accent2);
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 6px 0 #D6B52F;
   transition: .2s;
-  box-shadow: 0 5px 0 rgba(124,124,124,.25);
 }
 
-.menu-link:hover {
+.category-bar:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 0 rgba(124,124,124,.2);
+  box-shadow: 0 9px 0 #D6B52F;
+}
+
+.category-bar:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #D6B52F;
+}
+
+/* NAVIGASI HALAMAN */
+
+.page-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.icon-button {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  background: var(--accent2);
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 11px;
+  font-size: 25px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #D6B52F;
 }
 
 /* PANEL */
 
 .panel {
   background: var(--panel);
-  border: 2px solid var(--line);
+  border: 2px solid #000000;
   border-radius: 20px;
   padding: 24px;
   margin: 18px 0;
@@ -146,7 +234,7 @@ body {
 h2 {
   margin: 5px 0 18px;
   font-size: 24px;
-  color: var(--text);
+  color: #000000;
 }
 
 .live {
@@ -155,7 +243,7 @@ h2 {
   font-weight: 800;
 }
 
-/* KATALOG PRODUK */
+/* PRODUK */
 
 .plans {
   display: grid;
@@ -170,9 +258,9 @@ h2 {
   text-align: left;
   gap: 8px;
   background: #FFFDF5;
-  border: 2px solid var(--line);
+  border: 2px solid #000000;
   border-radius: 16px;
-  color: var(--text);
+  color: #000000;
   padding: 18px;
   cursor: pointer;
   min-height: 130px;
@@ -198,7 +286,7 @@ h2 {
 .plan span {
   font-size: 11px;
   letter-spacing: 1px;
-  color: var(--text);
+  color: #000000;
   font-weight: 900;
 }
 
@@ -209,10 +297,8 @@ h2 {
 }
 
 .plan small {
-  color: var(--text);
+  color: #000000;
 }
-
-/* CUSTOM PALING BAWAH */
 
 .custom {
   grid-column: 1 / -1;
@@ -227,17 +313,17 @@ h2 {
 .range-label {
   display: flex;
   justify-content: space-between;
-  color: var(--text);
+  color: #000000;
   font-size: 11px;
   width: 100%;
 }
 
-/* BUTTON */
+/* TOMBOL */
 
 .choose,
 .primary {
   background: var(--accent);
-  color: #ffffff;
+  color: #ffffff !important;
   border: 2px solid var(--accent);
   border-radius: 12px;
   padding: 13px 17px;
@@ -250,7 +336,7 @@ h2 {
 .choose:hover,
 .primary:hover {
   background: var(--accent2);
-  color: var(--text);
+  color: #000000 !important;
   border-color: var(--accent2);
   transform: translateY(-2px);
   box-shadow: 0 7px 0 #D6B52F;
@@ -274,7 +360,7 @@ h2 {
 .secondary {
   background: var(--accent2);
   border: 2px solid #D6B52F;
-  color: var(--text);
+  color: #000000 !important;
   border-radius: 12px;
   padding: 12px 16px;
   cursor: pointer;
@@ -304,7 +390,7 @@ label {
   font-size: 13px;
   font-weight: 800;
   margin: 18px 0;
-  color: var(--text);
+  color: #000000;
 }
 
 input:not([type=range]):not([type=file]) {
@@ -312,10 +398,10 @@ input:not([type=range]):not([type=file]) {
   width: 100%;
   margin-top: 8px;
   background: #ffffff;
-  border: 2px solid var(--line);
+  border: 2px solid #000000;
   border-radius: 11px;
   padding: 14px;
-  color: var(--text);
+  color: #000000;
   outline: none;
   box-shadow: inset 0 2px 4px rgba(124,124,124,.08);
 }
@@ -330,9 +416,9 @@ input[type=file] {
   width: 100%;
   padding: 13px;
   background: #ffffff;
-  border: 2px dashed var(--line);
+  border: 2px dashed #000000;
   border-radius: 11px;
-  color: var(--text);
+  color: #000000;
 }
 
 .actions {
@@ -350,11 +436,11 @@ input[type=file] {
 .order-summary {
   padding: 15px;
   background: #FFF9E8;
-  border: 2px solid var(--line);
+  border: 2px solid #000000;
   border-radius: 12px;
   line-height: 1.9;
   margin: 15px 0;
-  color: var(--text);
+  color: #000000;
   box-shadow: 0 4px 0 rgba(124,124,124,.15);
 }
 
@@ -366,11 +452,24 @@ input[type=file] {
   max-width: 350px;
 }
 
+.qris-notice {
+  color: #000000;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.5;
+  margin: 15px 0;
+  padding: 12px;
+  background: var(--accent2);
+  border: 2px solid #000000;
+  border-radius: 10px;
+}
+
 .qr-wrap img {
   width: 100%;
   max-width: 300px;
   background: #ffffff;
-  border: 2px solid var(--line);
+  border: 2px solid #000000;
   border-radius: 15px;
   padding: 8px;
   box-shadow: 0 6px 0 rgba(124,124,124,.2);
@@ -384,7 +483,7 @@ input[type=file] {
   border-radius: 15px;
   background: var(--accent2);
   border: 2px solid #D6B52F;
-  color: var(--text);
+  color: #000000;
   display: grid;
   place-items: center;
   font-size: 30px;
@@ -397,7 +496,7 @@ input[type=file] {
   letter-spacing: 2px;
   padding: 16px;
   background: #FFF9E8;
-  color: var(--text);
+  color: #000000;
   border: 2px dashed var(--accent);
   border-radius: 12px;
   margin: 16px 0;
@@ -415,22 +514,22 @@ input[type=file] {
 
 .order-card {
   background: var(--panel);
-  border: 2px solid var(--line);
+  border: 2px solid #000000;
   border-radius: 15px;
   padding: 16px;
   overflow-wrap: anywhere;
-  color: var(--text);
+  color: #000000;
   box-shadow: 0 5px 0 rgba(124,124,124,.18);
 }
 
 .order-card h3 {
   margin: 0 0 10px;
-  color: var(--text);
+  color: #000000;
 }
 
 .order-card p {
   margin: 6px 0;
-  color: var(--text);
+  color: #000000;
   font-size: 13px;
 }
 
@@ -439,14 +538,14 @@ input[type=file] {
   display: block;
   border-radius: 10px;
   margin: 12px 0;
-  border: 1px solid var(--line);
+  border: 1px solid #000000;
 }
 
 .order-card select {
   background: #ffffff;
-  color: var(--text);
+  color: #000000;
   padding: 10px;
-  border: 2px solid var(--line);
+  border: 2px solid #000000;
   border-radius: 9px;
 }
 
@@ -488,13 +587,21 @@ input[type=file] {
 
 footer {
   text-align: center;
-  color: var(--text);
+  color: #000000;
   font-size: 12px;
   padding: 30px;
 }
 
 footer a {
   color: var(--accent);
+}
+
+/* GARIS PEMBATAS */
+
+hr,
+.divider {
+  background-color: #000000;
+  border-color: #000000;
 }
 
 /* RESPONSIVE */
@@ -530,61 +637,16 @@ footer a {
     font-size: 20px;
   }
 
-  .order-menu {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .menu-link {
-    min-height: 58px;
-    padding: 9px 6px;
-    font-size: 11px;
-    overflow-wrap: anywhere;
-  }
-
   .actions {
     flex-direction: column;
   }
-}
-/* SEMUA TEKS MENJADI HITAM */
- {
-  color: #000000 !important;
-}
 
-/* SEMUA GARIS DAN BORDER MENJADI HITAM */
-* {
-  border-color: #000000 !important;
-}
+  .side-menu {
+    right: 15px;
+  }
 
-/* GARIS PEMBATAS */
-hr,
-.divider {
-  background-color: #000000 !important;
-}
-
-/* JUDUL UTAMA */
-.hero h1,
-.hero h1 span {
-  color: #000000 !important;
-}
-/* TOMBOL MERAH: TEKS PUTIH */
-button.primary,
-a.primary {
-  color: #FFFFFF !important;
-}
-
-/* TOMBOL KUNING: TEKS HITAM */
-button.secondary,
-a.secondary,
-button.choose {
-  color: #000000 !important;
-}
-
-/* WARNA TEKS DI DALAM TOMBOL */
-button.primary *,
-a.primary *,
-button.secondary *,
-a.secondary *,
-button.choose * {
-  color: inherit !important;
+  .category-bar {
+    min-height: 65px;
+    font-size: 17px;
+  }
 }
