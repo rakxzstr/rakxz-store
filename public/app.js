@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -581,10 +580,11 @@ function renderOrderResult(order) {
   statusBox.textContent = "Status Pesanan: " + order.status;
   resultBox.replaceChildren();
 
-    // HASIL NOKOS
+  // HASIL NOKOS
   if (order.product === "NOKOS") {
+    const heading = document.createElement("h3");
+
     if (order.status === "Ditolak") {
-      const heading = document.createElement("h3");
       heading.textContent = "Pesanan Ditolak";
 
       const message = document.createElement("p");
@@ -595,8 +595,6 @@ function renderOrderResult(order) {
       resultBox.append(heading, message);
       return;
     }
-
-    const heading = document.createElement("h3");
 
     if (order.status === "Berhasil") {
       heading.textContent = "Pesanan NOKOS Berhasil!";
@@ -623,34 +621,6 @@ function renderOrderResult(order) {
 
       resultBox.append(heading, message);
     }
-
-    return;
-  }
-
-    const heading = document.createElement("h3");
-    heading.textContent =
-      order.status === "Berhasil"
-        ? "Pesanan NOKOS Berhasil!"
-        : "Pesanan NOKOS";
-
-    const number = document.createElement("p");
-    number.textContent =
-      "Nomor: " + (order.nokos_number || "Menunggu nomor");
-
-    const code = document.createElement("p");
-    code.textContent =
-      "Kode: " + (order.nokos_code || "Menunggu kode");
-
-    const message = document.createElement("p");
-    message.textContent =
-      "Informasi Nomor dan Kode diperbarui otomatis.";
-
-    resultBox.append(
-      heading,
-      number,
-      code,
-      message
-    );
 
     return;
   }
