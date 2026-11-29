@@ -58,6 +58,30 @@ export async function handler(event) {
   let supabase = null;
 
   try {
+    // HUBUNGKAN DATABASE
+    supabase = db();
+
+    // PERIKSA STATUS TOKO
+    const { data: store, error: storeError } = await supabase
+      .from("store_settings")
+      .select("is_open")
+      .eq("id", 1)
+      .single();
+
+    if (storeError || !store) {
+      console.error("Gagal memeriksa status toko:", storeError);
+
+      return json(500, {
+        error: "Gagal memeriksa status toko. Silakan coba lagi."
+      });
+    }
+
+    if (store.is_open !== true) {
+      return json(403, {
+        error: "Web sedang tutup."
+      });
+    }
+
     const b = JSON.parse(event.body || "{}");
 
     const {
@@ -189,7 +213,6 @@ export async function handler(event) {
     }[proofType];
 
     // UPLOAD BUKTI PEMBAYARAN
-    supabase = db();
     proofPath = `${orderId}.${ext}`;
 
     const upload = await supabase.storage
