@@ -1,26 +1,89 @@
+
 const $ = id => document.getElementById(id);
 
 let selected = null;
 let orderId = null;
 let requestData = null;
 let statusTimer = null;
+let historyTimer = null;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
 const DOWNLOAD_URL =
   "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
 
-// TAMPILKAN PANEL ORDER
-const show = id => {
-  ["catalog", "requestPanel", "paymentPanel", "successPanel"].forEach(x => {
-    const el = $(x);
-    if (el) el.classList.toggle("hidden", x !== id);
+const STATUSES = [
+  "Menunggu",
+  "Diproses",
+  "Akun Sedang Dibuat",
+  "Akun Berhasil Dibuat",
+  "Berhasil",
+  "Ditolak"
+];
+
+// NAVIGASI HALAMAN
+function show(id, updateHash = true) {
+  const home = $("homeView");
+  const syam = $("syamView");
+
+  const panels = [
+    "requestPanel",
+    "paymentPanel",
+    "successPanel"
+  ];
+
+  if (home) home.classList.toggle("hidden", id !== "catalog");
+  if (syam) syam.classList.toggle("hidden", id !== "syamCatalog");
+
+  panels.forEach(panelId => {
+    const el = $(panelId);
+    if (el) el.classList.toggle("hidden", panelId !== id);
   });
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
-};
+  if (updateHash) {
+    const routes = {
+      catalog: "#home",
+      syamCatalog: "#syam",
+      requestPanel: "#request",
+      paymentPanel: "#payment",
+      successPanel: "#order"
+    };
 
-// GENERATE ID ORDER ACAK
+    const hash = routes[id] || "#home";
+
+    if (location.hash !== hash) {
+      history.replaceState(null, "", hash);
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// PULIHKAN HALAMAN SETELAH REFRESH
+function restorePage() {
+  const hash = location.hash;
+
+  if (hash === "#order") {
+    const savedOrder = sessionStorage.getItem("rkz_active_order");
+
+    if (savedOrder) {
+      orderId = savedOrder;
+      $("finalOrderId").textContent = orderId;
+      show("successPanel", false);
+      startStatusChecking();
+      return;
+    }
+  }
+
+  if (hash === "#syam") {
+    show("syamCatalog", false);
+    return;
+  }
+
+  show("catalog", false);
+}
+
+// GENERATE ID ORDER
 function generateOrderId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
 
@@ -32,7 +95,7 @@ function generateOrderId() {
   return "RKZ-" + random;
 }
 
-// MEMBUAT BARIS RINGKASAN
+// RINGKASAN ORDER
 function addSummaryLine(container, label, value, strong = false) {
   const line = document.createElement("div");
   const title = document.createElement("b");
@@ -46,6 +109,56 @@ function addSummaryLine(container, label, value, strong = false) {
   container.appendChild(line);
 }
 
+// MENU HAMBURGER
+function toggleMenu() {
+  const menu = $("sideMenu");
+  const buttons = [$("menuToggle"), $("syamMenuToggle")];
+
+  if (!menu) return;
+
+  menu.classList.toggle("hidden");
+
+  const expanded = !menu.classList.contains("hidden");
+
+  buttons.forEach(button => {
+    if (button) {
+      button.setAttribute("aria-expanded", String(expanded));
+    }
+  });
+}
+
+if ($("menuToggle")) {
+  $("menuToggle").addEventListener("click", toggleMenu);
+}
+
+if ($("syamMenuToggle")) {
+  $("syamMenuToggle").addEventListener("click", toggleMenu);
+}
+
+// TUTUP MENU SAAT KLIK DI LUAR
+document.addEventListener("click", e => {
+  const menu = $("sideMenu");
+
+  if (!menu || menu.classList.contains("hidden")) return;
+
+  if (
+    !menu.contains(e.target) &&
+    !$("menuToggle")?.contains(e.target) &&
+    !$("syamMenuToggle")?.contains(e.target)
+  ) {
+    menu.classList.add("hidden");
+  }
+});
+
+// NAVIGASI BERANDA DAN SYAM
+if ($("openSyam")) {
+  $("openSyam").onclick = () => show("syamCatalog");
+}
+
+if ($("backHome")) {
+  $("backHome").onclick = () => show("catalog");
+}
+
 // PILIH PRODUK
 document.querySelectorAll(".plan[data-license]").forEach(btn => {
   btn.addEventListener("click", () => {
@@ -57,7 +170,8 @@ function choose(name, price) {
   selected = { name, price };
 
   if ($("selectedInfo")) {
-    $("selectedInfo").textContent = `${name} — ${money(price)}`;
+    $("selectedInfo").textContent =
+      `${name} — ${money(price)}`;
   }
 
   show("requestPanel");
@@ -66,32 +180,42 @@ function choose(name, price) {
 // MEMBER CUSTOM
 if ($("days")) {
   $("days").addEventListener("input", e => {
-    const d = Number(e.target.value);
+    const days = Number(e.target.value);
 
     if ($("customPrice")) {
-      $("customPrice").textContent = money(d * 3000);
+      $("customPrice").textContent = money(days * 3000);
     }
 
     if ($("customDays")) {
-      $("customDays").textContent = d + " hari";
+      $("customDays").textContent = days + " hari";
     }
   });
 }
 
 if ($("customChoose")) {
-  $("customChoose").addEventListener("click", () => {
-    const d = Number($("days").value);
-    choose(`Member Custom ${d} Hari`, d * 3000);
-  });
+  $("customChoose").onclick = () => {
+    const days = Number($("days").value);
+
+    choose(`Member Custom ${days} Hari`, days * 3000);
+  };
 }
 
-// NAVIGASI FORM
+// KEMBALI KE SYAM
 if ($("backCatalog")) {
-  $("backCatalog").onclick = () => show("catalog");
+  $("backCatalog").onclick = () => show("syamCatalog");
 }
 
 if ($("backRequest")) {
-  $("backRequest").onclick = () => show("requestPanel");
+  $("backRequest").onclick = () => show("syamCatalog");
+}
+
+// KEMBALI KE REQUEST DARI PEMBAYARAN
+if ($("paymentBack")) {
+  $("paymentBack").onclick = () => show("requestPanel");
+}
+
+if ($("backRequestPayment")) {
+  $("backRequestPayment").onclick = () => show("requestPanel");
 }
 
 // REQUEST AKUN
@@ -116,6 +240,7 @@ if ($("requestForm")) {
 
     if (!selected) {
       alert("Pilih produk terlebih dahulu.");
+      show("syamCatalog");
       return;
     }
 
@@ -134,29 +259,32 @@ if ($("requestForm")) {
   });
 }
 
-// PEMBAYARAN
+// PEMBAYARAN QRIS MANUAL
 if ($("paymentForm")) {
   $("paymentForm").addEventListener("submit", async e => {
     e.preventDefault();
 
     if (!selected || !requestData || !orderId) {
       alert("Silakan isi ulang request akun.");
-      show("requestPanel");
+      show("syamCatalog");
       return;
     }
 
     const file = $("proof").files[0];
 
     if (!file) {
-      return alert("Pilih bukti pembayaran terlebih dahulu.");
+      alert("Pilih bukti pembayaran terlebih dahulu.");
+      return;
     }
 
     if (file.size > 4 * 1024 * 1024) {
-      return alert("Ukuran file maksimal 4 MB.");
+      alert("Ukuran file maksimal 4 MB.");
+      return;
     }
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      return alert("Format file harus JPG, PNG, atau WEBP.");
+      alert("Format file harus JPG, PNG, atau WEBP.");
+      return;
     }
 
     const btn = $("sendOrder");
@@ -207,6 +335,7 @@ if ($("paymentForm")) {
 
     } catch (err) {
       alert(err.message || "Terjadi kesalahan saat mengirim pesanan.");
+
     } finally {
       btn.disabled = false;
       btn.textContent = "Kirim pesanan";
@@ -222,13 +351,14 @@ if ($("copyOrder")) {
     try {
       await navigator.clipboard.writeText(orderId);
       $("copyOrder").textContent = "Tersalin ✓";
+
     } catch {
       alert("Gagal menyalin ID Order.");
     }
   };
 }
 
-// KEMBALI KE KATALOG
+// KEMBALI KE KATALOG SETELAH ORDER
 if ($("backToCatalog")) {
   $("backToCatalog").onclick = () => {
     clearInterval(statusTimer);
@@ -240,33 +370,25 @@ if ($("backToCatalog")) {
     selected = null;
     requestData = null;
 
-    if ($("requestForm")) $("requestForm").reset();
-    if ($("paymentForm")) $("paymentForm").reset();
+    $("requestForm")?.reset();
+    $("paymentForm")?.reset();
 
-    if ($("days")) {
-      $("days").value = 1;
-    }
-
-    if ($("customPrice")) {
-      $("customPrice").textContent = money(3000);
-    }
-
-    if ($("customDays")) {
-      $("customDays").textContent = "1 hari";
-    }
+    if ($("days")) $("days").value = 1;
+    if ($("customPrice")) $("customPrice").textContent = money(3000);
+    if ($("customDays")) $("customDays").textContent = "1 hari";
 
     if ($("copyOrder")) {
       $("copyOrder").textContent = "Salin ID Order";
     }
 
-    if ($("loginResult")) $("loginResult").remove();
-    if ($("liveOrderStatus")) $("liveOrderStatus").remove();
+    $("loginResult")?.remove();
+    $("liveOrderStatus")?.remove();
 
     show("catalog");
   };
 }
 
-// TAMPILKAN HASIL PESANAN
+// TAMPILKAN STATUS ORDER
 function renderOrderResult(order) {
   let statusBox = $("liveOrderStatus");
   let resultBox = $("loginResult");
@@ -294,7 +416,7 @@ function renderOrderResult(order) {
 
     const instruction = document.createElement("p");
     instruction.textContent =
-      "SILAHKAN DOWNLOAD APLIKASI JIKA BELUM MENDOWNLOAD, LALU SILAHKAN LOGIN.";
+      "Silakan download aplikasi SYAM jika belum memilikinya, lalu login.";
 
     const username = document.createElement("p");
     username.textContent = "Username: " + (order.username || "");
@@ -322,17 +444,18 @@ function renderOrderResult(order) {
     heading.textContent = "Pesanan Ditolak";
 
     const message = document.createElement("p");
-    message.textContent =
-      order.rejection_reason
-        ? "Alasan penolakan: " + order.rejection_reason
-        : "Silakan hubungi admin untuk informasi lebih lanjut.";
+    message.textContent = order.rejection_reason
+      ? "Alasan penolakan: " + order.rejection_reason
+      : "Silakan hubungi admin untuk informasi lebih lanjut.";
 
     resultBox.append(heading, message);
 
   } else {
     const message = document.createElement("p");
-    message.textContent =
-      "Pesanan sedang diperiksa. Status akan diperbarui otomatis.";
+
+    message.textContent = STATUSES.includes(order.status)
+      ? "Status pesanan akan diperbarui otomatis."
+      : "Pesanan sedang diperiksa. Status akan diperbarui otomatis.";
 
     resultBox.appendChild(message);
   }
@@ -351,7 +474,9 @@ async function checkOrderStatus() {
         "Content-Type": "application/json"
       },
       cache: "no-store",
-      body: JSON.stringify({ orderId: checkingOrderId })
+      body: JSON.stringify({
+        orderId: checkingOrderId
+      })
     });
 
     const data = await res.json();
@@ -377,7 +502,7 @@ async function checkOrderStatus() {
   }
 }
 
-// PEMERIKSAAN OTOMATIS SETIAP 5 DETIK
+// OTOMATIS SETIAP 5 DETIK
 function startStatusChecking() {
   clearInterval(statusTimer);
 
@@ -386,108 +511,101 @@ function startStatusChecking() {
   statusTimer = setInterval(checkOrderStatus, 5000);
 }
 
-// PULIHKAN ORDER SETELAH REFRESH
-function restoreOrder() {
-  const savedOrder = sessionStorage.getItem("rkz_active_order");
+// CARI RIWAYAT ORDER
+async function checkHistory(order) {
+  const result = $("historyResult");
 
-  if (!savedOrder) return;
+  try {
+    const res = await fetch("/.netlify/functions/order-history", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      cache: "no-store",
+      body: JSON.stringify({
+        orderId: order
+      })
+    });
 
-  orderId = savedOrder;
+    const data = await res.json();
 
-  if ($("finalOrderId")) {
-    $("finalOrderId").textContent = orderId;
+    if (!res.ok) {
+      throw new Error(data.error || "Pesanan tidak ditemukan.");
+    }
+
+    const o = data.order;
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const title = document.createElement("h3");
+    title.textContent = o.order_id;
+
+    const status = document.createElement("p");
+    status.className = "status";
+    status.textContent = "Status Order: " + o.status;
+
+    card.append(title, status);
+
+    if (o.status === "Ditolak" && o.rejection_reason) {
+      const reason = document.createElement("p");
+      reason.textContent = "Alasan penolakan: " + o.rejection_reason;
+      card.appendChild(reason);
+    }
+
+    result.replaceChildren(card);
+
+    return o.status;
+
+  } catch (error) {
+    const message = document.createElement("p");
+    message.className = "hint";
+    message.textContent = error.message;
+
+    result.replaceChildren(message);
+
+    return null;
   }
-
-  show("successPanel");
-  startStatusChecking();
 }
 
-// CARI RIWAYAT ORDER
+// FORM PENCARIAN RIWAYAT
 if ($("historyForm")) {
   $("historyForm").addEventListener("submit", async e => {
     e.preventDefault();
 
+    clearInterval(historyTimer);
+    historyTimer = null;
+
     const order = $("historyOrderId").value.trim();
     const btn = $("checkHistory");
-    const result = $("historyResult");
 
     if (!order) {
-      return alert("Masukkan ID Order terlebih dahulu.");
+      alert("Masukkan ID Order terlebih dahulu.");
+      return;
     }
 
     btn.disabled = true;
     btn.textContent = "Memeriksa...";
-    result.textContent = "";
 
-    try {
-      const res = await fetch("/.netlify/functions/order-history", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        cache: "no-store",
-        body: JSON.stringify({ orderId: order })
-      });
+    const status = await checkHistory(order);
 
-      const data = await res.json();
+    btn.disabled = false;
+    btn.textContent = "Cari Riwayat Order";
 
-      if (!res.ok) {
-        throw new Error(data.error || "Pesanan tidak ditemukan.");
-      }
+    if (status && status !== "Berhasil" && status !== "Ditolak") {
+      historyTimer = setInterval(async () => {
+        const latestStatus = await checkHistory(order);
 
-      const o = data.order;
-      const card = document.createElement("article");
-      card.className = "order-card";
-
-      const title = document.createElement("h3");
-      title.textContent = o.order_id;
-
-      const status = document.createElement("p");
-      status.className = "status";
-      status.textContent = "Status Order: " + o.status;
-
-      card.append(title, status);
-
-      // ALASAN PENOLAKAN
-      if (o.status === "Ditolak" && o.rejection_reason) {
-        const reason = document.createElement("p");
-        reason.className = "rejection-reason-result";
-        reason.textContent =
-          "Alasan penolakan: " + o.rejection_reason;
-
-        card.appendChild(reason);
-      }
-
-      // JIKA BERHASIL
-      if (o.status === "Berhasil") {
-        const instruction = document.createElement("p");
-        instruction.textContent =
-          "SILAHKAN DOWNLOAD APLIKASI JIKA BELUM MENDOWNLOAD, LALU SILAHKAN LOGIN.";
-
-        const download = document.createElement("a");
-        download.href = DOWNLOAD_URL;
-        download.target = "_blank";
-        download.rel = "noopener noreferrer";
-        download.className = "primary";
-        download.textContent = "DOWNLOAD APLIKASI SYAM";
-
-        card.append(instruction, download);
-      }
-
-      result.replaceChildren(card);
-
-    } catch (err) {
-      const message = document.createElement("p");
-      message.className = "hint";
-      message.textContent = err.message;
-      result.replaceChildren(message);
-
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Cari Riwayat Order";
+        if (
+          latestStatus === "Berhasil" ||
+          latestStatus === "Ditolak"
+        ) {
+          clearInterval(historyTimer);
+          historyTimer = null;
+        }
+      }, 5000);
     }
   });
 }
 
-// PULIHKAN PESANAN JIKA ADA
-restoreOrder();
+// PULIHKAN HALAMAN
+restorePage();
