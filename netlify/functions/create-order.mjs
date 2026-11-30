@@ -1,5 +1,6 @@
 
 import { randomBytes, createHash } from "node:crypto";
+import webpush from "web-push";
 import { db, json } from "./_shared.mjs";
 
 async function notifyTelegram(order) {
@@ -30,6 +31,59 @@ async function notifyTelegram(order) {
     });
   } catch (error) {
     console.error("Telegram notification error:", error);
+  }
+}
+
+// KIRIM PUSH NOTIFICATION KE HP ADMIN
+async function notifyPush(order, supabase) {
+  const publicKey = process.env.VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const subject = process.env.VAPID_SUBJECT;
+
+  if (!publicKey || !privateKey || !subject) {
+    console.error("Konfigurasi VAPID belum lengkap.");
+    return;
+  }
+
+  try {
+    webpush.setVapidDetails(subject, publicKey, privateKey);
+
+    const { data: subscriptions, error } = await supabase
+      .from("push_subscriptions")
+      .select("id, endpoint, subscription");
+
+    if (error) throw error;
+
+    const payload = JSON.stringify({
+      title: "🛒 Pesanan Baru RAKXZ STORE",
+      body:
+        `${order.product} - ${order.license}\n` +
+        `Total: Rp${Number(order.price).toLocaleString("id-ID")}`,
+      url: "/admin.html"
+    });
+
+    await Promise.all(
+      (subscriptions || []).map(async item => {
+        try {
+          await webpush.sendNotification(
+            item.subscription,
+            payload
+          );
+        } catch (error) {
+          console.error("Push notification error:", error.statusCode);
+
+          if (error.statusCode === 404 || error.statusCode === 410) {
+            await supabase
+              .from("push_subscriptions")
+              .delete()
+              .eq("id", item.id);
+          }
+        }
+      })
+    );
+
+  } catch (error) {
+    console.error("Push notification system error:", error);
   }
 }
 
@@ -134,7 +188,7 @@ export async function handler(event) {
       .update(accessToken)
       .digest("hex");
 
-    // SIMPAN PESANAN SEBELUM MEMBUAT INVOICE
+    // SIMPAN PESANAN
     const { data: order, error: insertError } = await supabase
       .from("orders")
       .insert({
@@ -225,19 +279,24 @@ export async function handler(event) {
     if (updateError) {
       console.error("Invoice database update error:", updateError);
 
-      // Webhook harus mencoba ulang jika invoice belum tersimpan.
       return json(500, {
         error: "Invoice dibuat, tetapi gagal disimpan. Hubungi admin."
       });
     }
 
-    await notifyTelegram({
+    // KIRIM NOTIFIKASI
+    const notificationOrder = {
       order_id: orderId,
       product,
       license,
       price,
       username
-    });
+    };
+
+    await Promise.all([
+      notifyTelegram(notificationOrder),
+      notifyPush(notificationOrder, supabase)
+    ]);
 
     return json(200, {
       ok: true,
