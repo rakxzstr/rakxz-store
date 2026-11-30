@@ -19,7 +19,6 @@ export async function handler(event) {
       id,
       status,
       rejectionReason,
-      nokosNumber,
       nokosCode
     } = JSON.parse(event.body || "{}");
 
@@ -81,19 +80,9 @@ export async function handler(event) {
         status === "Ditolak" ? reason : null
     };
 
+    // NOKOS: ADMIN HANYA BOLEH MENGUBAH KODE KUPON.
+    // NOMOR NOKOS DIKELOLA OTOMATIS OLEH SISTEM.
     if (existing.product === "NOKOS") {
-      if (
-        nokosNumber !== undefined &&
-        (
-          typeof nokosNumber !== "string" ||
-          nokosNumber.length > 100
-        )
-      ) {
-        return json(400, {
-          error: "Nomor NOKOS tidak valid."
-        });
-      }
-
       if (
         nokosCode !== undefined &&
         (
@@ -106,28 +95,25 @@ export async function handler(event) {
         });
       }
 
-      if (nokosNumber !== undefined) {
-        updateData.nokos_number = nokosNumber.trim();
-      }
-
       if (nokosCode !== undefined) {
         updateData.nokos_code = nokosCode.trim();
       }
     }
 
-    const { error } = await db()
+    const { error: updateError } = await db()
       .from("orders")
       .update(updateData)
       .eq("id", id);
 
-    if (error) throw error;
+    if (updateError) throw updateError;
 
     return json(200, {
-      ok: true
+      ok: true,
+      message: "Pesanan berhasil diperbarui."
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("UPDATE ORDER ERROR:", error);
 
     return json(500, {
       error: "Gagal memperbarui pesanan."
