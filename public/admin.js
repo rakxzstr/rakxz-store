@@ -309,37 +309,50 @@ function formatDate(value) {
   return date.toLocaleString("id-ID");
 }
 
+// ==================================================
+// BUKTI PEMBAYARAN QRIS MANUAL
+// ==================================================
+
 function paymentInfo(order) {
-  const paymentStatus = order.payment_status || "Belum diketahui";
-  const paymentUrl = order.payment_url || order.payment_checkout_url;
+  if (!order.proof_url) {
+    return `
+      <div class="payment-info">
+        <p><b>Bukti pembayaran:</b> Belum tersedia</p>
+      </div>
+    `;
+  }
+
+  const proofUrl = esc(order.proof_url);
 
   return `
     <div class="payment-info">
-      <p><b>Status pembayaran:</b> ${esc(paymentStatus)}</p>
+      <p><b>Bukti pembayaran QRIS:</b></p>
 
-      ${
-        order.payment_provider
-          ? `<p><b>Payment gateway:</b> ${esc(order.payment_provider)}</p>`
-          : ""
-      }
+      <a
+        href="${proofUrl}"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src="${proofUrl}"
+          alt="Bukti pembayaran ${esc(order.order_id)}"
+          loading="lazy"
+          style="
+            display:block;
+            width:100%;
+            max-width:280px;
+            height:auto;
+            margin-top:10px;
+            border-radius:10px;
+            border:1px solid #ddd;
+            cursor:pointer;
+          "
+        >
+      </a>
 
-      ${
-        order.payment_total
-          ? `<p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>`
-          : ""
-      }
-
-      ${
-        order.payment_expires_at
-          ? `<p><b>Batas pembayaran:</b> ${esc(formatDate(order.payment_expires_at))}</p>`
-          : ""
-      }
-
-      ${
-        paymentUrl
-          ? `<p><a href="${esc(paymentUrl)}" target="_blank" rel="noopener noreferrer">Buka halaman pembayaran</a></p>`
-          : ""
-      }
+      <p class="hint">
+        Klik gambar untuk melihat ukuran penuh.
+      </p>
     </div>
   `;
 }
