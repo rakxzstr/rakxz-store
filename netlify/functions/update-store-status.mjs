@@ -27,20 +27,29 @@ export async function handler(event) {
 
     const { data, error } = await supabase
       .from("store_settings")
-      .update({
-        is_open: body.isOpen
-      })
-      .eq("id", 1)
+      .upsert(
+        {
+          id: 1,
+          is_open: body.isOpen
+        },
+        {
+          onConflict: "id"
+        }
+      )
       .select("is_open")
       .single();
 
     if (error) {
+      console.error("Update store status error:", error);
       throw error;
     }
 
     return json(200, {
       ok: true,
-      isOpen: data.is_open
+      isOpen: data.is_open,
+      message: data.is_open
+        ? "Toko berhasil dibuka."
+        : "Toko berhasil ditutup."
     });
 
   } catch (error) {
