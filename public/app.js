@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -6,6 +7,7 @@ let requestData = null;
 let statusTimer = null;
 let historyTimer = null;
 let stockTimer = null;
+let nokosAvailableStock = null;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
@@ -47,6 +49,7 @@ async function checkStoreOpen() {
   }
 }
 
+// TAMPILKAN PESAN TOKO TUTUP DEKAT KATEGORI
 function showStoreClosedMessage(clickedButton) {
   hideStoreClosedMessage();
 
@@ -70,10 +73,12 @@ function showStoreClosedMessage(clickedButton) {
   clickedButton.insertAdjacentElement("afterend", message);
 }
 
+// HAPUS PESAN TOKO TUTUP
 function hideStoreClosedMessage() {
   $("storeClosedMessage")?.remove();
 }
 
+// BUKA KATEGORI JIKA TOKO BUKA
 async function openCategory(view, clickedButton) {
   const isOpen = await checkStoreOpen();
 
@@ -296,13 +301,39 @@ if ($("backNokosHome")) {
   $("backNokosHome").onclick = () => show("catalog");
 }
 
-// ==================================================
 // STOK NOKOS
-// ==================================================
+function showNokosOutOfStockMessage() {
+  const button = $("nokosProduct");
+  if (!button) return;
+
+  let message = $("nokosOutOfStockMessage");
+
+  if (!message) {
+    message = document.createElement("div");
+    message.id = "nokosOutOfStockMessage";
+    message.setAttribute("role", "status");
+    message.style.marginTop = "12px";
+    message.style.padding = "14px";
+    message.style.borderRadius = "12px";
+    message.style.background = "#fff1f2";
+    message.style.border = "1px solid #fecdd3";
+    message.style.color = "#9f1239";
+    message.style.textAlign = "center";
+    message.style.fontWeight = "600";
+    message.style.lineHeight = "1.5";
+    button.insertAdjacentElement("afterend", message);
+  }
+
+  message.textContent =
+    "🥺 Yah, stok NOKOS sedang habis! Nomor akan tersedia kembali setelah admin menambahkan stok. Pantau terus RAKXZ STORE, ya! ❤️";
+}
+
+function hideNokosOutOfStockMessage() {
+  $("nokosOutOfStockMessage")?.remove();
+}
 
 function showNokosStock(stock) {
   const button = $("nokosProduct");
-
   if (!button) return;
 
   let stockDisplay = $("nokosStockDisplay");
@@ -316,19 +347,26 @@ function showNokosStock(stock) {
   const available = Number(stock);
 
   if (!Number.isInteger(available) || available < 0) {
-    stockDisplay.textContent = "Stok tidak tersedia";
-    button.disabled = true;
+    nokosAvailableStock = null;
+    stockDisplay.textContent = "Stok sedang diperiksa...";
+    button.disabled = false;
+    button.classList.remove("disabled");
     return;
   }
 
+  nokosAvailableStock = available;
+
   if (available === 0) {
-    stockDisplay.textContent = "STOK NOKOS HABIS";
-    button.disabled = true;
-    button.classList.add("disabled");
+    stockDisplay.textContent = "Stok: Habis";
+    // Tetap bisa diklik agar pesan stok habis dapat ditampilkan.
+    button.disabled = false;
+    button.classList.remove("disabled");
+    showNokosOutOfStockMessage();
   } else {
     stockDisplay.textContent = "Stok tersedia: " + available;
     button.disabled = false;
     button.classList.remove("disabled");
+    hideNokosOutOfStockMessage();
   }
 }
 
@@ -348,6 +386,7 @@ async function loadNokosStock() {
     showNokosStock(data.stock);
 
   } catch (error) {
+    nokosAvailableStock = null;
     console.error("Stok NOKOS:", error);
   }
 }
@@ -358,11 +397,28 @@ stockTimer = setInterval(loadNokosStock, 5000);
 
 // PILIH PRODUK
 document.querySelectorAll(".plan[data-license]").forEach(btn => {
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", async () => {
     if (btn.disabled) return;
 
     const product =
       btn.dataset.productType === "nokos" ? "NOKOS" : "SYAM";
+
+    if (product === "NOKOS") {
+      // Ambil stok terbaru sebelum melanjutkan pembelian.
+      await loadNokosStock();
+
+      if (nokosAvailableStock === 0) {
+        showNokosOutOfStockMessage();
+        return;
+      }
+
+      if (nokosAvailableStock === null) {
+        alert("Stok NOKOS sedang diperiksa. Silakan coba lagi sebentar.");
+        return;
+      }
+
+      hideNokosOutOfStockMessage();
+    }
 
     choose(
       btn.dataset.license,
@@ -499,10 +555,7 @@ if ($("requestForm")) {
   });
 }
 
-// ==================================================
 // PEMBAYARAN QRIS MANUAL
-// ==================================================
-
 if ($("paymentForm")) {
   $("paymentForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -624,10 +677,7 @@ if ($("copyOrder")) {
   };
 }
 
-// ==================================================
 // KEMBALI KE KATALOG SETELAH ORDER
-// ==================================================
-
 if ($("backToCatalog")) {
   $("backToCatalog").onclick = () => {
     clearInterval(statusTimer);
@@ -658,10 +708,7 @@ if ($("backToCatalog")) {
   };
 }
 
-// ==================================================
 // TAMPILKAN STATUS ORDER
-// ==================================================
-
 function renderOrderResult(order) {
   let statusBox = $("liveOrderStatus");
   let resultBox = $("loginResult");
@@ -780,10 +827,7 @@ function renderOrderResult(order) {
   }
 }
 
-// ==================================================
 // CEK STATUS PESANAN
-// ==================================================
-
 async function checkOrderStatus() {
   if (!orderId) return;
 
@@ -803,54 +847,4 @@ async function checkOrderStatus() {
 
     const data = await res.json();
 
-    if (orderId !== checkingOrderId) return;
-
-    if (!res.ok) {
-      throw new Error(data.error || "Gagal memeriksa status.");
-    }
-
-    renderOrderResult(data.order);
-
-    // SYAM BERHENTI SAAT STATUS AKHIR.
-    // NOKOS TETAP DIPERIKSA AGAR NOMOR/KODE BISA DIPERBARUI.
-    if (
-      data.order.product !== "NOKOS" &&
-      (
-        data.order.status === "Berhasil" ||
-        data.order.status === "Ditolak"
-      )
-    ) {
-      clearInterval(statusTimer);
-      statusTimer = null;
-    }
-
-    if (data.order.product === "NOKOS" && data.order.status === "Ditolak") {
-      clearInterval(statusTimer);
-      statusTimer = null;
-    }
-
-  } catch (error) {
-    console.error("Pemeriksaan status:", error);
-  }
-}
-
-// OTOMATIS SETIAP 5 DETIK
-function startStatusChecking() {
-  clearInterval(statusTimer);
-
-  checkOrderStatus();
-
-  statusTimer = setInterval(checkOrderStatus, 5000);
-}
-
-// ==================================================
-// CARI RIWAYAT ORDER
-// ==================================================
-
-async function checkHistory(order) {
-  const result = $("historyResult");
-
-  try {
-    // Menggunakan endpoint order-result agar hasil NOKOS
-    // bisa ditampilkan setelah status pesanan Berhasil.
-    const res = await fetch("/.netlify/functions/order-result"
+    if (orderId !== checkingOrderId) 
