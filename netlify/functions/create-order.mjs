@@ -2,6 +2,66 @@
 import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
+// ==========================================
+// NOTIFIKASI TELEGRAM
+// ==========================================
+
+async function notifyTelegram(order, proofBuffer, proofType, extension) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!token || !chatId) {
+    console.error("Konfigurasi Telegram belum lengkap.");
+    return;
+  }
+
+  const message = [
+    "🔔 PESANAN BARU — RAKXZ STORE",
+    "",
+    `🆔 Order ID: ${order.orderId}`,
+    `📦 Produk: ${order.product}`,
+    `📋 Lisensi: ${order.license}`,
+    `💰 Total: Rp${order.price.toLocaleString("id-ID")}`,
+    order.username ? `👤 Username: ${order.username}` : "",
+    order.password ? `🔑 Password akses: ${order.password}` : "",
+    "",
+    "⏳ Status: Menunggu verifikasi pembayaran"
+  ].filter(Boolean).join("\n");
+
+  try {
+    const form = new FormData();
+
+    form.append("chat_id", chatId);
+    form.append("caption", message);
+    form.append(
+      "photo",
+      new Blob([proofBuffer], { type: proofType }),
+      `bukti-${order.orderId}.${extension}`
+    );
+
+    const response = await fetch(
+      `https://api.telegram.org/bot${token}/sendPhoto`,
+      {
+        method: "POST",
+        body: form,
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      console.error("Telegram notification failed:", result);
+    }
+  } catch (error) {
+    console.error("Telegram notification error:", error.message);
+  }
+}
+
+// ==========================================
+// HARGA PRODUK
+// ==========================================
+
 function getPrice(product, license) {
   const normalized = license.toLowerCase();
 
@@ -32,6 +92,10 @@ function getPrice(product, license) {
 
   throw new Error("Paket SYAM tidak valid.");
 }
+
+// ==========================================
+// BUAT PESANAN
+// ==========================================
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
@@ -68,6 +132,7 @@ export async function handler(event) {
 
     const price = getPrice(product, license);
 
+    // VALIDASI AKSES SYAM
     if (product === "SYAM") {
       if (!username || username.length > 100 || /\s/.test(username)) {
         return json(400, {
@@ -82,6 +147,7 @@ export async function handler(event) {
       }
     }
 
+    // VALIDASI FOTO BUKTI PEMBAYARAN
     const extensions = {
       "image/jpeg": "jpg",
       "image/png": "png",
@@ -149,7 +215,7 @@ export async function handler(event) {
     let order;
 
     if (product === "NOKOS") {
-      // BUAT PESANAN DAN KURANGI STOK SECARA ATOMIK
+      // BUAT PESANAN NOKOS DAN KURANGI STOK
       const { data, error } = await supabase.rpc(
         "create_nokos_order",
         {
@@ -162,9 +228,7 @@ export async function handler(event) {
       );
 
       if (error) {
-        if (
-          error.message?.includes("STOK_NOKOS_HABIS")
-        ) {
+        if (error.message?.includes("STOK_NOKOS_HABIS")) {
           await supabase.storage
             .from("payment-proofs")
             .remove([proofPath]);
@@ -204,6 +268,23 @@ export async function handler(event) {
       order = data;
     }
 
+    // KIRIM NOTIFIKASI SETELAH PESANAN BERHASIL DISIMPAN
+    // Berlaku untuk SYAM dan NOKOS.
+    // Jika Telegram gagal, pesanan tetap tersimpan.
+    await notifyTelegram(
+      {
+        orderId,
+        product,
+        license,
+        price,
+        username: product === "SYAM" ? username : "",
+        password: product === "SYAM" ? password : ""
+      },
+      proofBuffer,
+      proofType,
+      extension
+    );
+
     return json(200, {
       ok: true,
       id: order.id,
@@ -214,7 +295,6 @@ export async function handler(event) {
   } catch (error) {
     console.error("Create order error:", error);
 
-    // HAPUS BUKTI JIKA PESANAN GAGAL
     if (proofPath && supabase) {
       await supabase.storage
         .from("payment-proofs")
