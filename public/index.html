@@ -7,6 +7,72 @@
   <meta name="theme-color" content="#FBF3DE">
   <title>RAKXZ STORE — Apk bug & Nokos</title>
   <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .proof-guide {
+      margin: 18px 0;
+      padding: 16px;
+      background: #fff9e8;
+      border: 2px solid #171717;
+      border-radius: 16px;
+    }
+
+    .proof-guide h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .proof-example summary {
+      color: #1768c5;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .proof-example[open] summary {
+      margin-bottom: 14px;
+    }
+
+    .proof-example-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .proof-example-item {
+      min-width: 0;
+      padding: 8px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+    }
+
+    .proof-example-item p {
+      min-height: 30px;
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .proof-example-item .correct {
+      color: #16803c;
+    }
+
+    .proof-example-item .incorrect {
+      color: #c62828;
+    }
+
+    .proof-example-item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 7px;
+      object-fit: contain;
+    }
+  </style>
 </head>
 <body>
 
@@ -44,7 +110,6 @@
 
   <!-- HALAMAN UTAMA -->
   <section id="homeView">
-
     <section class="hero">
       <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
       <h1>APK BUG & <span>NOKOS</span></h1>
@@ -65,7 +130,6 @@
 
       <button id="openSyam" class="category-bar" type="button">
         <span class="category-icon">S</span>
-
         <span class="category-content">
           <small class="category-number">KATEGORI 01</small>
           <b class="category-name">SYAM</b>
@@ -73,13 +137,11 @@
             Lisensi dan akses akun SYAM
           </small>
         </span>
-
         <span class="category-arrow">›</span>
       </button>
 
       <button id="openNokos" class="category-bar" type="button">
         <span class="category-icon">N</span>
-
         <span class="category-content">
           <small class="category-number">KATEGORI 02</small>
           <b class="category-name">NOKOS</b>
@@ -87,7 +149,6 @@
             Produk Nokos Whatsapp Indonesia
           </small>
         </span>
-
         <span class="category-arrow">›</span>
       </button>
 
@@ -100,21 +161,17 @@
         <span class="history-arrow">›</span>
       </a>
     </section>
-
   </section>
 
   <!-- HALAMAN SYAM -->
   <section id="syamView" class="hidden">
-
     <div class="page-navigation">
       <button id="backHome" class="icon-button" type="button"
         aria-label="Kembali ke halaman utama">←</button>
 
       <button id="syamMenuToggle" class="menu-toggle" type="button"
         aria-label="Buka menu" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
+        <span></span><span></span><span></span>
       </button>
     </div>
 
@@ -123,7 +180,6 @@
       <h2>Lisensi Produk SYAM</h2>
 
       <div class="plans">
-
         <button class="plan" data-license="Member 1 Hari" data-price="3000">
           <span>MEMBER 1 HARI</span>
           <b>Rp3.000</b>
@@ -166,23 +222,19 @@
             Pilih custom
           </button>
         </div>
-
       </div>
     </section>
   </section>
 
   <!-- HALAMAN NOKOS -->
   <section id="nokosView" class="hidden">
-
     <div class="page-navigation">
       <button id="backNokosHome" class="icon-button" type="button"
         aria-label="Kembali ke halaman utama">←</button>
 
       <button id="nokosMenuToggle" class="menu-toggle" type="button"
         aria-label="Buka menu" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
+        <span></span><span></span><span></span>
       </button>
     </div>
 
@@ -196,7 +248,6 @@
           data-license="Nokos Whatsapp Indonesia"
           data-price="5000"
           data-product-type="nokos">
-
           <span>NOKOS WHATSAPP INDONESIA</span>
           <b>Rp5.000</b>
           <small>Nomor Indonesia</small>
@@ -237,7 +288,6 @@
         <button type="button" class="secondary" id="backRequest">
           Kembali
         </button>
-
         <button class="primary" type="submit">
           Lanjut pembayaran
         </button>
@@ -267,6 +317,29 @@
       <p class="muted">
         Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.
       </p>
+    </div>
+
+    <!-- PANDUAN BUKTI TRANSFER -->
+    <div class="proof-guide">
+      <h3>Bukti transfer wajib bukti detail</h3>
+
+      <details class="proof-example">
+        <summary>Lihat contoh bukti transfer</summary>
+
+        <div class="proof-example-grid">
+          <div class="proof-example-item">
+            <p class="correct">BUKTI TRANSFER BENAR</p>
+            <img src="/bukti-transfer-benar.png"
+              alt="Contoh bukti transfer benar">
+          </div>
+
+          <div class="proof-example-item">
+            <p class="incorrect">BUKTI TRANSFER SALAH</p>
+            <img src="/bukti-transfer-salah.png"
+              alt="Contoh bukti transfer salah">
+          </div>
+        </div>
+      </details>
     </div>
 
     <form id="paymentForm">
@@ -313,7 +386,6 @@
       <a href="/history.html" class="secondary menu-link">
         Cari Riwayat Order
       </a>
-
       <a href="/" class="secondary menu-link">
         Kembali ke Beranda
       </a>
