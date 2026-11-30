@@ -1,6 +1,5 @@
 
 import { randomBytes, createHash } from "node:crypto";
-import webpush from "web-push";
 import { db, json } from "./_shared.mjs";
 
 async function notifyTelegram(order) {
@@ -21,69 +20,23 @@ async function notifyTelegram(order) {
   ].join("\n");
 
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: message
-      })
-    });
-  } catch (error) {
-    console.error("Telegram notification error:", error);
-  }
-}
-
-// KIRIM PUSH NOTIFICATION KE HP ADMIN
-async function notifyPush(order, supabase) {
-  const publicKey = process.env.VAPID_PUBLIC_KEY;
-  const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT;
-
-  if (!publicKey || !privateKey || !subject) {
-    console.error("Konfigurasi VAPID belum lengkap.");
-    return;
-  }
-
-  try {
-    webpush.setVapidDetails(subject, publicKey, privateKey);
-
-    const { data: subscriptions, error } = await supabase
-      .from("push_subscriptions")
-      .select("id, endpoint, subscription");
-
-    if (error) throw error;
-
-    const payload = JSON.stringify({
-      title: "🛒 Pesanan Baru RAKXZ STORE",
-      body:
-        `${order.product} - ${order.license}\n` +
-        `Total: Rp${Number(order.price).toLocaleString("id-ID")}`,
-      url: "/admin.html"
-    });
-
-    await Promise.all(
-      (subscriptions || []).map(async item => {
-        try {
-          await webpush.sendNotification(
-            item.subscription,
-            payload
-          );
-        } catch (error) {
-          console.error("Push notification error:", error.statusCode);
-
-          if (error.statusCode === 404 || error.statusCode === 410) {
-            await supabase
-              .from("push_subscriptions")
-              .delete()
-              .eq("id", item.id);
-          }
-        }
-      })
+    const response = await fetch(
+      `https://api.telegram.org/bot${token}/sendMessage`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message
+        })
+      }
     );
 
+    if (!response.ok) {
+      console.error("Telegram API error:", await response.text());
+    }
   } catch (error) {
-    console.error("Push notification system error:", error);
+    console.error("Telegram notification error:", error);
   }
 }
 
@@ -284,19 +237,14 @@ export async function handler(event) {
       });
     }
 
-    // KIRIM NOTIFIKASI
-    const notificationOrder = {
+    // KIRIM NOTIFIKASI TELEGRAM
+    await notifyTelegram({
       order_id: orderId,
       product,
       license,
       price,
       username
-    };
-
-    await Promise.all([
-      notifyTelegram(notificationOrder),
-      notifyPush(notificationOrder, supabase)
-    ]);
+    });
 
     return json(200, {
       ok: true,
