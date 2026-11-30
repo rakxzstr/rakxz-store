@@ -50,6 +50,20 @@ export async function handler(event) {
 
     // HASIL NOKOS
     if (data.product === "NOKOS") {
+
+      // NOMOR BELUM BOLEH DITAMPILKAN
+      // SEBELUM ADMIN MENYETUJUI PEMBAYARAN
+      if (data.status !== "Berhasil") {
+        return json(200, {
+          order: {
+            order_id: data.order_id,
+            product: data.product,
+            status: data.status
+          }
+        });
+      }
+
+      // NOMOR DAN KODE MUNCUL SETELAH BERHASIL
       return json(200, {
         order: {
           order_id: data.order_id,
@@ -72,7 +86,7 @@ export async function handler(event) {
       });
     }
 
-    // HASIL SYAM TETAP SEPERTI SEMULA
+    // HASIL SYAM
     return json(200, {
       order: {
         order_id: data.order_id,
