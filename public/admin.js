@@ -4,6 +4,7 @@ const $ = id => document.getElementById(id);
 // SESI LOGIN ADMIN
 let adminKey = sessionStorage.getItem("rakxz_admin_key") || "";
 let storeIsOpen = true;
+let storeStatusLoaded = false;
 
 function authHeaders() {
   return {
@@ -21,6 +22,9 @@ async function loadStoreStatus() {
   const statusText = $("storeStatusText");
   const message = $("storeStatusMessage");
 
+  button.disabled = true;
+  button.textContent = "Memuat...";
+
   try {
     const response = await fetch(
       "/.netlify/functions/store-status",
@@ -33,24 +37,51 @@ async function loadStoreStatus() {
       throw new Error(data.error || "Gagal mengambil status toko.");
     }
 
-    storeIsOpen = data.isOpen;
+    // Mendukung kedua format respons API
+    const currentStatus =
+      typeof data.isOpen === "boolean"
+        ? data.isOpen
+        : data.is_open;
+
+    if (typeof currentStatus !== "boolean") {
+      throw new Error("Data status toko tidak valid.");
+    }
+
+    storeIsOpen = currentStatus;
+    storeStatusLoaded = true;
 
     statusText.textContent = storeIsOpen
       ? "Status toko: TOKO BUKA"
       : "Status toko: TOKO TUTUP";
 
-    button.textContent = storeIsOpen ? "Tutup Toko" : "Buka Toko";
+    button.textContent = storeIsOpen
+      ? "Tutup Toko"
+      : "Buka Toko";
+
     message.textContent = "";
+    button.disabled = false;
 
   } catch (error) {
+    storeStatusLoaded = false;
+
     statusText.textContent = "Status toko gagal dimuat.";
+    button.textContent = "Muat Ulang Status";
     message.textContent = error.message;
+
+    // Tombol tetap bisa digunakan untuk mencoba lagi
+    button.disabled = false;
   }
 }
 
 $("toggleStoreButton").addEventListener("click", async () => {
   const button = $("toggleStoreButton");
   const message = $("storeStatusMessage");
+
+  // Jika status belum diketahui, muat ulang dahulu.
+  if (!storeStatusLoaded) {
+    await loadStoreStatus();
+    return;
+  }
 
   button.disabled = true;
   button.textContent = "Menyimpan...";
@@ -62,7 +93,9 @@ $("toggleStoreButton").addEventListener("click", async () => {
       {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify({ isOpen: !storeIsOpen })
+        body: JSON.stringify({
+          isOpen: !storeIsOpen
+        })
       }
     );
 
@@ -72,14 +105,23 @@ $("toggleStoreButton").addEventListener("click", async () => {
       throw new Error(data.error || "Gagal mengubah status toko.");
     }
 
+    if (typeof data.isOpen !== "boolean") {
+      throw new Error("Respons status toko tidak valid.");
+    }
+
     storeIsOpen = data.isOpen;
+    storeStatusLoaded = true;
 
     $("storeStatusText").textContent = storeIsOpen
       ? "Status toko: TOKO BUKA"
       : "Status toko: TOKO TUTUP";
 
-    button.textContent = storeIsOpen ? "Tutup Toko" : "Buka Toko";
-    message.textContent = "Status toko berhasil diperbarui.";
+    button.textContent = storeIsOpen
+      ? "Tutup Toko"
+      : "Buka Toko";
+
+    message.textContent = data.message ||
+      "Status toko berhasil diperbarui.";
 
   } catch (error) {
     message.textContent = error.message;
@@ -119,6 +161,8 @@ $("refresh").onclick = () => loadOrders(false);
 
 $("logout").onclick = () => {
   adminKey = "";
+  storeStatusLoaded = false;
+
   sessionStorage.removeItem("rakxz_admin_key");
 
   $("dashboard").classList.add("hidden");
@@ -276,21 +320,25 @@ function paymentInfo(order) {
   return `
     <div class="payment-info">
       <p><b>Status pembayaran:</b> ${esc(paymentStatus)}</p>
+
       ${
         order.payment_provider
           ? `<p><b>Payment gateway:</b> ${esc(order.payment_provider)}</p>`
           : ""
       }
+
       ${
         order.payment_total
           ? `<p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>`
           : ""
       }
+
       ${
         order.payment_expires_at
           ? `<p><b>Batas pembayaran:</b> ${esc(formatDate(order.payment_expires_at))}</p>`
           : ""
       }
+
       ${
         paymentUrl
           ? `<p><a href="${esc(paymentUrl)}" target="_blank" rel="noopener noreferrer">Buka halaman pembayaran</a></p>`
@@ -346,7 +394,8 @@ $("buyerHistoryForm").addEventListener("submit", async e => {
       return;
     }
 
-    message.textContent = `Ditemukan ${orders.length} riwayat pesanan.`;
+    message.textContent =
+      `Ditemukan ${orders.length} riwayat pesanan.`;
 
     renderBuyerHistory(orders);
 
@@ -554,9 +603,7 @@ function render(orders) {
         rejectionReason
       };
 
-      // ADMIN HANYA MENGISI KODE NOKOS.
-      // NOMOR DIKELOLA OTOMATIS OLEH SISTEM.
-      if (isNokos) {
+      if (isNokos && codeInput) {
         payload.nokosCode = codeInput.value.trim();
       }
 
