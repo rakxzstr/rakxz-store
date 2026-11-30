@@ -1,7 +1,7 @@
 
 const $ = id => document.getElementById(id);
 
-// AMBIL SESI LOGIN YANG TERSIMPAN
+// SESI LOGIN ADMIN
 let adminKey = sessionStorage.getItem("rakxz_admin_key") || "";
 let storeIsOpen = true;
 
@@ -13,7 +13,7 @@ function authHeaders() {
 }
 
 // ==================================================
-// PENGATURAN STATUS TOKO
+// STATUS TOKO
 // ==================================================
 
 async function loadStoreStatus() {
@@ -24,10 +24,7 @@ async function loadStoreStatus() {
   try {
     const response = await fetch(
       "/.netlify/functions/store-status",
-      {
-        method: "GET",
-        cache: "no-store"
-      }
+      { cache: "no-store" }
     );
 
     const data = await response.json();
@@ -42,22 +39,15 @@ async function loadStoreStatus() {
       ? "Status toko: TOKO BUKA"
       : "Status toko: TOKO TUTUP";
 
-    button.textContent = storeIsOpen
-      ? "Tutup Toko"
-      : "Buka Toko";
-
-    button.disabled = false;
+    button.textContent = storeIsOpen ? "Tutup Toko" : "Buka Toko";
     message.textContent = "";
 
   } catch (error) {
     statusText.textContent = "Status toko gagal dimuat.";
-    button.textContent = "Coba Muat Ulang";
-    button.disabled = false;
     message.textContent = error.message;
   }
 }
 
-// TOMBOL BUKA / TUTUP TOKO
 $("toggleStoreButton").addEventListener("click", async () => {
   const button = $("toggleStoreButton");
   const message = $("storeStatusMessage");
@@ -72,9 +62,7 @@ $("toggleStoreButton").addEventListener("click", async () => {
       {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify({
-          isOpen: !storeIsOpen
-        })
+        body: JSON.stringify({ isOpen: !storeIsOpen })
       }
     );
 
@@ -90,10 +78,7 @@ $("toggleStoreButton").addEventListener("click", async () => {
       ? "Status toko: TOKO BUKA"
       : "Status toko: TOKO TUTUP";
 
-    button.textContent = storeIsOpen
-      ? "Tutup Toko"
-      : "Buka Toko";
-
+    button.textContent = storeIsOpen ? "Tutup Toko" : "Buka Toko";
     message.textContent = "Status toko berhasil diperbarui.";
 
   } catch (error) {
@@ -105,7 +90,10 @@ $("toggleStoreButton").addEventListener("click", async () => {
   }
 });
 
-// LOGIN ADMIN
+// ==================================================
+// LOGIN
+// ==================================================
+
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
 
@@ -119,10 +107,16 @@ $("loginForm").addEventListener("submit", async e => {
   await loadOrders(true);
 });
 
+// ==================================================
 // REFRESH
+// ==================================================
+
 $("refresh").onclick = () => loadOrders(false);
 
+// ==================================================
 // LOGOUT
+// ==================================================
+
 $("logout").onclick = () => {
   adminKey = "";
   sessionStorage.removeItem("rakxz_admin_key");
@@ -141,7 +135,10 @@ $("logout").onclick = () => {
   $("buyerHistoryResults").replaceChildren();
 };
 
-// AMBIL DATA PESANAN
+// ==================================================
+// AMBIL PESANAN
+// ==================================================
+
 async function loadOrders(fromLogin) {
   $("loginError").textContent = "";
 
@@ -161,7 +158,6 @@ async function loadOrders(fromLogin) {
       throw new Error(data.error || "Gagal mengambil pesanan.");
     }
 
-    // SIMPAN SESI SETELAH LOGIN BERHASIL
     if (fromLogin) {
       sessionStorage.setItem("rakxz_admin_key", adminKey);
     }
@@ -169,9 +165,8 @@ async function loadOrders(fromLogin) {
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
 
-    $("nokosStock").value = data.nokosStock ?? 0;
+    $("nokosStock").textContent = data.nokosStock ?? 0;
 
-    // AMBIL STATUS TOKO
     await loadStoreStatus();
 
     render(data.orders || []);
@@ -182,8 +177,8 @@ async function loadOrders(fromLogin) {
     if (fromLogin) {
       adminKey = "";
       sessionStorage.removeItem("rakxz_admin_key");
-      $("loginError").textContent = error.message;
 
+      $("loginError").textContent = error.message;
       $("dashboard").classList.add("hidden");
       $("loginPanel").classList.remove("hidden");
     } else {
@@ -194,25 +189,24 @@ async function loadOrders(fromLogin) {
   }
 }
 
-// SIMPAN STOK NOKOS
+// ==================================================
+// TAMBAHKAN NOMOR NOKOS
+// ==================================================
+
 $("nokosStockForm").addEventListener("submit", async e => {
   e.preventDefault();
 
-  const stock = Number($("nokosStock").value);
+  const numbers = $("nokosNumbers").value.trim();
   const button = $("saveNokosStock");
   const message = $("nokosStockMessage");
 
-  if (
-    !Number.isInteger(stock) ||
-    stock < 0 ||
-    stock > 100000
-  ) {
-    message.textContent = "Stok harus angka bulat 0–100000.";
+  if (!numbers) {
+    message.textContent = "Masukkan nomor NOKOS terlebih dahulu.";
     return;
   }
 
   button.disabled = true;
-  button.textContent = "Menyimpan...";
+  button.textContent = "Menambahkan...";
   message.textContent = "";
 
   try {
@@ -221,29 +215,36 @@ $("nokosStockForm").addEventListener("submit", async e => {
       {
         method: "POST",
         headers: authHeaders(),
-        body: JSON.stringify({ stock })
+        body: JSON.stringify({ numbers })
       }
     );
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Gagal menyimpan stok.");
+      throw new Error(data.error || "Gagal menambahkan nomor NOKOS.");
     }
 
-    $("nokosStock").value = data.nokosStock;
-    message.textContent = "Stok NOKOS berhasil diperbarui.";
+    $("nokosNumbers").value = "";
+    $("nokosStock").textContent = data.nokosStock ?? 0;
+
+    message.textContent =
+      data.message ||
+      `${data.added || 0} nomor berhasil ditambahkan.`;
 
   } catch (error) {
     message.textContent = error.message;
 
   } finally {
     button.disabled = false;
-    button.textContent = "Simpan Stok";
+    button.textContent = "Tambahkan Nomor";
   }
 });
 
-// AMANKAN TEKS HTML
+// ==================================================
+// FUNGSI BANTUAN
+// ==================================================
+
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -254,12 +255,10 @@ function esc(value) {
   })[char]);
 }
 
-// FORMAT RUPIAH
 function money(value) {
   return "Rp" + Number(value || 0).toLocaleString("id-ID");
 }
 
-// FORMAT WAKTU
 function formatDate(value) {
   const date = new Date(value);
 
@@ -270,8 +269,39 @@ function formatDate(value) {
   return date.toLocaleString("id-ID");
 }
 
+function paymentInfo(order) {
+  const paymentStatus = order.payment_status || "Belum diketahui";
+  const paymentUrl = order.payment_url || order.payment_checkout_url;
+
+  return `
+    <div class="payment-info">
+      <p><b>Status pembayaran:</b> ${esc(paymentStatus)}</p>
+      ${
+        order.payment_provider
+          ? `<p><b>Payment gateway:</b> ${esc(order.payment_provider)}</p>`
+          : ""
+      }
+      ${
+        order.payment_total
+          ? `<p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>`
+          : ""
+      }
+      ${
+        order.payment_expires_at
+          ? `<p><b>Batas pembayaran:</b> ${esc(formatDate(order.payment_expires_at))}</p>`
+          : ""
+      }
+      ${
+        paymentUrl
+          ? `<p><a href="${esc(paymentUrl)}" target="_blank" rel="noopener noreferrer">Buka halaman pembayaran</a></p>`
+          : ""
+      }
+    </div>
+  `;
+}
+
 // ==================================================
-// PENCARIAN RIWAYAT ORDER BUYER
+// PENCARIAN RIWAYAT BUYER
 // ==================================================
 
 $("buyerHistoryForm").addEventListener("submit", async e => {
@@ -306,9 +336,7 @@ $("buyerHistoryForm").addEventListener("submit", async e => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        data.error || "Gagal mencari riwayat order."
-      );
+      throw new Error(data.error || "Gagal mencari riwayat order.");
     }
 
     const orders = data.orders || [];
@@ -318,8 +346,7 @@ $("buyerHistoryForm").addEventListener("submit", async e => {
       return;
     }
 
-    message.textContent =
-      `Ditemukan ${orders.length} riwayat pesanan.`;
+    message.textContent = `Ditemukan ${orders.length} riwayat pesanan.`;
 
     renderBuyerHistory(orders);
 
@@ -332,7 +359,7 @@ $("buyerHistoryForm").addEventListener("submit", async e => {
   }
 });
 
-// TAMPILKAN HASIL PENCARIAN BUYER
+// TAMPILKAN RIWAYAT BUYER
 function renderBuyerHistory(orders) {
   const root = $("buyerHistoryResults");
   root.replaceChildren();
@@ -344,29 +371,23 @@ function renderBuyerHistory(orders) {
     const isNokos = order.product === "NOKOS";
 
     card.innerHTML = `
-      <h3>
-        ${esc(order.order_id)}
-      </h3>
+      <h3>${esc(order.order_id)}</h3>
 
       <p>
         <b>Produk:</b>
         ${esc(order.product)} — ${esc(order.license)}
       </p>
 
-      <p>
-        <b>Total:</b>
-        ${money(order.price)}
-      </p>
+      <p><b>Total:</b> ${money(order.price)}</p>
 
       <p>
-        <b>Status:</b>
+        <b>Status pesanan:</b>
         <span class="status">${esc(order.status)}</span>
       </p>
 
-      <p>
-        <b>Waktu:</b>
-        ${esc(formatDate(order.created_at))}
-      </p>
+      ${paymentInfo(order)}
+
+      <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
 
       <hr>
 
@@ -374,69 +395,20 @@ function renderBuyerHistory(orders) {
         isNokos
           ? `
             <h3>Informasi NOKOS</h3>
-
-            <p>
-              <b>Nomor:</b>
-              ${esc(order.nokos_number || "Belum tersedia")}
-            </p>
-
-            <p>
-              <b>Kode:</b>
-              ${esc(order.nokos_code || "Belum tersedia")}
-            </p>
+            <p><b>Nomor:</b> ${esc(order.nokos_number || "Belum tersedia")}</p>
+            <p><b>Kode:</b> ${esc(order.nokos_code || "Belum tersedia")}</p>
           `
           : `
             <h3>Informasi Akun SYAM</h3>
-
-            <p>
-              <b>Username:</b>
-              ${esc(order.username || "Belum tersedia")}
-            </p>
-
-            <p>
-              <b>Password:</b>
-              ${esc(order.request_password || "Belum tersedia")}
-            </p>
+            <p><b>Username:</b> ${esc(order.username || "Belum tersedia")}</p>
+            <p><b>Password:</b> ${esc(order.request_password || "Belum tersedia")}</p>
           `
       }
 
       ${
         order.rejection_reason
-          ? `
-            <p>
-              <b>Alasan penolakan:</b>
-              ${esc(order.rejection_reason)}
-            </p>
-          `
+          ? `<p><b>Alasan penolakan:</b> ${esc(order.rejection_reason)}</p>`
           : ""
-      }
-
-      <hr>
-
-      <h3>Bukti Transfer</h3>
-
-      ${
-        order.proof_url
-          ? `
-            <a
-              href="${esc(order.proof_url)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Lihat Bukti Transfer
-            </a>
-
-            <img
-              src="${esc(order.proof_url)}"
-              alt="Bukti transfer"
-              loading="lazy"
-            >
-          `
-          : `
-            <p class="muted">
-              Bukti transfer tidak tersedia.
-            </p>
-          `
       }
     `;
 
@@ -445,7 +417,7 @@ function renderBuyerHistory(orders) {
 }
 
 // ==================================================
-// TAMPILKAN DAFTAR PESANAN ADMIN
+// DAFTAR PESANAN ADMIN
 // ==================================================
 
 function render(orders) {
@@ -481,65 +453,41 @@ function render(orders) {
       </h3>
 
       <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
-
       <p><b>Total:</b> ${money(order.price)}</p>
+
+      ${paymentInfo(order)}
 
       ${
         isNokos
           ? `
             <hr>
-
             <h3>Informasi NOKOS</h3>
 
-            <label>
-              Nomor
-              <input
-                class="nokos-number"
-                type="text"
-                maxlength="100"
-                value="${esc(order.nokos_number || "")}"
-                placeholder="Masukkan nomor NOKOS"
-              >
-            </label>
+            <p>
+              <b>Nomor otomatis:</b>
+              ${esc(order.nokos_number || "Belum dialokasikan")}
+            </p>
 
             <label>
-              Kode
+              Kode Kupon
               <input
                 class="nokos-code"
                 type="text"
                 maxlength="200"
                 value="${esc(order.nokos_code || "")}"
-                placeholder="Masukkan kode"
+                placeholder="Masukkan kode kupon"
               >
             </label>
           `
           : `
+            <hr>
+            <h3>Informasi Akun SYAM</h3>
             <p><b>Username:</b> ${esc(order.username)}</p>
             <p><b>Password request:</b> ${esc(order.request_password)}</p>
           `
       }
 
       <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
-
-      ${
-        order.proof_url
-          ? `
-            <a
-              href="${esc(order.proof_url)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Lihat bukti pembayaran
-            </a>
-
-            <img
-              src="${esc(order.proof_url)}"
-              alt="Bukti pembayaran"
-              loading="lazy"
-            >
-          `
-          : '<p class="muted">Bukti pembayaran tidak tersedia.</p>'
-      }
 
       <label>
         Status pesanan
@@ -556,7 +504,7 @@ function render(orders) {
           <textarea
             class="rejection-reason"
             maxlength="500"
-            placeholder="Contoh: Bukti pembayaran tidak sesuai."
+            placeholder="Masukkan alasan penolakan."
           ></textarea>
         </label>
         <small>Maksimal 500 karakter.</small>
@@ -571,8 +519,6 @@ function render(orders) {
     const rejectionBox = card.querySelector(".rejection-box");
     const reasonInput = card.querySelector(".rejection-reason");
     const button = card.querySelector(".save-order");
-
-    const numberInput = card.querySelector(".nokos-number");
     const codeInput = card.querySelector(".nokos-code");
 
     select.value = allowedStatuses.includes(order.status)
@@ -591,7 +537,7 @@ function render(orders) {
     select.addEventListener("change", toggleReason);
     toggleReason();
 
-    // SIMPAN STATUS DAN INFORMASI NOKOS
+    // SIMPAN PERUBAHAN PESANAN
     button.onclick = async () => {
       const status = select.value;
       const rejectionReason = reasonInput.value.trim();
@@ -608,8 +554,9 @@ function render(orders) {
         rejectionReason
       };
 
+      // ADMIN HANYA MENGISI KODE NOKOS.
+      // NOMOR DIKELOLA OTOMATIS OLEH SISTEM.
       if (isNokos) {
-        payload.nokosNumber = numberInput.value.trim();
         payload.nokosCode = codeInput.value.trim();
       }
 
@@ -629,9 +576,7 @@ function render(orders) {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            data.error || "Gagal menyimpan perubahan."
-          );
+          throw new Error(data.error || "Gagal menyimpan perubahan.");
         }
 
         alert("Perubahan pesanan berhasil disimpan.");
@@ -651,7 +596,10 @@ function render(orders) {
   });
 }
 
+// ==================================================
 // PULIHKAN LOGIN SETELAH REFRESH
+// ==================================================
+
 if (adminKey) {
   loadOrders(true);
 }
