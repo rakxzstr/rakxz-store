@@ -9,10 +9,11 @@ export async function handler(event) {
   }
 
   try {
-    const { orderId } = JSON.parse(event.body || "{}");
-
+    const body = JSON.parse(event.body || "{}");
     const cleanOrderId =
-      typeof orderId === "string" ? orderId.trim() : "";
+      typeof body.orderId === "string"
+        ? body.orderId.trim()
+        : "";
 
     if (!/^RKZ-[A-F0-9]{32}$/.test(cleanOrderId)) {
       return json(400, {
@@ -48,22 +49,20 @@ export async function handler(event) {
       });
     }
 
+    // PESANAN BELUM BERHASIL
+    // Jangan kirim nomor, kode, username, atau password.
+    if (data.status !== "Berhasil") {
+      return json(200, {
+        order: {
+          order_id: data.order_id,
+          product: data.product,
+          status: data.status
+        }
+      });
+    }
+
     // HASIL NOKOS
     if (data.product === "NOKOS") {
-
-      // NOMOR BELUM BOLEH DITAMPILKAN
-      // SEBELUM ADMIN MENYETUJUI PEMBAYARAN
-      if (data.status !== "Berhasil") {
-        return json(200, {
-          order: {
-            order_id: data.order_id,
-            product: data.product,
-            status: data.status
-          }
-        });
-      }
-
-      // NOMOR DAN KODE MUNCUL SETELAH BERHASIL
       return json(200, {
         order: {
           order_id: data.order_id,
@@ -75,30 +74,19 @@ export async function handler(event) {
       });
     }
 
-    // PESANAN SYAM BELUM BERHASIL
-    if (data.status !== "Berhasil") {
-      return json(200, {
-        order: {
-          order_id: data.order_id,
-          product: data.product,
-          status: data.status
-        }
-      });
-    }
-
     // HASIL SYAM
     return json(200, {
       order: {
         order_id: data.order_id,
         product: data.product,
         status: data.status,
-        username: data.username,
-        password: data.request_password
+        username: data.username || "",
+        password: data.request_password || ""
       }
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Order result error:", error);
 
     return json(500, {
       error: "Gagal mengambil hasil pesanan."
