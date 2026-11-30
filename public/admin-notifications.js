@@ -2,9 +2,9 @@
 (() => {
   const POLL_INTERVAL = 5000;
   const SEEN_KEY = "rakxz_notification_seen";
-  const INIT_KEY = "rakxz_notification_initialized";
 
   let busy = false;
+  let initialized = false;
   let notifications = [];
 
   function createPanel() {
@@ -20,15 +20,15 @@
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <h2>🔔 Notifikasi Pesanan</h2>
-        <span id="rakxzNotificationCount" class="status">0 Baru</span>
+        <span id="rakxzNotificationCount" class="status">0 Pesanan</span>
       </div>
 
       <p class="hint">
-        Pemberitahuan pesanan baru akan muncul otomatis.
+        Pesanan lama dan pesanan baru akan ditampilkan di sini.
       </p>
 
       <div id="rakxzNotificationList">
-        <p class="muted">Menunggu notifikasi...</p>
+        <p class="muted">Memuat notifikasi...</p>
       </div>
 
       <button type="button" class="secondary small" id="rakxzClearNotifications">
@@ -47,14 +47,17 @@
 
   function getSeenOrders() {
     try {
-      return JSON.parse(sessionStorage.getItem(SEEN_KEY) || "[]");
+      return JSON.parse(localStorage.getItem(SEEN_KEY) || "[]");
     } catch {
       return [];
     }
   }
 
   function saveSeenOrders(ids) {
-    sessionStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-1000)));
+    localStorage.setItem(
+      SEEN_KEY,
+      JSON.stringify([...new Set(ids)].slice(-1000))
+    );
   }
 
   function renderNotifications() {
@@ -63,13 +66,13 @@
 
     if (!root || !count) return;
 
-    count.textContent = `${notifications.length} Baru`;
+    count.textContent = `${notifications.length} Pesanan`;
     root.replaceChildren();
 
     if (!notifications.length) {
       const empty = document.createElement("p");
       empty.className = "muted";
-      empty.textContent = "Belum ada notifikasi baru.";
+      empty.textContent = "Belum ada notifikasi pesanan.";
       root.appendChild(empty);
       return;
     }
@@ -79,7 +82,7 @@
       card.className = "order-card";
 
       const title = document.createElement("h3");
-      title.textContent = "🛒 Pesanan Baru Masuk!";
+      title.textContent = "🛒 Pesanan Masuk";
 
       const id = document.createElement("p");
       id.textContent = `Order ID: ${order.order_id}`;
@@ -94,7 +97,7 @@
 
       const status = document.createElement("p");
       status.textContent =
-        `Pembayaran: ${order.payment_status || "Menunggu Pembayaran"}`;
+        `Status pesanan: ${order.status || "Menunggu"}`;
 
       const date = document.createElement("p");
       date.className = "hint";
@@ -115,13 +118,16 @@
     busy = true;
 
     try {
-      const response = await fetch("/.netlify/functions/list-orders", {
-        method: "GET",
-        headers: {
-          "x-admin-password": adminKey
-        },
-        cache: "no-store"
-      });
+      const response = await fetch(
+        "/.netlify/functions/list-orders",
+        {
+          method: "GET",
+          headers: {
+            "x-admin-password": adminKey
+          },
+          cache: "no-store"
+        }
+      );
 
       const data = await response.json();
 
@@ -130,39 +136,37 @@
       }
 
       const orders = data.orders || [];
-      const currentIds = orders
-        .map(order => order.order_id)
-        .filter(Boolean);
-
-      const hasBaseline =
-        sessionStorage.getItem(INIT_KEY) === "1";
-
       const seen = getSeenOrders();
 
-      // SIMPAN DATA AWAL, TERMASUK JIKA BELUM ADA PESANAN
-      if (!hasBaseline) {
-        saveSeenOrders(currentIds);
-        sessionStorage.setItem(INIT_KEY, "1");
-        createPanel();
-        renderNotifications();
-        return;
+      if (!initialized) {
+        // TAMPILKAN PESANAN YANG SUDAH ADA
+        notifications = orders.slice(0, 20);
+
+        saveSeenOrders([
+          ...seen,
+          ...orders.map(order => order.order_id).filter(Boolean)
+        ]);
+
+        initialized = true;
+
+      } else {
+        // DETEKSI PESANAN BARU
+        const newOrders = orders.filter(order =>
+          order.order_id && !seen.includes(order.order_id)
+        );
+
+        if (newOrders.length) {
+          notifications = [
+            ...newOrders,
+            ...notifications
+          ].slice(0, 20);
+
+          saveSeenOrders([
+            ...seen,
+            ...newOrders.map(order => order.order_id)
+          ]);
+        }
       }
-
-      // DETEKSI PESANAN BARU
-      const newOrders = orders.filter(order =>
-        order.order_id && !seen.includes(order.order_id)
-      );
-
-      if (newOrders.length) {
-        notifications = [
-          ...newOrders.reverse(),
-          ...notifications
-        ].slice(0, 20);
-      }
-
-      saveSeenOrders([
-        ...new Set([...seen, ...currentIds])
-      ]);
 
       createPanel();
       renderNotifications();
