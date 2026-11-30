@@ -108,7 +108,7 @@
   }
 
   async function checkNewOrders() {
-    const adminKey = sessionStorage.getItem("rakxz_admin_key");
+    const adminKey = localStorage.getItem("rakxz_admin_key");
 
     if (!adminKey || busy) return;
 
