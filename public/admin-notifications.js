@@ -2,12 +2,11 @@
 (() => {
   const POLL_INTERVAL = 5000;
   const SEEN_KEY = "rakxz_notification_seen";
+  const INIT_KEY = "rakxz_notification_initialized";
 
-  let initialized = false;
   let busy = false;
   let notifications = [];
 
-  // BUAT PANEL NOTIFIKASI
   function createPanel() {
     if (document.getElementById("rakxzNotificationPanel")) return;
 
@@ -32,26 +31,20 @@
         <p class="muted">Menunggu notifikasi...</p>
       </div>
 
-      <button
-        type="button"
-        class="secondary small"
-        id="rakxzClearNotifications"
-      >
+      <button type="button" class="secondary small" id="rakxzClearNotifications">
         Bersihkan Notifikasi
       </button>
     `;
 
     dashboard.insertBefore(panel, dashboard.firstChild);
 
-    document
-      .getElementById("rakxzClearNotifications")
+    document.getElementById("rakxzClearNotifications")
       .addEventListener("click", () => {
         notifications = [];
         renderNotifications();
       });
   }
 
-  // AMBIL ORDER ID YANG SUDAH PERNAH DILIHAT
   function getSeenOrders() {
     try {
       return JSON.parse(sessionStorage.getItem(SEEN_KEY) || "[]");
@@ -61,13 +54,9 @@
   }
 
   function saveSeenOrders(ids) {
-    sessionStorage.setItem(
-      SEEN_KEY,
-      JSON.stringify(ids.slice(-1000))
-    );
+    sessionStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-1000)));
   }
 
-  // TAMPILKAN NOTIFIKASI
   function renderNotifications() {
     const root = document.getElementById("rakxzNotificationList");
     const count = document.getElementById("rakxzNotificationCount");
@@ -75,7 +64,6 @@
     if (!root || !count) return;
 
     count.textContent = `${notifications.length} Baru`;
-
     root.replaceChildren();
 
     if (!notifications.length) {
@@ -119,7 +107,6 @@
     });
   }
 
-  // PERIKSA PESANAN BARU
   async function checkNewOrders() {
     const adminKey = sessionStorage.getItem("rakxz_admin_key");
 
@@ -128,16 +115,13 @@
     busy = true;
 
     try {
-      const response = await fetch(
-        "/.netlify/functions/list-orders",
-        {
-          method: "GET",
-          headers: {
-            "x-admin-password": adminKey
-          },
-          cache: "no-store"
-        }
-      );
+      const response = await fetch("/.netlify/functions/list-orders", {
+        method: "GET",
+        headers: {
+          "x-admin-password": adminKey
+        },
+        cache: "no-store"
+      });
 
       const data = await response.json();
 
@@ -150,18 +134,21 @@
         .map(order => order.order_id)
         .filter(Boolean);
 
+      const hasBaseline =
+        sessionStorage.getItem(INIT_KEY) === "1";
+
       const seen = getSeenOrders();
 
-      // KUNJUNGAN PERTAMA: SIMPAN PESANAN LAMA
-      if (!initialized && seen.length === 0) {
+      // SIMPAN DATA AWAL, TERMASUK JIKA BELUM ADA PESANAN
+      if (!hasBaseline) {
         saveSeenOrders(currentIds);
-        initialized = true;
+        sessionStorage.setItem(INIT_KEY, "1");
         createPanel();
         renderNotifications();
         return;
       }
 
-      // CARI ORDER ID BARU
+      // DETEKSI PESANAN BARU
       const newOrders = orders.filter(order =>
         order.order_id && !seen.includes(order.order_id)
       );
@@ -171,31 +158,24 @@
           ...newOrders.reverse(),
           ...notifications
         ].slice(0, 20);
-
-        renderNotifications();
       }
 
       saveSeenOrders([
         ...new Set([...seen, ...currentIds])
       ]);
 
-      initialized = true;
       createPanel();
+      renderNotifications();
 
     } catch (error) {
       console.error("Notifikasi admin:", error);
-
     } finally {
       busy = false;
     }
   }
 
-  // MULAI PEMERIKSAAN OTOMATIS
   createPanel();
-
-  setInterval(() => {
-    checkNewOrders();
-  }, POLL_INTERVAL);
-
   checkNewOrders();
+
+  setInterval(checkNewOrders, POLL_INTERVAL);
 })();
