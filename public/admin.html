@@ -74,26 +74,28 @@
       <p class="hint" id="storeStatusMessage"></p>
     </section>
 
-    <!-- PENGATURAN STOK NOKOS -->
+    <!-- PENGELOLAAN NOMOR NOKOS -->
     <section class="panel">
       <h2>Pengaturan Stok NOKOS</h2>
 
       <p class="hint">
-        Atur jumlah stok produk NOKOS WhatsApp Indonesia.
+        Masukkan nomor NOKOS yang akan dijual.
+        Satu nomor untuk setiap baris.
       </p>
 
       <form id="nokosStockForm">
         <label>
-          Jumlah Stok NOKOS
-          <input
-            id="nokosStock"
-            type="number"
-            min="0"
-            max="100000"
-            step="1"
-            value="0"
+          Daftar Nomor NOKOS
+          <textarea
+            id="nokosNumbers"
+            rows="7"
+            maxlength="100000"
+            placeholder="Contoh:
+628123456789
+628987654321
+628112233445"
             required
-          >
+          ></textarea>
         </label>
 
         <button
@@ -101,11 +103,15 @@
           id="saveNokosStock"
           type="submit"
         >
-          Simpan Stok
+          Tambahkan Nomor
         </button>
 
         <p class="hint" id="nokosStockMessage"></p>
       </form>
+
+      <p class="hint">
+        Stok tersedia: <b id="nokosStock">0</b> nomor
+      </p>
     </section>
 
     <!-- PENCARIAN RIWAYAT ORDER BUYER -->
