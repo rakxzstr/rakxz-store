@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -48,7 +47,6 @@ async function checkStoreOpen() {
   }
 }
 
-// TAMPILKAN PESAN TOKO TUTUP DEKAT KATEGORI
 function showStoreClosedMessage(clickedButton) {
   hideStoreClosedMessage();
 
@@ -72,12 +70,10 @@ function showStoreClosedMessage(clickedButton) {
   clickedButton.insertAdjacentElement("afterend", message);
 }
 
-// HAPUS PESAN TOKO TUTUP
 function hideStoreClosedMessage() {
   $("storeClosedMessage")?.remove();
 }
 
-// BUKA KATEGORI JIKA TOKO BUKA
 async function openCategory(view, clickedButton) {
   const isOpen = await checkStoreOpen();
 
@@ -300,7 +296,10 @@ if ($("backNokosHome")) {
   $("backNokosHome").onclick = () => show("catalog");
 }
 
+// ==================================================
 // STOK NOKOS
+// ==================================================
+
 function showNokosStock(stock) {
   const button = $("nokosProduct");
 
@@ -500,7 +499,10 @@ if ($("requestForm")) {
   });
 }
 
+// ==================================================
 // PEMBAYARAN QRIS MANUAL
+// ==================================================
+
 if ($("paymentForm")) {
   $("paymentForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -622,7 +624,10 @@ if ($("copyOrder")) {
   };
 }
 
+// ==================================================
 // KEMBALI KE KATALOG SETELAH ORDER
+// ==================================================
+
 if ($("backToCatalog")) {
   $("backToCatalog").onclick = () => {
     clearInterval(statusTimer);
@@ -653,7 +658,10 @@ if ($("backToCatalog")) {
   };
 }
 
+// ==================================================
 // TAMPILKAN STATUS ORDER
+// ==================================================
+
 function renderOrderResult(order) {
   let statusBox = $("liveOrderStatus");
   let resultBox = $("loginResult");
@@ -772,7 +780,10 @@ function renderOrderResult(order) {
   }
 }
 
+// ==================================================
 // CEK STATUS PESANAN
+// ==================================================
+
 async function checkOrderStatus() {
   if (!orderId) return;
 
@@ -832,101 +843,14 @@ function startStatusChecking() {
   statusTimer = setInterval(checkOrderStatus, 5000);
 }
 
+// ==================================================
 // CARI RIWAYAT ORDER
+// ==================================================
+
 async function checkHistory(order) {
   const result = $("historyResult");
 
   try {
-    const res = await fetch("/.netlify/functions/order-history", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      cache: "no-store",
-      body: JSON.stringify({
-        orderId: order
-      })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.error || "Pesanan tidak ditemukan.");
-    }
-
-    const o = data.order;
-    const card = document.createElement("article");
-    card.className = "order-card";
-
-    const title = document.createElement("h3");
-    title.textContent = o.order_id;
-
-    const status = document.createElement("p");
-    status.className = "status";
-    status.textContent = "Status Order: " + o.status;
-
-    card.append(title, status);
-
-    if (o.status === "Ditolak" && o.rejection_reason) {
-      const reason = document.createElement("p");
-      reason.textContent = "Alasan penolakan: " + o.rejection_reason;
-      card.appendChild(reason);
-    }
-
-    result.replaceChildren(card);
-
-    return o.status;
-
-  } catch (error) {
-    const message = document.createElement("p");
-    message.className = "hint";
-    message.textContent = error.message;
-
-    result.replaceChildren(message);
-
-    return null;
-  }
-}
-
-// FORM PENCARIAN RIWAYAT
-if ($("historyForm")) {
-  $("historyForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    clearInterval(historyTimer);
-    historyTimer = null;
-
-    const order = $("historyOrderId").value.trim();
-    const btn = $("checkHistory");
-
-    if (!order) {
-      alert("Masukkan ID Order terlebih dahulu.");
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = "Memeriksa...";
-
-    const status = await checkHistory(order);
-
-    btn.disabled = false;
-    btn.textContent = "Cari";
-
-    if (status && status !== "Berhasil" && status !== "Ditolak") {
-      historyTimer = setInterval(async () => {
-        const latestStatus = await checkHistory(order);
-
-        if (
-          latestStatus === "Berhasil" ||
-          latestStatus === "Ditolak"
-        ) {
-          clearInterval(historyTimer);
-          historyTimer = null;
-        }
-      }, 5000);
-    }
-  });
-}
-
-// PULIHKAN HALAMAN
-restorePage();
+    // Menggunakan endpoint order-result agar hasil NOKOS
+    // bisa ditampilkan setelah status pesanan Berhasil.
+    const res = await fetch("/.netlify/functions/order-result"
