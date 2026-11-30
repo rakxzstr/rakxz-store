@@ -2,47 +2,11 @@
 import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
-async function notifyTelegram(order) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (!token || !chatId) return;
-
-  const message = [
-    "🛒 PESANAN BARU RAKXZ STORE",
-    "",
-    `Order ID: ${order.order_id}`,
-    `Produk: ${order.product}`,
-    `Paket: ${order.license}`,
-    `Harga: Rp${Number(order.price).toLocaleString("id-ID")}`,
-    `Pembeli: ${order.username || "-"}`,
-    "Pembayaran: Menunggu Pembayaran"
-  ].join("\n");
-
-  try {
-    const response = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: message
-        })
-      }
-    );
-
-    if (!response.ok) {
-      console.error("Telegram API error:", await response.text());
-    }
-  } catch (error) {
-    console.error("Telegram notification error:", error);
-  }
-}
-
 function getPrice(product, license) {
+  const normalized = license.toLowerCase();
+
   if (product === "NOKOS") {
-    if (license.toLowerCase() !== "nokos whatsapp indonesia") {
+    if (normalized !== "nokos whatsapp indonesia") {
       throw new Error("Paket NOKOS tidak valid.");
     }
 
@@ -55,8 +19,6 @@ function getPrice(product, license) {
     "member 30 hari": 25000,
     "full up (permanent)": 40000
   };
-
-  const normalized = license.toLowerCase();
 
   if (plans[normalized]) {
     return plans[normalized];
@@ -78,39 +40,74 @@ export async function handler(event) {
     });
   }
 
-  let orderId;
+  let proofPath = null;
+  let supabase = null;
 
   try {
     const body = JSON.parse(event.body || "{}");
 
-    orderId = String(body.orderId || "").trim();
-
+    const orderId = String(body.orderId || "").trim();
     const product = String(body.product || "").trim().toUpperCase();
     const license = String(body.license || "").trim();
     const username = String(body.username || "").trim();
     const password = String(body.password || "");
+    const proofBase64 = String(body.proofBase64 || "");
+    const proofType = String(body.proofType || "").toLowerCase();
 
     if (!/^RKZ-[A-F0-9]{32}$/.test(orderId)) {
-      return json(400, { error: "Order ID tidak valid." });
+      return json(400, {
+        error: "Order ID tidak valid."
+      });
     }
 
     if (!["SYAM", "NOKOS"].includes(product)) {
-      return json(400, { error: "Produk tidak valid." });
+      return json(400, {
+        error: "Produk tidak valid."
+      });
     }
 
     const price = getPrice(product, license);
 
     if (product === "SYAM") {
-      if (!username || username.length > 100) {
-        return json(400, { error: "Username tidak valid." });
+      if (!username || username.length > 100 || /\s/.test(username)) {
+        return json(400, {
+          error: "Username tidak valid."
+        });
       }
 
       if (!password || password.length > 200) {
-        return json(400, { error: "Password tidak valid." });
+        return json(400, {
+          error: "Password tidak valid."
+        });
       }
     }
 
-    const supabase = db();
+    const extensions = {
+      "image/jpeg": "jpg",
+      "image/png": "png",
+      "image/webp": "webp"
+    };
+
+    const extension = extensions[proofType];
+
+    if (!extension || !proofBase64) {
+      return json(400, {
+        error: "Bukti pembayaran harus berupa JPG, PNG, atau WEBP."
+      });
+    }
+
+    const proofBuffer = Buffer.from(proofBase64, "base64");
+
+    if (
+      !proofBuffer.length ||
+      proofBuffer.length > 4 * 1024 * 1024
+    ) {
+      return json(400, {
+        error: "Ukuran bukti pembayaran maksimal 4 MB."
+      });
+    }
+
+    supabase = db();
 
     // PERIKSA STATUS TOKO
     const { data: settings, error: settingsError } = await supabase
@@ -127,13 +124,6 @@ export async function handler(event) {
       });
     }
 
-    // PERIKSA API KEY DIPAYUK
-    const apiKey = process.env.DIPAYUK_API_KEY;
-
-    if (!apiKey) {
-      throw new Error("DIPAYUK_API_KEY belum diatur.");
-    }
-
     // TOKEN AKSES PESANAN
     const accessToken = randomBytes(32).toString("hex");
 
@@ -141,129 +131,98 @@ export async function handler(event) {
       .update(accessToken)
       .digest("hex");
 
-    // SIMPAN PESANAN
-    const { data: order, error: insertError } = await supabase
-      .from("orders")
-      .insert({
-        order_id: orderId,
-        product,
-        license,
-        price,
-        username: product === "SYAM" ? username : "",
-        request_password: product === "SYAM" ? password : "",
-        access_token_hash: accessTokenHash,
-        status: "Menunggu",
-        payment_status: "Menunggu Pembayaran",
-        payment_provider: "dipayuk"
-      })
-      .select("id, order_id")
-      .single();
+    // UPLOAD BUKTI PEMBAYARAN
+    proofPath = `${orderId}.${extension}`;
 
-    if (insertError) {
-      console.error("Order insert error:", insertError);
-
-      return json(409, {
-        error: "Pesanan gagal dibuat atau Order ID sudah digunakan."
+    const { error: uploadError } = await supabase
+      .storage
+      .from("payment-proofs")
+      .upload(proofPath, proofBuffer, {
+        contentType: proofType,
+        upsert: false
       });
+
+    if (uploadError) {
+      throw new Error("Gagal menyimpan bukti pembayaran.");
     }
 
-    // BUAT INVOICE DIPAYUK
-    const params = new URLSearchParams({
-      apikey: apiKey,
-      amount: String(price),
-      ref: orderId,
-      note: `RAKXZ STORE - ${product} - ${license}`
-    });
+    let order;
 
-    if (process.env.DIPAYUK_CALLBACK_URL) {
-      params.set(
-        "callback_url",
-        process.env.DIPAYUK_CALLBACK_URL
-      );
-    }
-
-    const response = await fetch(
-      `https://www.dipayuk.com/api/create?${params.toString()}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json"
+    if (product === "NOKOS") {
+      // BUAT PESANAN DAN KURANGI STOK SECARA ATOMIK
+      const { data, error } = await supabase.rpc(
+        "create_nokos_order",
+        {
+          p_order_id: orderId,
+          p_license: license,
+          p_price: price,
+          p_proof_path: proofPath,
+          p_access_token_hash: accessTokenHash
         }
+      );
+
+      if (error) {
+        if (
+          error.message?.includes("STOK_NOKOS_HABIS")
+        ) {
+          await supabase.storage
+            .from("payment-proofs")
+            .remove([proofPath]);
+
+          proofPath = null;
+
+          return json(409, {
+            error: "Stok NOKOS habis. Silakan coba lagi nanti."
+          });
+        }
+
+        throw error;
       }
-    );
 
-    const invoice = await response.json();
+      order = data;
 
-    if (
-      !response.ok ||
-      !invoice ||
-      !invoice.id ||
-      !invoice.pay_url ||
-      !invoice.total
-    ) {
-      console.error("Dipayuk create error:", invoice);
-
-      await supabase
+    } else {
+      // SIMPAN PESANAN SYAM
+      const { data, error } = await supabase
         .from("orders")
-        .update({
-          payment_status: "Gagal Membuat Pembayaran"
+        .insert({
+          order_id: orderId,
+          product,
+          license,
+          price,
+          username,
+          request_password: password,
+          proof_path: proofPath,
+          access_token_hash: accessTokenHash,
+          status: "Menunggu"
         })
-        .eq("order_id", orderId);
+        .select("id, order_id")
+        .single();
 
-      return json(502, {
-        error: invoice?.error || "Gagal membuat tagihan Dipayuk."
-      });
+      if (error) throw error;
+
+      order = data;
     }
-
-    // SIMPAN INFORMASI INVOICE
-    const { error: updateError } = await supabase
-      .from("orders")
-      .update({
-        payment_invoice_id: invoice.id,
-        payment_checkout_url: invoice.pay_url,
-        payment_url: invoice.pay_url,
-        payment_expires_at: invoice.expires_at || null,
-        payment_total: Number(invoice.total),
-        qris_image: invoice.qris_image || null,
-        payment_status: "Menunggu Pembayaran"
-      })
-      .eq("order_id", orderId);
-
-    if (updateError) {
-      console.error("Invoice database update error:", updateError);
-
-      return json(500, {
-        error: "Invoice dibuat, tetapi gagal disimpan. Hubungi admin."
-      });
-    }
-
-    // KIRIM NOTIFIKASI TELEGRAM
-    await notifyTelegram({
-      order_id: orderId,
-      product,
-      license,
-      price,
-      username
-    });
 
     return json(200, {
       ok: true,
       id: order.id,
       orderId,
-      accessToken,
-      payment: {
-        invoiceId: invoice.id,
-        amount: Number(invoice.amount),
-        total: Number(invoice.total),
-        payUrl: invoice.pay_url,
-        qrisImage: invoice.qris_image || null,
-        expiresAt: invoice.expires_at || null,
-        status: invoice.status
-      }
+      accessToken
     });
 
   } catch (error) {
     console.error("Create order error:", error);
+
+    // HAPUS BUKTI JIKA PESANAN GAGAL
+    if (proofPath && supabase) {
+      await supabase.storage
+        .from("payment-proofs")
+        .remove([proofPath])
+        .catch(cleanupError => {
+          console.error("Proof cleanup error:", cleanupError);
+        });
+    }
 
     return json(500, {
       error: error.message || "Terjadi kesalahan saat membuat pesanan."
