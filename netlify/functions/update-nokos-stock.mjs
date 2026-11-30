@@ -15,39 +15,94 @@ export async function handler(event) {
   }
 
   try {
-    const { stock } = JSON.parse(event.body || "{}");
+    const body = JSON.parse(event.body || "{}");
 
-    if (
-      !Number.isInteger(stock) ||
-      stock < 0 ||
-      stock > 100000
-    ) {
+    if (typeof body.numbers !== "string") {
       return json(400, {
-        error: "Jumlah stok harus berupa angka bulat 0–100000."
+        error: "Daftar nomor NOKOS tidak valid."
       });
     }
 
-    const { data, error } = await db()
-      .from("store_settings")
-      .update({
-        nokos_stock: stock
-      })
-      .eq("id", 1)
-      .select("nokos_stock")
-      .single();
+    const numbers = [
+      ...new Set(
+        body.numbers
+          .split(/[\n,;]+/)
+          .map(number =>
+            number.trim().replace(/[\s()-]/g, "")
+          )
+          .filter(Boolean)
+      )
+    ];
 
-    if (error) throw error;
+    if (numbers.length === 0) {
+      return json(400, {
+        error: "Masukkan minimal satu nomor NOKOS."
+      });
+    }
+
+    if (numbers.length > 1000) {
+      return json(400, {
+        error: "Maksimal 1000 nomor dalam satu kali penambahan."
+      });
+    }
+
+    const invalid = numbers.find(
+      number => !/^\+?[0-9]{8,20}$/.test(number)
+    );
+
+    if (invalid) {
+      return json(400, {
+        error: "Format nomor tidak valid: " + invalid
+      });
+    }
+
+    const supabase = db();
+
+    const rows = numbers.map(phone_number => ({
+      phone_number,
+      status: "available"
+    }));
+
+    // Tambahkan nomor baru tanpa mengaktifkan kembali
+    // nomor lama yang sudah pernah diberikan.
+    const { data: inserted, error: insertError } =
+      await supabase
+        .from("nokos_numbers")
+        .upsert(rows, {
+          onConflict: "phone_number",
+          ignoreDuplicates: true
+        })
+        .select("id");
+
+    if (insertError) {
+      throw insertError;
+    }
+
+    // Hitung stok nomor yang masih tersedia.
+    const { count, error: countError } = await supabase
+      .from("nokos_numbers")
+      .select("id", {
+        count: "exact",
+        head: true
+      })
+      .eq("status", "available");
+
+    if (countError) {
+      throw countError;
+    }
 
     return json(200, {
       ok: true,
-      nokosStock: data.nokos_stock
+      added: inserted?.length || 0,
+      nokosStock: count || 0,
+      message: `${inserted?.length || 0} nomor baru berhasil ditambahkan.`
     });
 
   } catch (error) {
     console.error(error);
 
     return json(500, {
-      error: "Gagal menyimpan stok NOKOS."
+      error: "Gagal menambahkan nomor NOKOS."
     });
   }
 }
