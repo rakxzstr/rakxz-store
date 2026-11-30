@@ -9,16 +9,18 @@ export async function handler(event) {
   }
 
   try {
-    const { data, error } = await db()
-      .from("store_settings")
-      .select("nokos_stock")
-      .eq("id", 1)
-      .single();
+    const { count, error } = await db()
+      .from("nokos_numbers")
+      .select("id", {
+        count: "exact",
+        head: true
+      })
+      .eq("status", "available");
 
     if (error) throw error;
 
     return json(200, {
-      stock: data.nokos_stock
+      stock: count || 0
     });
 
   } catch (error) {
