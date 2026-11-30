@@ -1,0 +1,11 @@
+
+{
+  "name": "RAKXZ STORE",
+  "short_name": "RAKXZ",
+  "description": "Panel Admin RAKXZ STORE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF3DE",
+  "theme_color": "#FBF3DE"
+}
