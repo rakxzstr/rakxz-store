@@ -4,7 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+
   <title>Admin — RAKXZ STORE</title>
+
+  <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/style.css">
 </head>
 
@@ -49,6 +53,28 @@
 
   <!-- DASHBOARD ADMIN -->
   <section class="panel hidden" id="dashboard">
+
+    <!-- NOTIFIKASI HP -->
+    <section class="panel">
+      <h2>🔔 Notifikasi HP</h2>
+
+      <p class="hint">
+        Aktifkan agar pesanan baru dapat mengirim notifikasi
+        ke HP admin.
+      </p>
+
+      <button
+        class="primary"
+        id="enablePushNotifications"
+        type="button"
+      >
+        Aktifkan Notifikasi HP
+      </button>
+
+      <p class="hint" id="pushNotificationMessage">
+        Notifikasi belum diaktifkan.
+      </p>
+    </section>
 
     <!-- PENGATURAN STATUS TOKO -->
     <section class="panel">
@@ -190,6 +216,6 @@
 
 <script src="/admin.js"></script>
 <script src="/admin-notifications.js"></script>
-  
+
 </body>
 </html>
