@@ -1,8 +1,8 @@
 
 const $ = id => document.getElementById(id);
 
-// SESI LOGIN ADMIN
-let adminKey = sessionStorage.getItem("rakxz_admin_key") || "";
+// SESI LOGIN ADMIN — TETAP TERSIMPAN
+let adminKey = localStorage.getItem("rakxz_admin_key") || "";
 let storeIsOpen = true;
 let storeStatusLoaded = false;
 
@@ -37,7 +37,6 @@ async function loadStoreStatus() {
       throw new Error(data.error || "Gagal mengambil status toko.");
     }
 
-    // Mendukung kedua format respons API
     const currentStatus =
       typeof data.isOpen === "boolean"
         ? data.isOpen
@@ -67,8 +66,6 @@ async function loadStoreStatus() {
     statusText.textContent = "Status toko gagal dimuat.";
     button.textContent = "Muat Ulang Status";
     message.textContent = error.message;
-
-    // Tombol tetap bisa digunakan untuk mencoba lagi
     button.disabled = false;
   }
 }
@@ -77,7 +74,6 @@ $("toggleStoreButton").addEventListener("click", async () => {
   const button = $("toggleStoreButton");
   const message = $("storeStatusMessage");
 
-  // Jika status belum diketahui, muat ulang dahulu.
   if (!storeStatusLoaded) {
     await loadStoreStatus();
     return;
@@ -163,7 +159,7 @@ $("logout").onclick = () => {
   adminKey = "";
   storeStatusLoaded = false;
 
-  sessionStorage.removeItem("rakxz_admin_key");
+  localStorage.removeItem("rakxz_admin_key");
 
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
@@ -203,7 +199,7 @@ async function loadOrders(fromLogin) {
     }
 
     if (fromLogin) {
-      sessionStorage.setItem("rakxz_admin_key", adminKey);
+      localStorage.setItem("rakxz_admin_key", adminKey);
     }
 
     $("loginPanel").classList.add("hidden");
@@ -220,7 +216,7 @@ async function loadOrders(fromLogin) {
   } catch (error) {
     if (fromLogin) {
       adminKey = "";
-      sessionStorage.removeItem("rakxz_admin_key");
+      localStorage.removeItem("rakxz_admin_key");
 
       $("loginError").textContent = error.message;
       $("dashboard").classList.add("hidden");
@@ -644,9 +640,9 @@ function render(orders) {
 }
 
 // ==================================================
-// PULIHKAN LOGIN SETELAH REFRESH
+// PULIHKAN LOGIN SETELAH BROWSER DIBUKA
 // ==================================================
 
 if (adminKey) {
-  loadOrders(true);
+  loadOrders(false);
 }
