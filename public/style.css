@@ -959,3 +959,45 @@ hr,
   box-shadow: 0 4px 0 rgba(124,124,124,.15);
 }
 
+/* =================================
+   PANAH KEMBALI POJOK KIRI ATAS
+================================= */
+
+.page-back-arrow {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  margin: 0 0 18px 0;
+  padding: 0;
+
+  background: #FFD93D;
+  color: #000000;
+
+  border: 2px solid #000000;
+  border-radius: 11px;
+
+  font-family: Arial, sans-serif;
+  font-size: 29px;
+  font-weight: 900;
+  line-height: 1;
+
+  cursor: pointer;
+  box-shadow: 0 4px 0 #D6B52F;
+
+  transition: .2s;
+}
+
+.page-back-arrow:hover {
+  background: #E63B2E;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #A92820;
+}
+
+.page-back-arrow:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #A92820;
+}
+
+
