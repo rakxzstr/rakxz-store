@@ -3,18 +3,24 @@ import { db, json, isAdmin } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method tidak diizinkan." });
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
   }
 
   if (!isAdmin(event)) {
-    return json(401, { error: "Akses admin ditolak." });
+    return json(401, {
+      error: "Akses admin ditolak."
+    });
   }
 
   try {
     const body = JSON.parse(event.body || "{}");
 
     if (!Array.isArray(body.codes)) {
-      return json(400, { error: "Daftar nomor NOKOS tidak valid." });
+      return json(400, {
+        error: "Daftar nomor NOKOS tidak valid."
+      });
     }
 
     const inputCodes = body.codes
@@ -23,7 +29,9 @@ export async function handler(event) {
       .filter(Boolean);
 
     if (!inputCodes.length) {
-      return json(400, { error: "Masukkan minimal satu nomor NOKOS." });
+      return json(400, {
+        error: "Masukkan minimal satu nomor NOKOS."
+      });
     }
 
     if (inputCodes.length > 500) {
@@ -40,9 +48,12 @@ export async function handler(event) {
       });
     }
 
+    // Hilangkan nomor duplikat dalam input.
     const uniqueCodes = [...new Set(inputCodes)];
+
     const supabase = db();
 
+    // Periksa nomor yang sudah tersimpan.
     const { data: existing, error: lookupError } = await supabase
       .from("nokos_coupons")
       .select("coupon_code")
@@ -64,6 +75,7 @@ export async function handler(event) {
       });
     }
 
+    // Tambahkan nomor baru sebagai stok tersedia.
     const rows = newCodes.map(coupon_code => ({
       coupon_code,
       status: "available",
@@ -77,14 +89,18 @@ export async function handler(event) {
 
     if (insertError) throw insertError;
 
+    // Hitung stok tersedia setelah penambahan.
     const { count, error: countError } = await supabase
       .from("nokos_coupons")
-      .select("id", { count: "exact", head: true })
+      .select("id", {
+        count: "exact",
+        head: true
+      })
       .eq("status", "available");
 
     if (countError) throw countError;
 
-    const added = inserted?.length || newCodes.length;
+    const added = inserted?.length || 0;
 
     return json(200, {
       ok: true,
