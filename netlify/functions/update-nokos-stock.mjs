@@ -1,3 +1,4 @@
+
 import { db, json, isAdmin } from "./_shared.mjs";
 
 export async function handler(event) {
@@ -13,7 +14,7 @@ export async function handler(event) {
     const body = JSON.parse(event.body || "{}");
 
     if (!Array.isArray(body.codes)) {
-      return json(400, { error: "Daftar kode kupon tidak valid." });
+      return json(400, { error: "Daftar nomor NOKOS tidak valid." });
     }
 
     const inputCodes = body.codes
@@ -22,12 +23,12 @@ export async function handler(event) {
       .filter(Boolean);
 
     if (!inputCodes.length) {
-      return json(400, { error: "Masukkan minimal satu kode kupon." });
+      return json(400, { error: "Masukkan minimal satu nomor NOKOS." });
     }
 
     if (inputCodes.length > 500) {
       return json(400, {
-        error: "Maksimal 500 kode dalam satu kali penambahan."
+        error: "Maksimal 500 nomor NOKOS dalam satu kali penambahan."
       });
     }
 
@@ -35,7 +36,7 @@ export async function handler(event) {
 
     if (invalid) {
       return json(400, {
-        error: "Setiap kode kupon maksimal 200 karakter."
+        error: "Setiap nomor NOKOS maksimal 200 karakter."
       });
     }
 
@@ -59,7 +60,7 @@ export async function handler(event) {
 
     if (!newCodes.length) {
       return json(409, {
-        error: "Semua kode yang dimasukkan sudah ada di database."
+        error: "Semua nomor NOKOS yang dimasukkan sudah ada di database."
       });
     }
 
@@ -89,14 +90,14 @@ export async function handler(event) {
       ok: true,
       added,
       stock: count || 0,
-      message: `${added} kode kupon berhasil ditambahkan.`
+      message: `${added} nomor NOKOS berhasil ditambahkan.`
     });
 
   } catch (error) {
     console.error("update-nokos-stock error:", error);
 
     return json(500, {
-      error: "Gagal menambahkan kode kupon NOKOS. Periksa log fungsi Netlify untuk detailnya."
+      error: "Gagal menambahkan nomor NOKOS. Periksa log fungsi Netlify untuk detailnya."
     });
   }
 }
