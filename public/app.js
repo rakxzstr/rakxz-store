@@ -307,6 +307,60 @@ updateCustomPrice();
 // STOK NOKOS
 // ==================================================
 
+function updateNokosStockDisplay(stock) {
+  const productButton = $("nokosProduct");
+  const notice = $("nokosStockNotice");
+
+  // Menggunakan elemen dari index.html.
+  // Jika belum tersedia, buat otomatis di bawah produk.
+  let stockDisplay = $("nokosStockDisplay");
+
+  if (!stockDisplay && productButton) {
+    stockDisplay = document.createElement("p");
+    stockDisplay.id = "nokosStockDisplay";
+    stockDisplay.className = "muted";
+
+    stockDisplay.style.cssText = `
+      font-size:12px;
+      margin:12px 0 0;
+      text-align:center;
+    `;
+
+    productButton.insertAdjacentElement(
+      "afterend",
+      stockDisplay
+    );
+  }
+
+  if (stockDisplay) {
+    stockDisplay.textContent =
+      stock > 0
+        ? "Stok NOKOS: " + stock
+        : "";
+    
+    stockDisplay.classList.toggle("hidden", stock <= 0);
+  }
+
+  if (productButton) {
+    productButton.disabled = stock <= 0;
+
+    productButton.classList.toggle(
+      "disabled",
+      stock <= 0
+    );
+
+    productButton.setAttribute(
+      "aria-disabled",
+      String(stock <= 0)
+    );
+  }
+
+  if (notice) {
+    notice.classList.toggle("show", stock <= 0);
+    notice.classList.toggle("hidden", stock > 0);
+  }
+}
+
 async function loadNokosStock() {
   try {
     const response = await fetch(
@@ -326,42 +380,7 @@ async function loadNokosStock() {
       ? Math.max(0, stock)
       : 0;
 
-    let stockDisplay = $("nokosStockDisplay");
-
-    if (!stockDisplay && $("nokosProduct")) {
-      stockDisplay = document.createElement("p");
-      stockDisplay.id = "nokosStockDisplay";
-      stockDisplay.className = "muted";
-
-      $("nokosProduct").insertAdjacentElement(
-        "afterend",
-        stockDisplay
-      );
-    }
-
-    if (stockDisplay) {
-      stockDisplay.textContent =
-        nokosStockValue > 0
-          ? "Stok Nomor NOKOS: " + nokosStockValue
-          : "Stok Nomor NOKOS: Habis";
-    }
-
-    const productButton = $("nokosProduct");
-
-    if (productButton) {
-      productButton.disabled = nokosStockValue <= 0;
-
-      productButton.classList.toggle(
-        "disabled",
-        nokosStockValue <= 0
-      );
-    }
-
-    if (nokosStockValue > 0) {
-      $("nokosOutOfStockMessage")?.classList.add("hidden");
-    } else {
-      showNokosOutOfStock();
-    }
+    updateNokosStockDisplay(nokosStockValue);
 
     return nokosStockValue;
 
@@ -372,25 +391,28 @@ async function loadNokosStock() {
 }
 
 function showNokosOutOfStock() {
+  const notice = $("nokosStockNotice");
+
+  if (notice) {
+    notice.classList.remove("hidden");
+    notice.classList.add("show");
+    return;
+  }
+
+  // Cadangan jika elemen pemberitahuan belum ada di HTML.
   let message = $("nokosOutOfStockMessage");
 
   if (!message) {
     message = document.createElement("div");
     message.id = "nokosOutOfStockMessage";
-    message.className = "order-summary";
+    message.className = "nokos-stock-notice show";
 
-    message.style.cssText = `
-      text-align:center;
-      padding:18px;
-      margin-top:12px;
-    `;
+    const heading = document.createElement("b");
+    heading.textContent = "NOKOS";
 
-    const heading = document.createElement("h3");
-    heading.textContent = "Stok NOKOS Habis";
-
-    const detail = document.createElement("p");
+    const detail = document.createElement("span");
     detail.textContent =
-      "Maaf, nomor NOKOS sedang tidak tersedia. Silakan coba lagi nanti.";
+      "Stok sedang habis. Silakan cek kembali nanti.";
 
     message.append(heading, detail);
 
@@ -401,6 +423,7 @@ function showNokosOutOfStock() {
   }
 
   message.classList.remove("hidden");
+  message.classList.add("show");
 }
 
 // ==================================================
@@ -479,7 +502,10 @@ if ($("requestForm")) {
         return;
       }
 
-      if (requestData.password.length < 4 || /\s/.test(requestData.password)) {
+      if (
+        requestData.password.length < 4 ||
+        /\s/.test(requestData.password)
+      ) {
         alert("Password minimal 4 karakter dan tidak boleh mengandung spasi.");
         return;
       }
@@ -596,7 +622,7 @@ if ($("paymentForm")) {
           const img = document.createElement("img");
 
           img.src = qrImage;
-          img.alt = "QRIS pembayaran Dipayuk";
+          img.alt = "QRIS pembayaran";
           img.loading = "lazy";
 
           img.style.cssText = `
@@ -725,11 +751,11 @@ function renderOrderResult(order) {
 
   const details = $("paymentDetails");
 
-  if (details) {
+  const paymentVerified = order.payment_status === "paid";
+
+  if (paymentVerified && details) {
     details.replaceChildren();
   }
-
-  const paymentVerified = order.payment_status === "paid";
 
   if ($("finalOrderId")) {
     $("finalOrderId").hidden = !paymentVerified;
@@ -752,28 +778,21 @@ function renderOrderResult(order) {
           : "Menunggu Pembayaran";
     }
 
-    const heading = document.createElement("h3");
-
-    heading.textContent =
-      order.payment_status === "expired"
-        ? "Tagihan sudah kedaluwarsa"
-        : "Selesaikan pembayaran melalui Dipayuk";
-
     const note = document.createElement("p");
 
     note.textContent =
       order.payment_status === "expired"
         ? "Silakan kembali ke toko dan buat pesanan baru."
-        : "Pesanan akan diproses setelah pembayaran diverifikasi.";
+        : "Status pembayaran akan diperbarui otomatis.";
 
-    resultBox.append(heading, note);
+    resultBox.appendChild(note);
 
     if (details && order.payment_status !== "expired") {
       if (order.qris_image) {
         const img = document.createElement("img");
 
         img.src = order.qris_image;
-        img.alt = "QRIS pembayaran Dipayuk";
+        img.alt = "QRIS pembayaran";
         img.loading = "lazy";
 
         img.style.cssText = `
@@ -800,7 +819,10 @@ function renderOrderResult(order) {
     return;
   }
 
+  // ==================================================
   // HASIL NOKOS
+  // ==================================================
+
   if (order.product === "NOKOS") {
     if (order.status === "Ditolak") {
       if ($("orderPageHeading")) {
@@ -827,11 +849,11 @@ function renderOrderResult(order) {
       heading.textContent =
         order.nokos_code
           ? "Pesanan NOKOS Berhasil"
-          : "Nomor NOKOS Tersedia";
+          : "NOKOS Tersedia";
 
       const numberLabel = document.createElement("p");
 
-      numberLabel.textContent = "Nomor NOKOS";
+      numberLabel.textContent = "NOKOS";
       numberLabel.style.fontWeight = "700";
 
       const numberValue = document.createElement("p");
@@ -847,15 +869,15 @@ function renderOrderResult(order) {
       const copyNumber = document.createElement("button");
 
       copyNumber.type = "button";
-      copyNumber.textContent = "Salin Nomor";
+      copyNumber.textContent = "Salin NOKOS";
       copyNumber.className = "primary";
 
       copyNumber.onclick = async () => {
         try {
           await navigator.clipboard.writeText(order.nokos_number);
-          copyNumber.textContent = "Nomor Tersalin ✓";
+          copyNumber.textContent = "NOKOS Tersalin ✓";
         } catch {
-          alert("Gagal menyalin nomor NOKOS.");
+          alert("Gagal menyalin NOKOS.");
         }
       };
 
@@ -918,7 +940,7 @@ function renderOrderResult(order) {
 
       message.textContent =
         order.status === "Menunggu Stok"
-          ? "Pembayaran berhasil. Stok nomor NOKOS sedang kosong. Pesanan akan diproses setelah stok tersedia."
+          ? "Pembayaran berhasil. Stok NOKOS sedang kosong. Pesanan akan diproses setelah stok tersedia."
           : "Pembayaran sudah terverifikasi. Pesanan NOKOS sedang diproses.";
 
       resultBox.appendChild(message);
@@ -927,7 +949,10 @@ function renderOrderResult(order) {
     return;
   }
 
+  // ==================================================
   // HASIL SYAM
+  // ==================================================
+
   if ($("orderPageHeading")) {
     $("orderPageHeading").textContent =
       order.status === "Ditolak"
@@ -1177,6 +1202,8 @@ document.addEventListener("DOMContentLoaded", () => {
   loadNokosStock();
 
   if ($("nokosView")) {
+    stopStockTimer();
     stockTimer = setInterval(loadNokosStock, 15000);
   }
 });
+}
