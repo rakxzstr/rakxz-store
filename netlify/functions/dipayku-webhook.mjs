@@ -103,7 +103,7 @@ export async function handler(event) {
       });
     }
 
-    // Verifikasi pembayaran secara aman.
+    // Verifikasi pembayaran.
     if (order.payment_status !== "paid") {
       const paymentUpdate = {
         payment_status: "paid",
@@ -142,26 +142,36 @@ export async function handler(event) {
 
       if (latestError) throw latestError;
 
+      // Pesanan yang ditolak tidak boleh dialokasikan kembali.
+      if (latest.status === "Ditolak") {
+        return json(200, {
+          ok: true,
+          message: "Pembayaran tercatat. Pesanan berstatus Ditolak."
+        });
+      }
+
       let finalNumber = latest.nokos_number || null;
 
       // Nomor otomatis hanya dialokasikan jika belum tersedia.
-      if (!finalNumber && latest.status !== "Ditolak") {
+      if (!finalNumber) {
         const { data: coupon, error: couponError } =
           await supabase.rpc("assign_nokos_coupon", {
-            p_order_id: order.order_id
+            p_order_id: latest.order_id
           });
 
         if (couponError) throw couponError;
 
         if (coupon) {
+          // Jangan menimpa nomor yang mungkin sudah diubah admin.
           const { data: updatedRows, error: numberError } =
             await supabase
               .from("orders")
               .update({
                 nokos_number: coupon
               })
-              .eq("id", order.id)
+              .eq("id", latest.id)
               .is("nokos_number", null)
+              .neq("status", "Ditolak")
               .select("nokos_number");
 
           if (numberError) throw numberError;
@@ -172,19 +182,25 @@ export async function handler(event) {
             const { data: current, error: currentError } =
               await supabase
                 .from("orders")
-                .select("nokos_number")
-                .eq("id", order.id)
+                .select("nokos_number, status")
+                .eq("id", latest.id)
                 .single();
 
             if (currentError) throw currentError;
+
+            if (current.status === "Ditolak") {
+              return json(200, {
+                ok: true,
+                message: "Pesanan sudah ditolak."
+              });
+            }
 
             finalNumber = current.nokos_number || null;
           }
         }
       }
 
-      // Perbarui status hanya jika masih berstatus awal.
-      // Status yang sudah diatur admin tidak ditimpa.
+      // Status Berhasil tetap hanya boleh ditentukan admin.
       if (
         ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
           latest.status
@@ -199,7 +215,7 @@ export async function handler(event) {
           .update({
             status: nextStatus
           })
-          .eq("id", order.id)
+          .eq("id", latest.id)
           .in("status", [
             "Menunggu",
             "Menunggu Pembayaran",
