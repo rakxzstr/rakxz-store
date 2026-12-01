@@ -559,8 +559,11 @@ function render(orders) {
       };
 
       if (isNokos) {
-        payload.nokosNumber = numberInput.value.trim();
-        payload.nokosCode = codeInput.value.trim();
+        payload.nokosNumber =
+          status === "Ditolak" ? "" : numberInput.value.trim();
+
+        payload.nokosCode =
+          status === "Ditolak" ? "" : codeInput.value.trim();
       }
 
       button.disabled = true;
