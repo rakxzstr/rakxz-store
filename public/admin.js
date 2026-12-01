@@ -371,18 +371,6 @@ function renderBuyerHistory(orders) {
           ? `<p><b>Alasan penolakan:</b> ${esc(order.rejection_reason)}</p>`
           : ""
       }
-      <hr>
-      <h3>Bukti Transfer</h3>
-      ${
-        order.proof_url
-          ? `
-            <a href="${esc(order.proof_url)}" target="_blank" rel="noopener noreferrer">
-              Lihat Bukti Transfer
-            </a>
-            <img src="${esc(order.proof_url)}" alt="Bukti transfer" loading="lazy">
-          `
-          : `<p class="muted">Bukti transfer tidak tersedia.</p>`
-      }
     `;
 
     root.appendChild(card);
@@ -402,7 +390,9 @@ function render(orders) {
   }
 
   const allowedStatuses = [
+    "Menunggu Pembayaran",
     "Menunggu",
+    "Menunggu Stok",
     "Diproses",
     "Akun Sedang Dibuat",
     "Akun Berhasil Dibuat",
@@ -447,16 +437,6 @@ function render(orders) {
           `
       }
       <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
-      ${
-        order.proof_url
-          ? `
-            <a href="${esc(order.proof_url)}" target="_blank" rel="noopener noreferrer">
-              Lihat bukti pembayaran
-            </a>
-            <img src="${esc(order.proof_url)}" alt="Bukti pembayaran" loading="lazy">
-          `
-          : '<p class="muted">Bukti pembayaran tidak tersedia.</p>'
-      }
       <label>
         Status pesanan
         <select class="order-status">
@@ -469,7 +449,7 @@ function render(orders) {
         <label>
           Alasan penolakan
           <textarea class="rejection-reason" maxlength="500"
-            placeholder="Contoh: Bukti pembayaran tidak sesuai."></textarea>
+            placeholder="Contoh: Pembayaran tidak sesuai."></textarea>
         </label>
         <small>Maksimal 500 karakter.</small>
       </div>
