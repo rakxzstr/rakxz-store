@@ -83,14 +83,14 @@ export async function handler(event) {
       });
     }
 
-    // Pengerjaan hanya boleh dilanjutkan setelah pembayaran terverifikasi.
     if (
       status !== "Ditolak" &&
       status !== "Menunggu Pembayaran" &&
       order.payment_status !== "paid"
     ) {
       return json(409, {
-        error: "Status pengerjaan hanya dapat diubah setelah pembayaran Dipayuk terverifikasi."
+        error:
+          "Status pengerjaan hanya dapat diubah setelah pembayaran Dipayuk terverifikasi."
       });
     }
 
@@ -100,7 +100,6 @@ export async function handler(event) {
     };
 
     if (order.product === "NOKOS") {
-      // Admin dapat mengganti nomor NOKOS secara manual.
       if (
         Object.prototype.hasOwnProperty.call(body, "nokosNumber")
       ) {
@@ -119,7 +118,6 @@ export async function handler(event) {
         updateData.nokos_number = nokosNumber.trim() || null;
       }
 
-      // Kode NOKOS diisi secara manual oleh admin.
       if (
         Object.prototype.hasOwnProperty.call(body, "nokosCode")
       ) {
@@ -148,7 +146,6 @@ export async function handler(event) {
           ? updateData.nokos_code
           : order.nokos_code;
 
-      // NOKOS tidak boleh dinyatakan berhasil jika nomor atau kode belum tersedia.
       if (status === "Berhasil") {
         if (!finalNumber) {
           return json(400, {
@@ -158,12 +155,13 @@ export async function handler(event) {
 
         if (!finalCode) {
           return json(400, {
-            error: "Kode NOKOS wajib diisi oleh admin."
+            error: "Kode OTP wajib diisi oleh admin."
           });
         }
       }
     }
 
+    // Simpan perubahan pesanan terlebih dahulu.
     const { error: updateError } = await supabase
       .from("orders")
       .update(updateData)
@@ -171,13 +169,41 @@ export async function handler(event) {
 
     if (updateError) throw updateError;
 
+    // Jika pesanan NOKOS ditolak, kembalikan kupon ke stok.
+    if (
+      status === "Ditolak" &&
+      order.product === "NOKOS"
+    ) {
+      const { error: releaseError } = await supabase
+        .from("nokos_coupons")
+        .update({
+          status: "available",
+          order_id: null,
+          assigned_at: null
+        })
+        .eq("order_id", String(id))
+        .eq("status", "assigned");
+
+      if (releaseError) {
+        console.error(
+          "NOKOS STOCK RELEASE ERROR:",
+          releaseError
+        );
+
+        return json(500, {
+          error:
+            "Pesanan ditolak, tetapi stok NOKOS gagal dikembalikan. Silakan ulangi perubahan status Ditolak."
+        });
+      }
+    }
+
     return json(200, {
       ok: true,
       message: "Pesanan berhasil diperbarui."
     });
 
   } catch (error) {
-    console.error("Update order:", error);
+    console.error("UPDATE ORDER ERROR:", error);
 
     return json(500, {
       error: "Gagal memperbarui pesanan."
