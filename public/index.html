@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,6 +7,35 @@
   <meta name="theme-color" content="#FBF3DE">
   <title>RAKXZ STORE — Apk bug & Nokos</title>
   <link rel="stylesheet" href="/style.css">
+  <style>
+    .nokos-stock-notice {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border: 1px solid #eadfc5;
+      border-radius: 12px;
+      background: #fffaf0;
+      color: #766746;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .nokos-stock-notice.show {
+      display: block;
+    }
+
+    .nokos-stock-notice b {
+      display: block;
+      margin-bottom: 3px;
+      color: #8a6931;
+      font-size: 14px;
+    }
+
+    #nokosProduct:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
 
@@ -83,7 +113,7 @@
           <small class="category-number">KATEGORI 02</small>
           <b class="category-name">NOKOS</b>
           <small class="category-description">
-            Nomor whatshapp digital
+            NOKOS WhatsApp digital
           </small>
         </span>
 
@@ -198,8 +228,13 @@
 
           <span>NOKOS WHATSAPP INDONESIA</span>
           <b>Rp5.000</b>
-          <small>Nomor NOKOS digital</small>
+          <small>NOKOS digital</small>
         </button>
+      </div>
+
+      <div id="nokosStockNotice" class="nokos-stock-notice">
+        <b>NOKOS</b>
+        <span>Stok sedang habis. Silakan cek kembali nanti.</span>
       </div>
     </section>
   </section>
@@ -256,7 +291,6 @@
 
     <div class="order-summary" id="summary"></div>
 
-    <p class="muted">Pembayaran diproses otomatis. Pesanan hanya dinyatakan berhasil setelah pembayaran diverifikasi.</p>
     <form id="paymentForm">
       <div class="actions">
         <button type="button" class="secondary" id="backRequestPayment">Kembali</button>
