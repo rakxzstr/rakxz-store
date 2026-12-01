@@ -74,13 +74,19 @@ async function refreshPaymentIfNeeded(supabase, order) {
 
       if (error) throw error;
 
-      order = {
-        ...order,
-        ...changes
-      };
+      const { data: updatedOrder, error: updatedError } =
+        await supabase
+          .from("orders")
+          .select("*")
+          .eq("id", order.id)
+          .single();
+
+      if (updatedError) throw updatedError;
+
+      order = updatedOrder;
 
       if (order.product === "NOKOS") {
-        await allocateNokos(supabase, order);
+        order = await allocateNokos(supabase, order);
       }
 
       return order;
@@ -112,7 +118,14 @@ async function refreshPaymentIfNeeded(supabase, order) {
 async function allocateNokos(supabase, order) {
   const { data: latest, error: latestError } = await supabase
     .from("orders")
-    .select("id, order_id, status, nokos_number, nokos_code")
+    .select(`
+      id,
+      order_id,
+      status,
+      nokos_number,
+      nokos_code,
+      rejection_reason
+    `)
     .eq("id", order.id)
     .single();
 
@@ -158,8 +171,6 @@ async function allocateNokos(supabase, order) {
     }
   }
 
-  // Status otomatis hanya mengubah status awal.
-  // Status yang sudah ditetapkan admin dipertahankan.
   if (
     ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
       latest.status
@@ -186,10 +197,23 @@ async function allocateNokos(supabase, order) {
     if (statusError) throw statusError;
   }
 
-  return {
-    ...latest,
-    nokos_number: finalNumber
-  };
+  const { data: finalOrder, error: finalError } =
+    await supabase
+      .from("orders")
+      .select(`
+        id,
+        order_id,
+        status,
+        nokos_number,
+        nokos_code,
+        rejection_reason
+      `)
+      .eq("id", order.id)
+      .single();
+
+  if (finalError) throw finalError;
+
+  return finalOrder;
 }
 
 export async function handler(event) {
@@ -283,9 +307,10 @@ export async function handler(event) {
           payment_status: "paid",
           nokos_number: latest.nokos_number || null,
           nokos_code: latest.nokos_code || null,
-          rejection_reason: latest.status === "Ditolak"
-            ? latest.rejection_reason || order.rejection_reason
-            : null
+          rejection_reason:
+            latest.status === "Ditolak"
+              ? latest.rejection_reason || order.rejection_reason
+              : null
         }
       });
     }
