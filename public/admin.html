@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -74,16 +73,27 @@
       <p class="hint" id="storeStatusMessage"></p>
     </section>
 
-    <!-- PENGATURAN STOK KODE KUPON NOKOS -->
+    <!-- PENGATURAN STOK NOMOR NOKOS -->
     <section class="panel">
-      <h2>Pengaturan Stok Kode Kupon NOKOS</h2>
-      <p class="hint">Masukkan kode kupon secara manual, satu kode pada setiap baris. Stok berkurang otomatis setelah kode diberikan kepada buyer.</p>
+      <h2>Pengaturan Stok Nomor NOKOS</h2>
+      <p class="hint">Masukkan nomor NOKOS, satu nomor pada setiap baris. Stok berkurang otomatis setelah nomor diberikan kepada buyer.</p>
       <p class="hint"><b>Stok tersedia: <span id="nokosStock">0</span></b></p>
+
       <form id="nokosStockForm">
-        <label>Daftar kode kupon
-          <textarea id="nokosCodes" rows="6" maxlength="250000" placeholder="KUPON-001&#10;KUPON-002&#10;KUPON-003" required></textarea>
+        <label>Daftar nomor NOKOS
+          <textarea
+            id="nokosCodes"
+            rows="6"
+            maxlength="250000"
+            placeholder="081234567890&#10;081234567891&#10;081234567892"
+            required
+          ></textarea>
         </label>
-        <button class="primary" id="saveNokosStock" type="submit">Tambahkan Kode Kupon</button>
+
+        <button class="primary" id="saveNokosStock" type="submit">
+          Tambahkan Nomor NOKOS
+        </button>
+
         <p class="hint" id="nokosStockMessage"></p>
       </form>
     </section>
