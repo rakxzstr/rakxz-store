@@ -1,3 +1,4 @@
+
 import { db, json } from "./_shared.mjs";
 
 async function refreshPaymentIfNeeded(supabase, order) {
@@ -55,12 +56,15 @@ export async function handler(event) {
 
     const order = await refreshPaymentIfNeeded(supabase, found);
     const paymentStatus = order.payment_status || "unpaid";
+
     if (paymentStatus !== "paid") {
       return json(200, { order: {
-        order_id: order.order_id, product: order.product,
+        product: order.product,
         status: order.status === "Ditolak" ? "Ditolak" : paymentStatus === "expired" ? "Pembayaran Kedaluwarsa" : "Menunggu Pembayaran",
-        payment_status: paymentStatus, payment_total: order.payment_total,
-        payment_url: order.payment_url, qris_image: order.qris_image,
+        payment_status: paymentStatus,
+        payment_total: order.payment_total,
+        payment_url: order.payment_url,
+        qris_image: order.qris_image,
         payment_expires_at: order.payment_expires_at,
         rejection_reason: order.status === "Ditolak" ? order.rejection_reason : null
       }});
@@ -71,7 +75,6 @@ export async function handler(event) {
         .select("status, nokos_code, rejection_reason").eq("id", order.id).single();
       if (latestError) throw latestError;
 
-      // Coba lagi mengalokasikan kupon jika pembayaran sudah lunas tetapi webhook sebelumnya gagal.
       if (!latest.nokos_code && latest.status !== "Ditolak") {
         const { data: coupon, error: couponError } = await supabase.rpc("assign_nokos_coupon", { p_order_id: order.order_id });
         if (couponError) throw couponError;
@@ -87,16 +90,22 @@ export async function handler(event) {
       }
 
       return json(200, { order: {
-        order_id: order.order_id, product: order.product, status: latest.status,
-        payment_status: "paid", nokos_code: latest.status === "Berhasil" ? latest.nokos_code : null,
+        order_id: order.order_id,
+        product: order.product,
+        status: latest.status,
+        payment_status: "paid",
+        nokos_code: latest.status === "Berhasil" ? latest.nokos_code : null,
         rejection_reason: latest.rejection_reason
       }});
     }
 
     const completed = ["Berhasil", "Akun Berhasil Dibuat"].includes(order.status);
     return json(200, { order: {
-      order_id: order.order_id, product: order.product, status: order.status,
-      payment_status: "paid", rejection_reason: order.status === "Ditolak" ? order.rejection_reason : null,
+      order_id: order.order_id,
+      product: order.product,
+      status: order.status,
+      payment_status: "paid",
+      rejection_reason: order.status === "Ditolak" ? order.rejection_reason : null,
       ...(completed ? { username: order.username, password: order.request_password } : {})
     }});
   } catch (error) {
