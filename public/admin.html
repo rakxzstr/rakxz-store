@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,7 +7,6 @@
   <title>Admin — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
 
 <header class="top">
@@ -22,7 +22,6 @@
     <p class="muted">Kelola pesanan SYAM dan NOKOS.</p>
   </section>
 
-  <!-- LOGIN ADMIN -->
   <section class="panel" id="loginPanel">
     <h2>Login Admin</h2>
 
@@ -46,20 +45,12 @@
     </form>
   </section>
 
-  <!-- DASHBOARD ADMIN -->
   <section class="panel hidden" id="dashboard">
 
-    <!-- PENGATURAN STATUS TOKO -->
     <section class="panel">
       <h2>Pengaturan Status Toko</h2>
-
-      <p class="hint">
-        Atur apakah toko sedang buka atau tutup.
-      </p>
-
-      <p id="storeStatusText" class="hint">
-        Memuat status toko...
-      </p>
+      <p class="hint">Atur apakah toko sedang buka atau tutup.</p>
+      <p id="storeStatusText" class="hint">Memuat status toko...</p>
 
       <button
         class="primary"
@@ -73,14 +64,21 @@
       <p class="hint" id="storeStatusMessage"></p>
     </section>
 
-    <!-- PENGATURAN STOK NOMOR NOKOS -->
     <section class="panel">
       <h2>Pengaturan Stok Nomor NOKOS</h2>
-      <p class="hint">Masukkan nomor NOKOS, satu nomor pada setiap baris. Stok berkurang otomatis setelah nomor diberikan kepada buyer.</p>
-      <p class="hint"><b>Stok tersedia: <span id="nokosStock">0</span></b></p>
+
+      <p class="hint">
+        Masukkan nomor NOKOS, satu nomor pada setiap baris.
+        Stok berkurang otomatis setelah nomor diberikan kepada buyer.
+      </p>
+
+      <p class="hint">
+        <b>Stok tersedia: <span id="nokosStock">0</span></b>
+      </p>
 
       <form id="nokosStockForm">
-        <label>Daftar nomor NOKOS
+        <label>
+          Daftar nomor NOKOS
           <textarea
             id="nokosCodes"
             rows="6"
@@ -98,9 +96,37 @@
       </form>
     </section>
 
-    <!-- PENCARIAN RIWAYAT ORDER BUYER -->
-    <section class="panel" id="buyerHistoryPanel">
+    <!-- HAPUS STOK NOKOS -->
+    <section class="panel" id="deleteNokosStockPanel">
+      <div class="section-head">
+        <h2>Hapus Stok NOKOS</h2>
 
+        <button
+          class="secondary small"
+          id="refreshNokosStockList"
+          type="button"
+        >
+          Refresh
+        </button>
+      </div>
+
+      <p class="hint">
+        Daftar nomor NOKOS yang masih tersedia.
+        Nomor yang sudah digunakan untuk pesanan tidak dapat dihapus.
+      </p>
+
+      <p class="hint">
+        <b>Jumlah nomor tersedia: <span id="deleteStockCount">0</span></b>
+      </p>
+
+      <p class="hint" id="deleteStockMessage"></p>
+
+      <div id="nokosStockList" class="orders">
+        <p class="muted">Memuat daftar stok...</p>
+      </div>
+    </section>
+
+    <section class="panel" id="buyerHistoryPanel">
       <h2>Riwayat Order Buyer</h2>
 
       <p class="hint">
@@ -108,7 +134,6 @@
       </p>
 
       <form id="buyerHistoryForm">
-
         <label>
           Order ID / Username Buyer
           <input
@@ -127,19 +152,13 @@
         >
           Cari Riwayat Order
         </button>
-
       </form>
 
       <p class="hint" id="buyerHistoryMessage"></p>
 
-      <div
-        id="buyerHistoryResults"
-        class="orders"
-      ></div>
-
+      <div id="buyerHistoryResults" class="orders"></div>
     </section>
 
-    <!-- DAFTAR PESANAN -->
     <div class="section-head">
       <h2>Daftar Pesanan</h2>
 
@@ -153,7 +172,6 @@
     </div>
 
     <p class="hint" id="count">0 pesanan</p>
-
     <div id="orders" class="orders"></div>
 
     <div class="actions">
