@@ -206,11 +206,30 @@ function stopStockTimer() {
 }
 
 // ==================================================
+// FUNGSI KEMBALI
+// ==================================================
+
+function returnToSelectedCategory() {
+  if (selected?.product === "NOKOS") {
+    show("nokosView");
+  } else {
+    show("syamView");
+  }
+}
+
+function returnFromPayment() {
+  if (selected?.product === "NOKOS") {
+    show("nokosView");
+  } else {
+    show("requestPanel");
+  }
+}
+
+// ==================================================
 // PANAH KEMBALI POJOK KIRI ATAS
 // ==================================================
 
 function installPageBackArrows() {
-  // Tambahkan desain panah langsung dari JavaScript.
   if (!$("pageBackArrowStyle")) {
     const style = document.createElement("style");
 
@@ -253,7 +272,6 @@ function installPageBackArrows() {
     document.head.appendChild(style);
   }
 
-  // Sembunyikan tombol kembali lama.
   [
     "backHome",
     "backNokosHome",
@@ -285,7 +303,7 @@ function installPageBackArrows() {
     },
     {
       id: "paymentPanel",
-      action: () => show("requestPanel")
+      action: () => returnFromPayment()
     },
     {
       id: "successPanel",
@@ -375,7 +393,7 @@ if ($("backNokosHome")) {
 }
 
 // ==================================================
-// PILIH PRODUK SYAM
+// PILIH PRODUK SYAM DAN NOKOS
 // ==================================================
 
 function selectProduct(product, license) {
@@ -395,6 +413,7 @@ function selectProduct(product, license) {
   }
 
   const isSyam = product === "SYAM";
+  const isNokos = product === "NOKOS";
 
   const usernameLabel = $("username")?.closest("label");
   const passwordLabel = $("password")?.closest("label");
@@ -417,12 +436,29 @@ function selectProduct(product, license) {
     passwordLabel.hidden = !isSyam;
   }
 
-  requestData = null;
+  // NOKOS tidak membutuhkan username dan password.
+  if (isNokos) {
+    requestData = {
+      product: "NOKOS",
+      license: license,
+      username: "",
+      password: ""
+    };
 
+    show("paymentPanel");
+    return;
+  }
+
+  // SYAM tetap melewati halaman request akun.
+  requestData = null;
   show("requestPanel");
 }
 
-document.querySelectorAll(".plan[data-license]").forEach(button => {
+// HANYA PRODUK SYAM YANG MEMAKAI EVENT INI.
+// Tombol NOKOS dikecualikan agar tidak masuk alur SYAM.
+document.querySelectorAll(
+  ".plan[data-license]:not(#nokosProduct)"
+).forEach(button => {
   button.addEventListener("click", () => {
     const license = button.dataset.license;
 
@@ -615,23 +651,15 @@ if ($("nokosProduct")) {
       return;
     }
 
+    // Langsung ke pembayaran, tidak melalui request akun.
     selectProduct("NOKOS", NOKOS_LICENSE);
   };
 }
 
 // ==================================================
-// KEMBALI KE KATEGORI
+// KEMBALI KE KATEGORI DAN PEMBAYARAN
 // ==================================================
 
-function returnToSelectedCategory() {
-  if (selected?.product === "NOKOS") {
-    show("nokosView");
-  } else {
-    show("syamView");
-  }
-}
-
-// Tombol lama tetap dinonaktifkan oleh installPageBackArrows().
 if ($("backCatalog")) {
   $("backCatalog").onclick = returnToSelectedCategory;
 }
@@ -641,15 +669,15 @@ if ($("backRequest")) {
 }
 
 if ($("paymentBack")) {
-  $("paymentBack").onclick = () => show("requestPanel");
+  $("paymentBack").onclick = returnFromPayment;
 }
 
 if ($("backRequestPayment")) {
-  $("backRequestPayment").onclick = () => show("requestPanel");
+  $("backRequestPayment").onclick = returnFromPayment;
 }
 
 // ==================================================
-// FORM REQUEST
+// FORM REQUEST SYAM
 // ==================================================
 
 if ($("requestForm")) {
@@ -661,6 +689,11 @@ if ($("requestForm")) {
       return;
     }
 
+    if (selected.product !== "SYAM") {
+      alert("Produk ini tidak membutuhkan request akun.");
+      return;
+    }
+
     requestData = {
       product: selected.product,
       license: selected.license,
@@ -668,29 +701,22 @@ if ($("requestForm")) {
       password: $("password")?.value || ""
     };
 
-    if (selected.product === "SYAM") {
-      if (!requestData.username || !requestData.password) {
-        alert("Username dan password wajib diisi.");
-        return;
-      }
-
-      if (/\s/.test(requestData.username)) {
-        alert("Username tidak boleh mengandung spasi.");
-        return;
-      }
-
-      if (
-        requestData.password.length < 4 ||
-        /\s/.test(requestData.password)
-      ) {
-        alert("Password minimal 4 karakter dan tidak boleh mengandung spasi.");
-        return;
-      }
+    if (!requestData.username || !requestData.password) {
+      alert("Username dan password wajib diisi.");
+      return;
     }
 
-    if (selected.product === "NOKOS") {
-      requestData.username = "";
-      requestData.password = "";
+    if (/\s/.test(requestData.username)) {
+      alert("Username tidak boleh mengandung spasi.");
+      return;
+    }
+
+    if (
+      requestData.password.length < 4 ||
+      /\s/.test(requestData.password)
+    ) {
+      alert("Password minimal 4 karakter dan tidak boleh mengandung spasi.");
+      return;
     }
 
     if ($("summary")) {
@@ -723,7 +749,7 @@ if ($("paymentForm")) {
     event.preventDefault();
 
     if (!requestData) {
-      alert("Data pesanan tidak ditemukan.");
+      alert("Data pesanan tidak ditemukan. Silakan pilih produk kembali.");
       return;
     }
 
@@ -788,7 +814,6 @@ if ($("paymentForm")) {
 
       orderId = newOrderId;
 
-      // SIMPAN ORDER UNTUK PEMULIHAN QRIS
       localStorage.setItem(LAST_ORDER_KEY, orderId);
       localStorage.setItem(LAST_PAGE_KEY, "successPanel");
 
