@@ -95,13 +95,14 @@ export async function handler(event) {
     ) {
       return json(409, {
         error:
-          "Status pengerjaan hanya dapat diubah setelah pembayaran Dipayuk terverifikasi."
+          "Status pengerjaan hanya dapat diubah setelah pembayaran terverifikasi."
       });
     }
 
     const updateData = {
       status,
-      rejection_reason: status === "Ditolak" ? reason : null
+      rejection_reason:
+        status === "Ditolak" ? reason : null
     };
 
     if (order.product === "NOKOS") {
@@ -114,13 +115,15 @@ export async function handler(event) {
           });
         }
 
-        if (nokosNumber.trim().length > 100) {
+        const number = nokosNumber.trim();
+
+        if (number.length > 100) {
           return json(400, {
             error: "Nomor NOKOS maksimal 100 karakter."
           });
         }
 
-        updateData.nokos_number = nokosNumber.trim() || null;
+        updateData.nokos_number = number || null;
       }
 
       if (
@@ -132,13 +135,15 @@ export async function handler(event) {
           });
         }
 
-        if (nokosCode.trim().length > 200) {
+        const code = nokosCode.trim();
+
+        if (code.length > 200) {
           return json(400, {
             error: "Kode NOKOS maksimal 200 karakter."
           });
         }
 
-        updateData.nokos_code = nokosCode.trim() || null;
+        updateData.nokos_code = code || null;
       }
 
       const finalNumber =
@@ -165,14 +170,12 @@ export async function handler(event) {
         }
       }
 
-      // Kosongkan nomor dan OTP jika pesanan ditolak.
       if (status === "Ditolak") {
         updateData.nokos_number = null;
         updateData.nokos_code = null;
       }
     }
 
-    // Simpan perubahan pesanan.
     const { error: updateError } = await supabase
       .from("orders")
       .update(updateData)
@@ -180,7 +183,7 @@ export async function handler(event) {
 
     if (updateError) throw updateError;
 
-    // Kembalikan stok menggunakan RKZ order_id.
+    // Kembalikan stok NOKOS jika pesanan ditolak.
     if (
       status === "Ditolak" &&
       order.product === "NOKOS"
@@ -196,11 +199,14 @@ export async function handler(event) {
         .eq("status", "assigned");
 
       if (releaseError) {
-        console.error("NOKOS STOCK RELEASE ERROR:", releaseError);
+        console.error(
+          "NOKOS STOCK RELEASE ERROR:",
+          releaseError
+        );
 
         return json(500, {
           error:
-            "Pesanan ditolak, tetapi stok gagal dikembalikan. Silakan coba lagi."
+            "Pesanan ditolak, tetapi stok gagal dikembalikan."
         });
       }
     }
