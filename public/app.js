@@ -650,7 +650,7 @@ if ($("paymentForm")) {
 
       await checkOrderStatus();
 
-      if (orderId) {
+      if (orderId && !statusTimer) {
         statusTimer = setInterval(checkOrderStatus, 5000);
       }
 
@@ -1080,7 +1080,7 @@ async function loadOrderHistory() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/order-result",
+      "/.netlify/functions/order-history",
       {
         method: "POST",
         headers: {
@@ -1101,67 +1101,54 @@ async function loadOrderHistory() {
 
     const order = data.order;
 
+    if (!order) {
+      throw new Error("Data pesanan tidak ditemukan.");
+    }
+
     resultBox.replaceChildren();
 
     const heading = document.createElement("h3");
-
     heading.textContent = "Detail Pesanan";
 
-    const product = document.createElement("p");
+    resultBox.appendChild(heading);
 
-    product.textContent =
-      "Produk: " + (order.product || "-");
+    const fields = [
+      ["ID Order", order.order_id],
+      ["Produk", order.product],
+      ["Lisensi", order.license],
+      ["Harga", order.price],
+      ["Total Pembayaran", order.payment_total],
+      ["Status", order.status],
+      [
+        "Pembayaran",
+        order.payment_status === "paid"
+          ? "Berhasil"
+          : order.payment_status === "expired"
+            ? "Kedaluwarsa"
+            : "Menunggu"
+      ]
+    ];
 
-    const status = document.createElement("p");
+    fields.forEach(([label, value]) => {
+      const paragraph = document.createElement("p");
 
-    status.textContent =
-      "Status: " + (order.status || "-");
+      paragraph.textContent =
+        `${label}: ${value ?? "-"}`;
 
-    resultBox.append(
-      heading,
-      product,
-      status
-    );
-
-    const payment = document.createElement("p");
-
-    payment.textContent =
-      order.payment_status === "paid"
-        ? "Pembayaran: Berhasil"
-        : order.payment_status === "expired"
-          ? "Pembayaran: Kedaluwarsa"
-          : "Pembayaran: Menunggu";
-
-    resultBox.appendChild(payment);
+      resultBox.appendChild(paragraph);
+    });
 
     if (order.status === "Ditolak") {
       const reason = document.createElement("p");
 
       reason.textContent =
-        "Alasan: " + (order.rejection_reason || "-");
+        "Alasan penolakan: " + (order.rejection_reason || "-");
 
       resultBox.appendChild(reason);
     }
 
-    // Riwayat buyer tidak menampilkan nomor atau kode NOKOS.
-
-    if (
-      order.product === "SYAM" &&
-      order.payment_status === "paid" &&
-      ["Akun Berhasil Dibuat", "Berhasil"].includes(order.status)
-    ) {
-      const username = document.createElement("p");
-
-      username.textContent =
-        "Username: " + (order.username || "");
-
-      const password = document.createElement("p");
-
-      password.textContent =
-        "Password: " + (order.password || "");
-
-      resultBox.append(username, password);
-    }
+    // Riwayat buyer tidak menampilkan nomor NOKOS, OTP,
+    // username, maupun password.
 
   } catch (error) {
     resultBox.textContent =
