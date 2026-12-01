@@ -29,8 +29,13 @@ export async function handler(event) {
         request_password,
         nokos_number,
         nokos_code,
-        proof_path,
         status,
+        payment_status,
+        payment_provider,
+        payment_invoice_id,
+        payment_total,
+        payment_expires_at,
+        payment_paid_at,
         rejection_reason,
         created_at
       `)
@@ -47,33 +52,13 @@ export async function handler(event) {
 
     if (settingsError) throw settingsError;
 
-    const orders = await Promise.all(
-      (data || []).map(async order => {
-        let proof_url = null;
-
-        if (order.proof_path) {
-          const { data: signed } = await supabase
-            .storage
-            .from("payment-proofs")
-            .createSignedUrl(order.proof_path, 3600);
-
-          proof_url = signed?.signedUrl || null;
-        }
-
-        return {
-          ...order,
-          proof_url
-        };
-      })
-    );
-
     return json(200, {
-      orders,
-      nokosStock: settings.nokos_stock
+      orders: data || [],
+      nokosStock: settings.nokos_stock ?? 0
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("LIST ORDERS ERROR:", error);
 
     return json(500, {
       error: "Gagal mengambil pesanan."
