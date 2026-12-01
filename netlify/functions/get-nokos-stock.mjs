@@ -1,3 +1,4 @@
+
 import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
@@ -21,7 +22,7 @@ export async function handler(event) {
     console.error("get-nokos-stock error:", error);
 
     return json(500, {
-      error: "Gagal mengambil stok kupon NOKOS."
+      error: "Gagal mengambil stok nomor NOKOS."
     });
   }
 }
