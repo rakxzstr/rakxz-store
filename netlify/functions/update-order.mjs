@@ -69,9 +69,14 @@ export async function handler(event) {
 
     const { data: order, error: findError } = await supabase
       .from("orders")
-      .select(
-        "id, product, payment_status, nokos_number, nokos_code"
-      )
+      .select(`
+        id,
+        order_id,
+        product,
+        payment_status,
+        nokos_number,
+        nokos_code
+      `)
       .eq("id", id)
       .maybeSingle();
 
@@ -159,9 +164,15 @@ export async function handler(event) {
           });
         }
       }
+
+      // Kosongkan nomor dan OTP jika pesanan ditolak.
+      if (status === "Ditolak") {
+        updateData.nokos_number = null;
+        updateData.nokos_code = null;
+      }
     }
 
-    // Simpan perubahan pesanan terlebih dahulu.
+    // Simpan perubahan pesanan.
     const { error: updateError } = await supabase
       .from("orders")
       .update(updateData)
@@ -169,7 +180,7 @@ export async function handler(event) {
 
     if (updateError) throw updateError;
 
-    // Jika pesanan NOKOS ditolak, kembalikan kupon ke stok.
+    // Kembalikan stok menggunakan RKZ order_id.
     if (
       status === "Ditolak" &&
       order.product === "NOKOS"
@@ -181,18 +192,15 @@ export async function handler(event) {
           order_id: null,
           assigned_at: null
         })
-        .eq("order_id", String(id))
+        .eq("order_id", order.order_id)
         .eq("status", "assigned");
 
       if (releaseError) {
-        console.error(
-          "NOKOS STOCK RELEASE ERROR:",
-          releaseError
-        );
+        console.error("NOKOS STOCK RELEASE ERROR:", releaseError);
 
         return json(500, {
           error:
-            "Pesanan ditolak, tetapi stok NOKOS gagal dikembalikan. Silakan ulangi perubahan status Ditolak."
+            "Pesanan ditolak, tetapi stok gagal dikembalikan. Silakan coba lagi."
         });
       }
     }
