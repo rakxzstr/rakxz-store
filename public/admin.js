@@ -30,7 +30,7 @@ async function loadStoreStatus() {
       throw new Error(data.error || "Gagal mengambil status toko.");
     }
 
-    storeIsOpen = data.isOpen;
+    storeIsOpen = data.isOpen === true;
 
     statusText.textContent = storeIsOpen
       ? "Status toko: TOKO BUKA"
@@ -72,7 +72,7 @@ $("toggleStoreButton").addEventListener("click", async () => {
       throw new Error(data.error || "Gagal mengubah status toko.");
     }
 
-    storeIsOpen = data.isOpen;
+    storeIsOpen = data.isOpen === true;
 
     $("storeStatusText").textContent = storeIsOpen
       ? "Status toko: TOKO BUKA"
@@ -281,6 +281,18 @@ function formatDate(value) {
   return date.toLocaleString("id-ID");
 }
 
+// FORMAT STATUS PEMBAYARAN
+function paymentStatus(value) {
+  const statuses = {
+    paid: "Lunas",
+    pending: "Menunggu Pembayaran",
+    expired: "Kedaluwarsa",
+    failed: "Gagal"
+  };
+
+  return statuses[value] || value || "Tidak diketahui";
+}
+
 // PENCARIAN RIWAYAT ORDER BUYER
 $("buyerHistoryForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -335,7 +347,7 @@ $("buyerHistoryForm").addEventListener("submit", async e => {
   }
 });
 
-// TAMPILKAN RIWAYAT BUYER
+// TAMPILKAN RIWAYAT BUYER KHUSUS ADMIN
 function renderBuyerHistory(orders) {
   const root = $("buyerHistoryResults");
   root.replaceChildren();
@@ -348,11 +360,22 @@ function renderBuyerHistory(orders) {
 
     card.innerHTML = `
       <h3>${esc(order.order_id)}</h3>
+
       <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
-      <p><b>Total:</b> ${money(order.price)}</p>
-      <p><b>Status:</b> <span class="status">${esc(order.status)}</span></p>
+      <p><b>Harga:</b> ${money(order.price)}</p>
+      <p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>
+      <p><b>Status pembayaran:</b> ${esc(paymentStatus(order.payment_status))}</p>
+      <p><b>Status pesanan:</b> <span class="status">${esc(order.status)}</span></p>
       <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
+
+      ${
+        order.payment_paid_at
+          ? `<p><b>Waktu pembayaran:</b> ${esc(formatDate(order.payment_paid_at))}</p>`
+          : ""
+      }
+
       <hr>
+
       ${
         isNokos
           ? `
@@ -366,6 +389,7 @@ function renderBuyerHistory(orders) {
             <p><b>Password:</b> ${esc(order.request_password || "Belum tersedia")}</p>
           `
       }
+
       ${
         order.rejection_reason
           ? `<p><b>Alasan penolakan:</b> ${esc(order.rejection_reason)}</p>`
@@ -377,12 +401,14 @@ function renderBuyerHistory(orders) {
   });
 }
 
-// STATUS YANG DITERIMA BACKEND UPDATE-ORDER
+// STATUS YANG DIDUKUNG BACKEND UPDATE-ORDER
 const allowedStatuses = [
+  "Menunggu Pembayaran",
   "Menunggu",
   "Diproses",
   "Akun Sedang Dibuat",
   "Akun Berhasil Dibuat",
+  "Menunggu Stok",
   "Berhasil",
   "Ditolak"
 ];
@@ -414,7 +440,9 @@ function render(orders) {
       </h3>
 
       <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
-      <p><b>Total:</b> ${money(order.price)}</p>
+      <p><b>Harga:</b> ${money(order.price)}</p>
+      <p><b>Status pembayaran:</b> ${esc(paymentStatus(order.payment_status))}</p>
+      <p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>
 
       ${
         isNokos
@@ -429,7 +457,7 @@ function render(orders) {
                 type="text"
                 maxlength="100"
                 value="${esc(order.nokos_number || "")}"
-                placeholder="Masukkan nomor NOKOS"
+                placeholder="Nomor otomatis atau ubah manual"
               >
             </label>
 
@@ -440,7 +468,7 @@ function render(orders) {
                 type="text"
                 maxlength="200"
                 value="${esc(order.nokos_code || "")}"
-                placeholder="Masukkan kode"
+                placeholder="Masukkan kode secara manual"
               >
             </label>
           `
