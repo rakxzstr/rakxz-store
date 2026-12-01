@@ -1226,7 +1226,10 @@ function renderNokosResult(order, resultBox) {
 
   card.appendChild(note);
 
-  resultBox.appendChild(card);
+  const deviceMessage = document.createElement("p");
+deviceMessage.textContent = "Kirim kode melalui perangkat";
+
+resultBox.append(codeLabel, codeValue, deviceMessage, copyCode);
 }
 
 // ==================================================
