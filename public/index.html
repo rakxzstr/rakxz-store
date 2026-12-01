@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -199,7 +198,7 @@
 
           <span>NOKOS WHATSAPP INDONESIA</span>
           <b>Rp5.000</b>
-          <small>Kode kupon digital</small>
+          <small>Nomor NOKOS digital</small>
         </button>
       </div>
     </section>
@@ -257,11 +256,11 @@
 
     <div class="order-summary" id="summary"></div>
 
-    <p class="muted">Pembayaran diproses otomatis melalui Dipayuk. Pesanan hanya dinyatakan berhasil setelah pembayaran diverifikasi.</p>
+    <p class="muted">Pembayaran diproses otomatis. Pesanan hanya dinyatakan berhasil setelah pembayaran diverifikasi.</p>
     <form id="paymentForm">
       <div class="actions">
         <button type="button" class="secondary" id="backRequestPayment">Kembali</button>
-        <button class="primary" type="submit" id="sendOrder">Buat Tagihan Dipayuk</button>
+        <button class="primary" type="submit" id="sendOrder">Lanjutkan Pembayaran</button>
       </div>
       <p class="hint" id="paymentMessage"></p>
     </form>
@@ -273,13 +272,13 @@
     <h2 id="orderPageHeading">Menunggu Pembayaran</h2>
 
     <p class="muted">
-      Simpan ID Order. Status pembayaran dan pesanan akan diperbarui otomatis.
+      Status pembayaran dan pesanan akan diperbarui otomatis.
     </p>
 
-    <div class="order-id" id="finalOrderId"></div>
+    <div class="order-id" id="finalOrderId" hidden></div>
     <div id="paymentDetails" class="order-summary"></div>
 
-    <button class="primary" id="copyOrder" type="button">
+    <button class="primary" id="copyOrder" type="button" hidden>
       Salin ID Order
     </button>
 
