@@ -1,7 +1,7 @@
 
 const $ = id => document.getElementById(id);
 
-// AMBIL SESI LOGIN YANG TERSIMPAN
+// SESI LOGIN ADMIN
 let adminKey = sessionStorage.getItem("rakxz_admin_key") || "";
 let storeIsOpen = true;
 
@@ -103,7 +103,7 @@ $("loginForm").addEventListener("submit", async e => {
   await loadOrders(true);
 });
 
-// REFRESH
+// REFRESH PESANAN
 $("refresh").onclick = () => loadOrders(false);
 
 // LOGOUT
@@ -174,7 +174,7 @@ async function loadOrders(fromLogin) {
   }
 }
 
-// AMBIL JUMLAH STOK NOKOS
+// AMBIL STOK NOKOS
 async function loadNokosStock() {
   const stockElement = $("nokosStock");
   if (!stockElement) return;
@@ -377,7 +377,17 @@ function renderBuyerHistory(orders) {
   });
 }
 
-// TAMPILKAN DAFTAR PESANAN ADMIN
+// STATUS YANG DITERIMA BACKEND UPDATE-ORDER
+const allowedStatuses = [
+  "Menunggu",
+  "Diproses",
+  "Akun Sedang Dibuat",
+  "Akun Berhasil Dibuat",
+  "Berhasil",
+  "Ditolak"
+];
+
+// TAMPILKAN PESANAN ADMIN
 function render(orders) {
   $("count").textContent = `${orders.length} pesanan`;
 
@@ -389,70 +399,86 @@ function render(orders) {
     return;
   }
 
-  const allowedStatuses = [
-    "Menunggu Pembayaran",
-    "Menunggu",
-    "Menunggu Stok",
-    "Diproses",
-    "Akun Sedang Dibuat",
-    "Akun Berhasil Dibuat",
-    "Berhasil",
-    "Ditolak"
-  ];
-
   orders.forEach(order => {
     const card = document.createElement("article");
     card.className = "order-card";
 
     const isNokos = order.product === "NOKOS";
+    const currentStatus = order.status || "Menunggu";
+    const statusIsAllowed = allowedStatuses.includes(currentStatus);
 
     card.innerHTML = `
       <h3>
         ${esc(order.order_id)}
-        <span class="status">· ${esc(order.status)}</span>
+        <span class="status">· ${esc(currentStatus)}</span>
       </h3>
+
       <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
       <p><b>Total:</b> ${money(order.price)}</p>
+
       ${
         isNokos
           ? `
             <hr>
             <h3>Informasi NOKOS</h3>
+
             <label>
               Nomor
-              <input class="nokos-number" type="text" maxlength="100"
+              <input
+                class="nokos-number"
+                type="text"
+                maxlength="100"
                 value="${esc(order.nokos_number || "")}"
-                placeholder="Masukkan nomor NOKOS">
+                placeholder="Masukkan nomor NOKOS"
+              >
             </label>
+
             <label>
               Kode
-              <input class="nokos-code" type="text" maxlength="200"
+              <input
+                class="nokos-code"
+                type="text"
+                maxlength="200"
                 value="${esc(order.nokos_code || "")}"
-                placeholder="Masukkan kode">
+                placeholder="Masukkan kode"
+              >
             </label>
           `
           : `
-            <p><b>Username:</b> ${esc(order.username)}</p>
-            <p><b>Password request:</b> ${esc(order.request_password)}</p>
+            <p><b>Username:</b> ${esc(order.username || "-")}</p>
+            <p><b>Password request:</b> ${esc(order.request_password || "-")}</p>
           `
       }
+
       <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
+
       <label>
         Status pesanan
         <select class="order-status">
+          ${
+            statusIsAllowed
+              ? ""
+              : `<option value="${esc(currentStatus)}" selected disabled>${esc(currentStatus)} (status saat ini)</option>`
+          }
+
           ${allowedStatuses.map(status => `
             <option value="${esc(status)}">${esc(status)}</option>
           `).join("")}
         </select>
       </label>
+
       <div class="rejection-box hidden">
         <label>
           Alasan penolakan
-          <textarea class="rejection-reason" maxlength="500"
-            placeholder="Contoh: Pembayaran tidak sesuai."></textarea>
+          <textarea
+            class="rejection-reason"
+            maxlength="500"
+            placeholder="Contoh: Pembayaran tidak sesuai."
+          ></textarea>
         </label>
         <small>Maksimal 500 karakter.</small>
       </div>
+
       <button class="secondary small save-order" type="button">
         Simpan perubahan
       </button>
@@ -466,14 +492,17 @@ function render(orders) {
     const numberInput = card.querySelector(".nokos-number");
     const codeInput = card.querySelector(".nokos-code");
 
-    select.value = allowedStatuses.includes(order.status)
-      ? order.status
-      : "Menunggu";
+    if (statusIsAllowed) {
+      select.value = currentStatus;
+    }
 
     reasonInput.value = order.rejection_reason || "";
 
     function toggleReason() {
-      rejectionBox.classList.toggle("hidden", select.value !== "Ditolak");
+      rejectionBox.classList.toggle(
+        "hidden",
+        select.value !== "Ditolak"
+      );
     }
 
     select.addEventListener("change", toggleReason);
@@ -482,6 +511,12 @@ function render(orders) {
     button.onclick = async () => {
       const status = select.value;
       const rejectionReason = reasonInput.value.trim();
+
+      if (!allowedStatuses.includes(status)) {
+        alert("Pilih status pesanan yang valid.");
+        select.focus();
+        return;
+      }
 
       if (status === "Ditolak" && !rejectionReason) {
         alert("Alasan penolakan wajib diisi.");
@@ -519,7 +554,8 @@ function render(orders) {
           throw new Error(data.error || "Gagal menyimpan perubahan.");
         }
 
-        alert("Perubahan pesanan berhasil disimpan.");
+        alert(data.message || "Perubahan pesanan berhasil disimpan.");
+
         await loadOrders(false);
 
       } catch (error) {
