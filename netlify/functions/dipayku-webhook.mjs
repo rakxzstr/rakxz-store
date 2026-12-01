@@ -42,10 +42,12 @@ export async function handler(event) {
       });
     }
 
-    const expectedBuffer = Buffer.from(expected, "hex");
-    const signatureBuffer = Buffer.from(signature, "hex");
-
-    if (!timingSafeEqual(expectedBuffer, signatureBuffer)) {
+    if (
+      !timingSafeEqual(
+        Buffer.from(expected, "hex"),
+        Buffer.from(signature, "hex")
+      )
+    ) {
       return json(401, {
         error: "Verifikasi signature gagal."
       });
@@ -92,7 +94,6 @@ export async function handler(event) {
       });
     }
 
-    // Cocokkan nominal dengan data pesanan.
     if (
       Number(data.amount) !== Number(order.price) ||
       Number(data.total) !== Number(order.payment_total)
@@ -102,33 +103,36 @@ export async function handler(event) {
       });
     }
 
-    // Simpan status pembayaran terverifikasi.
-    const paymentUpdate = {
-      payment_status: "paid",
-      payment_paid_at:
-        data.paid_at || new Date().toISOString()
-    };
+    // Verifikasi pembayaran.
+    if (order.payment_status !== "paid") {
+      const paymentUpdate = {
+        payment_status: "paid",
+        payment_paid_at:
+          data.paid_at || new Date().toISOString()
+      };
 
-    if (
-      order.product === "SYAM" &&
-      ["Menunggu", "Menunggu Pembayaran"].includes(order.status)
-    ) {
-      paymentUpdate.status = "Akun Sedang Dibuat";
+      if (
+        order.product === "SYAM" &&
+        ["Menunggu", "Menunggu Pembayaran"].includes(order.status)
+      ) {
+        paymentUpdate.status = "Akun Sedang Dibuat";
+      }
+
+      const { error: paymentError } = await supabase
+        .from("orders")
+        .update(paymentUpdate)
+        .eq("id", order.id)
+        .eq("payment_status", "pending");
+
+      if (paymentError) throw paymentError;
     }
 
-    const { error: paymentError } = await supabase
-      .from("orders")
-      .update(paymentUpdate)
-      .eq("id", order.id);
-
-    if (paymentError) throw paymentError;
-
-    // Alokasi nomor NOKOS.
+    // Proses alokasi nomor NOKOS.
     if (order.product === "NOKOS") {
       let finalNumber = order.nokos_number || null;
 
-      // Jika admin sudah mengisi nomor secara manual,
-      // jangan mengambil stok otomatis lagi.
+      // Jangan mengambil stok jika admin sudah
+      // memasukkan nomor secara manual.
       if (!finalNumber) {
         const { data: coupon, error: couponError } =
           await supabase.rpc("assign_nokos_coupon", {
@@ -138,8 +142,8 @@ export async function handler(event) {
         if (couponError) throw couponError;
 
         if (coupon) {
-          // Hanya isi jika kolom nomor masih kosong.
-          // Ini mencegah nomor manual admin tertimpa.
+          // Nomor otomatis hanya masuk ke nokos_number.
+          // nokos_code tetap menjadi kolom kode manual admin.
           const { data: updatedRows, error: numberError } =
             await supabase
               .from("orders")
@@ -155,8 +159,6 @@ export async function handler(event) {
           if (updatedRows && updatedRows.length > 0) {
             finalNumber = updatedRows[0].nokos_number;
           } else {
-            // Ada kemungkinan admin mengisi nomor
-            // bersamaan dengan proses webhook.
             const { data: latestOrder, error: latestError } =
               await supabase
                 .from("orders")
@@ -171,7 +173,8 @@ export async function handler(event) {
         }
       }
 
-      // Jangan menimpa status yang sudah diatur admin.
+      // Status otomatis hanya untuk status awal.
+      // Status lain yang sudah diatur admin dipertahankan.
       if (
         ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
           order.status
@@ -186,7 +189,12 @@ export async function handler(event) {
           .update({
             status: nextStatus
           })
-          .eq("id", order.id);
+          .eq("id", order.id)
+          .in("status", [
+            "Menunggu",
+            "Menunggu Pembayaran",
+            "Menunggu Stok"
+          ]);
 
         if (statusError) throw statusError;
       }
