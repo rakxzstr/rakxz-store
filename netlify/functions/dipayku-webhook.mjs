@@ -103,7 +103,7 @@ export async function handler(event) {
       });
     }
 
-    // Verifikasi pembayaran.
+    // Verifikasi pembayaran secara aman.
     if (order.payment_status !== "paid") {
       const paymentUpdate = {
         payment_status: "paid",
@@ -127,13 +127,25 @@ export async function handler(event) {
       if (paymentError) throw paymentError;
     }
 
-    // Proses alokasi nomor NOKOS.
+    // Alokasi nomor NOKOS.
     if (order.product === "NOKOS") {
-      let finalNumber = order.nokos_number || null;
+      const { data: latest, error: latestError } = await supabase
+        .from("orders")
+        .select(`
+          id,
+          order_id,
+          status,
+          nokos_number
+        `)
+        .eq("id", order.id)
+        .single();
 
-      // Jangan mengambil stok jika admin sudah
-      // memasukkan nomor secara manual.
-      if (!finalNumber) {
+      if (latestError) throw latestError;
+
+      let finalNumber = latest.nokos_number || null;
+
+      // Nomor otomatis hanya dialokasikan jika belum tersedia.
+      if (!finalNumber && latest.status !== "Ditolak") {
         const { data: coupon, error: couponError } =
           await supabase.rpc("assign_nokos_coupon", {
             p_order_id: order.order_id
@@ -142,8 +154,6 @@ export async function handler(event) {
         if (couponError) throw couponError;
 
         if (coupon) {
-          // Nomor otomatis hanya masuk ke nokos_number.
-          // nokos_code tetap menjadi kolom kode manual admin.
           const { data: updatedRows, error: numberError } =
             await supabase
               .from("orders")
@@ -159,25 +169,25 @@ export async function handler(event) {
           if (updatedRows && updatedRows.length > 0) {
             finalNumber = updatedRows[0].nokos_number;
           } else {
-            const { data: latestOrder, error: latestError } =
+            const { data: current, error: currentError } =
               await supabase
                 .from("orders")
                 .select("nokos_number")
                 .eq("id", order.id)
                 .single();
 
-            if (latestError) throw latestError;
+            if (currentError) throw currentError;
 
-            finalNumber = latestOrder.nokos_number || null;
+            finalNumber = current.nokos_number || null;
           }
         }
       }
 
-      // Status otomatis hanya untuk status awal.
-      // Status lain yang sudah diatur admin dipertahankan.
+      // Perbarui status hanya jika masih berstatus awal.
+      // Status yang sudah diatur admin tidak ditimpa.
       if (
         ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
-          order.status
+          latest.status
         )
       ) {
         const nextStatus = finalNumber
