@@ -137,7 +137,6 @@ async function allocateNokos(supabase, order) {
 
   if (latestError) throw latestError;
 
-  // Pesanan ditolak tidak boleh dialokasikan kembali.
   if (latest.status === "Ditolak") {
     return latest;
   }
@@ -192,7 +191,6 @@ async function allocateNokos(supabase, order) {
     }
   }
 
-  // Status Berhasil hanya boleh ditentukan admin.
   if (
     ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
       latest.status
@@ -247,9 +245,12 @@ export async function handler(event) {
     const { orderId } = JSON.parse(event.body || "{}");
 
     const clean =
-      typeof orderId === "string" ? orderId.trim() : "";
+      typeof orderId === "string"
+        ? orderId.trim().toUpperCase()
+        : "";
 
-    if (!/^RKZ-[A-F0-9]{32}$/.test(clean)) {
+    // RKZ- + 10 karakter = 14 karakter
+    if (!/^RKZ-[A-Z0-9]{10}$/.test(clean)) {
       return json(400, {
         error: "Format ID Order tidak valid."
       });
@@ -296,6 +297,7 @@ export async function handler(event) {
     if (paymentStatus !== "paid") {
       return json(200, {
         order: {
+          order_id: order.order_id,
           product: order.product,
           status:
             order.status === "Ditolak"
