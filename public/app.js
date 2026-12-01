@@ -1,3 +1,4 @@
+
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -7,6 +8,7 @@ let statusTimer = null;
 let historyTimer = null;
 let stockTimer = null;
 let nokosStockValue = null;
+let paymentIsVerified = false;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
@@ -149,7 +151,9 @@ async function restorePage() {
 
     if (savedOrder) {
       orderId = savedOrder;
-      $("finalOrderId").textContent = orderId;
+      paymentIsVerified = false;
+      if ($("finalOrderId")) $("finalOrderId").hidden = true;
+      if ($("copyOrder")) $("copyOrder").hidden = true;
       show("successPanel", false);
       startStatusChecking();
       return;
@@ -277,7 +281,7 @@ if ($("backNokosHome")) {
   $("backNokosHome").onclick = () => show("catalog");
 }
 
-// STOK KODE KUPON NOKOS
+// STOK NOMOR NOKOS
 function showNokosOutOfStockMessage() {
   const button = $("nokosProduct");
   if (!button) return;
@@ -286,7 +290,7 @@ function showNokosOutOfStockMessage() {
     bar = document.createElement("div");
     bar.id = "nokosOutOfStockMessage";
     bar.style.cssText = "margin-top:12px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#fff1f0,#ffe1dc);border:1px solid #ffc5bd;color:#a52b20;font-weight:700;text-align:center;box-shadow:0 5px 16px rgba(165,43,32,.08)";
-    bar.textContent = "Stok nokos habis, tunggu admin mengisi stok kembali";
+    bar.textContent = "Stok NOKOS habis, tunggu admin mengisi stok kembali";
     button.insertAdjacentElement("afterend", bar);
   }
 }
@@ -361,6 +365,7 @@ function choose(name, price, product = "SYAM") {
   };
 
   orderId = generateOrderId();
+  paymentIsVerified = false;
   requestData = null;
 
   if ($("selectedInfo")) {
@@ -513,7 +518,9 @@ if ($("paymentForm")) {
       if (!response.ok) throw new Error(data.error || "Gagal membuat tagihan Dipayuk.");
 
       sessionStorage.setItem("rkz_active_order", orderId);
-      $("finalOrderId").textContent = orderId;
+      paymentIsVerified = false;
+      if ($("finalOrderId")) $("finalOrderId").hidden = true;
+      if ($("copyOrder")) $("copyOrder").hidden = true;
       $("paymentDetails")?.replaceChildren();
       $("orderPageHeading").textContent = "Menunggu Pembayaran";
       show("successPanel");
@@ -531,7 +538,7 @@ if ($("paymentForm")) {
 // SALIN ID ORDER
 if ($("copyOrder")) {
   $("copyOrder").onclick = async () => {
-    if (!orderId) return;
+    if (!orderId || !paymentIsVerified) return;
 
     try {
       await navigator.clipboard.writeText(orderId);
@@ -552,6 +559,7 @@ if ($("backToCatalog")) {
     sessionStorage.removeItem("rkz_active_order");
 
     orderId = null;
+    paymentIsVerified = false;
     selected = null;
     requestData = null;
 
@@ -599,7 +607,11 @@ function renderOrderResult(order) {
   const orderIdElement = $("finalOrderId");
   const copyOrderButton = $("copyOrder");
   const paymentVerified = order.payment_status === "paid";
-  if (orderIdElement) orderIdElement.hidden = !paymentVerified;
+  paymentIsVerified = paymentVerified;
+  if (orderIdElement) {
+    orderIdElement.hidden = !paymentVerified;
+    if (paymentVerified) orderIdElement.textContent = order.order_id || orderId || "";
+  }
   if (copyOrderButton) copyOrderButton.hidden = !paymentVerified;
 
   if (order.payment_status !== "paid") {
