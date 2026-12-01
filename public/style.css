@@ -916,3 +916,46 @@ hr,
   line-height: 1 !important;
   font-family: Arial, sans-serif !important;
 }
+
+
+/* =================================
+   NOKOS - TAMPILAN STOK HABIS
+================================= */
+
+.nokos-stock-notice {
+  display: none;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: #FFF9E8;
+  border: 2px solid #000000;
+  border-radius: 13px;
+  text-align: left;
+  box-shadow: 0 4px 0 rgba(124,124,124,.15);
+}
+
+.nokos-stock-notice.show {
+  display: block;
+}
+
+.nokos-stock-notice b {
+  display: block;
+  margin-bottom: 4px;
+  color: #E63B2E;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.nokos-stock-notice span {
+  color: #000000;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#nokosProduct:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 4px 0 rgba(124,124,124,.15);
+}
+
