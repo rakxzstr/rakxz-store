@@ -16,12 +16,89 @@ let nokosStockValue = null;
 const LAST_PAGE_KEY = "rakxz_last_page";
 const LAST_ORDER_KEY = "rakxz_last_order";
 
+// BATAS WAKTU MENINGGALKAN WEBSITE: 30 MENIT
+const LAST_AWAY_KEY = "rakxz_last_away_at";
+const SESSION_TIMEOUT = 30 * 60 * 1000;
+
 const LAST_PAGE_ALLOWED = [
   "homeView",
   "syamView",
   "nokosView",
   "successPanel"
 ];
+
+// CATAT WAKTU SAAT PEMBELI MENINGGALKAN WEBSITE
+function recordAwayTime() {
+  if (document.visibilityState === "hidden") {
+    localStorage.setItem(
+      LAST_AWAY_KEY,
+      String(Date.now())
+    );
+  }
+}
+
+// PERIKSA APAKAH SUDAH 30 MENIT
+function resetSessionIfExpired() {
+  const awayAt = Number(
+    localStorage.getItem(LAST_AWAY_KEY)
+  );
+
+  if (!awayAt || !Number.isFinite(awayAt)) {
+    return false;
+  }
+
+  const awayDuration = Date.now() - awayAt;
+
+  // BELUM 30 MENIT: PERTAHANKAN SESI
+  if (
+    awayDuration >= 0 &&
+    awayDuration < SESSION_TIMEOUT
+  ) {
+    localStorage.removeItem(LAST_AWAY_KEY);
+    return false;
+  }
+
+  // SUDAH 30 MENIT: RESET SESI PEMBELI
+  localStorage.removeItem(LAST_PAGE_KEY);
+  localStorage.removeItem(LAST_ORDER_KEY);
+  localStorage.removeItem(LAST_AWAY_KEY);
+
+  orderId = null;
+  selected = null;
+  requestData = null;
+
+  stopStatusTimer();
+  stopHistoryTimer();
+
+  return true;
+}
+
+// KETIKA TAB DISEMBUNYIKAN
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") {
+    recordAwayTime();
+    return;
+  }
+
+  if (resetSessionIfExpired()) {
+    show("homeView");
+  }
+});
+
+// KETIKA HALAMAN DITUTUP ATAU DITINGGALKAN
+window.addEventListener("pagehide", () => {
+  localStorage.setItem(
+    LAST_AWAY_KEY,
+    String(Date.now())
+  );
+});
+
+// KETIKA PEMBELI KEMBALI KE WEBSITE
+window.addEventListener("pageshow", () => {
+  if (resetSessionIfExpired()) {
+    show("homeView");
+  }
+});
 
 function saveLastPage(id) {
   if (!LAST_PAGE_ALLOWED.includes(id)) return;
@@ -451,6 +528,10 @@ function selectProduct(product, license) {
   requestData = null;
   show("requestPanel");
 }
+
+// ==================================================
+// PILIHAN PAKET SYAM
+// ==================================================
 
 document.querySelectorAll(
   ".plan[data-license]:not(#nokosProduct)"
@@ -1576,7 +1657,14 @@ if ($("historyOrderId")) {
 document.addEventListener("DOMContentLoaded", () => {
   installPageBackArrows();
 
-  restoreLastPage();
+  // PERIKSA BATAS WAKTU SEBELUM MEMULIHKAN HALAMAN
+  const sessionExpired = resetSessionIfExpired();
+
+  if (sessionExpired) {
+    show("homeView");
+  } else {
+    restoreLastPage();
+  }
 
   loadNokosStock();
 
