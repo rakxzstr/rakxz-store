@@ -103,10 +103,16 @@ async function refreshPaymentIfNeeded(supabase, order) {
 
       if (error) throw error;
 
-      return {
-        ...order,
-        payment_status: "expired"
-      };
+      const { data: updated, error: updatedError } =
+        await supabase
+          .from("orders")
+          .select("*")
+          .eq("id", order.id)
+          .single();
+
+      if (updatedError) throw updatedError;
+
+      return updated;
     }
   } catch (error) {
     console.error("Cek status Dipayuk:", error);
@@ -131,12 +137,17 @@ async function allocateNokos(supabase, order) {
 
   if (latestError) throw latestError;
 
+  // Pesanan ditolak tidak boleh dialokasikan kembali.
+  if (latest.status === "Ditolak") {
+    return latest;
+  }
+
   let finalNumber = latest.nokos_number || null;
 
-  if (!finalNumber && latest.status !== "Ditolak") {
+  if (!finalNumber) {
     const { data: coupon, error: couponError } =
       await supabase.rpc("assign_nokos_coupon", {
-        p_order_id: order.order_id
+        p_order_id: latest.order_id
       });
 
     if (couponError) throw couponError;
@@ -148,8 +159,9 @@ async function allocateNokos(supabase, order) {
           .update({
             nokos_number: coupon
           })
-          .eq("id", order.id)
+          .eq("id", latest.id)
           .is("nokos_number", null)
+          .neq("status", "Ditolak")
           .select("nokos_number");
 
       if (numberError) throw numberError;
@@ -160,26 +172,34 @@ async function allocateNokos(supabase, order) {
         const { data: current, error: currentError } =
           await supabase
             .from("orders")
-            .select("nokos_number")
-            .eq("id", order.id)
+            .select(`
+              status,
+              nokos_number,
+              nokos_code,
+              rejection_reason
+            `)
+            .eq("id", latest.id)
             .single();
 
         if (currentError) throw currentError;
+
+        if (current.status === "Ditolak") {
+          return current;
+        }
 
         finalNumber = current.nokos_number || null;
       }
     }
   }
 
+  // Status Berhasil hanya boleh ditentukan admin.
   if (
     ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
       latest.status
     )
   ) {
     const nextStatus = finalNumber
-      ? latest.nokos_code
-        ? "Berhasil"
-        : "Diproses"
+      ? "Diproses"
       : "Menunggu Stok";
 
     const { error: statusError } = await supabase
@@ -187,7 +207,7 @@ async function allocateNokos(supabase, order) {
       .update({
         status: nextStatus
       })
-      .eq("id", order.id)
+      .eq("id", latest.id)
       .in("status", [
         "Menunggu",
         "Menunggu Pembayaran",
@@ -208,7 +228,7 @@ async function allocateNokos(supabase, order) {
         nokos_code,
         rejection_reason
       `)
-      .eq("id", order.id)
+      .eq("id", latest.id)
       .single();
 
   if (finalError) throw finalError;
@@ -305,8 +325,14 @@ export async function handler(event) {
           product: order.product,
           status: latest.status,
           payment_status: "paid",
-          nokos_number: latest.nokos_number || null,
-          nokos_code: latest.nokos_code || null,
+          nokos_number:
+            latest.status === "Ditolak"
+              ? null
+              : latest.nokos_number || null,
+          nokos_code:
+            latest.status === "Ditolak"
+              ? null
+              : latest.nokos_code || null,
           rejection_reason:
             latest.status === "Ditolak"
               ? latest.rejection_reason || order.rejection_reason
