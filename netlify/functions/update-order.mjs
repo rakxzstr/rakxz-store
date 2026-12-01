@@ -3,24 +3,32 @@ import { db, json, isAdmin } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Method tidak diizinkan." });
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
   }
 
   if (!isAdmin(event)) {
-    return json(401, { error: "Akses admin ditolak." });
+    return json(401, {
+      error: "Akses admin ditolak."
+    });
   }
 
   try {
+    const body = JSON.parse(event.body || "{}");
+
     const {
       id,
       status,
       rejectionReason,
       nokosNumber,
       nokosCode
-    } = JSON.parse(event.body || "{}");
+    } = body;
 
     if (!Number.isInteger(id) || id <= 0) {
-      return json(400, { error: "ID pesanan tidak valid." });
+      return json(400, {
+        error: "ID pesanan tidak valid."
+      });
     }
 
     const allowed = [
@@ -35,7 +43,9 @@ export async function handler(event) {
     ];
 
     if (!allowed.includes(status)) {
-      return json(400, { error: "Status pesanan tidak valid." });
+      return json(400, {
+        error: "Status pesanan tidak valid."
+      });
     }
 
     const reason =
@@ -59,7 +69,9 @@ export async function handler(event) {
 
     const { data: order, error: findError } = await supabase
       .from("orders")
-      .select("id, product, payment_status")
+      .select(
+        "id, product, payment_status, nokos_number, nokos_code"
+      )
       .eq("id", id)
       .maybeSingle();
 
@@ -71,6 +83,7 @@ export async function handler(event) {
       });
     }
 
+    // Pesanan hanya boleh diproses setelah pembayaran terverifikasi.
     if (
       status !== "Ditolak" &&
       status !== "Menunggu Pembayaran" &&
@@ -87,12 +100,66 @@ export async function handler(event) {
     };
 
     if (order.product === "NOKOS") {
-      if (typeof nokosNumber === "string") {
+      if (
+        Object.prototype.hasOwnProperty.call(body, "nokosNumber")
+      ) {
+        if (typeof nokosNumber !== "string") {
+          return json(400, {
+            error: "Nomor NOKOS tidak valid."
+          });
+        }
+
+        if (nokosNumber.trim().length > 100) {
+          return json(400, {
+            error: "Nomor NOKOS maksimal 100 karakter."
+          });
+        }
+
         updateData.nokos_number = nokosNumber.trim() || null;
       }
 
-      if (typeof nokosCode === "string") {
+      if (
+        Object.prototype.hasOwnProperty.call(body, "nokosCode")
+      ) {
+        if (typeof nokosCode !== "string") {
+          return json(400, {
+            error: "Kode NOKOS tidak valid."
+          });
+        }
+
+        if (nokosCode.trim().length > 200) {
+          return json(400, {
+            error: "Kode NOKOS maksimal 200 karakter."
+          });
+        }
+
         updateData.nokos_code = nokosCode.trim() || null;
+      }
+
+      const finalNumber =
+        updateData.nokos_number !== undefined
+          ? updateData.nokos_number
+          : order.nokos_number;
+
+      const finalCode =
+        updateData.nokos_code !== undefined
+          ? updateData.nokos_code
+          : order.nokos_code;
+
+      // NOKOS tidak boleh dinyatakan berhasil jika
+      // nomor atau kode belum tersedia.
+      if (status === "Berhasil") {
+        if (!finalNumber) {
+          return json(400, {
+            error: "Nomor NOKOS belum tersedia."
+          });
+        }
+
+        if (!finalCode) {
+          return json(400, {
+            error: "Kode NOKOS wajib diisi oleh admin."
+          });
+        }
       }
     }
 
