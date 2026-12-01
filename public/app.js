@@ -10,31 +10,70 @@ let stockTimer = null;
 let nokosStockValue = null;
 
 // ==================================================
-// SIMPAN HALAMAN TERAKHIR
+// SIMPAN DAN PULIHKAN HALAMAN TERAKHIR
 // ==================================================
 
 const LAST_PAGE_KEY = "rakxz_last_page";
+const LAST_ORDER_KEY = "rakxz_last_order";
 
 const LAST_PAGE_ALLOWED = [
   "homeView",
   "syamView",
-  "nokosView"
+  "nokosView",
+  "successPanel"
 ];
 
 function saveLastPage(id) {
-  if (LAST_PAGE_ALLOWED.includes(id)) {
-    localStorage.setItem(LAST_PAGE_KEY, id);
+  if (!LAST_PAGE_ALLOWED.includes(id)) return;
+
+  localStorage.setItem(LAST_PAGE_KEY, id);
+
+  // Hapus order yang tersimpan jika pengguna
+  // sengaja kembali ke halaman kategori atau beranda.
+  if (id !== "successPanel") {
+    localStorage.removeItem(LAST_ORDER_KEY);
   }
 }
 
 function restoreLastPage() {
   const savedPage = localStorage.getItem(LAST_PAGE_KEY);
+  const savedOrder = localStorage.getItem(LAST_ORDER_KEY);
+
+  if (savedPage === "successPanel" && savedOrder) {
+    orderId = savedOrder;
+
+    show("successPanel");
+
+    if ($("orderPageHeading")) {
+      $("orderPageHeading").textContent = "Memuat Pembayaran...";
+    }
+
+    if ($("paymentDetails")) {
+      $("paymentDetails").replaceChildren();
+    }
+
+    if ($("finalOrderId")) {
+      $("finalOrderId").hidden = true;
+    }
+
+    if ($("copyOrder")) {
+      $("copyOrder").hidden = true;
+    }
+
+    checkOrderStatus().then(() => {
+      if (orderId && !statusTimer) {
+        statusTimer = setInterval(checkOrderStatus, 5000);
+      }
+    });
+
+    return;
+  }
 
   const page = LAST_PAGE_ALLOWED.includes(savedPage)
     ? savedPage
     : "homeView";
 
-  show(page);
+  show(page === "successPanel" ? "homeView" : page);
 
   if (page === "nokosView") {
     loadNokosStock();
@@ -137,8 +176,6 @@ function show(id) {
     }
   });
 
-  // Simpan kategori terakhir yang dibuka.
-  // Halaman sementara tidak menimpa halaman kategori.
   saveLastPage(id);
 
   $("sideMenu")?.classList.add("hidden");
@@ -644,6 +681,10 @@ if ($("paymentForm")) {
 
       orderId = newOrderId;
 
+      // SIMPAN ORDER UNTUK PEMULIHAN HALAMAN QRIS
+      localStorage.setItem(LAST_ORDER_KEY, orderId);
+      localStorage.setItem(LAST_PAGE_KEY, "successPanel");
+
       const qrImage = data.qrisImage || data.qris_image;
       const paymentTotal = data.total ?? data.payment_total;
       const payUrl = data.payUrl || data.pay_url;
@@ -821,6 +862,9 @@ function renderOrderResult(order) {
     resultBox.appendChild(note);
 
     if (details && order.payment_status !== "expired") {
+      // Hindari QRIS terduplikasi ketika status diperiksa berulang.
+      details.replaceChildren();
+
       if (order.qris_image) {
         const img = document.createElement("img");
 
@@ -847,6 +891,11 @@ function renderOrderResult(order) {
 
         details.appendChild(total);
       }
+    }
+
+    if (order.payment_status === "expired") {
+      localStorage.removeItem(LAST_ORDER_KEY);
+      localStorage.setItem(LAST_PAGE_KEY, "successPanel");
     }
 
     return;
@@ -1232,8 +1281,6 @@ if ($("historyOrderId")) {
 // ==================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-
-  // Pulihkan kategori terakhir saat website dibuka.
   restoreLastPage();
 
   loadNokosStock();
@@ -1241,5 +1288,4 @@ document.addEventListener("DOMContentLoaded", () => {
   stopStockTimer();
 
   stockTimer = setInterval(loadNokosStock, 15000);
-
 });
