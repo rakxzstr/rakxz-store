@@ -28,8 +28,6 @@ function saveLastPage(id) {
 
   localStorage.setItem(LAST_PAGE_KEY, id);
 
-  // Hapus order yang tersimpan jika pengguna
-  // sengaja kembali ke halaman kategori atau beranda.
   if (id !== "successPanel") {
     localStorage.removeItem(LAST_ORDER_KEY);
   }
@@ -205,6 +203,114 @@ function stopStockTimer() {
     clearInterval(stockTimer);
     stockTimer = null;
   }
+}
+
+// ==================================================
+// PANAH KEMBALI POJOK KIRI ATAS
+// ==================================================
+
+function installPageBackArrows() {
+  // Tambahkan desain panah langsung dari JavaScript.
+  if (!$("pageBackArrowStyle")) {
+    const style = document.createElement("style");
+
+    style.id = "pageBackArrowStyle";
+
+    style.textContent = `
+      .page-back-arrow {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        margin: 0 0 18px 0;
+        padding: 0;
+        background: #FFD93D;
+        color: #000000;
+        border: 2px solid #000000;
+        border-radius: 11px;
+        font-family: Arial, sans-serif;
+        font-size: 29px;
+        font-weight: 900;
+        line-height: 1;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #D6B52F;
+        transition: .2s;
+      }
+
+      .page-back-arrow:hover {
+        background: #E63B2E;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #A92820;
+      }
+
+      .page-back-arrow:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 #A92820;
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  // Sembunyikan tombol kembali lama.
+  [
+    "backHome",
+    "backNokosHome",
+    "backCatalog",
+    "backRequest",
+    "paymentBack",
+    "backRequestPayment"
+  ].forEach(id => {
+    const oldButton = $(id);
+
+    if (oldButton) {
+      oldButton.hidden = true;
+      oldButton.style.display = "none";
+    }
+  });
+
+  const pages = [
+    {
+      id: "syamView",
+      action: () => show("homeView")
+    },
+    {
+      id: "nokosView",
+      action: () => show("homeView")
+    },
+    {
+      id: "requestPanel",
+      action: () => returnToSelectedCategory()
+    },
+    {
+      id: "paymentPanel",
+      action: () => show("requestPanel")
+    },
+    {
+      id: "successPanel",
+      action: () => show("paymentPanel")
+    }
+  ];
+
+  pages.forEach(page => {
+    const container = $(page.id);
+
+    if (!container) return;
+
+    if (container.querySelector(".page-back-arrow")) return;
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "page-back-arrow";
+    button.textContent = "←";
+    button.setAttribute("aria-label", "Kembali");
+
+    button.onclick = page.action;
+
+    container.prepend(button);
+  });
 }
 
 // ==================================================
@@ -514,7 +620,7 @@ if ($("nokosProduct")) {
 }
 
 // ==================================================
-// TOMBOL KEMBALI
+// KEMBALI KE KATEGORI
 // ==================================================
 
 function returnToSelectedCategory() {
@@ -525,6 +631,7 @@ function returnToSelectedCategory() {
   }
 }
 
+// Tombol lama tetap dinonaktifkan oleh installPageBackArrows().
 if ($("backCatalog")) {
   $("backCatalog").onclick = returnToSelectedCategory;
 }
@@ -681,7 +788,7 @@ if ($("paymentForm")) {
 
       orderId = newOrderId;
 
-      // SIMPAN ORDER UNTUK PEMULIHAN HALAMAN QRIS
+      // SIMPAN ORDER UNTUK PEMULIHAN QRIS
       localStorage.setItem(LAST_ORDER_KEY, orderId);
       localStorage.setItem(LAST_PAGE_KEY, "successPanel");
 
@@ -862,7 +969,6 @@ function renderOrderResult(order) {
     resultBox.appendChild(note);
 
     if (details && order.payment_status !== "expired") {
-      // Hindari QRIS terduplikasi ketika status diperiksa berulang.
       details.replaceChildren();
 
       if (order.qris_image) {
@@ -1254,9 +1360,6 @@ async function loadOrderHistory() {
       resultBox.appendChild(reason);
     }
 
-    // Riwayat buyer tidak menampilkan nomor NOKOS, OTP,
-    // username, maupun password.
-
   } catch (error) {
     resultBox.textContent =
       error.message || "Gagal memuat riwayat pesanan.";
@@ -1281,6 +1384,8 @@ if ($("historyOrderId")) {
 // ==================================================
 
 document.addEventListener("DOMContentLoaded", () => {
+  installPageBackArrows();
+
   restoreLastPage();
 
   loadNokosStock();
