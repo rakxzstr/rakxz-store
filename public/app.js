@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -524,7 +523,7 @@ if ($("paymentForm")) {
       message.textContent = error.message || "Terjadi kesalahan saat membuat tagihan.";
       if (error.message?.toLowerCase().includes("stok nokos")) loadNokosStock();
       button.disabled = false;
-      button.textContent = "Buat Tagihan Dipayuk";
+      button.textContent = "Lanjutkan Pembayaran";
     }
   });
 }
@@ -597,6 +596,12 @@ function renderOrderResult(order) {
   const details = $("paymentDetails");
   if (details) details.replaceChildren();
 
+  const orderIdElement = $("finalOrderId");
+  const copyOrderButton = $("copyOrder");
+  const paymentVerified = order.payment_status === "paid";
+  if (orderIdElement) orderIdElement.hidden = !paymentVerified;
+  if (copyOrderButton) copyOrderButton.hidden = !paymentVerified;
+
   if (order.payment_status !== "paid") {
     $("orderPageHeading").textContent = order.payment_status === "expired" ? "Pembayaran Kedaluwarsa" : "Menunggu Pembayaran";
     const heading = document.createElement("h3");
@@ -621,21 +626,6 @@ function renderOrderResult(order) {
         total.textContent = "Total pembayaran: " + money(order.payment_total);
         details.appendChild(total);
       }
-      if (order.payment_url) {
-        const link = document.createElement("a");
-        link.href = order.payment_url;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.className = "primary menu-link";
-        link.textContent = "BUKA PEMBAYARAN DIPAYUK";
-        details.appendChild(link);
-      }
-      const refresh = document.createElement("button");
-      refresh.type = "button";
-      refresh.className = "secondary";
-      refresh.textContent = "Periksa Status Pembayaran";
-      refresh.onclick = checkOrderStatus;
-      details.appendChild(refresh);
     }
     return;
   }
@@ -644,13 +634,11 @@ function renderOrderResult(order) {
     if (order.status === "Berhasil" && order.nokos_code) {
       $("orderPageHeading").textContent = "Pembayaran Berhasil";
       const heading = document.createElement("h3");
-      heading.textContent = "Kode kupon NOKOS kamu";
+      heading.textContent = "Nomor NOKOS kamu";
       const code = document.createElement("p");
       code.textContent = order.nokos_code;
       code.style.cssText = "font-size:20px;font-weight:800;word-break:break-word";
-      const note = document.createElement("p");
-      note.textContent = "Kode kupon sudah diberikan. Simpan kode ini dengan baik.";
-      resultBox.append(heading, code, note);
+      resultBox.append(heading, code);
     } else if (order.status === "Ditolak") {
       $("orderPageHeading").textContent = "Pesanan Ditolak";
       const message = document.createElement("p");
@@ -659,7 +647,7 @@ function renderOrderResult(order) {
     } else {
       $("orderPageHeading").textContent = "Pembayaran Berhasil";
       const message = document.createElement("p");
-      message.textContent = "Pembayaran sudah terverifikasi. Kode kupon sedang menunggu stok admin.";
+      message.textContent = "Pembayaran sudah terverifikasi. Nomor NOKOS sedang menunggu stok admin.";
       resultBox.appendChild(message);
     }
     return;
