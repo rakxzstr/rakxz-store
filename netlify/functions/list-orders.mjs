@@ -17,6 +17,7 @@ export async function handler(event) {
   try {
     const supabase = db();
 
+    // Ambil seluruh pesanan.
     const { data, error } = await supabase
       .from("orders")
       .select(`
@@ -39,22 +40,26 @@ export async function handler(event) {
         rejection_reason,
         created_at
       `)
-      .order("created_at", { ascending: false });
+      .order("created_at", {
+        ascending: false
+      });
 
     if (error) throw error;
 
-    const { data: settings, error: settingsError } =
-      await supabase
-        .from("store_settings")
-        .select("nokos_stock")
-        .eq("id", 1)
-        .single();
+    // Hitung stok NOKOS yang masih tersedia.
+    const { count, error: stockError } = await supabase
+      .from("nokos_coupons")
+      .select("id", {
+        count: "exact",
+        head: true
+      })
+      .eq("status", "available");
 
-    if (settingsError) throw settingsError;
+    if (stockError) throw stockError;
 
     return json(200, {
       orders: data || [],
-      nokosStock: settings.nokos_stock ?? 0
+      nokosStock: count || 0
     });
 
   } catch (error) {
