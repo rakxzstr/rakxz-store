@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
   <title>RAKXZ STORE — Riwayat Order</title>
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -15,19 +16,26 @@
 
 <main class="wrap">
   <section class="panel">
+    <p class="eyebrow">RAKXZ STORE</p>
     <h2>Cari Riwayat Order</h2>
 
-    <form id="historyForm">
-      <label>ID Order
+    <form id="historyForm" onsubmit="return false;">
+      <label for="historyOrderId">
+        ID Order
         <input
           id="historyOrderId"
+          type="text"
           required
           autocomplete="off"
           placeholder="Masukkan ID Order"
         >
       </label>
 
-      <button class="primary" type="submit" id="checkHistory">
+      <button
+        class="primary"
+        type="button"
+        id="historySearch"
+      >
         Cari
       </button>
     </form>
