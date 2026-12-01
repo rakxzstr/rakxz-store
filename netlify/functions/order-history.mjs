@@ -13,16 +13,11 @@ export async function handler(event) {
 
     const cleanOrderId =
       typeof body.orderId === "string"
-        ? body.orderId.trim()
+        ? body.orderId.trim().toUpperCase()
         : "";
 
-    const validNewId = /^RKZ-[A-F0-9]{32}$/;
-    const validOldId = /^RKZ-[A-Z0-9]+-[A-Z0-9]+$/;
-
-    if (
-      !validNewId.test(cleanOrderId) &&
-      !validOldId.test(cleanOrderId)
-    ) {
+    // Format ID: RKZ- + 10 karakter = 14 karakter
+    if (!/^RKZ-[A-Z0-9]{10}$/.test(cleanOrderId)) {
       return json(400, {
         error: "Format ID Order tidak valid."
       });
@@ -73,7 +68,7 @@ export async function handler(event) {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Order history:", error);
 
     return json(500, {
       error: "Gagal memeriksa riwayat pesanan."
