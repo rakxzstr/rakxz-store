@@ -226,7 +226,7 @@ function returnFromPayment() {
 }
 
 // ==================================================
-// PANAH KEMBALI POJOK KIRI ATAS
+// PANAH KEMBALI
 // ==================================================
 
 function installPageBackArrows() {
@@ -436,7 +436,6 @@ function selectProduct(product, license) {
     passwordLabel.hidden = !isSyam;
   }
 
-  // NOKOS tidak membutuhkan username dan password.
   if (isNokos) {
     requestData = {
       product: "NOKOS",
@@ -449,13 +448,10 @@ function selectProduct(product, license) {
     return;
   }
 
-  // SYAM tetap melewati halaman request akun.
   requestData = null;
   show("requestPanel");
 }
 
-// HANYA PRODUK SYAM YANG MEMAKAI EVENT INI.
-// Tombol NOKOS dikecualikan agar tidak masuk alur SYAM.
 document.querySelectorAll(
   ".plan[data-license]:not(#nokosProduct)"
 ).forEach(button => {
@@ -651,7 +647,6 @@ if ($("nokosProduct")) {
       return;
     }
 
-    // Langsung ke pembayaran, tidak melalui request akun.
     selectProduct("NOKOS", NOKOS_LICENSE);
   };
 }
@@ -729,15 +724,25 @@ if ($("requestForm")) {
 }
 
 // ==================================================
-// ID ORDER
+// ID ORDER - MAKSIMAL 14 KARAKTER
 // ==================================================
 
 function generateOrderId() {
-  const random = crypto.randomUUID()
-    .replace(/-/g, "")
-    .toUpperCase();
+  const bytes = new Uint8Array(8);
 
-  return "RKZ-" + random;
+  crypto.getRandomValues(bytes);
+
+  let random = 0n;
+
+  for (const byte of bytes) {
+    random = (random << 8n) | BigInt(byte);
+  }
+
+  const number = (random % 10000000000n)
+    .toString()
+    .padStart(10, "0");
+
+  return "RKZ-" + number;
 }
 
 // ==================================================
@@ -925,6 +930,231 @@ if ($("copyOrder")) {
 }
 
 // ==================================================
+// DESAIN HASIL NOKOS
+// ==================================================
+
+function installNokosResultStyle() {
+  if ($("nokosResultStyle")) return;
+
+  const style = document.createElement("style");
+
+  style.id = "nokosResultStyle";
+
+  style.textContent = `
+    .nokos-result-card {
+      width:100%;
+      box-sizing:border-box;
+      padding:18px;
+      margin-top:16px;
+      background:#ffffff;
+      border:1px solid #eadfca;
+      border-radius:18px;
+      box-shadow:0 5px 18px rgba(0,0,0,.06);
+    }
+
+    .nokos-result-title {
+      font-size:17px;
+      font-weight:800;
+      margin:0 0 16px;
+      color:#252525;
+    }
+
+    .nokos-field {
+      padding:14px;
+      background:#fffaf0;
+      border:1px solid #f0e3c7;
+      border-radius:12px;
+      margin-top:11px;
+      min-width:0;
+    }
+
+    .nokos-field-label {
+      display:block;
+      font-size:11px;
+      font-weight:800;
+      letter-spacing:1px;
+      color:#8b795b;
+      margin-bottom:9px;
+    }
+
+    .nokos-field-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      min-width:0;
+    }
+
+    .nokos-field-value {
+      font-size:19px;
+      font-weight:800;
+      color:#222222;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+      line-height:1.5;
+      min-width:0;
+      flex:1;
+    }
+
+    .nokos-waiting {
+      color:#b18425;
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .nokos-copy-button {
+      width:auto !important;
+      min-width:58px;
+      flex-shrink:0;
+      margin:0 !important;
+      padding:8px 12px !important;
+      border:none;
+      border-radius:8px;
+      background:#252525;
+      color:#ffffff;
+      font-size:12px !important;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .nokos-copy-button:hover {
+      background:#444444;
+    }
+
+    .nokos-result-note {
+      margin-top:15px;
+      font-size:12px;
+      line-height:1.6;
+      color:#777777;
+      text-align:center;
+    }
+  `;
+
+  document.head.appendChild(style);
+}
+
+// ==================================================
+// SALIN NOMOR DAN KODE NOKOS
+// ==================================================
+
+async function copyNokosText(value, button) {
+  if (!value) return;
+
+  try {
+    await navigator.clipboard.writeText(value);
+
+    button.textContent = "Tersalin ✓";
+
+    setTimeout(() => {
+      button.textContent = "Salin";
+    }, 1800);
+
+  } catch {
+    alert("Gagal menyalin. Silakan salin secara manual.");
+  }
+}
+
+// ==================================================
+// TAMPILKAN HASIL NOKOS
+// ==================================================
+
+function renderNokosResult(order, resultBox) {
+  installNokosResultStyle();
+
+  const number = String(order.nokos_number || "").trim();
+  const code = String(order.nokos_code || "").trim();
+
+  const card = document.createElement("div");
+
+  card.className = "nokos-result-card";
+
+  const heading = document.createElement("h3");
+
+  heading.className = "nokos-result-title";
+  heading.textContent = "DETAIL NOKOS";
+
+  card.appendChild(heading);
+
+  function createField(label, value, waiting = false) {
+    const field = document.createElement("div");
+
+    field.className = "nokos-field";
+
+    const title = document.createElement("span");
+
+    title.className = "nokos-field-label";
+    title.textContent = label;
+
+    const row = document.createElement("div");
+
+    row.className = "nokos-field-row";
+
+    const text = document.createElement("div");
+
+    text.className = "nokos-field-value";
+    text.textContent = value;
+
+    if (waiting) {
+      text.classList.add("nokos-waiting");
+    }
+
+    row.appendChild(text);
+
+    if (!waiting && value) {
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "nokos-copy-button";
+      button.textContent = "Salin";
+
+      button.onclick = () => {
+        copyNokosText(value, button);
+      };
+
+      row.appendChild(button);
+    }
+
+    field.append(title, row);
+
+    return field;
+  }
+
+  // NOMOR
+
+  card.appendChild(
+    createField(
+      "NOMOR",
+      number || "Menunggu nomor",
+      !number
+    )
+  );
+
+  // KODE
+
+  card.appendChild(
+    createField(
+      "KODE",
+      code || "Menunggu kode",
+      !code
+    )
+  );
+
+  // KETERANGAN
+
+  const note = document.createElement("p");
+
+  note.className = "nokos-result-note";
+
+  note.textContent = code
+    ? "Nomor dan kode NOKOS kamu sudah tersedia."
+    : "Kode akan muncul otomatis setelah admin memasukkannya.";
+
+  card.appendChild(note);
+
+  resultBox.appendChild(card);
+}
+
+// ==================================================
 // TAMPILKAN HASIL PESANAN
 // ==================================================
 
@@ -934,6 +1164,7 @@ function renderOrderResult(order) {
 
   if (!statusBox) {
     statusBox = document.createElement("div");
+
     statusBox.id = "liveOrderStatus";
     statusBox.className = "order-summary";
 
@@ -942,6 +1173,7 @@ function renderOrderResult(order) {
 
   if (!resultBox) {
     resultBox = document.createElement("div");
+
     resultBox.id = "loginResult";
     resultBox.className = "order-summary";
 
@@ -975,6 +1207,10 @@ function renderOrderResult(order) {
   if ($("copyOrder")) {
     $("copyOrder").hidden = !paymentVerified;
   }
+
+  // ==================================================
+  // PEMBAYARAN BELUM BERHASIL
+  // ==================================================
 
   if (!paymentVerified) {
     if ($("orderPageHeading")) {
@@ -1027,6 +1263,7 @@ function renderOrderResult(order) {
     if (order.payment_status === "expired") {
       localStorage.removeItem(LAST_ORDER_KEY);
       localStorage.setItem(LAST_PAGE_KEY, "successPanel");
+      stopStatusTimer();
     }
 
     return;
@@ -1056,108 +1293,7 @@ function renderOrderResult(order) {
       $("orderPageHeading").textContent = "Pembayaran Berhasil";
     }
 
-    if (order.nokos_number) {
-      const heading = document.createElement("h3");
-
-      heading.textContent =
-        order.nokos_code
-          ? "Pesanan NOKOS Berhasil"
-          : "NOKOS Tersedia";
-
-      const numberLabel = document.createElement("p");
-
-      numberLabel.textContent = "NOKOS";
-      numberLabel.style.fontWeight = "700";
-
-      const numberValue = document.createElement("p");
-
-      numberValue.textContent = order.nokos_number;
-
-      numberValue.style.cssText = `
-        font-size:20px;
-        font-weight:800;
-        word-break:break-word;
-      `;
-
-      const copyNumber = document.createElement("button");
-
-      copyNumber.type = "button";
-      copyNumber.textContent = "Salin NOKOS";
-      copyNumber.className = "primary";
-
-      copyNumber.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(order.nokos_number);
-          copyNumber.textContent = "NOKOS Tersalin ✓";
-        } catch {
-          alert("Gagal menyalin NOKOS.");
-        }
-      };
-
-      resultBox.append(
-        heading,
-        numberLabel,
-        numberValue,
-        copyNumber
-      );
-
-      if (order.nokos_code) {
-        const codeLabel = document.createElement("p");
-
-        codeLabel.textContent = "Kode NOKOS";
-        codeLabel.style.cssText =
-          "font-weight:700;margin-top:18px";
-
-        const codeValue = document.createElement("p");
-
-        codeValue.textContent = order.nokos_code;
-
-        codeValue.style.cssText = `
-          font-size:20px;
-          font-weight:800;
-          word-break:break-word;
-        `;
-
-        const copyCode = document.createElement("button");
-
-        copyCode.type = "button";
-        copyCode.textContent = "Salin Kode";
-        copyCode.className = "primary";
-
-        copyCode.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(order.nokos_code);
-            copyCode.textContent = "Kode Tersalin ✓";
-          } catch {
-            alert("Gagal menyalin kode NOKOS.");
-          }
-        };
-
-        resultBox.append(
-          codeLabel,
-          codeValue,
-          copyCode
-        );
-
-      } else {
-        const waiting = document.createElement("p");
-
-        waiting.textContent =
-          "Kode NOKOS sedang disiapkan admin.";
-
-        resultBox.appendChild(waiting);
-      }
-
-    } else {
-      const message = document.createElement("p");
-
-      message.textContent =
-        order.status === "Menunggu Stok"
-          ? "Pembayaran berhasil. Stok NOKOS sedang kosong. Pesanan akan diproses setelah stok tersedia."
-          : "Pembayaran sudah terverifikasi. Pesanan NOKOS sedang diproses.";
-
-      resultBox.appendChild(message);
-    }
+    renderNokosResult(order, resultBox);
 
     return;
   }
@@ -1283,11 +1419,25 @@ async function checkOrderStatus() {
 
     renderOrderResult(data.order);
 
-    if (
-      data.order.status === "Berhasil" ||
-      data.order.status === "Ditolak"
-    ) {
-      stopStatusTimer();
+    // NOKOS tetap diperiksa sampai kode tersedia.
+    if (data.order.product === "NOKOS") {
+      const codeAvailable =
+        String(data.order.nokos_code || "").trim() !== "";
+
+      if (
+        data.order.status === "Ditolak" ||
+        codeAvailable
+      ) {
+        stopStatusTimer();
+      }
+
+    } else {
+      if (
+        data.order.status === "Berhasil" ||
+        data.order.status === "Ditolak"
+      ) {
+        stopStatusTimer();
+      }
     }
 
   } catch (error) {
@@ -1346,6 +1496,7 @@ async function loadOrderHistory() {
     resultBox.replaceChildren();
 
     const heading = document.createElement("h3");
+
     heading.textContent = "Detail Pesanan";
 
     resultBox.appendChild(heading);
@@ -1375,6 +1526,21 @@ async function loadOrderHistory() {
 
       resultBox.appendChild(paragraph);
     });
+
+    // Informasi NOKOS di riwayat
+    if (order.product === "NOKOS" && order.payment_status === "paid") {
+      const number = document.createElement("p");
+
+      number.textContent =
+        "NOMOR: " + (order.nokos_number || "Menunggu nomor");
+
+      const code = document.createElement("p");
+
+      code.textContent =
+        "KODE: " + (order.nokos_code || "Menunggu kode");
+
+      resultBox.append(number, code);
+    }
 
     if (order.status === "Ditolak") {
       const reason = document.createElement("p");
