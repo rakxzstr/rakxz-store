@@ -9,10 +9,42 @@ let historyTimer = null;
 let stockTimer = null;
 let nokosStockValue = null;
 
+// ==================================================
+// SIMPAN HALAMAN TERAKHIR
+// ==================================================
+
+const LAST_PAGE_KEY = "rakxz_last_page";
+
+const LAST_PAGE_ALLOWED = [
+  "homeView",
+  "syamView",
+  "nokosView"
+];
+
+function saveLastPage(id) {
+  if (LAST_PAGE_ALLOWED.includes(id)) {
+    localStorage.setItem(LAST_PAGE_KEY, id);
+  }
+}
+
+function restoreLastPage() {
+  const savedPage = localStorage.getItem(LAST_PAGE_KEY);
+
+  const page = LAST_PAGE_ALLOWED.includes(savedPage)
+    ? savedPage
+    : "homeView";
+
+  show(page);
+
+  if (page === "nokosView") {
+    loadNokosStock();
+  }
+}
+
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
 const DOWNLOAD_URL =
- "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
+  "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
 
 const NOKOS_LICENSE = "Nokos Whatsapp Indonesia";
 const SYAM_CUSTOM_DAILY_PRICE = 3000;
@@ -104,6 +136,10 @@ function show(id) {
       element.classList.toggle("hidden", view !== id);
     }
   });
+
+  // Simpan kategori terakhir yang dibuka.
+  // Halaman sementara tidak menimpa halaman kategori.
+  saveLastPage(id);
 
   $("sideMenu")?.classList.add("hidden");
 
@@ -311,8 +347,6 @@ function updateNokosStockDisplay(stock) {
   const productButton = $("nokosProduct");
   const notice = $("nokosStockNotice");
 
-  // Menggunakan elemen dari index.html.
-  // Jika belum tersedia, buat otomatis di bawah produk.
   let stockDisplay = $("nokosStockDisplay");
 
   if (!stockDisplay && productButton) {
@@ -337,7 +371,7 @@ function updateNokosStockDisplay(stock) {
       stock > 0
         ? "Stok NOKOS: " + stock
         : "";
-    
+
     stockDisplay.classList.toggle("hidden", stock <= 0);
   }
 
@@ -399,7 +433,6 @@ function showNokosOutOfStock() {
     return;
   }
 
-  // Cadangan jika elemen pemberitahuan belum ada di HTML.
   let message = $("nokosOutOfStockMessage");
 
   if (!message) {
@@ -1199,10 +1232,14 @@ if ($("historyOrderId")) {
 // ==================================================
 
 document.addEventListener("DOMContentLoaded", () => {
+
+  // Pulihkan kategori terakhir saat website dibuka.
+  restoreLastPage();
+
   loadNokosStock();
 
-  if ($("nokosView")) {
-    stopStockTimer();
-    stockTimer = setInterval(loadNokosStock, 15000);
-  }
+  stopStockTimer();
+
+  stockTimer = setInterval(loadNokosStock, 15000);
+
 });
