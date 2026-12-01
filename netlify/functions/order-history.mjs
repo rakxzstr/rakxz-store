@@ -1,3 +1,4 @@
+
 import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
@@ -8,10 +9,12 @@ export async function handler(event) {
   }
 
   try {
-    const { orderId } = JSON.parse(event.body || "{}");
+    const body = JSON.parse(event.body || "{}");
 
     const cleanOrderId =
-      typeof orderId === "string" ? orderId.trim() : "";
+      typeof body.orderId === "string"
+        ? body.orderId.trim()
+        : "";
 
     const validNewId = /^RKZ-[A-F0-9]{32}$/;
     const validOldId = /^RKZ-[A-Z0-9]+-[A-Z0-9]+$/;
@@ -33,13 +36,17 @@ export async function handler(event) {
         license,
         price,
         status,
+        payment_status,
+        payment_total,
         rejection_reason,
         created_at
       `)
       .eq("order_id", cleanOrderId)
       .maybeSingle();
 
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
 
     if (!data) {
       return json(404, {
@@ -48,12 +55,15 @@ export async function handler(event) {
     }
 
     return json(200, {
+      ok: true,
       order: {
         order_id: data.order_id,
         product: data.product,
         license: data.license,
         price: data.price,
         status: data.status,
+        payment_status: data.payment_status,
+        payment_total: data.payment_total,
         rejection_reason:
           data.status === "Ditolak"
             ? data.rejection_reason
