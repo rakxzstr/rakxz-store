@@ -58,8 +58,8 @@ function restoreLastPage() {
       $("copyOrder").hidden = true;
     }
 
-    checkOrderStatus().then(() => {
-      if (orderId && !statusTimer) {
+    checkOrderStatus().then(shouldContinue => {
+      if (shouldContinue && orderId && !statusTimer) {
         statusTimer = setInterval(checkOrderStatus, 5000);
       }
     });
@@ -885,9 +885,9 @@ if ($("paymentForm")) {
 
       stopStatusTimer();
 
-      await checkOrderStatus();
+      const shouldContinue = await checkOrderStatus();
 
-      if (orderId && !statusTimer) {
+      if (shouldContinue && orderId && !statusTimer) {
         statusTimer = setInterval(checkOrderStatus, 5000);
       }
 
@@ -1004,15 +1004,15 @@ function installNokosResultStyle() {
 
     .nokos-copy-button {
       width:auto !important;
-      min-width:58px;
+      min-width:52px;
       flex-shrink:0;
       margin:0 !important;
-      padding:8px 12px !important;
+      padding:6px 9px !important;
       border:none;
-      border-radius:8px;
+      border-radius:7px;
       background:#252525;
       color:#ffffff;
-      font-size:12px !important;
+      font-size:11px !important;
       font-weight:700;
       cursor:pointer;
     }
@@ -1119,8 +1119,6 @@ function renderNokosResult(order, resultBox) {
     return field;
   }
 
-  // NOMOR
-
   card.appendChild(
     createField(
       "NOMOR",
@@ -1129,8 +1127,6 @@ function renderNokosResult(order, resultBox) {
     )
   );
 
-  // KODE
-
   card.appendChild(
     createField(
       "KODE",
@@ -1138,8 +1134,6 @@ function renderNokosResult(order, resultBox) {
       !code
     )
   );
-
-  // KETERANGAN
 
   const note = document.createElement("p");
 
@@ -1208,9 +1202,7 @@ function renderOrderResult(order) {
     $("copyOrder").hidden = !paymentVerified;
   }
 
-  // ==================================================
   // PEMBAYARAN BELUM BERHASIL
-  // ==================================================
 
   if (!paymentVerified) {
     if ($("orderPageHeading")) {
@@ -1269,9 +1261,7 @@ function renderOrderResult(order) {
     return;
   }
 
-  // ==================================================
   // HASIL NOKOS
-  // ==================================================
 
   if (order.product === "NOKOS") {
     if (order.status === "Ditolak") {
@@ -1298,9 +1288,7 @@ function renderOrderResult(order) {
     return;
   }
 
-  // ==================================================
   // HASIL SYAM
-  // ==================================================
 
   if ($("orderPageHeading")) {
     $("orderPageHeading").textContent =
@@ -1386,7 +1374,7 @@ function renderOrderResult(order) {
 // ==================================================
 
 async function checkOrderStatus() {
-  if (!orderId) return;
+  if (!orderId) return false;
 
   const checkingOrderId = orderId;
 
@@ -1407,7 +1395,7 @@ async function checkOrderStatus() {
 
     const data = await response.json();
 
-    if (orderId !== checkingOrderId) return;
+    if (orderId !== checkingOrderId) return false;
 
     if (!response.ok) {
       throw new Error(data.error || "Gagal memeriksa status.");
@@ -1417,31 +1405,55 @@ async function checkOrderStatus() {
       throw new Error("Data pesanan tidak ditemukan.");
     }
 
-    renderOrderResult(data.order);
+    const order = data.order;
 
-    // NOKOS tetap diperiksa sampai kode tersedia.
-    if (data.order.product === "NOKOS") {
-      const codeAvailable =
-        String(data.order.nokos_code || "").trim() !== "";
+    renderOrderResult(order);
 
-      if (
-        data.order.status === "Ditolak" ||
-        codeAvailable
-      ) {
-        stopStatusTimer();
-      }
-
-    } else {
-      if (
-        data.order.status === "Berhasil" ||
-        data.order.status === "Ditolak"
-      ) {
-        stopStatusTimer();
-      }
+    // PEMBAYARAN KEDALUWARSA
+    if (order.payment_status === "expired") {
+      stopStatusTimer();
+      return false;
     }
+
+    // BELUM DIBAYAR: TETAP CEK
+    if (order.payment_status !== "paid") {
+      return true;
+    }
+
+    // NOKOS: BERHENTI SETELAH KODE TERSEDIA
+    if (order.product === "NOKOS") {
+      const codeAvailable =
+        String(order.nokos_code || "").trim() !== "";
+
+      const rejected = order.status === "Ditolak";
+
+      if (codeAvailable || rejected) {
+        stopStatusTimer();
+        return false;
+      }
+
+      return true;
+    }
+
+    // SYAM: BERHENTI SETELAH SELESAI
+    const syamFinished = [
+      "Akun Berhasil Dibuat",
+      "Berhasil",
+      "Ditolak"
+    ].includes(order.status);
+
+    if (syamFinished) {
+      stopStatusTimer();
+      return false;
+    }
+
+    return true;
 
   } catch (error) {
     console.error("Pengecekan status:", error);
+
+    // Jika koneksi bermasalah, coba lagi pada interval berikutnya.
+    return true;
   }
 }
 
@@ -1527,20 +1539,7 @@ async function loadOrderHistory() {
       resultBox.appendChild(paragraph);
     });
 
-    // Informasi NOKOS di riwayat
-    if (order.product === "NOKOS" && order.payment_status === "paid") {
-      const number = document.createElement("p");
-
-      number.textContent =
-        "NOMOR: " + (order.nokos_number || "Menunggu nomor");
-
-      const code = document.createElement("p");
-
-      code.textContent =
-        "KODE: " + (order.nokos_code || "Menunggu kode");
-
-      resultBox.append(number, code);
-    }
+    // NOMOR DAN KODE NOKOS SENGAJA TIDAK DITAMPILKAN DI RIWAYAT.
 
     if (order.status === "Ditolak") {
       const reason = document.createElement("p");
