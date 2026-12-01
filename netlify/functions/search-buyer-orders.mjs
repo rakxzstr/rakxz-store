@@ -45,8 +45,11 @@ export async function handler(event) {
         request_password,
         nokos_number,
         nokos_code,
-        proof_path,
         status,
+        payment_status,
+        payment_provider,
+        payment_total,
+        payment_paid_at,
         rejection_reason,
         created_at
       `)
@@ -60,39 +63,12 @@ export async function handler(event) {
 
     if (error) throw error;
 
-    const orders = await Promise.all(
-      (data || []).map(async order => {
-        let proof_url = null;
-
-        if (order.proof_path) {
-          const { data: signed, error: signedError } =
-            await supabase.storage
-              .from("payment-proofs")
-              .createSignedUrl(
-                order.proof_path,
-                3600
-              );
-
-          if (signedError) {
-            console.error("Gagal membuat URL bukti:", signedError);
-          }
-
-          proof_url = signed?.signedUrl || null;
-        }
-
-        return {
-          ...order,
-          proof_url
-        };
-      })
-    );
-
     return json(200, {
-      orders
+      orders: data || []
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("SEARCH BUYER ORDERS ERROR:", error);
 
     return json(500, {
       error: "Gagal mencari riwayat pesanan."
