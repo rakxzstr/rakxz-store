@@ -744,8 +744,6 @@ function renderOrderResult(order) {
     $("copyOrder").hidden = !paymentVerified;
   }
 
-  // PEMBAYARAN BELUM BERHASIL
-
   if (!paymentVerified) {
     if ($("orderPageHeading")) {
       $("orderPageHeading").textContent =
@@ -802,10 +800,7 @@ function renderOrderResult(order) {
     return;
   }
 
-  // ==================================================
   // HASIL NOKOS
-  // ==================================================
-
   if (order.product === "NOKOS") {
     if (order.status === "Ditolak") {
       if ($("orderPageHeading")) {
@@ -932,10 +927,7 @@ function renderOrderResult(order) {
     return;
   }
 
-  // ==================================================
   // HASIL SYAM
-  // ==================================================
-
   if ($("orderPageHeading")) {
     $("orderPageHeading").textContent =
       order.status === "Ditolak"
@@ -1054,17 +1046,7 @@ async function checkOrderStatus() {
     renderOrderResult(data.order);
 
     if (
-      data.order.product !== "NOKOS" &&
-      (
-        data.order.status === "Berhasil" ||
-        data.order.status === "Ditolak"
-      )
-    ) {
-      stopStatusTimer();
-    }
-
-    if (
-      data.order.product === "NOKOS" &&
+      data.order.status === "Berhasil" ||
       data.order.status === "Ditolak"
     ) {
       stopStatusTimer();
@@ -1076,7 +1058,7 @@ async function checkOrderStatus() {
 }
 
 // ==================================================
-// RIWAYAT PESANAN
+// RIWAYAT PESANAN BUYER
 // ==================================================
 
 async function loadOrderHistory() {
@@ -1141,23 +1123,16 @@ async function loadOrderHistory() {
       status
     );
 
-    if (order.payment_status === "paid") {
-      const payment = document.createElement("p");
+    const payment = document.createElement("p");
 
-      payment.textContent = "Pembayaran: Berhasil";
-
-      resultBox.appendChild(payment);
-
-    } else {
-      const payment = document.createElement("p");
-
-      payment.textContent =
-        order.payment_status === "expired"
+    payment.textContent =
+      order.payment_status === "paid"
+        ? "Pembayaran: Berhasil"
+        : order.payment_status === "expired"
           ? "Pembayaran: Kedaluwarsa"
           : "Pembayaran: Menunggu";
 
-      resultBox.appendChild(payment);
-    }
+    resultBox.appendChild(payment);
 
     if (order.status === "Ditolak") {
       const reason = document.createElement("p");
@@ -1168,38 +1143,7 @@ async function loadOrderHistory() {
       resultBox.appendChild(reason);
     }
 
-    if (order.product === "NOKOS") {
-      if (order.payment_status === "paid" && order.nokos_number) {
-        const number = document.createElement("p");
-
-        number.textContent =
-          "Nomor NOKOS: " + order.nokos_number;
-
-        resultBox.appendChild(number);
-      }
-
-      if (order.payment_status === "paid" && order.nokos_code) {
-        const code = document.createElement("p");
-
-        code.textContent =
-          "Kode NOKOS: " + order.nokos_code;
-
-        resultBox.appendChild(code);
-      }
-
-      if (
-        order.payment_status === "paid" &&
-        order.nokos_number &&
-        !order.nokos_code
-      ) {
-        const waiting = document.createElement("p");
-
-        waiting.textContent =
-          "Kode NOKOS sedang disiapkan admin.";
-
-        resultBox.appendChild(waiting);
-      }
-    }
+    // Riwayat buyer tidak menampilkan nomor atau kode NOKOS.
 
     if (
       order.product === "SYAM" &&
