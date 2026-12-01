@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -8,7 +7,6 @@ let statusTimer = null;
 let historyTimer = null;
 let stockTimer = null;
 let nokosStockValue = null;
-let paymentIsVerified = false;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
@@ -90,455 +88,421 @@ function openCategory(view) {
 // NAVIGASI HALAMAN
 // ==================================================
 
-function show(id, updateHash = true) {
-  const views = {
-    catalog: $("homeView"),
-    syamCatalog: $("syamView"),
-    nokosCatalog: $("nokosView")
-  };
-
-  Object.entries(views).forEach(([key, el]) => {
-    if (el) el.classList.toggle("hidden", key !== id);
-  });
-
-  const panels = [
+function show(id) {
+  const views = [
+    "homeView",
+    "syamView",
+    "nokosView",
     "requestPanel",
     "paymentPanel",
     "successPanel"
   ];
 
-  panels.forEach(panelId => {
-    const el = $(panelId);
-    if (el) el.classList.toggle("hidden", panelId !== id);
-  });
-
-  if (updateHash) {
-    const routes = {
-      catalog: "#home",
-      syamCatalog: "#syam",
-      nokosCatalog: "#nokos",
-      requestPanel: "#request",
-      paymentPanel: "#payment",
-      successPanel: "#order"
-    };
-
-    const hash = routes[id] || "#home";
-
-    if (location.hash !== hash) {
-      history.replaceState(null, "", hash);
+  views.forEach(view => {
+    const element = $(view);
+    if (element) {
+      element.classList.toggle("hidden", view !== id);
     }
-  }
-
-  if (id === "nokosCatalog") {
-    loadNokosStock();
-  }
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
   });
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function stopStatusTimer() {
+  if (statusTimer) {
+    clearInterval(statusTimer);
+    statusTimer = null;
+  }
+}
+
+function stopHistoryTimer() {
+  if (historyTimer) {
+    clearInterval(historyTimer);
+    historyTimer = null;
+  }
+}
+
+function stopStockTimer() {
+  if (stockTimer) {
+    clearInterval(stockTimer);
+    stockTimer = null;
+  }
 }
 
 // ==================================================
-// PULIHKAN HALAMAN SETELAH REFRESH
+// MENU
 // ==================================================
 
-async function restorePage() {
-  const hash = location.hash;
-
-  if (hash === "#order") {
-    const savedOrder = sessionStorage.getItem("rkz_active_order");
-
-    if (savedOrder) {
-      orderId = savedOrder;
-      paymentIsVerified = false;
-      if ($("finalOrderId")) $("finalOrderId").hidden = true;
-      if ($("copyOrder")) $("copyOrder").hidden = true;
-      show("successPanel", false);
-      startStatusChecking();
-      return;
-    }
-  }
-
-  if (hash === "#syam" || hash === "#nokos") {
-    hideStoreClosedMessage();
-    if (hash === "#syam") {
-      show("syamCatalog", false);
-      return;
-    }
-
-    if (hash === "#nokos") {
-      show("nokosCatalog", false);
-      return;
-    }
-  }
-
-  show("catalog", false);
+if ($("menuToggle")) {
+  $("menuToggle").onclick = () => {
+    $("sideMenu")?.classList.toggle("hidden");
+  };
 }
 
-// GENERATE ID ORDER
-function generateOrderId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-
-  const random = Array.from(bytes)
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("")
-    .toUpperCase();
-
-  return "RKZ-" + random;
+if ($("syamMenuToggle")) {
+  $("syamMenuToggle").onclick = () => {
+    $("sideMenu")?.classList.toggle("hidden");
+  };
 }
 
-// RINGKASAN ORDER
-function addSummaryLine(container, label, value, strong = false) {
-  const line = document.createElement("div");
-  const title = document.createElement("b");
-
-  title.textContent = label + ": ";
-
-  const content = document.createElement(strong ? "strong" : "span");
-  content.textContent = value;
-
-  line.append(title, content);
-  container.appendChild(line);
+if ($("nokosMenuToggle")) {
+  $("nokosMenuToggle").onclick = () => {
+    $("sideMenu")?.classList.toggle("hidden");
+  };
 }
 
-// MENU HAMBURGER
-function toggleMenu() {
-  const menu = $("sideMenu");
+// ==================================================
+// KATEGORI
+// ==================================================
 
-  const buttons = [
-    $("menuToggle"),
-    $("syamMenuToggle"),
-    $("nokosMenuToggle")
-  ];
-
-  if (!menu) return;
-
-  menu.classList.toggle("hidden");
-
-  const expanded = !menu.classList.contains("hidden");
-
-  buttons.forEach(button => {
-    if (button) {
-      button.setAttribute("aria-expanded", String(expanded));
-    }
-  });
-}
-
-[
-  "menuToggle",
-  "syamMenuToggle",
-  "nokosMenuToggle"
-].forEach(id => {
-  if ($(id)) {
-    $(id).addEventListener("click", toggleMenu);
-  }
-});
-
-// TUTUP MENU SAAT KLIK DI LUAR
-document.addEventListener("click", e => {
-  const menu = $("sideMenu");
-
-  if (!menu || menu.classList.contains("hidden")) return;
-
-  const buttons = [
-    $("menuToggle"),
-    $("syamMenuToggle"),
-    $("nokosMenuToggle")
-  ];
-
-  const clickedButton = buttons.some(button =>
-    button?.contains(e.target)
-  );
-
-  if (!menu.contains(e.target) && !clickedButton) {
-    menu.classList.add("hidden");
-
-    buttons.forEach(button => {
-      if (button) {
-        button.setAttribute("aria-expanded", "false");
-      }
-    });
-  }
-});
-
-// NAVIGASI KATEGORI
 if ($("openSyam")) {
-  $("openSyam").onclick = () =>
-    openCategory("syamCatalog", $("openSyam"));
+  $("openSyam").onclick = () => {
+    hideStoreClosedMessage();
+    show("syamView");
+  };
 }
 
 if ($("openNokos")) {
-  $("openNokos").onclick = () =>
-    openCategory("nokosCatalog", $("openNokos"));
+  $("openNokos").onclick = () => {
+    hideStoreClosedMessage();
+    show("nokosView");
+    loadNokosStock();
+  };
 }
 
 if ($("backHome")) {
-  $("backHome").onclick = () => show("catalog");
+  $("backHome").onclick = () => show("homeView");
 }
 
 if ($("backNokosHome")) {
-  $("backNokosHome").onclick = () => show("catalog");
+  $("backNokosHome").onclick = () => show("homeView");
 }
 
-// STOK NOMOR NOKOS
-function showNokosOutOfStockMessage() {
-  const button = $("nokosProduct");
-  if (!button) return;
-  let bar = $("nokosOutOfStockMessage");
-  if (!bar) {
-    bar = document.createElement("div");
-    bar.id = "nokosOutOfStockMessage";
-    bar.style.cssText = "margin-top:12px;padding:13px 15px;border-radius:12px;background:linear-gradient(135deg,#fff1f0,#ffe1dc);border:1px solid #ffc5bd;color:#a52b20;font-weight:700;text-align:center;box-shadow:0 5px 16px rgba(165,43,32,.08)";
-    bar.textContent = "Stok NOKOS habis, tunggu admin mengisi stok kembali";
-    button.insertAdjacentElement("afterend", bar);
-  }
-}
-
-function hideNokosOutOfStockMessage() {
-  $("nokosOutOfStockMessage")?.remove();
-}
-
-function showNokosStock(stock) {
-  const button = $("nokosProduct");
-  if (!button) return;
-  const available = Number(stock);
-  nokosStockValue = Number.isInteger(available) && available >= 0 ? available : null;
-  let stockDisplay = $("nokosStockDisplay");
-  if (!stockDisplay) {
-    stockDisplay = document.createElement("small");
-    stockDisplay.id = "nokosStockDisplay";
-    button.appendChild(stockDisplay);
-  }
-  button.disabled = false;
-  button.classList.remove("disabled");
-  if (nokosStockValue === null) {
-    stockDisplay.textContent = "Stok sedang diperiksa...";
-  } else if (nokosStockValue === 0) {
-    stockDisplay.textContent = "STOK NOKOS HABIS";
-    showNokosOutOfStockMessage();
-  } else {
-    stockDisplay.textContent = "Stok tersedia: " + nokosStockValue;
-    hideNokosOutOfStockMessage();
-  }
-}
+// ==================================================
+// STOK NOKOS
+// ==================================================
 
 async function loadNokosStock() {
   try {
-    const res = await fetch("/.netlify/functions/get-nokos-stock", { cache: "no-store" });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Gagal mengambil stok.");
-    showNokosStock(data.stock);
+    const response = await fetch(
+      "/.netlify/functions/get-nokos-stock",
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gagal mengambil stok NOKOS.");
+    }
+
+    const stock = Number(data.stock ?? data.available ?? 0);
+    nokosStockValue = Number.isFinite(stock) ? stock : 0;
+
+    let stockDisplay = $("nokosStockDisplay");
+
+    if (!stockDisplay && $("nokosProduct")) {
+      stockDisplay = document.createElement("p");
+      stockDisplay.id = "nokosStockDisplay";
+      stockDisplay.className = "muted";
+      $("nokosProduct").insertAdjacentElement("afterend", stockDisplay);
+    }
+
+    if (stockDisplay) {
+      stockDisplay.textContent =
+        nokosStockValue > 0
+          ? "Stok Nomor NOKOS: " + nokosStockValue
+          : "Stok Nomor NOKOS: Habis";
+    }
+
+    const productButton = $("nokosProduct");
+
+    if (productButton) {
+      productButton.disabled = nokosStockValue <= 0;
+      productButton.classList.toggle("disabled", nokosStockValue <= 0);
+    }
+
   } catch (error) {
     console.error("Stok NOKOS:", error);
-    nokosStockValue = null;
   }
 }
 
-loadNokosStock();
-stockTimer = setInterval(loadNokosStock, 5000);
+function showNokosOutOfStock() {
+  let message = $("nokosOutOfStockMessage");
 
+  if (!message) {
+    message = document.createElement("div");
+    message.id = "nokosOutOfStockMessage";
+    message.className = "order-summary";
+    message.style.cssText =
+      "text-align:center;padding:18px;margin-top:12px";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Stok NOKOS Habis";
+
+    const detail = document.createElement("p");
+    detail.textContent =
+      "Maaf, nomor NOKOS sedang tidak tersedia. Silakan coba lagi nanti.";
+
+    message.append(heading, detail);
+
+    $("nokosProduct")?.insertAdjacentElement("afterend", message);
+  }
+
+  message.classList.remove("hidden");
+}
+
+// ==================================================
 // PILIH PRODUK
-document.querySelectorAll(".plan[data-license]").forEach(btn => {
-  btn.addEventListener("click", async () => {
-    const product = btn.dataset.productType === "nokos" ? "NOKOS" : "SYAM";
-    if (product === "NOKOS") {
-      if (nokosStockValue === null) await loadNokosStock();
-      if (nokosStockValue === 0) {
-        showNokosOutOfStockMessage();
-        return;
-      }
-      if (nokosStockValue === null) {
-        alert("Stok NOKOS sedang diperiksa. Silakan coba lagi sebentar.");
-        return;
-      }
-    }
-    choose(btn.dataset.license, Number(btn.dataset.price), product);
-  });
-});
+// ==================================================
 
-function choose(name, price, product = "SYAM") {
+function selectProduct(product, license) {
   selected = {
-    name,
-    price,
-    product
+    product,
+    license
   };
 
-  orderId = generateOrderId();
-  paymentIsVerified = false;
-  requestData = null;
-
-  if ($("selectedInfo")) {
-    $("selectedInfo").textContent =
-      `${name} — ${money(price)}`;
+  if ($("requestPanel")) {
+    show("requestPanel");
   }
 
-  // NOKOS LANGSUNG KE PEMBAYARAN
-  if (product === "NOKOS") {
-    const summary = $("summary");
-
-    if (summary) {
-      summary.replaceChildren();
-
-      addSummaryLine(summary, "Produk", "NOKOS");
-      addSummaryLine(summary, "Lisensi", name);
-      addSummaryLine(summary, "Total", money(price), true);
-    }
-
-    show("paymentPanel");
-    return;
+  if ($("summary")) {
+    $("summary").textContent =
+      product + " — " + license;
   }
 
-  show("requestPanel");
+  if ($("username")) {
+    $("username").value = "";
+  }
+
+  if ($("password")) {
+    $("password").value = "";
+  }
 }
 
-// MEMBER CUSTOM
-if ($("days")) {
-  $("days").addEventListener("input", e => {
-    const days = Number(e.target.value);
+if ($("nokosProduct")) {
+  $("nokosProduct").onclick = async () => {
+    await loadNokosStock();
 
-    if ($("customPrice")) {
-      $("customPrice").textContent = money(days * 3000);
-    }
-
-    if ($("customDays")) {
-      $("customDays").textContent = days + " hari";
-    }
-  });
-}
-
-if ($("customChoose")) {
-  $("customChoose").onclick = () => {
-    const days = Number($("days").value);
-
-    if (days < 1 || days > 5) {
-      alert("Pilih jumlah hari 1 sampai 5.");
+    if (!nokosStockValue || nokosStockValue <= 0) {
+      showNokosOutOfStock();
       return;
     }
 
-    choose(`Member Custom ${days} Hari`, days * 3000, "SYAM");
+    $("nokosOutOfStockMessage")?.classList.add("hidden");
+    selectProduct("NOKOS", "Nomor WhatsApp Indonesia");
   };
 }
 
-// KEMBALI KE KATALOG
+// ==================================================
+// TOMBOL KEMBALI
+// ==================================================
+
 if ($("backCatalog")) {
-  $("backCatalog").onclick = () => show("syamCatalog");
+  $("backCatalog").onclick = () => show("homeView");
 }
 
 if ($("backRequest")) {
   $("backRequest").onclick = () => {
-    show(selected?.product === "NOKOS" ? "nokosCatalog" : "syamCatalog");
+    if (selected?.product === "NOKOS") {
+      show("nokosView");
+    } else {
+      show("syamView");
+    }
   };
 }
 
 if ($("paymentBack")) {
-  $("paymentBack").onclick = () => {
-    show(selected?.product === "NOKOS" ? "nokosCatalog" : "requestPanel");
-  };
+  $("paymentBack").onclick = () => show("requestPanel");
 }
 
 if ($("backRequestPayment")) {
-  $("backRequestPayment").onclick = () => {
-    show(selected?.product === "NOKOS" ? "nokosCatalog" : "requestPanel");
-  };
+  $("backRequestPayment").onclick = () => show("requestPanel");
 }
 
-// FORM REQUEST SYAM
+// ==================================================
+// FORM PESANAN
+// ==================================================
+
 if ($("requestForm")) {
-  $("requestForm").addEventListener("submit", e => {
-    e.preventDefault();
+  $("requestForm").onsubmit = event => {
+    event.preventDefault();
 
-    const username = $("username").value.trim();
-    const password = $("password").value;
-
-    if (!username || /\s/.test(username)) {
-      alert("Username tidak boleh mengandung spasi.");
-      $("username").focus();
-      return;
-    }
-
-    if (!/^\S{4,}$/.test(password)) {
-      alert("Password minimal 4 karakter dan tidak boleh mengandung spasi.");
-      $("password").focus();
-      return;
-    }
-
-    if (!selected || selected.product !== "SYAM") {
-      alert("Pilih produk SYAM terlebih dahulu.");
-      show("syamCatalog");
+    if (!selected) {
+      alert("Silakan pilih produk terlebih dahulu.");
       return;
     }
 
     requestData = {
-      username,
-      password
+      product: selected.product,
+      license: selected.license,
+      username: $("username")?.value.trim() || "",
+      password: $("password")?.value || ""
     };
 
-    const summary = $("summary");
-    summary.replaceChildren();
+    if (selected.product === "SYAM") {
+      if (!requestData.username || !requestData.password) {
+        alert("Username dan password wajib diisi.");
+        return;
+      }
+    }
 
-    addSummaryLine(summary, "Produk", "SYAM");
-    addSummaryLine(summary, "Lisensi", selected.name);
-    addSummaryLine(summary, "Total", money(selected.price), true);
+    if ($("summary")) {
+      $("summary").textContent =
+        selected.product + " — " + selected.license;
+    }
 
     show("paymentPanel");
-  });
+  };
 }
 
-// PEMBAYARAN OTOMATIS DIPAYUK
+// ==================================================
+// ID ORDER
+// ==================================================
+
+function generateOrderId() {
+  const random = crypto.randomUUID().replace(/-/g, "").toUpperCase();
+  return "RKZ-" + random;
+}
+
+// ==================================================
+// PEMBUATAN TAGIHAN DIPAYUK
+// ==================================================
+
 if ($("paymentForm")) {
-  $("paymentForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    if (!selected || !orderId) { alert("Silakan pilih produk terlebih dahulu."); show("catalog"); return; }
-    if (selected.product === "SYAM" && !requestData) { alert("Silakan isi request akun terlebih dahulu."); show("syamCatalog"); return; }
+  $("paymentForm").onsubmit = async event => {
+    event.preventDefault();
+
+    if (!requestData) {
+      alert("Data pesanan tidak ditemukan.");
+      return;
+    }
 
     const button = $("sendOrder");
     const message = $("paymentMessage");
-    button.disabled = true;
-    button.textContent = "Membuat tagihan...";
-    message.textContent = "Menghubungkan ke Dipayuk...";
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Membuat tagihan...";
+    }
+
+    if (message) {
+      message.textContent = "Sedang membuat tagihan pembayaran...";
+    }
 
     try {
-      const payload = {
-        orderId,
-        product: selected.product,
-        license: selected.name
-      };
-      if (selected.product === "SYAM") {
-        payload.username = requestData.username;
-        payload.password = requestData.password;
+      const isOpen = await checkStoreOpen();
+
+      if (isOpen === null) {
+        throw new Error("Gagal memeriksa status toko.");
       }
 
-      const response = await fetch("/.netlify/functions/create-syam-invoice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Gagal membuat tagihan Dipayuk.");
+      if (!isOpen) {
+        throw new Error("Web sedang tutup. Silakan coba lagi nanti.");
+      }
 
-      sessionStorage.setItem("rkz_active_order", orderId);
-      paymentIsVerified = false;
-      if ($("finalOrderId")) $("finalOrderId").hidden = true;
-      if ($("copyOrder")) $("copyOrder").hidden = true;
-      $("paymentDetails")?.replaceChildren();
-      $("orderPageHeading").textContent = "Menunggu Pembayaran";
+      const newOrderId = generateOrderId();
+
+      const response = await fetch(
+        "/.netlify/functions/create-syam-invoice",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            ...requestData,
+            orderId: newOrderId
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Gagal membuat tagihan.");
+      }
+
+      orderId = newOrderId;
+
+      if ($("paymentDetails")) {
+        $("paymentDetails").replaceChildren();
+
+        if (data.qris_image) {
+          const img = document.createElement("img");
+          img.src = data.qris_image;
+          img.alt = "QRIS pembayaran Dipayuk";
+          img.loading = "lazy";
+          img.style.cssText =
+            "display:block;width:min(100%,280px);height:auto;margin:12px auto;border-radius:12px";
+
+          $("paymentDetails").appendChild(img);
+        }
+
+        if (data.payment_total) {
+          const total = document.createElement("p");
+          total.textContent =
+            "Total pembayaran: " + money(data.payment_total);
+
+          $("paymentDetails").appendChild(total);
+        }
+      }
+
       show("successPanel");
-      startStatusChecking();
+
+      if ($("orderPageHeading")) {
+        $("orderPageHeading").textContent = "Menunggu Pembayaran";
+      }
+
+      if ($("finalOrderId")) {
+        $("finalOrderId").hidden = true;
+      }
+
+      if ($("copyOrder")) {
+        $("copyOrder").hidden = true;
+      }
+
+      if ($("paymentDetails") && !data.qris_image && data.pay_url) {
+        const link = document.createElement("a");
+        link.href = data.pay_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "primary menu-link";
+        link.textContent = "Lanjutkan Pembayaran";
+
+        $("paymentDetails").appendChild(link);
+      }
+
+      stopStatusTimer();
+
+      await checkOrderStatus();
+
+      statusTimer = setInterval(checkOrderStatus, 5000);
 
     } catch (error) {
-      message.textContent = error.message || "Terjadi kesalahan saat membuat tagihan.";
-      if (error.message?.toLowerCase().includes("stok nokos")) loadNokosStock();
-      button.disabled = false;
-      button.textContent = "Lanjutkan Pembayaran";
+      console.error("Pembuatan tagihan:", error);
+
+      if (message) {
+        message.textContent = error.message || "Terjadi kesalahan.";
+      } else {
+        alert(error.message || "Terjadi kesalahan.");
+      }
+
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Lanjutkan Pembayaran";
+      }
     }
-  });
+  };
 }
 
+// ==================================================
 // SALIN ID ORDER
+// ==================================================
+
 if ($("copyOrder")) {
   $("copyOrder").onclick = async () => {
-    if (!orderId || !paymentIsVerified) return;
+    if (!orderId) return;
 
     try {
       await navigator.clipboard.writeText(orderId);
@@ -550,48 +514,21 @@ if ($("copyOrder")) {
   };
 }
 
-// KEMBALI KE KATALOG SETELAH ORDER
-if ($("backToCatalog")) {
-  $("backToCatalog").onclick = () => {
-    clearInterval(statusTimer);
-    statusTimer = null;
+// ==================================================
+// TAMPILKAN STATUS ORDER
+// ==================================================
 
-    sessionStorage.removeItem("rkz_active_order");
-
-    orderId = null;
-    paymentIsVerified = false;
-    selected = null;
-    requestData = null;
-
-    $("requestForm")?.reset();
-    $("paymentForm")?.reset();
-
-    if ($("days")) $("days").value = 1;
-    if ($("customPrice")) $("customPrice").textContent = money(3000);
-    if ($("customDays")) $("customDays").textContent = "1 hari";
-
-    if ($("copyOrder")) {
-      $("copyOrder").textContent = "Salin ID Order";
-    }
-
-    $("loginResult")?.remove();
-    $("liveOrderStatus")?.remove();
-
-    show("catalog");
-    loadNokosStock();
-  };
-}
-
-// TAMPILKAN STATUS ORDER DAN TAGIHAN DIPAYUK
 function renderOrderResult(order) {
   let statusBox = $("liveOrderStatus");
   let resultBox = $("loginResult");
+
   if (!statusBox) {
     statusBox = document.createElement("div");
     statusBox.id = "liveOrderStatus";
     statusBox.className = "order-summary";
     $("successPanel").appendChild(statusBox);
   }
+
   if (!resultBox) {
     resultBox = document.createElement("div");
     resultBox.id = "loginResult";
@@ -601,27 +538,39 @@ function renderOrderResult(order) {
 
   statusBox.textContent = "Status Pesanan: " + order.status;
   resultBox.replaceChildren();
+
   const details = $("paymentDetails");
   if (details) details.replaceChildren();
 
   const orderIdElement = $("finalOrderId");
   const copyOrderButton = $("copyOrder");
   const paymentVerified = order.payment_status === "paid";
-  paymentIsVerified = paymentVerified;
-  if (orderIdElement) {
-    orderIdElement.hidden = !paymentVerified;
-    if (paymentVerified) orderIdElement.textContent = order.order_id || orderId || "";
-  }
+
+  if (orderIdElement) orderIdElement.hidden = !paymentVerified;
   if (copyOrderButton) copyOrderButton.hidden = !paymentVerified;
 
+  if (paymentVerified && orderIdElement) {
+    orderIdElement.textContent = "ID Order: " + order.order_id;
+  }
+
   if (order.payment_status !== "paid") {
-    $("orderPageHeading").textContent = order.payment_status === "expired" ? "Pembayaran Kedaluwarsa" : "Menunggu Pembayaran";
+    $("orderPageHeading").textContent =
+      order.payment_status === "expired"
+        ? "Pembayaran Kedaluwarsa"
+        : "Menunggu Pembayaran";
+
     const heading = document.createElement("h3");
-    heading.textContent = order.payment_status === "expired" ? "Tagihan sudah kedaluwarsa" : "Selesaikan pembayaran melalui Dipayuk";
+    heading.textContent =
+      order.payment_status === "expired"
+        ? "Tagihan sudah kedaluwarsa"
+        : "Selesaikan pembayaran melalui Dipayuk";
+
     const note = document.createElement("p");
-    note.textContent = order.payment_status === "expired"
-      ? "Silakan kembali ke toko dan buat pesanan baru."
-      : "Status tidak akan berubah menjadi berhasil sebelum Dipayuk mengonfirmasi pembayaran.";
+    note.textContent =
+      order.payment_status === "expired"
+        ? "Silakan kembali ke toko dan buat pesanan baru."
+        : "Status tidak akan berubah menjadi berhasil sebelum Dipayuk mengonfirmasi pembayaran.";
+
     resultBox.append(heading, note);
 
     if (details && order.payment_status !== "expired") {
@@ -630,95 +579,214 @@ function renderOrderResult(order) {
         img.src = order.qris_image;
         img.alt = "QRIS pembayaran Dipayuk";
         img.loading = "lazy";
-        img.style.cssText = "display:block;width:min(100%,280px);height:auto;margin:12px auto;border-radius:12px";
+        img.style.cssText =
+          "display:block;width:min(100%,280px);height:auto;margin:12px auto;border-radius:12px";
+
         details.appendChild(img);
       }
+
       if (order.payment_total) {
         const total = document.createElement("p");
-        total.textContent = "Total pembayaran: " + money(order.payment_total);
+        total.textContent =
+          "Total pembayaran: " + money(order.payment_total);
+
         details.appendChild(total);
       }
     }
+
     return;
   }
+
+  // ==================================================
+  // HASIL NOKOS
+  // ==================================================
 
   if (order.product === "NOKOS") {
-    if (order.status === "Berhasil" && order.nokos_code) {
+    if (
+      order.status === "Berhasil" &&
+      order.nokos_number &&
+      order.nokos_code
+    ) {
       $("orderPageHeading").textContent = "Pembayaran Berhasil";
+
       const heading = document.createElement("h3");
-      heading.textContent = "Nomor NOKOS kamu";
-      const code = document.createElement("p");
-      code.textContent = order.nokos_code;
-      code.style.cssText = "font-size:20px;font-weight:800;word-break:break-word";
-      resultBox.append(heading, code);
+      heading.textContent = "Pesanan NOKOS Berhasil";
+
+      const numberLabel = document.createElement("p");
+      numberLabel.textContent = "Nomor NOKOS";
+      numberLabel.style.fontWeight = "700";
+
+      const numberValue = document.createElement("p");
+      numberValue.textContent = order.nokos_number;
+      numberValue.style.cssText =
+        "font-size:20px;font-weight:800;word-break:break-word";
+
+      const copyNumber = document.createElement("button");
+      copyNumber.type = "button";
+      copyNumber.textContent = "Salin Nomor";
+      copyNumber.className = "primary";
+
+      copyNumber.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(order.nokos_number);
+          copyNumber.textContent = "Nomor Tersalin ✓";
+
+        } catch {
+          alert("Gagal menyalin nomor NOKOS.");
+        }
+      };
+
+      const codeLabel = document.createElement("p");
+      codeLabel.textContent = "Kode NOKOS";
+      codeLabel.style.cssText = "font-weight:700;margin-top:18px";
+
+      const codeValue = document.createElement("p");
+      codeValue.textContent = order.nokos_code;
+      codeValue.style.cssText =
+        "font-size:20px;font-weight:800;word-break:break-word";
+
+      const copyCode = document.createElement("button");
+      copyCode.type = "button";
+      copyCode.textContent = "Salin Kode";
+      copyCode.className = "primary";
+
+      copyCode.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(order.nokos_code);
+          copyCode.textContent = "Kode Tersalin ✓";
+
+        } catch {
+          alert("Gagal menyalin kode NOKOS.");
+        }
+      };
+
+      resultBox.append(
+        heading,
+        numberLabel,
+        numberValue,
+        copyNumber,
+        codeLabel,
+        codeValue,
+        copyCode
+      );
+
     } else if (order.status === "Ditolak") {
       $("orderPageHeading").textContent = "Pesanan Ditolak";
+
       const message = document.createElement("p");
-      message.textContent = order.rejection_reason || "Silakan hubungi admin.";
+      message.textContent =
+        order.rejection_reason || "Silakan hubungi admin.";
+
       resultBox.appendChild(message);
+
     } else {
       $("orderPageHeading").textContent = "Pembayaran Berhasil";
+
       const message = document.createElement("p");
-      message.textContent = "Pembayaran sudah terverifikasi. Nomor NOKOS sedang menunggu stok admin.";
+
+      if (order.nokos_number && !order.nokos_code) {
+        message.textContent =
+          "Nomor NOKOS sudah tersedia. Kode sedang disiapkan admin.";
+      } else {
+        message.textContent =
+          "Pembayaran sudah terverifikasi. Pesanan NOKOS sedang diproses.";
+      }
+
       resultBox.appendChild(message);
     }
+
     return;
   }
 
-  $("orderPageHeading").textContent = order.status === "Ditolak" ? "Pesanan Ditolak" : "Pembayaran Berhasil";
+  // ==================================================
+  // HASIL SYAM
+  // ==================================================
+
+  $("orderPageHeading").textContent =
+    order.status === "Ditolak"
+      ? "Pesanan Ditolak"
+      : "Pembayaran Berhasil";
+
   if (order.status === "Ditolak") {
     const heading = document.createElement("h3");
     heading.textContent = "Pesanan Ditolak";
+
     const message = document.createElement("p");
-    message.textContent = order.rejection_reason || "Silakan hubungi admin.";
+    message.textContent =
+      order.rejection_reason || "Silakan hubungi admin.";
+
     resultBox.append(heading, message);
     return;
   }
 
-  if (["Akun Sedang Dibuat", "Akun Berhasil Dibuat", "Berhasil", "Diproses"].includes(order.status)) {
+  if (
+    [
+      "Akun Sedang Dibuat",
+      "Akun Berhasil Dibuat",
+      "Berhasil",
+      "Diproses"
+    ].includes(order.status)
+  ) {
     const heading = document.createElement("h3");
     heading.textContent = order.status;
+
     const instruction = document.createElement("p");
-    instruction.textContent = "Download aplikasi jika belum mendownload, lalu silahkan login ke aplikasi";
+    instruction.textContent =
+      "Download aplikasi jika belum mendownload, lalu silahkan login ke aplikasi";
+
     const download = document.createElement("a");
     download.href = DOWNLOAD_URL;
     download.target = "_blank";
     download.rel = "noopener noreferrer";
     download.className = "primary menu-link";
     download.textContent = "DOWNLOAD APLIKASI SYAM";
+
     resultBox.append(heading, instruction, download);
 
-    if (["Akun Berhasil Dibuat", "Berhasil"].includes(order.status)) {
+    if (
+      ["Akun Berhasil Dibuat", "Berhasil"].includes(order.status)
+    ) {
       const username = document.createElement("p");
       username.textContent = "Username: " + (order.username || "");
+
       const password = document.createElement("p");
       password.textContent = "Password: " + (order.password || "");
+
       resultBox.append(username, password);
     }
+
   } else {
     const message = document.createElement("p");
-    message.textContent = "Pembayaran terverifikasi. Status pengerjaan akan diperbarui admin.";
+    message.textContent =
+      "Pembayaran terverifikasi. Status pengerjaan akan diperbarui admin.";
+
     resultBox.appendChild(message);
   }
 }
 
+// ==================================================
 // CEK STATUS PESANAN
+// ==================================================
+
 async function checkOrderStatus() {
   if (!orderId) return;
 
   const checkingOrderId = orderId;
 
   try {
-    const res = await fetch("/.netlify/functions/order-result", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      cache: "no-store",
-      body: JSON.stringify({
-        orderId: checkingOrderId
-      })
-    });
+    const res = await fetch(
+      "/.netlify/functions/order-result",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          orderId: checkingOrderId
+        })
+      }
+    );
 
     const data = await res.json();
 
@@ -735,128 +803,139 @@ async function checkOrderStatus() {
     if (
       data.order.product !== "NOKOS" &&
       (
-        ["Berhasil", "Akun Berhasil Dibuat", "Ditolak", "Pembayaran Kedaluwarsa"].includes(data.order.status)
+        data.order.status === "Berhasil" ||
+        data.order.status === "Ditolak"
       )
     ) {
       clearInterval(statusTimer);
       statusTimer = null;
     }
 
-    if (data.order.product === "NOKOS" && ["Ditolak", "Berhasil", "Pembayaran Kedaluwarsa"].includes(data.order.status)) {
+    if (
+      data.order.product === "NOKOS" &&
+      data.order.status === "Ditolak"
+    ) {
       clearInterval(statusTimer);
       statusTimer = null;
     }
 
   } catch (error) {
-    console.error("Pemeriksaan status:", error);
+    console.error("Pengecekan status:", error);
   }
 }
 
-// OTOMATIS SETIAP 5 DETIK
-function startStatusChecking() {
-  clearInterval(statusTimer);
+// ==================================================
+// RIWAYAT PESANAN
+// ==================================================
 
-  checkOrderStatus();
+async function loadOrderHistory() {
+  const searchInput = $("historyOrderId");
+  const resultBox = $("historyResult");
 
-  statusTimer = setInterval(checkOrderStatus, 5000);
-}
+  if (!searchInput || !resultBox) return;
 
-// CARI RIWAYAT ORDER
-async function checkHistory(order) {
-  const result = $("historyResult");
+  const searchId = searchInput.value.trim();
+
+  if (!searchId) {
+    resultBox.textContent = "Masukkan ID Order terlebih dahulu.";
+    return;
+  }
+
+  resultBox.textContent = "Memeriksa pesanan...";
 
   try {
-    const res = await fetch("/.netlify/functions/order-history", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      cache: "no-store",
-      body: JSON.stringify({
-        orderId: order
-      })
-    });
+    const response = await fetch(
+      "/.netlify/functions/order-result",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          orderId: searchId
+        })
+      }
+    );
 
-    const data = await res.json();
+    const data = await response.json();
 
-    if (!res.ok) {
+    if (!response.ok) {
       throw new Error(data.error || "Pesanan tidak ditemukan.");
     }
 
-    const o = data.order;
-    const card = document.createElement("article");
-    card.className = "order-card";
+    const order = data.order;
 
-    const title = document.createElement("h3");
-    title.textContent = o.order_id;
+    resultBox.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Detail Pesanan";
+
+    const product = document.createElement("p");
+    product.textContent = "Produk: " + (order.product || "-");
 
     const status = document.createElement("p");
-    status.className = "status";
-    status.textContent = "Status Order: " + o.status;
+    status.textContent = "Status: " + (order.status || "-");
 
-    card.append(title, status);
+    resultBox.append(heading, product, status);
 
-    if (o.status === "Ditolak" && o.rejection_reason) {
-      const reason = document.createElement("p");
-      reason.textContent = "Alasan penolakan: " + o.rejection_reason;
-      card.appendChild(reason);
+    if (order.payment_status === "paid") {
+      const payment = document.createElement("p");
+      payment.textContent = "Pembayaran: Berhasil";
+      resultBox.appendChild(payment);
     }
 
-    result.replaceChildren(card);
+    if (order.product === "NOKOS" && order.status === "Berhasil") {
+      const number = document.createElement("p");
+      number.textContent =
+        "Nomor NOKOS: " + (order.nokos_number || "-");
 
-    return o.status;
+      const code = document.createElement("p");
+      code.textContent =
+        "Kode NOKOS: " + (order.nokos_code || "-");
+
+      resultBox.append(number, code);
+    }
+
+    if (order.product === "SYAM" && order.status === "Berhasil") {
+      const username = document.createElement("p");
+      username.textContent =
+        "Username: " + (order.username || "");
+
+      const password = document.createElement("p");
+      password.textContent =
+        "Password: " + (order.password || "");
+
+      resultBox.append(username, password);
+    }
 
   } catch (error) {
-    const message = document.createElement("p");
-    message.className = "hint";
-    message.textContent = error.message;
-
-    result.replaceChildren(message);
-
-    return null;
+    resultBox.textContent =
+      error.message || "Gagal memuat riwayat pesanan.";
   }
 }
 
-// FORM PENCARIAN RIWAYAT
-if ($("historyForm")) {
-  $("historyForm").addEventListener("submit", async e => {
-    e.preventDefault();
+if ($("historySearch")) {
+  $("historySearch").onclick = loadOrderHistory;
+}
 
-    clearInterval(historyTimer);
-    historyTimer = null;
-
-    const order = $("historyOrderId").value.trim();
-    const btn = $("checkHistory");
-
-    if (!order) {
-      alert("Masukkan ID Order terlebih dahulu.");
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = "Memeriksa...";
-
-    const status = await checkHistory(order);
-
-    btn.disabled = false;
-    btn.textContent = "Cari";
-
-    if (status && status !== "Berhasil" && status !== "Ditolak") {
-      historyTimer = setInterval(async () => {
-        const latestStatus = await checkHistory(order);
-
-        if (
-          latestStatus === "Berhasil" ||
-          latestStatus === "Ditolak" ||
-          latestStatus === "Pembayaran Kedaluwarsa"
-        ) {
-          clearInterval(historyTimer);
-          historyTimer = null;
-        }
-      }, 5000);
+if ($("historyOrderId")) {
+  $("historyOrderId").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      loadOrderHistory();
     }
   });
 }
 
-// PULIHKAN HALAMAN
-restorePage();
+// ==================================================
+// INISIALISASI
+// ==================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadNokosStock();
+
+  if ($("nokosView")) {
+    stockTimer = setInterval(loadNokosStock, 15000);
+  }
+});
