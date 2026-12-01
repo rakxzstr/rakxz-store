@@ -83,7 +83,7 @@ export async function handler(event) {
       });
     }
 
-    // Pesanan hanya boleh diproses setelah pembayaran terverifikasi.
+    // Pengerjaan hanya boleh dilanjutkan setelah pembayaran terverifikasi.
     if (
       status !== "Ditolak" &&
       status !== "Menunggu Pembayaran" &&
@@ -100,6 +100,7 @@ export async function handler(event) {
     };
 
     if (order.product === "NOKOS") {
+      // Admin dapat mengganti nomor NOKOS secara manual.
       if (
         Object.prototype.hasOwnProperty.call(body, "nokosNumber")
       ) {
@@ -118,6 +119,7 @@ export async function handler(event) {
         updateData.nokos_number = nokosNumber.trim() || null;
       }
 
+      // Kode NOKOS diisi secara manual oleh admin.
       if (
         Object.prototype.hasOwnProperty.call(body, "nokosCode")
       ) {
@@ -146,8 +148,7 @@ export async function handler(event) {
           ? updateData.nokos_code
           : order.nokos_code;
 
-      // NOKOS tidak boleh dinyatakan berhasil jika
-      // nomor atau kode belum tersedia.
+      // NOKOS tidak boleh dinyatakan berhasil jika nomor atau kode belum tersedia.
       if (status === "Berhasil") {
         if (!finalNumber) {
           return json(400, {
