@@ -249,7 +249,6 @@ export async function handler(event) {
         ? orderId.trim().toUpperCase()
         : "";
 
-    // RKZ- + 10 karakter = 14 karakter
     if (!/^RKZ-[A-Z0-9]{10}$/.test(clean)) {
       return json(400, {
         error: "Format ID Order tidak valid."
@@ -327,14 +326,17 @@ export async function handler(event) {
           product: order.product,
           status: latest.status,
           payment_status: "paid",
+
           nokos_number:
             latest.status === "Ditolak"
               ? null
               : latest.nokos_number || null,
+
           nokos_code:
             latest.status === "Ditolak"
               ? null
               : latest.nokos_code || null,
+
           rejection_reason:
             latest.status === "Ditolak"
               ? latest.rejection_reason || order.rejection_reason
