@@ -11,8 +11,7 @@ let nokosStockValue = null;
 
 const money = n => "Rp" + Number(n).toLocaleString("id-ID");
 
-const DOWNLOAD_URL =
-  "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
+const DOWNLOAD_URL = "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
 
 const NOKOS_LICENSE = "Nokos Whatsapp Indonesia";
 const SYAM_CUSTOM_DAILY_PRICE = 3000;
