@@ -1109,12 +1109,13 @@ function installNokosResultStyle() {
     }
 
     .nokos-result-note {
-      margin-top:15px;
-      font-size:12px;
-      line-height:1.6;
-      color:#777777;
-      text-align:center;
-    }
+  margin-top:20px;
+  font-size:19px;
+  font-weight:900;
+  line-height:1.6;
+  color:#000000;
+  text-align:center;
+}
   `;
 
   document.head.appendChild(style);
