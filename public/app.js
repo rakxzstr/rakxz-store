@@ -1146,90 +1146,58 @@ function renderNokosResult(order, resultBox) {
   const code = String(order.nokos_code || "").trim();
 
   const card = document.createElement("div");
-
   card.className = "nokos-result-card";
 
   const heading = document.createElement("h3");
-
   heading.className = "nokos-result-title";
   heading.textContent = "DETAIL NOKOS";
-
   card.appendChild(heading);
 
   function createField(label, value, waiting = false) {
     const field = document.createElement("div");
-
     field.className = "nokos-field";
 
     const title = document.createElement("span");
-
     title.className = "nokos-field-label";
     title.textContent = label;
 
     const row = document.createElement("div");
-
     row.className = "nokos-field-row";
 
     const text = document.createElement("div");
-
     text.className = "nokos-field-value";
     text.textContent = value;
 
-    if (waiting) {
-      text.classList.add("nokos-waiting");
-    }
-
+    if (waiting) text.classList.add("nokos-waiting");
     row.appendChild(text);
 
     if (!waiting && value) {
       const button = document.createElement("button");
-
       button.type = "button";
       button.className = "nokos-copy-button";
       button.textContent = "Salin";
-
-      button.onclick = () => {
-        copyNokosText(value, button);
-      };
-
+      button.onclick = () => copyNokosText(value, button);
       row.appendChild(button);
     }
 
     field.append(title, row);
-
     return field;
   }
 
   card.appendChild(
-    createField(
-      "NOMOR",
-      number || "Menunggu nomor",
-      !number
-    )
+    createField("NOMOR", number || "Menunggu nomor", !number)
   );
 
   card.appendChild(
-    createField(
-      "KODE",
-      code || "Menunggu kode",
-      !code
-    )
+    createField("KODE", code || "Menunggu kode", !code)
   );
 
-  const note = document.createElement("p");
-
-  note.className = "nokos-result-note";
-
-  note.textContent = code
-    ? "Nomor dan kode NOKOS kamu sudah tersedia."
-    : "Kode akan muncul otomatis setelah admin memasukkannya.";
-
-  card.appendChild(note);
-
   const deviceMessage = document.createElement("p");
-deviceMessage.textContent = "Kirim kode melalui perangkat";
+  deviceMessage.className = "nokos-result-note";
+  deviceMessage.textContent = "Kirim kode melalui perangkat";
+  card.appendChild(deviceMessage);
 
-resultBox.append(codeLabel, codeValue, deviceMessage, copyCode);
+  resultBox.appendChild(card);
 }
 
 // ==================================================
