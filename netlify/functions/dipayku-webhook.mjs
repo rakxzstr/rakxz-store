@@ -2,6 +2,61 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function sendPaymentNotification(order) {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!botToken || !chatId) {
+    console.error("Konfigurasi Telegram belum lengkap.");
+    return;
+  }
+
+  const message = [
+    "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
+    "",
+    `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
+    `<b>Produk:</b> ${escapeHTML(order.product)}`,
+    `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
+    `<b>Total:</b> Rp${Number(order.payment_total || 0).toLocaleString("id-ID")}`,
+    `<b>Pembayaran:</b> LUNAS`
+  ].join("\n");
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message,
+          parse_mode: "HTML"
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      console.error("Telegram notification gagal:", result);
+    }
+  } catch (error) {
+    console.error("Telegram notification error:", error);
+  }
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
@@ -76,6 +131,7 @@ export async function handler(event) {
         id,
         order_id,
         product,
+        license,
         price,
         payment_total,
         payment_status,
@@ -103,7 +159,9 @@ export async function handler(event) {
       });
     }
 
-    // Verifikasi pembayaran.
+    // Verifikasi pembayaran dan deteksi pembayaran pertama kali berhasil.
+    let paymentJustPaid = false;
+
     if (order.payment_status !== "paid") {
       const paymentUpdate = {
         payment_status: "paid",
@@ -118,13 +176,25 @@ export async function handler(event) {
         paymentUpdate.status = "Akun Sedang Dibuat";
       }
 
-      const { error: paymentError } = await supabase
-        .from("orders")
-        .update(paymentUpdate)
-        .eq("id", order.id)
-        .eq("payment_status", "pending");
+      const { data: updatedPayment, error: paymentError } =
+        await supabase
+          .from("orders")
+          .update(paymentUpdate)
+          .eq("id", order.id)
+          .eq("payment_status", "pending")
+          .select("id");
 
       if (paymentError) throw paymentError;
+
+      paymentJustPaid =
+        Array.isArray(updatedPayment) &&
+        updatedPayment.length > 0;
+    }
+
+    // Telegram hanya dikirim saat pembayaran pertama kali menjadi paid.
+    // Tidak memeriksa status pesanan.
+    if (paymentJustPaid) {
+      await sendPaymentNotification(order);
     }
 
     // Alokasi nomor NOKOS.
