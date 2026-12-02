@@ -11,12 +11,8 @@
   let selectionVersion = 0;
 
   function getAdminKey() {
-    return (
-      sessionStorage.getItem("rakxz_admin_key") ||
-      localStorage.getItem("rakxz_admin_key") ||
-      ""
-    );
-  }
+  return localStorage.getItem("rakxz_admin_key") || "";
+}
 
   async function request(url, options = {}) {
     const key = getAdminKey();
