@@ -1,0 +1,170 @@
+
+import { randomBytes, createHash } from "node:crypto";
+import { db, json, isAdmin } from "./_shared.mjs";
+
+function hashToken(token) {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export async function handler(event) {
+  if (event.httpMethod !== "POST") {
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
+  }
+
+  try {
+    const admin = isAdmin(event);
+    const body = JSON.parse(event.body || "{}");
+
+    const chatId = String(body.chatId || "").trim();
+    const token = String(body.token || "").trim();
+    const fileName = String(body.fileName || "file").trim();
+    const fileType = String(body.fileType || "application/octet-stream");
+    const fileData = String(body.fileData || "");
+
+    if (!chatId || !fileData) {
+      return json(400, {
+        error: "Data file tidak lengkap."
+      });
+    }
+
+    if (!admin && !token) {
+      return json(401, {
+        error: "Token akses tidak ditemukan."
+      });
+    }
+
+    // BATASI UKURAN FILE MENJADI 4 MB
+    const base64 = fileData.replace(/^data:[^;]+;base64,/, "");
+
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
+      return json(400, {
+        error: "Format file tidak valid."
+      });
+    }
+
+    const buffer = Buffer.from(base64, "base64");
+
+    if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
+      return json(400, {
+        error: "Ukuran file maksimal 4 MB."
+      });
+    }
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "application/pdf",
+      "text/plain",
+      "application/zip",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    ];
+
+    if (!allowedTypes.includes(fileType)) {
+      return json(400, {
+        error: "Jenis file tidak didukung."
+      });
+    }
+
+    const supabase = db();
+
+    let query = supabase
+      .from("live_chats")
+      .select("id, status, expires_at")
+      .eq("id", chatId);
+
+    if (!admin) {
+      query = query.eq(
+        "access_token_hash",
+        hashToken(token)
+      );
+    }
+
+    const { data: chat, error: chatError } =
+      await query.maybeSingle();
+
+    if (chatError) throw chatError;
+
+    if (!chat) {
+      return json(403, {
+        error: "Akses percakapan ditolak."
+      });
+    }
+
+    if (
+      chat.status !== "active" ||
+      new Date(chat.expires_at).getTime() <= Date.now()
+    ) {
+      await supabase
+        .from("live_chats")
+        .update({ status: "expired" })
+        .eq("id", chat.id);
+
+      return json(410, {
+        error: "Sesi Live Chat sudah berakhir."
+      });
+    }
+
+    const extension = fileName.includes(".")
+      ? fileName.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
+      : "bin";
+
+    const path =
+      `${chat.id}/${randomBytes(16).toString("hex")}.${extension}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("live-chat-files")
+      .upload(path, buffer, {
+        contentType: fileType,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: newMessage, error: insertError } =
+      await supabase
+        .from("live_chat_messages")
+        .insert({
+          chat_id: chat.id,
+          sender: admin ? "admin" : "buyer",
+          message_type: "file",
+          message: null,
+          file_path: path,
+          file_name: fileName.slice(0, 200),
+          file_type: fileType
+        })
+        .select("id, sender, message_type, file_name, file_type, created_at")
+        .single();
+
+    if (insertError) {
+      await supabase.storage
+        .from("live-chat-files")
+        .remove([path]);
+
+      throw insertError;
+    }
+
+    await supabase
+      .from("live_chats")
+      .update({
+        last_message_at: new Date().toISOString()
+      })
+      .eq("id", chat.id);
+
+    return json(200, {
+      success: true,
+      message: newMessage
+    });
+
+  } catch (error) {
+    console.error("CHAT UPLOAD ERROR:", error);
+
+    return json(500, {
+      error: "Gagal mengunggah file."
+    });
+  }
+}
