@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Live Chat — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
+
   <style>
     .chat-page {
       max-width: 650px;
@@ -88,34 +89,91 @@
       margin-top: 5px;
     }
 
+    /* KOLOM PESAN BARU */
     .chat-compose {
       display: flex;
-      gap: 8px;
       align-items: center;
-      border-top: 1px solid #eee;
-      padding-top: 12px;
+      gap: 13px;
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 72px;
+      padding: 9px 12px 9px 17px;
+      margin-top: 10px;
+      border: 2px solid #aeb8ed;
+      border-radius: 21px;
+      background: #fff;
+      box-shadow:
+        0 0 5px rgba(79, 104, 220, .35),
+        0 0 12px rgba(79, 104, 220, .2);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .chat-compose:focus-within {
+      border-color: #7185df;
+      box-shadow:
+        0 0 6px rgba(79, 104, 220, .55),
+        0 0 15px rgba(79, 104, 220, .3);
     }
 
     .chat-compose input[type="text"] {
       flex: 1;
       min-width: 0;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      box-shadow: none;
+      font-size: 18px;
+      color: #222;
     }
 
-    .chat-compose button,
-    .chat-login button {
+    .chat-compose input[type="text"]::placeholder {
+      color: #888;
+      opacity: 1;
+    }
+
+    /* IKON PENJEPIT KERTAS */
+    .chat-file-button {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 39px;
+      height: 42px;
+      padding: 0;
       border: 0;
-      border-radius: 10px;
-      padding: 11px 15px;
+      background: transparent;
+      color: #222;
+      cursor: pointer;
+      border-radius: 9px;
+      transition: background .2s;
+    }
+
+    .chat-file-button:hover {
+      background: #f1f1f1;
+    }
+
+    .chat-file-button svg {
+      width: 31px;
+      height: 31px;
+      display: block;
+    }
+
+    .chat-compose button[type="submit"] {
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 17px;
       background: #f3bd36;
       color: #222;
       font-weight: bold;
+      font-size: 14px;
       cursor: pointer;
     }
 
-    .chat-file-button {
-      font-size: 22px;
-      cursor: pointer;
-      padding: 5px;
+    .chat-compose button[type="submit"]:hover {
+      background: #e9ae20;
     }
 
     .chat-status {
@@ -132,6 +190,16 @@
     .chat-login input {
       width: 100%;
       box-sizing: border-box;
+    }
+
+    .chat-login button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      background: #f3bd36;
+      color: #222;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     .chat-hidden {
@@ -152,9 +220,33 @@
         height: 55vh;
         min-height: 300px;
       }
+
+      .chat-compose {
+        min-height: 62px;
+        gap: 7px;
+        padding: 7px 8px 7px 13px;
+      }
+
+      .chat-compose input[type="text"] {
+        font-size: 16px;
+      }
+
+      .chat-file-button {
+        width: 34px;
+      }
+
+      .chat-file-button svg {
+        width: 27px;
+        height: 27px;
+      }
+
+      .chat-compose button[type="submit"] {
+        padding: 11px 12px;
+      }
     }
   </style>
 </head>
+
 <body>
 
 <header class="top">
@@ -168,13 +260,17 @@
     <button class="chat-back" id="chatBack" type="button">‹</button>
     <div>
       <h2 style="margin:0">Live Chat</h2>
-      <p class="muted" style="margin:3px 0 0">Layanan bantuan RAKXZ STORE</p>
+      <p class="muted" style="margin:3px 0 0">
+        Layanan bantuan RAKXZ STORE
+      </p>
     </div>
   </div>
 
   <section class="panel chat-login" id="chatLogin">
     <h3>Masuk Live Chat</h3>
-    <p class="muted">Masukkan ID Order untuk menghubungi admin.</p>
+    <p class="muted">
+      Masukkan ID Order untuk menghubungi admin.
+    </p>
 
     <input
       type="text"
@@ -204,8 +300,34 @@
     <p class="chat-status" id="chatMessageStatus"></p>
 
     <form class="chat-compose" id="chatMessageForm">
-      <label class="chat-file-button" title="Kirim foto atau file">
-        📎
+
+      <input
+        type="text"
+        id="chatMessageInput"
+        placeholder="Tulis pesan"
+        maxlength="4000"
+        autocomplete="off"
+      >
+
+      <label
+        class="chat-file-button"
+        title="Kirim foto atau file"
+        aria-label="Kirim foto atau file"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M20.5 11.5L11.2 20.8C8.9 23.1 5.2 23.1 2.9 20.8C.6 18.5.6 14.8 2.9 12.5L13.1 2.3C14.7.7 17.3.7 18.9 2.3C20.5 3.9 20.5 6.5 18.9 8.1L8.7 18.3C7.8 19.2 6.4 19.2 5.5 18.3C4.6 17.4 4.6 16 5.5 15.1L14.7 5.9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
         <input
           type="file"
           id="chatFileInput"
@@ -214,17 +336,10 @@
         >
       </label>
 
-      <input
-        type="text"
-        id="chatMessageInput"
-        placeholder="Tulis pesan..."
-        maxlength="4000"
-        autocomplete="off"
-      >
-
       <button type="submit" id="chatSendButton">
         Kirim
       </button>
+
     </form>
 
   </section>
