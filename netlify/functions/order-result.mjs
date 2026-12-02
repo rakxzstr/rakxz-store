@@ -1,6 +1,61 @@
 
 import { db, json } from "./_shared.mjs";
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function notifyTelegram(order) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!token || !chatId) {
+    console.error("Konfigurasi Telegram belum lengkap.");
+    return;
+  }
+
+  const message = [
+    "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
+    "",
+    `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
+    `<b>Produk:</b> ${escapeHTML(order.product)}`,
+    `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
+    `<b>Total:</b> Rp${Number(order.payment_total || 0).toLocaleString("id-ID")}`,
+    "<b>Pembayaran:</b> LUNAS"
+  ].join("\n");
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${token}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: message,
+          parse_mode: "HTML"
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      console.error("Telegram notification gagal:", result);
+    }
+  } catch (error) {
+    console.error("Telegram notification error:", error);
+  }
+}
+
 async function refreshPaymentIfNeeded(supabase, order) {
   if (
     order.payment_status !== "pending" ||
@@ -66,13 +121,20 @@ async function refreshPaymentIfNeeded(supabase, order) {
         changes.status = "Akun Sedang Dibuat";
       }
 
-      const { error } = await supabase
+      const { data: updatedRows, error } = await supabase
         .from("orders")
         .update(changes)
         .eq("id", order.id)
-        .eq("payment_status", "pending");
+        .eq("payment_status", "pending")
+        .select("id");
 
       if (error) throw error;
+
+      // Hanya proses yang pertama kali mengubah pembayaran menjadi paid
+      // yang mengirim notifikasi Telegram.
+      if (updatedRows && updatedRows.length > 0) {
+        await notifyTelegram(order);
+      }
 
       const { data: updatedOrder, error: updatedError } =
         await supabase
@@ -263,6 +325,7 @@ export async function handler(event) {
         id,
         order_id,
         product,
+        license,
         status,
         username,
         request_password,
