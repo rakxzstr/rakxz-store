@@ -109,6 +109,7 @@ $("refresh").onclick = () => loadOrders(false);
 // LOGOUT
 $("logout").onclick = () => {
   adminKey = "";
+  localStorage.removeItem("rakxz_admin_key");
   sessionStorage.removeItem("rakxz_admin_key");
 
   $("dashboard").classList.add("hidden");
@@ -150,7 +151,7 @@ async function loadOrders(fromLogin) {
     }
 
     if (fromLogin) {
-      sessionStorage.setItem("rakxz_admin_key", adminKey);
+      localStorage.setItem("rakxz_admin_key", adminKey);
     }
 
     $("loginPanel").classList.add("hidden");
@@ -166,6 +167,7 @@ async function loadOrders(fromLogin) {
   } catch (error) {
     if (fromLogin) {
       adminKey = "";
+      localStorage.removeItem("rakxz_admin_key");
       sessionStorage.removeItem("rakxz_admin_key");
       $("loginError").textContent = error.message;
 
