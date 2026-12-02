@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 
 // SESI LOGIN ADMIN
-let adminKey = sessionStorage.getItem("rakxz_admin_key") || "";
+let adminKey = localStorage.getItem("rakxz_admin_key") || "";
 let storeIsOpen = true;
 
 function authHeaders() {
