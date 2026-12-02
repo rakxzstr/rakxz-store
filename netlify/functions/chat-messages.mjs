@@ -3,7 +3,9 @@ import { createHash } from "node:crypto";
 import { db, json, isAdmin } from "./_shared.mjs";
 
 function hashToken(token) {
-  return createHash("sha256").update(token).digest("hex");
+  return createHash("sha256")
+    .update(token)
+    .digest("hex");
 }
 
 export async function handler(event) {
@@ -72,11 +74,14 @@ export async function handler(event) {
 
     if (
       chat.status !== "active" ||
+      !chat.expires_at ||
       new Date(chat.expires_at).getTime() <= Date.now()
     ) {
       await supabase
         .from("live_chats")
-        .update({ status: "expired" })
+        .update({
+          status: "expired"
+        })
         .eq("id", chat.id);
 
       return json(410, {
@@ -98,8 +103,10 @@ export async function handler(event) {
             file_type,
             created_at
           `)
-          .eq("chat_id", chatId)
-          .order("created_at", { ascending: true })
+          .eq("chat_id", chat.id)
+          .order("created_at", {
+            ascending: true
+          })
           .limit(300);
 
       if (messagesError) throw messagesError;
@@ -111,7 +118,9 @@ export async function handler(event) {
     }
 
     // KIRIM PESAN TEKS
-    const message = String(body.message || "").trim();
+    const message = String(
+      body.message || ""
+    ).trim();
 
     if (!message) {
       return json(400, {
@@ -129,7 +138,7 @@ export async function handler(event) {
       await supabase
         .from("live_chat_messages")
         .insert({
-          chat_id: chatId,
+          chat_id: chat.id,
           sender: admin ? "admin" : "buyer",
           message_type: "text",
           message
@@ -147,12 +156,13 @@ export async function handler(event) {
 
     if (insertError) throw insertError;
 
-    const { error: updateError } = await supabase
-      .from("live_chats")
-      .update({
-        last_message_at: new Date().toISOString()
-      })
-      .eq("id", chatId);
+    const { error: updateError } =
+      await supabase
+        .from("live_chats")
+        .update({
+          last_message_at: new Date().toISOString()
+        })
+        .eq("id", chat.id);
 
     if (updateError) throw updateError;
 
@@ -162,7 +172,10 @@ export async function handler(event) {
     });
 
   } catch (error) {
-    console.error("CHAT MESSAGES ERROR:", error);
+    console.error(
+      "CHAT MESSAGES ERROR:",
+      error
+    );
 
     return json(500, {
       error: "Gagal memproses pesan Live Chat."
