@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 let selected = null;
@@ -16,7 +15,6 @@ let nokosStockValue = null;
 const LAST_PAGE_KEY = "rakxz_last_page";
 const LAST_ORDER_KEY = "rakxz_last_order";
 
-// BATAS WAKTU MENINGGALKAN WEBSITE: 30 MENIT
 const LAST_AWAY_KEY = "rakxz_last_away_at";
 const SESSION_TIMEOUT = 30 * 60 * 1000;
 
@@ -24,24 +22,18 @@ const LAST_PAGE_ALLOWED = [
   "homeView",
   "syamView",
   "nokosView",
+  "nokosTipsView",
   "successPanel"
 ];
 
-// CATAT WAKTU SAAT PEMBELI MENINGGALKAN WEBSITE
 function recordAwayTime() {
   if (document.visibilityState === "hidden") {
-    localStorage.setItem(
-      LAST_AWAY_KEY,
-      String(Date.now())
-    );
+    localStorage.setItem(LAST_AWAY_KEY, String(Date.now()));
   }
 }
 
-// PERIKSA APAKAH SUDAH 30 MENIT
 function resetSessionIfExpired() {
-  const awayAt = Number(
-    localStorage.getItem(LAST_AWAY_KEY)
-  );
+  const awayAt = Number(localStorage.getItem(LAST_AWAY_KEY));
 
   if (!awayAt || !Number.isFinite(awayAt)) {
     return false;
@@ -49,7 +41,6 @@ function resetSessionIfExpired() {
 
   const awayDuration = Date.now() - awayAt;
 
-  // BELUM 30 MENIT: PERTAHANKAN SESI
   if (
     awayDuration >= 0 &&
     awayDuration < SESSION_TIMEOUT
@@ -58,7 +49,6 @@ function resetSessionIfExpired() {
     return false;
   }
 
-  // SUDAH 30 MENIT: RESET SESI PEMBELI
   localStorage.removeItem(LAST_PAGE_KEY);
   localStorage.removeItem(LAST_ORDER_KEY);
   localStorage.removeItem(LAST_AWAY_KEY);
@@ -73,7 +63,6 @@ function resetSessionIfExpired() {
   return true;
 }
 
-// KETIKA TAB DISEMBUNYIKAN
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
     recordAwayTime();
@@ -85,15 +74,10 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-// KETIKA HALAMAN DITUTUP ATAU DITINGGALKAN
 window.addEventListener("pagehide", () => {
-  localStorage.setItem(
-    LAST_AWAY_KEY,
-    String(Date.now())
-  );
+  localStorage.setItem(LAST_AWAY_KEY, String(Date.now()));
 });
 
-// KETIKA PEMBELI KEMBALI KE WEBSITE
 window.addEventListener("pageshow", () => {
   if (resetSessionIfExpired()) {
     show("homeView");
@@ -150,7 +134,7 @@ function restoreLastPage() {
 
   show(page === "successPanel" ? "homeView" : page);
 
-  if (page === "nokosView") {
+  if (page === "nokosView" || page === "nokosTipsView") {
     loadNokosStock();
   }
 }
@@ -238,6 +222,7 @@ function show(id) {
     "homeView",
     "syamView",
     "nokosView",
+    "nokosTipsView",
     "requestPanel",
     "paymentPanel",
     "successPanel"
@@ -352,6 +337,7 @@ function installPageBackArrows() {
   [
     "backHome",
     "backNokosHome",
+    "backNokosTips",
     "backCatalog",
     "backRequest",
     "paymentBack",
@@ -373,6 +359,10 @@ function installPageBackArrows() {
     {
       id: "nokosView",
       action: () => show("homeView")
+    },
+    {
+      id: "nokosTipsView",
+      action: () => show("nokosView")
     },
     {
       id: "requestPanel",
@@ -467,6 +457,22 @@ if ($("backHome")) {
 
 if ($("backNokosHome")) {
   $("backNokosHome").onclick = () => show("homeView");
+}
+
+// ==================================================
+// HALAMAN TIPS NOKOS
+// ==================================================
+
+if ($("openNokosTips")) {
+  $("openNokosTips").onclick = () => {
+    show("nokosTipsView");
+  };
+}
+
+if ($("backNokosTips")) {
+  $("backNokosTips").onclick = () => {
+    show("nokosView");
+  };
 }
 
 // ==================================================
@@ -1254,8 +1260,6 @@ function renderOrderResult(order) {
     $("copyOrder").hidden = !paymentVerified;
   }
 
-  // PEMBAYARAN BELUM BERHASIL
-
   if (!paymentVerified) {
     if ($("orderPageHeading")) {
       $("orderPageHeading").textContent =
@@ -1461,18 +1465,15 @@ async function checkOrderStatus() {
 
     renderOrderResult(order);
 
-    // PEMBAYARAN KEDALUWARSA
     if (order.payment_status === "expired") {
       stopStatusTimer();
       return false;
     }
 
-    // BELUM DIBAYAR: TETAP CEK
     if (order.payment_status !== "paid") {
       return true;
     }
 
-    // NOKOS: BERHENTI SETELAH KODE TERSEDIA
     if (order.product === "NOKOS") {
       const codeAvailable =
         String(order.nokos_code || "").trim() !== "";
@@ -1487,7 +1488,6 @@ async function checkOrderStatus() {
       return true;
     }
 
-    // SYAM: BERHENTI SETELAH SELESAI
     const syamFinished = [
       "Akun Berhasil Dibuat",
       "Berhasil",
@@ -1503,8 +1503,6 @@ async function checkOrderStatus() {
 
   } catch (error) {
     console.error("Pengecekan status:", error);
-
-    // Jika koneksi bermasalah, coba lagi pada interval berikutnya.
     return true;
   }
 }
@@ -1628,7 +1626,6 @@ if ($("historyOrderId")) {
 document.addEventListener("DOMContentLoaded", () => {
   installPageBackArrows();
 
-  // PERIKSA BATAS WAKTU SEBELUM MEMULIHKAN HALAMAN
   const sessionExpired = resetSessionIfExpired();
 
   if (sessionExpired) {
