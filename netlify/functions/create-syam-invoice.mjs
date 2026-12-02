@@ -28,40 +28,6 @@ function getPrice(product, license) {
   return custom ? Number(custom[1]) * 3000 : null;
 }
 
-async function notifyTelegram(order) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (!token || !chatId) return;
-
-  try {
-    await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: [
-            "🔔 RAKXZ STORE — ORDER BARU",
-            "",
-            `ID Order: ${order.orderId}`,
-            `Produk: ${order.product}`,
-            `Lisensi: ${order.license}`,
-            `Total: Rp${Number(order.price).toLocaleString("id-ID")}`,
-            "Status: Menunggu Pembayaran Dipayuk",
-            "Silakan periksa dashboard admin."
-          ].join("\n")
-        })
-      }
-    );
-  } catch {
-    console.error("Notifikasi Telegram gagal dikirim.");
-  }
-}
-
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
@@ -93,7 +59,6 @@ export async function handler(event) {
         ? orderId.trim().toUpperCase()
         : "";
 
-    // RKZ- + 10 karakter = 14 karakter
     if (!/^RKZ-[A-Z0-9]{10}$/.test(cleanOrderId)) {
       return json(400, {
         error: "ID Order tidak valid."
@@ -205,7 +170,7 @@ export async function handler(event) {
           baseUrl.endsWith("/.netlify/functions/dipayku-webhook")
             ? baseUrl
             : baseUrl.replace(/\/$/, "") +
-              "/.netlify/functions/dipayku-webhook"
+              "/.netlify/functions/dipayuk-webhook"
         )
       : "";
 
@@ -281,13 +246,6 @@ export async function handler(event) {
         cleanOrderId
       );
     }
-
-    await notifyTelegram({
-      orderId: cleanOrderId,
-      product,
-      license,
-      price: amount
-    });
 
     return json(200, {
       ok: true,
