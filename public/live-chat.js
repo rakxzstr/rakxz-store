@@ -6,6 +6,7 @@ const SESSION_KEY = "rakxz_live_chat_session";
 let chatSession = null;
 let messagesTimer = null;
 let displayedMessages = new Set();
+let loadingMessages = false;
 
 function saveSession(session) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -23,12 +24,14 @@ function clearSession() {
 }
 
 function validSession(session) {
-  return session &&
+  return !!(
+    session &&
     session.chatId &&
     session.orderId &&
     session.token &&
     session.expiresAt &&
-    new Date(session.expiresAt).getTime() > Date.now();
+    new Date(session.expiresAt).getTime() > Date.now()
+  );
 }
 
 function showLogin(message = "") {
@@ -52,6 +55,7 @@ async function api(url, options = {}) {
     const error = new Error(
       data.error || "Terjadi kesalahan."
     );
+
     error.status = response.status;
     throw error;
   }
@@ -59,15 +63,21 @@ async function api(url, options = {}) {
   return data;
 }
 
+// ==================================================
+// MULAI LIVE CHAT
+// ==================================================
+
 async function startChat() {
   const orderId = $("chatOrderId").value.trim();
 
   if (!orderId) {
-    $("chatLoginError").textContent = "Masukkan ID Order terlebih dahulu.";
+    $("chatLoginError").textContent =
+      "Masukkan ID Order terlebih dahulu.";
     return;
   }
 
   const button = $("chatStartButton");
+
   button.disabled = true;
   button.textContent = "Menghubungkan...";
   $("chatLoginError").textContent = "";
@@ -84,7 +94,8 @@ async function startChat() {
       },
       body: JSON.stringify({
         orderId,
-        token: previous?.orderId === orderId &&
+        token:
+          previous?.orderId === orderId &&
           validSession(previous)
             ? previous.token
             : ""
@@ -101,11 +112,19 @@ async function startChat() {
     saveSession(chatSession);
     displayedMessages.clear();
 
+    $("chatMessages").replaceChildren();
+
     showRoom();
+
     await loadMessages();
 
-    if (messagesTimer) clearInterval(messagesTimer);
-    messagesTimer = setInterval(loadMessages, 3000);
+    if (messagesTimer) {
+      clearInterval(messagesTimer);
+    }
+
+    if (chatSession) {
+      messagesTimer = setInterval(loadMessages, 3000);
+    }
 
   } catch (error) {
     $("chatLoginError").textContent = error.message;
@@ -115,61 +134,134 @@ async function startChat() {
   }
 }
 
+// ==================================================
+// MEMUAT PESAN
+// ==================================================
+
 async function loadMessages() {
+  if (loadingMessages) return;
+
   if (!validSession(chatSession)) {
-    endSession("Sesi Live Chat sudah berakhir. Silakan masuk kembali.");
+    endSession(
+      "Sesi Live Chat sudah berakhir. Silakan masuk kembali."
+    );
     return;
   }
 
+  loadingMessages = true;
+
   try {
     const params = new URLSearchParams({
-      chatId: chatSession.chatId,
-      token: chatSession.token
+      chatId: chatSession.chatId
     });
 
     const data = await api(
-      "/.netlify/functions/chat-messages?" + params
+      "/.netlify/functions/chat-messages?" + params,
+      {
+        headers: {
+          "x-chat-token": chatSession.token
+        }
+      }
     );
 
     const container = $("chatMessages");
+
+    const wasAtBottom =
+      container.scrollHeight -
+      container.scrollTop -
+      container.clientHeight < 80;
 
     for (const message of data.messages || []) {
       if (displayedMessages.has(message.id)) continue;
 
       displayedMessages.add(message.id);
-      renderMessage(message);
+      await renderMessage(message);
     }
 
     $("chatSessionStatus").textContent =
       "Terhubung • Sesi berlaku sampai " +
-      new Date(chatSession.expiresAt).toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+      new Date(chatSession.expiresAt).toLocaleTimeString(
+        "id-ID",
+        {
+          hour: "2-digit",
+          minute: "2-digit"
+        }
+      );
 
-    container.scrollTop = container.scrollHeight;
+    if (wasAtBottom) {
+      container.scrollTop = container.scrollHeight;
+    }
 
   } catch (error) {
-    if (error.status === 410 || error.status === 403) {
+    if (
+      error.status === 410 ||
+      error.status === 403
+    ) {
       endSession(error.message);
     } else {
       $("chatSessionStatus").textContent =
         "Menghubungkan kembali...";
     }
+  } finally {
+    loadingMessages = false;
   }
 }
 
-function renderMessage(message) {
+// ==================================================
+// MENDAPATKAN URL FILE AMAN
+// ==================================================
+
+async function getChatFileUrl(messageId) {
+  if (!validSession(chatSession)) {
+    throw new Error("Sesi Live Chat sudah berakhir.");
+  }
+
+  const params = new URLSearchParams({
+    chatId: chatSession.chatId,
+    messageId
+  });
+
+  const response = await fetch(
+    "/.netlify/functions/chat-file?" + params,
+    {
+      headers: {
+        "x-chat-token": chatSession.token
+      }
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(
+      data.error || "Gagal membuka file."
+    );
+
+    error.status = response.status;
+    throw error;
+  }
+
+  return data.url;
+}
+
+// ==================================================
+// MENAMPILKAN PESAN
+// ==================================================
+
+async function renderMessage(message) {
   const container = $("chatMessages");
   const bubble = document.createElement("div");
 
   bubble.className =
-    "chat-message " + (message.sender === "admin" ? "admin" : "buyer");
+    "chat-message " +
+    (message.sender === "admin" ? "admin" : "buyer");
 
   if (message.message_type === "file") {
+    const fileName = message.file_name || "Lihat file";
+
     const link = document.createElement("a");
     link.href = "#";
-    link.textContent = "📎 " + (message.file_name || "Lihat file");
+    link.textContent = "📎 " + fileName;
 
     link.addEventListener("click", async event => {
       event.preventDefault();
@@ -179,64 +271,71 @@ function renderMessage(message) {
     bubble.appendChild(link);
 
     if ((message.file_type || "").startsWith("image/")) {
-      const image = document.createElement("img");
-      image.alt = message.file_name || "Foto";
-      image.src = awaitFileUrl(message.id);
-      image.loading = "lazy";
-      bubble.appendChild(image);
+      try {
+        const url = await getChatFileUrl(message.id);
+
+        const image = document.createElement("img");
+
+        image.alt = fileName;
+        image.src = url;
+        image.loading = "lazy";
+
+        image.onerror = () => {
+          image.alt = "Foto tidak dapat ditampilkan";
+        };
+
+        bubble.appendChild(image);
+
+      } catch (error) {
+        console.error("Gagal menampilkan foto:", error);
+      }
     }
+
   } else {
     const text = document.createElement("div");
+
     text.textContent = message.message || "";
+
     bubble.appendChild(text);
   }
 
   const time = document.createElement("small");
+
   time.className = "chat-time";
-  time.textContent = new Date(message.created_at).toLocaleTimeString(
-    "id-ID",
-    { hour: "2-digit", minute: "2-digit" }
-  );
+
+  time.textContent = new Date(
+    message.created_at
+  ).toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 
   bubble.appendChild(time);
   container.appendChild(bubble);
 }
 
-function awaitFileUrl(messageId) {
-  const params = new URLSearchParams({
-    chatId: chatSession.chatId,
-    messageId
-  });
-
-  return "/.netlify/functions/chat-file?" + params;
-}
+// ==================================================
+// MEMBUKA FILE
+// ==================================================
 
 async function openChatFile(messageId) {
   try {
-    const params = new URLSearchParams({
-      chatId: chatSession.chatId,
-      messageId
-    });
+    const url = await getChatFileUrl(messageId);
 
-    const response = await fetch(
-      "/.netlify/functions/chat-file?" + params,
-      {
-        headers: {
-          "x-chat-token": chatSession.token
-        }
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) throw new Error(data.error || "Gagal membuka file.");
-
-    window.open(data.url, "_blank", "noopener");
+    window.open(url, "_blank", "noopener");
 
   } catch (error) {
     $("chatMessageStatus").textContent = error.message;
+
+    if (error.status === 410) {
+      endSession(error.message);
+    }
   }
 }
+
+// ==================================================
+// MENGIRIM PESAN
+// ==================================================
 
 async function sendMessage(event) {
   event.preventDefault();
@@ -247,6 +346,7 @@ async function sendMessage(event) {
   if (!message || !validSession(chatSession)) return;
 
   const button = $("chatSendButton");
+
   button.disabled = true;
 
   try {
@@ -263,6 +363,9 @@ async function sendMessage(event) {
     });
 
     input.value = "";
+
+    $("chatMessageStatus").textContent = "";
+
     await loadMessages();
 
   } catch (error) {
@@ -271,10 +374,16 @@ async function sendMessage(event) {
     if (error.status === 410) {
       endSession(error.message);
     }
+
   } finally {
     button.disabled = false;
+    input.focus();
   }
 }
+
+// ==================================================
+// MENGIRIM FOTO DAN FILE
+// ==================================================
 
 async function uploadFile(file) {
   if (!file || !validSession(chatSession)) return;
@@ -285,13 +394,19 @@ async function uploadFile(file) {
     return;
   }
 
-  $("chatMessageStatus").textContent = "Mengunggah file...";
+  $("chatMessageStatus").textContent =
+    "Mengunggah file...";
 
   try {
     const fileData = await new Promise((resolve, reject) => {
       const reader = new FileReader();
+
       reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error("Gagal membaca file."));
+
+      reader.onerror = () => {
+        reject(new Error("Gagal membaca file."));
+      };
+
       reader.readAsDataURL(file);
     });
 
@@ -309,33 +424,66 @@ async function uploadFile(file) {
       })
     });
 
-    $("chatMessageStatus").textContent = "File berhasil dikirim.";
+    $("chatMessageStatus").textContent =
+      "File berhasil dikirim.";
+
     await loadMessages();
 
   } catch (error) {
     $("chatMessageStatus").textContent = error.message;
+
+    if (error.status === 410) {
+      endSession(error.message);
+    }
   }
 }
 
+// ==================================================
+// AKHIR SESI
+// ==================================================
+
 function endSession(message) {
   clearSession();
+
+  $("chatMessages").replaceChildren();
+  $("chatSessionStatus").textContent = "";
+
   showLogin(message);
 }
 
-$("chatStartButton").addEventListener("click", startChat);
-$("chatMessageForm").addEventListener("submit", sendMessage);
+// ==================================================
+// EVENT
+// ==================================================
 
-$("chatFileInput").addEventListener("change", async event => {
-  const file = event.target.files[0];
-  await uploadFile(file);
-  event.target.value = "";
-});
+$("chatStartButton").addEventListener(
+  "click",
+  startChat
+);
+
+$("chatMessageForm").addEventListener(
+  "submit",
+  sendMessage
+);
+
+$("chatFileInput").addEventListener(
+  "change",
+  async event => {
+    const file = event.target.files[0];
+
+    await uploadFile(file);
+
+    event.target.value = "";
+  }
+);
 
 $("chatBack").addEventListener("click", () => {
   window.location.href = "/";
 });
 
-// Pulihkan sesi jika halaman dibuka kembali.
+// ==================================================
+// PULIHKAN SESI CHAT
+// ==================================================
+
 (async function restoreSession() {
   try {
     const saved = JSON.parse(
@@ -349,15 +497,19 @@ $("chatBack").addEventListener("click", () => {
     }
 
     chatSession = saved;
+
     showRoom();
 
     await loadMessages();
 
     if (chatSession) {
-      messagesTimer = setInterval(loadMessages, 3000);
+      messagesTimer = setInterval(
+        loadMessages,
+        3000
+      );
     }
 
-  } catch {
+  } catch (error) {
     clearSession();
     showLogin();
   }
