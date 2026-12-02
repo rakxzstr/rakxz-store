@@ -165,13 +165,12 @@ export async function handler(event) {
       process.env.URL ||
       process.env.DEPLOY_PRIME_URL;
 
+    const webhookPath = "/.netlify/functions/dipayuk-webhook";
+
     const callbackUrl = baseUrl
-      ? (
-          baseUrl.endsWith("/.netlify/functions/dipayku-webhook")
-            ? baseUrl
-            : baseUrl.replace(/\/$/, "") +
-              "/.netlify/functions/dipayuk-webhook"
-        )
+      ? baseUrl.replace(/\/$/, "").endsWith(webhookPath)
+        ? baseUrl.replace(/\/$/, "")
+        : baseUrl.replace(/\/$/, "") + webhookPath
       : "";
 
     const params = new URLSearchParams({
