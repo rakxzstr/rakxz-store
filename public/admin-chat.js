@@ -11,8 +11,8 @@
   let selectionVersion = 0;
 
   function getAdminKey() {
-  return localStorage.getItem("rakxz_admin_key") || "";
-}
+    return localStorage.getItem("rakxz_admin_key") || "";
+  }
 
   async function request(url, options = {}) {
     const key = getAdminKey();
@@ -49,7 +49,6 @@
 
   function installChatPanel() {
     const mount = $("adminChatMount");
-
     if (!mount) return;
 
     if (panelInstalled) {
@@ -95,13 +94,18 @@
 
           <form id="adminChatForm" class="admin-chat-compose">
             <label class="admin-chat-attach" title="Kirim foto atau file">
-              📎
+              <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/>
+              </svg>
               <input type="file" id="adminChatFile" hidden
                 accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
             </label>
 
             <input type="text" id="adminChatInput"
-              placeholder="Tulis balasan..."
+              placeholder="Tulis pesan..."
               maxlength="4000" autocomplete="off" disabled>
 
             <button type="submit" id="adminChatSend" disabled>
@@ -222,35 +226,80 @@
       }
 
       .admin-chat-compose {
-        display:flex;
-        gap:7px;
-        align-items:center;
-        border-top:1px solid #eee;
-        padding-top:10px;
+        display:flex!important;
+        flex-direction:row!important;
+        flex-wrap:nowrap!important;
+        align-items:center!important;
+        gap:12px!important;
+        width:100%!important;
+        min-height:72px!important;
+        padding:9px 12px 9px 17px!important;
+        border:2px solid #aeb8ed!important;
+        border-radius:21px!important;
+        background:#fff!important;
+        box-sizing:border-box!important;
       }
 
       .admin-chat-compose input[type="text"] {
-        flex:1;
-        min-width:0;
+        display:block!important;
+        flex:1 1 auto!important;
+        width:0!important;
+        min-width:0!important;
+        height:48px!important;
+        margin:0!important;
+        padding:0!important;
+        border:0!important;
+        border-radius:0!important;
+        outline:none!important;
+        box-shadow:none!important;
+        background:transparent!important;
+        font-size:18px!important;
       }
 
-      .admin-chat-compose button {
-        border:0;
-        border-radius:9px;
-        padding:10px 13px;
-        background:#f3bd36;
-        font-weight:bold;
+      .admin-chat-compose .admin-chat-attach {
+        display:flex!important;
+        flex:0 0 39px!important;
+        align-items:center!important;
+        justify-content:center!important;
+        width:39px!important;
+        height:42px!important;
+        margin:0!important;
+        padding:0!important;
+        border:0!important;
+        border-radius:9px!important;
+        background:transparent!important;
+        color:#555!important;
+        cursor:pointer;
+      }
+
+      .admin-chat-compose .admin-chat-attach svg {
+        display:block!important;
+        width:31px!important;
+        height:31px!important;
+      }
+
+      .admin-chat-compose input[type="file"][hidden] {
+        display:none!important;
+      }
+
+      .admin-chat-compose button[type="submit"] {
+        display:block!important;
+        flex:0 0 auto!important;
+        width:auto!important;
+        margin:0!important;
+        padding:11px 15px!important;
+        border:0!important;
+        border-radius:12px!important;
+        background:#f3bd36!important;
+        color:#222!important;
+        font-weight:bold!important;
+        white-space:nowrap!important;
         cursor:pointer;
       }
 
       .admin-chat-compose button:disabled {
         opacity:.5;
         cursor:not-allowed;
-      }
-
-      .admin-chat-attach {
-        font-size:22px;
-        cursor:pointer;
       }
 
       @media(max-width:600px) {
@@ -264,6 +313,28 @@
 
         .admin-chat-messages {
           height:300px;
+        }
+      }
+
+      @media(max-width:480px) {
+        .admin-chat-compose {
+          gap:7px!important;
+          min-height:62px!important;
+          padding:7px 8px 7px 13px!important;
+        }
+
+        .admin-chat-compose .admin-chat-attach {
+          flex-basis:34px!important;
+          width:34px!important;
+        }
+
+        .admin-chat-compose .admin-chat-attach svg {
+          width:27px!important;
+          height:27px!important;
+        }
+
+        .admin-chat-compose input[type="text"] {
+          font-size:16px!important;
         }
       }
     `;
