@@ -244,6 +244,93 @@
         padding: 11px 12px;
       }
     }
+
+    
+/* PERBAIKAN KOLOM PESAN LIVE CHAT */
+.chat-compose {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 72px !important;
+  padding: 9px 12px 9px 17px !important;
+  border: 2px solid #aeb8ed !important;
+  border-radius: 21px !important;
+  background: #fff !important;
+}
+
+.chat-compose input[type="text"] {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 18px !important;
+}
+
+.chat-compose .chat-file-button {
+  display: flex !important;
+  flex: 0 0 39px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 39px !important;
+  height: 42px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  cursor: pointer;
+}
+
+.chat-compose .chat-file-button svg {
+  display: block !important;
+  width: 31px !important;
+  height: 31px !important;
+}
+
+.chat-compose input[type="file"][hidden] {
+  display: none !important;
+}
+
+.chat-compose button[type="submit"] {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media(max-width:480px) {
+  .chat-compose {
+    gap: 7px !important;
+    min-height: 62px !important;
+    padding: 7px 8px 7px 13px !important;
+  }
+
+  .chat-compose .chat-file-button {
+    flex-basis: 34px !important;
+    width: 34px !important;
+  }
+
+  .chat-compose .chat-file-button svg {
+    width: 27px !important;
+    height: 27px !important;
+  }
+
+  .chat-compose input[type="text"] {
+    font-size: 16px !important;
+  }
+}
   </style>
 </head>
 
