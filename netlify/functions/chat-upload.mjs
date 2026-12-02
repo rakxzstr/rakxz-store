@@ -13,6 +13,8 @@ export async function handler(event) {
     });
   }
 
+  let uploadedPath = null;
+
   try {
     const admin = isAdmin(event);
     const body = JSON.parse(event.body || "{}");
@@ -35,10 +37,15 @@ export async function handler(event) {
       });
     }
 
-    // BATASI UKURAN FILE MENJADI 4 MB
-    const base64 = fileData.replace(/^data:[^;]+;base64,/, "");
+    const base64 = fileData.replace(
+      /^data:[^;]+;base64,/,
+      ""
+    );
 
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
+    if (
+      !base64 ||
+      !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)
+    ) {
       return json(400, {
         error: "Format file tidak valid."
       });
@@ -46,7 +53,10 @@ export async function handler(event) {
 
     const buffer = Buffer.from(base64, "base64");
 
-    if (!buffer.length || buffer.length > 4 * 1024 * 1024) {
+    if (
+      !buffer.length ||
+      buffer.length > 4 * 1024 * 1024
+    ) {
       return json(400, {
         error: "Ukuran file maksimal 4 MB."
       });
@@ -74,7 +84,7 @@ export async function handler(event) {
 
     let query = supabase
       .from("live_chats")
-      .select("id, status, expires_at")
+      .select("id, status, expires_at, access_token_hash")
       .eq("id", chatId);
 
     if (!admin) {
@@ -109,9 +119,15 @@ export async function handler(event) {
       });
     }
 
-    const extension = fileName.includes(".")
-      ? fileName.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
+    const safeExtension = fileName.includes(".")
+      ? fileName
+          .split(".")
+          .pop()
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "")
       : "bin";
+
+    const extension = safeExtension || "bin";
 
     const path =
       `${chat.id}/${randomBytes(16).toString("hex")}.${extension}`;
@@ -125,6 +141,8 @@ export async function handler(event) {
 
     if (uploadError) throw uploadError;
 
+    uploadedPath = path;
+
     const { data: newMessage, error: insertError } =
       await supabase
         .from("live_chat_messages")
@@ -137,16 +155,19 @@ export async function handler(event) {
           file_name: fileName.slice(0, 200),
           file_type: fileType
         })
-        .select("id, sender, message_type, file_name, file_type, created_at")
+        .select(`
+          id,
+          sender,
+          message_type,
+          file_name,
+          file_type,
+          created_at
+        `)
         .single();
 
-    if (insertError) {
-      await supabase.storage
-        .from("live-chat-files")
-        .remove([path]);
+    if (insertError) throw insertError;
 
-      throw insertError;
-    }
+    uploadedPath = null;
 
     await supabase
       .from("live_chats")
@@ -162,6 +183,17 @@ export async function handler(event) {
 
   } catch (error) {
     console.error("CHAT UPLOAD ERROR:", error);
+
+    if (uploadedPath) {
+      try {
+        await db()
+          .storage
+          .from("live-chat-files")
+          .remove([uploadedPath]);
+      } catch (cleanupError) {
+        console.error("CHAT FILE CLEANUP ERROR:", cleanupError);
+      }
+    }
 
     return json(500, {
       error: "Gagal mengunggah file."
