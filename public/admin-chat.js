@@ -8,8 +8,8 @@
   let loading = false;
   let displayedMessages = new Set();
   let panelInstalled = false;
+  let selectionVersion = 0;
 
-  // Ambil password terbaru setelah admin login.
   function getAdminKey() {
     return (
       sessionStorage.getItem("rakxz_admin_key") ||
@@ -17,10 +17,6 @@
       ""
     );
   }
-
-  // ==================================================
-  // REQUEST ADMIN
-  // ==================================================
 
   async function request(url, options = {}) {
     const key = getAdminKey();
@@ -47,20 +43,13 @@
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      const error = new Error(
-        data.error || "Terjadi kesalahan."
-      );
-
+      const error = new Error(data.error || "Terjadi kesalahan.");
       error.status = response.status;
       throw error;
     }
 
     return data;
   }
-
-  // ==================================================
-  // BUAT PANEL LIVE CHAT
-  // ==================================================
 
   function installChatPanel() {
     const mount = $("adminChatMount");
@@ -84,18 +73,12 @@
           <h2>Live Chat Buyer</h2>
           <p class="muted">Layani pesan buyer secara langsung.</p>
         </div>
-
-        <button
-          type="button"
-          class="secondary small"
-          id="adminChatRefresh"
-        >
+        <button type="button" class="secondary small" id="adminChatRefresh">
           Refresh
         </button>
       </div>
 
       <div class="admin-chat-layout">
-
         <div class="admin-chat-list">
           <b>Daftar Percakapan</b>
           <div id="adminChatList">
@@ -104,60 +87,31 @@
         </div>
 
         <div class="admin-chat-conversation">
-
-          <div
-            class="admin-chat-heading"
-            id="adminChatHeading"
-          >
+          <div class="admin-chat-heading" id="adminChatHeading">
             Pilih percakapan buyer
           </div>
 
-          <div
-            class="admin-chat-messages"
-            id="adminChatMessages"
-          >
-            <p class="muted">
-              Pilih percakapan untuk melihat pesan.
-            </p>
+          <div class="admin-chat-messages" id="adminChatMessages">
+            <p class="muted">Pilih percakapan untuk melihat pesan.</p>
           </div>
 
           <p class="hint" id="adminChatStatus"></p>
 
-          <form
-            id="adminChatForm"
-            class="admin-chat-compose"
-          >
-            <label
-              class="admin-chat-attach"
-              title="Kirim foto atau file"
-            >
+          <form id="adminChatForm" class="admin-chat-compose">
+            <label class="admin-chat-attach" title="Kirim foto atau file">
               📎
-              <input
-                type="file"
-                id="adminChatFile"
-                hidden
-                accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              >
+              <input type="file" id="adminChatFile" hidden
+                accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
             </label>
 
-            <input
-              type="text"
-              id="adminChatInput"
+            <input type="text" id="adminChatInput"
               placeholder="Tulis balasan..."
-              maxlength="4000"
-              autocomplete="off"
-              disabled
-            >
+              maxlength="4000" autocomplete="off" disabled>
 
-            <button
-              type="submit"
-              id="adminChatSend"
-              disabled
-            >
+            <button type="submit" id="adminChatSend" disabled>
               Kirim
             </button>
           </form>
-
         </div>
       </div>
     `;
@@ -321,45 +275,28 @@
     document.head.appendChild(style);
     mount.appendChild(panel);
 
-    $("adminChatRefresh").addEventListener(
-      "click",
-      loadChatList
-    );
+    $("adminChatRefresh").addEventListener("click", loadChatList);
+    $("adminChatForm").addEventListener("submit", sendAdminMessage);
 
-    $("adminChatForm").addEventListener(
-      "submit",
-      sendAdminMessage
-    );
-
-    $("adminChatFile").addEventListener(
-      "change",
-      async event => {
-        const file = event.target.files[0];
-        await uploadAdminFile(file);
-        event.target.value = "";
-      }
-    );
+    $("adminChatFile").addEventListener("change", async event => {
+      const file = event.target.files[0];
+      await uploadAdminFile(file);
+      event.target.value = "";
+    });
 
     loadChatList();
 
     if (chatListTimer) clearInterval(chatListTimer);
-
     chatListTimer = setInterval(loadChatList, 5000);
   }
-
-  // ==================================================
-  // DAFTAR PERCAKAPAN
-  // ==================================================
 
   async function loadChatList() {
     if (!getAdminKey()) return;
 
     try {
-      const data = await request(
-        "/.netlify/functions/chat-admin-list"
-      );
-
+      const data = await request("/.netlify/functions/chat-admin-list");
       const container = $("adminChatList");
+
       if (!container) return;
 
       container.replaceChildren();
@@ -376,7 +313,6 @@
 
       for (const chat of chats) {
         const button = document.createElement("button");
-
         button.type = "button";
         button.className =
           "admin-chat-item" +
@@ -395,24 +331,17 @@
           : "Belum ada pesan";
 
         const time = document.createElement("small");
-
         time.textContent = new Date(
           chat.last_message_at || chat.started_at
         ).toLocaleString("id-ID");
 
         button.append(title, preview, time);
-
-        button.addEventListener("click", () => {
-          selectChat(chat);
-        });
+        button.addEventListener("click", () => selectChat(chat));
 
         container.appendChild(button);
       }
 
-      if (
-        selectedChat &&
-        !chats.some(chat => chat.id === selectedChat.id)
-      ) {
+      if (selectedChat && !chats.some(chat => chat.id === selectedChat.id)) {
         clearSelectedChat();
       }
 
@@ -425,12 +354,9 @@
     }
   }
 
-  // ==================================================
-  // PILIH PERCAKAPAN
-  // ==================================================
-
   async function selectChat(chat) {
     selectedChat = chat;
+    selectionVersion++;
     displayedMessages.clear();
 
     $("adminChatHeading").textContent =
@@ -439,21 +365,19 @@
     $("adminChatMessages").replaceChildren();
     $("adminChatInput").disabled = false;
     $("adminChatSend").disabled = false;
-
-    await loadSelectedMessages();
+    $("adminChatStatus").textContent = "";
 
     if (messageTimer) clearInterval(messageTimer);
 
-    messageTimer = setInterval(
-      loadSelectedMessages,
-      3000
-    );
+    await loadSelectedMessages();
 
+    messageTimer = setInterval(loadSelectedMessages, 3000);
     await loadChatList();
   }
 
   function clearSelectedChat() {
     selectedChat = null;
+    selectionVersion++;
     displayedMessages.clear();
 
     if (messageTimer) {
@@ -461,56 +385,57 @@
       messageTimer = null;
     }
 
-    $("adminChatHeading").textContent =
-      "Pilih percakapan buyer";
-
-    $("adminChatMessages").textContent =
-      "Percakapan tidak lagi aktif.";
-
+    $("adminChatHeading").textContent = "Pilih percakapan buyer";
+    $("adminChatMessages").textContent = "Percakapan tidak lagi aktif.";
     $("adminChatInput").disabled = true;
     $("adminChatSend").disabled = true;
   }
-
-  // ==================================================
-  // MEMUAT PESAN
-  // ==================================================
 
   async function loadSelectedMessages() {
     if (!selectedChat || loading) return;
 
     loading = true;
 
-    try {
-      const chatId = selectedChat.id;
+    const chatId = selectedChat.id;
+    const version = selectionVersion;
 
+    try {
       const params = new URLSearchParams({ chatId });
 
       const data = await request(
         "/.netlify/functions/chat-messages?" + params
       );
 
-      if (!selectedChat || selectedChat.id !== chatId) return;
+      if (
+        !selectedChat ||
+        selectedChat.id !== chatId ||
+        selectionVersion !== version
+      ) return;
 
       for (const message of data.messages || []) {
         if (displayedMessages.has(message.id)) continue;
 
         try {
-          await renderAdminMessage(message);
-          displayedMessages.add(message.id);
+          await renderAdminMessage(message, chatId, version);
+
+          if (selectionVersion === version) {
+            displayedMessages.add(message.id);
+          }
         } catch (error) {
           console.error("Gagal menampilkan pesan:", error);
         }
       }
 
-      const container = $("adminChatMessages");
-      container.scrollTop = container.scrollHeight;
-
-      $("adminChatStatus").textContent = "";
+      if (selectionVersion === version) {
+        const container = $("adminChatMessages");
+        container.scrollTop = container.scrollHeight;
+        $("adminChatStatus").textContent = "";
+      }
 
     } catch (error) {
       $("adminChatStatus").textContent = error.message;
 
-      if (error.status === 410) {
+      if (error.status === 410 && selectionVersion === version) {
         clearSelectedChat();
       }
 
@@ -519,17 +444,9 @@
     }
   }
 
-  // ==================================================
-  // FILE CHAT
-  // ==================================================
-
-  async function getAdminFileUrl(messageId) {
-    if (!selectedChat) {
-      throw new Error("Pilih percakapan terlebih dahulu.");
-    }
-
+  async function getAdminFileUrl(messageId, chatId) {
     const params = new URLSearchParams({
-      chatId: selectedChat.id,
+      chatId,
       messageId
     });
 
@@ -540,7 +457,7 @@
     return data.url;
   }
 
-  async function renderAdminMessage(message) {
+  async function renderAdminMessage(message, chatId, version) {
     const container = $("adminChatMessages");
     const bubble = document.createElement("div");
 
@@ -549,35 +466,25 @@
       (message.sender === "admin" ? "admin" : "buyer");
 
     if (message.message_type === "file") {
-      const link = document.createElement("a");
+      const url = await getAdminFileUrl(message.id, chatId);
 
-      link.href = "#";
-      link.textContent =
-        "📎 " + (message.file_name || "Lihat file");
-
-      link.addEventListener("click", async event => {
-        event.preventDefault();
-
-        try {
-          const url = await getAdminFileUrl(message.id);
-          window.open(url, "_blank", "noopener");
-        } catch (error) {
-          $("adminChatStatus").textContent = error.message;
-        }
-      });
-
-      bubble.appendChild(link);
+      if (selectionVersion !== version) return;
 
       if ((message.file_type || "").startsWith("image/")) {
-        const url = await getAdminFileUrl(message.id);
-
         const image = document.createElement("img");
         image.src = url;
         image.alt = message.file_name || "Foto";
         image.loading = "lazy";
-
         bubble.appendChild(image);
       }
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "📎 " + (message.file_name || "Lihat file");
+
+      bubble.appendChild(link);
 
     } else {
       const text = document.createElement("div");
@@ -586,7 +493,6 @@
     }
 
     const time = document.createElement("small");
-
     time.className = "admin-chat-time";
     time.textContent = new Date(
       message.created_at
@@ -596,12 +502,11 @@
     });
 
     bubble.appendChild(time);
-    container.appendChild(bubble);
-  }
 
-  // ==================================================
-  // BALAS PESAN
-  // ==================================================
+    if (selectionVersion === version) {
+      container.appendChild(bubble);
+    }
+  }
 
   async function sendAdminMessage(event) {
     event.preventDefault();
@@ -609,44 +514,59 @@
     if (!selectedChat) return;
 
     const input = $("adminChatInput");
+    const sendButton = $("adminChatSend");
     const message = input.value.trim();
 
     if (!message) return;
 
-    $("adminChatSend").disabled = true;
+    const chatId = selectedChat.id;
+
+    sendButton.disabled = true;
 
     try {
-      await request(
-        "/.netlify/functions/chat-messages",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            chatId: selectedChat.id,
-            message
-          })
-        }
-      );
+      await request("/.netlify/functions/chat-messages", {
+        method: "POST",
+        body: JSON.stringify({
+          chatId,
+          message
+        })
+      });
 
-      input.value = "";
-
-      await loadSelectedMessages();
-      await loadChatList();
+      if (selectedChat?.id === chatId) {
+        input.value = "";
+        await loadSelectedMessages();
+        await loadChatList();
+      }
 
     } catch (error) {
       $("adminChatStatus").textContent = error.message;
 
     } finally {
-      $("adminChatSend").disabled = false;
+      sendButton.disabled = !selectedChat;
       input.focus();
     }
   }
 
-  // ==================================================
-  // KIRIM FILE ADMIN
-  // ==================================================
-
   async function uploadAdminFile(file) {
     if (!file || !selectedChat) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "application/pdf",
+      "text/plain",
+      "application/zip",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      $("adminChatStatus").textContent =
+        "Jenis file tidak didukung.";
+      return;
+    }
 
     if (file.size > 4 * 1024 * 1024) {
       $("adminChatStatus").textContent =
@@ -654,8 +574,10 @@
       return;
     }
 
-    $("adminChatStatus").textContent =
-      "Mengunggah file...";
+    const chatId = selectedChat.id;
+    const version = selectionVersion;
+
+    $("adminChatStatus").textContent = "Mengunggah file...";
 
     try {
       const fileData = await new Promise((resolve, reject) => {
@@ -669,39 +591,29 @@
         reader.readAsDataURL(file);
       });
 
-      await request(
-        "/.netlify/functions/chat-upload",
-        {
-          method: "POST",
-          body: JSON.stringify({
-            chatId: selectedChat.id,
-            fileName: file.name,
-            fileType: file.type || "application/octet-stream",
-            fileData
-          })
-        }
-      );
+      await request("/.netlify/functions/chat-upload", {
+        method: "POST",
+        body: JSON.stringify({
+          chatId,
+          fileName: file.name,
+          fileType: file.type,
+          fileData
+        })
+      });
 
-      $("adminChatStatus").textContent =
-        "File berhasil dikirim.";
-
-      await loadSelectedMessages();
-      await loadChatList();
+      if (selectedChat?.id === chatId && selectionVersion === version) {
+        $("adminChatStatus").textContent = "File berhasil dikirim.";
+        await loadSelectedMessages();
+        await loadChatList();
+      }
 
     } catch (error) {
       $("adminChatStatus").textContent = error.message;
     }
   }
 
-  // ==================================================
-  // BUKA MENU LIVE CHAT
-  // ==================================================
-
-  document.addEventListener(
-    "rakxz:admin-chat-open",
-    () => {
-      installChatPanel();
-    }
-  );
+  document.addEventListener("rakxz:admin-chat-open", () => {
+    installChatPanel();
+  });
 
 })();
