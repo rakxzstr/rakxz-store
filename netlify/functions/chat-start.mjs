@@ -1,6 +1,10 @@
 
 import { db, json } from "./_shared.mjs";
 
+const MESSAGE_BATCH = 500;
+const FILE_BATCH = 100;
+const BUCKET = "live-chat-files";
+
 function getBearerToken(event) {
   const authorization =
     event.headers?.authorization ||
@@ -8,6 +12,51 @@ function getBearerToken(event) {
     "";
 
   return authorization.replace(/^Bearer\s+/i, "").trim();
+}
+
+async function deleteExpiredChat(supabase, chatId, now) {
+  let offset = 0;
+  let paths = [];
+
+  // Ambil seluruh file secara bertahap.
+  while (true) {
+    const { data: messages, error } = await supabase
+      .from("live_chat_messages")
+      .select("file_path")
+      .eq("chat_id", chatId)
+      .not("file_path", "is", null)
+      .range(offset, offset + MESSAGE_BATCH - 1);
+
+    if (error) throw error;
+
+    const rows = messages || [];
+
+    paths.push(
+      ...rows.map(item => item.file_path).filter(Boolean)
+    );
+
+    if (rows.length < MESSAGE_BATCH) break;
+
+    offset += MESSAGE_BATCH;
+  }
+
+  // Hapus file Storage.
+  for (let i = 0; i < paths.length; i += FILE_BATCH) {
+    const { error } = await supabase.storage
+      .from(BUCKET)
+      .remove(paths.slice(i, i + FILE_BATCH));
+
+    if (error) throw error;
+  }
+
+  // Hapus percakapan hanya jika batas waktunya memang sudah lewat.
+  const { error } = await supabase
+    .from("live_chats")
+    .delete()
+    .eq("id", chatId)
+    .lte("delete_at", now);
+
+  if (error) throw error;
 }
 
 export async function handler(event) {
@@ -38,6 +87,7 @@ export async function handler(event) {
     }
 
     const buyerId = authData.user.id;
+    const now = new Date().toISOString();
 
     const { data: existingChat, error: findError } =
       await supabase
@@ -55,10 +105,12 @@ export async function handler(event) {
 
       if (!deletionDue) {
         if (existingChat.status !== "active") {
-          await supabase
+          const { error } = await supabase
             .from("live_chats")
             .update({ status: "active" })
             .eq("id", existingChat.id);
+
+          if (error) throw error;
         }
 
         return json(200, {
@@ -68,43 +120,11 @@ export async function handler(event) {
         });
       }
 
-      // Percakapan yang sudah melewati batas 24 jam dibersihkan
-      // sebelum membuat percakapan baru.
-      const { data: oldMessages, error: oldMessagesError } =
-        await supabase
-          .from("live_chat_messages")
-          .select("file_path")
-          .eq("chat_id", existingChat.id);
-
-      if (oldMessagesError) throw oldMessagesError;
-
-      const oldPaths = (oldMessages || [])
-        .map(item => item.file_path)
-        .filter(Boolean);
-
-      if (oldPaths.length) {
-        const { error: storageError } = await supabase.storage
-          .from("live-chat-files")
-          .remove(oldPaths);
-
-       if (storageError) {
-         throw storageError;
-       }
-      }
-
-      const { error: deleteMessagesError } = await supabase
-        .from("live_chat_messages")
-        .delete()
-        .eq("chat_id", existingChat.id);
-
-      if (deleteMessagesError) throw deleteMessagesError;
-
-      const { error: deleteChatError } = await supabase
-        .from("live_chats")
-        .delete()
-        .eq("id", existingChat.id);
-
-      if (deleteChatError) throw deleteChatError;
+      await deleteExpiredChat(
+        supabase,
+        existingChat.id,
+        now
+      );
     }
 
     const { data: newChat, error: insertError } =
@@ -118,18 +138,26 @@ export async function handler(event) {
         .single();
 
     if (insertError) {
-      // Tangani dua tab yang membuat chat bersamaan.
+      // Jika dua tab membuat chat bersamaan,
+      // gunakan percakapan yang berhasil dibuat lebih dulu.
       if (insertError.code === "23505") {
         const { data: retryChat, error: retryError } =
           await supabase
             .from("live_chats")
-            .select("id")
+            .select("id, status, delete_at")
             .eq("buyer_id", buyerId)
             .maybeSingle();
 
         if (retryError) throw retryError;
 
-        if (retryChat) {
+        if (
+          retryChat &&
+          retryChat.status === "active" &&
+          (
+            !retryChat.delete_at ||
+            new Date(retryChat.delete_at).getTime() > Date.now()
+          )
+        ) {
           return json(200, {
             success: true,
             chatId: retryChat.id,
