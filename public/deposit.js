@@ -58,11 +58,11 @@ async function createDeposit(event) {
 
   if (
     !Number.isSafeInteger(amount) ||
-    amount < 10000 ||
+    amount < 1000 ||
     amount > 10000000
   ) {
     showMessage(
-      "Nominal deposit minimal Rp10.000 dan maksimal Rp10.000.000.",
+      "Nominal deposit minimal Rp1.000 dan maksimal Rp10.000.000.",
       true
     );
     return;
