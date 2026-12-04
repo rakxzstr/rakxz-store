@@ -4,27 +4,42 @@ import { db, createAdminToken, json } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Metode tidak diizinkan." });
+    return json(405, {
+      error: "Metode tidak diizinkan."
+    });
   }
 
   try {
     const expected = process.env.ADMIN_PASSWORD;
 
     if (!expected) {
-      return json(500, { error: "Password admin belum dikonfigurasi." });
+      return json(500, {
+        error: "Password admin belum dikonfigurasi."
+      });
+    }
+
+    if (!process.env.ADMIN_SESSION_SECRET) {
+      return json(500, {
+        error: "Konfigurasi sesi admin belum lengkap."
+      });
     }
 
     const body = JSON.parse(event.body || "{}");
+
     const password = body.password;
     const deviceId = body.deviceId;
-    const deviceName = String(body.deviceName || "Perangkat Admin").slice(0, 100);
+    const deviceName = String(
+      body.deviceName || "Perangkat Admin"
+    ).trim().slice(0, 100);
 
     if (
       typeof password !== "string" ||
       typeof deviceId !== "string" ||
       !/^[a-zA-Z0-9-]{16,80}$/.test(deviceId)
     ) {
-      return json(400, { error: "Data login tidak valid." });
+      return json(400, {
+        error: "Data login tidak valid."
+      });
     }
 
     const expectedBuffer = Buffer.from(expected);
@@ -34,54 +49,41 @@ export async function handler(event) {
       expectedBuffer.length !== suppliedBuffer.length ||
       !timingSafeEqual(expectedBuffer, suppliedBuffer)
     ) {
-      return json(401, { error: "Password admin salah." });
-    }
-
-    const supabase = db();
-
-    const { data: existing, error: findError } = await supabase
-      .from("admin_devices")
-      .select("id, device_id, is_active")
-      .eq("device_id", deviceId)
-      .maybeSingle();
-
-    if (findError) throw findError;
-
-    if (existing && !existing.is_active) {
-      return json(403, {
-        error: "Perangkat ini telah dicabut aksesnya. Hubungi admin utama."
+      return json(401, {
+        error: "Password admin salah."
       });
     }
 
-    if (!existing) {
-      const { count, error: countError } = await supabase
-        .from("admin_devices")
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", true);
+    const rawToken = randomBytes(32).toString("hex");
 
-      if (countError) throw countError;
+    const tokenHash = createHash("sha256")
+      .update(rawToken)
+      .digest("hex");
 
-      if ((count || 0) >= 3) {
-        return json(403, {
-          error: "Batas 3 perangkat admin sudah tercapai."
-        });
+    const supabase = db();
+
+    const { data: registered, error } = await supabase.rpc(
+      "register_admin_device",
+      {
+        p_device_id: deviceId,
+        p_device_name: deviceName || "Perangkat Admin",
+        p_token_hash: tokenHash
       }
+    );
+
+    if (error) {
+      console.error("Register admin device error:", error);
+
+      return json(500, {
+        error: "Gagal mendaftarkan perangkat admin."
+      });
     }
 
-    const rawToken = randomBytes(32).toString("hex");
-    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-
-    const { error: saveError } = await supabase
-      .from("admin_devices")
-      .upsert({
-        device_id: deviceId,
-        device_name: deviceName,
-        token_hash: tokenHash,
-        is_active: true,
-        last_seen_at: new Date().toISOString()
-      }, { onConflict: "device_id" });
-
-    if (saveError) throw saveError;
+    if (registered !== true) {
+      return json(403, {
+        error: "Batas 3 perangkat admin sudah tercapai atau perangkat ini telah dicabut aksesnya."
+      });
+    }
 
     const token = createAdminToken(deviceId, rawToken);
 
@@ -94,6 +96,9 @@ export async function handler(event) {
 
   } catch (error) {
     console.error("Admin device login error:", error);
-    return json(500, { error: "Terjadi kesalahan saat login admin." });
+
+    return json(500, {
+      error: "Terjadi kesalahan saat login admin."
+    });
   }
 }
