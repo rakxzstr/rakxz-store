@@ -8,9 +8,9 @@ export async function handler(event) {
     });
   }
 
-  if (!isAdmin(event)) {
+  if (!(await isAdmin(event))) {
     return json(401, {
-      error: "Akses admin ditolak."
+      error: "Sesi admin tidak valid atau sudah berakhir."
     });
   }
 
@@ -48,12 +48,10 @@ export async function handler(event) {
       });
     }
 
-    // Hilangkan nomor duplikat dalam input.
     const uniqueCodes = [...new Set(inputCodes)];
 
     const supabase = db();
 
-    // Periksa nomor yang sudah tersimpan.
     const { data: existing, error: lookupError } = await supabase
       .from("nokos_coupons")
       .select("coupon_code")
@@ -75,7 +73,6 @@ export async function handler(event) {
       });
     }
 
-    // Tambahkan nomor baru sebagai stok tersedia.
     const rows = newCodes.map(coupon_code => ({
       coupon_code,
       status: "available",
@@ -89,7 +86,6 @@ export async function handler(event) {
 
     if (insertError) throw insertError;
 
-    // Hitung stok tersedia setelah penambahan.
     const { count, error: countError } = await supabase
       .from("nokos_coupons")
       .select("id", {
@@ -110,7 +106,7 @@ export async function handler(event) {
     });
 
   } catch (error) {
-    console.error("update-nokos-stock error:", error);
+    console.error("UPDATE NOKOS STOCK ERROR:", error);
 
     return json(500, {
       error: "Gagal menambahkan nomor NOKOS. Periksa log fungsi Netlify untuk detailnya."
