@@ -23,7 +23,7 @@ export async function handler(event) {
     if (countError) throw countError;
 
     // PEMBELI HANYA MENERIMA JUMLAH STOK
-    if (!isAdmin(event)) {
+    if (!(await isAdmin(event))) {
       return json(200, {
         ok: true,
         stock: count || 0
