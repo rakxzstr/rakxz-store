@@ -1,7 +1,7 @@
 
 const $ = id => document.getElementById(id);
 
-const supabase = window.supabase.createClient(
+const walletSupabase = window.supabase.createClient(
   window.RAKXZ_SUPABASE_URL,
   window.RAKXZ_SUPABASE_KEY
 );
@@ -20,7 +20,7 @@ function showMessage(message, error = false) {
 }
 
 async function getSession() {
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await walletSupabase.auth.getSession();
 
   if (error || !data.session) {
     location.href = "/login.html";
@@ -56,11 +56,7 @@ async function createDeposit(event) {
   const amount = Number($("amount").value);
   const button = $("depositButton");
 
-  if (
-    !Number.isSafeInteger(amount) ||
-    amount < 1000 ||
-    amount > 10000000
-  ) {
+  if (!Number.isSafeInteger(amount) || amount < 1000 || amount > 10000000) {
     showMessage(
       "Nominal deposit minimal Rp1.000 dan maksimal Rp10.000.000.",
       true
@@ -97,8 +93,7 @@ async function createDeposit(event) {
     $("qrisImage").src = result.qrisImage;
     $("paymentTotal").textContent = rupiah(result.total);
     $("payUrl").href = result.payUrl;
-    $("depositReference").textContent =
-      "ID Deposit: " + result.depositId;
+    $("depositReference").textContent = "ID Deposit: " + result.depositId;
 
     $("paymentStatus").textContent =
       "Menunggu pembayaran. Saldo akan bertambah setelah pembayaran diverifikasi.";
@@ -144,7 +139,6 @@ async function checkDepositStatus() {
       $("paymentStatus").style.color = "#16803c";
 
       await loadBalance();
-
       stopPolling();
       return;
     }
@@ -170,13 +164,8 @@ async function checkDepositStatus() {
 
 function startPolling() {
   stopPolling();
-
   checkDepositStatus();
-
-  pollingTimer = setInterval(
-    checkDepositStatus,
-    5000
-  );
+  pollingTimer = setInterval(checkDepositStatus, 5000);
 }
 
 function stopPolling() {
@@ -189,15 +178,11 @@ function stopPolling() {
 async function init() {
   try {
     const session = await getSession();
-
     if (!session) return;
 
     await loadBalance();
 
-    $("depositForm").addEventListener(
-      "submit",
-      createDeposit
-    );
+    $("depositForm").addEventListener("submit", createDeposit);
 
   } catch (error) {
     showMessage(error.message, true);
