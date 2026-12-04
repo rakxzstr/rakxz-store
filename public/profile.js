@@ -20,128 +20,134 @@ window.rakxzSupabaseClient = supabase;
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let accessToken = "";
 
-function showMessage(id, message, success = false) {
-  const element = $(id);
-
-  element.textContent = message;
-  element.style.color = success ? "#16803c" : "#d83c2e";
+function message(id, text, success = false) {
+  $(id).textContent = text;
+  $(id).style.color = success ? "#16803c" : "#d83c2e";
 }
 
-function setLoading(id, loading, normalText) {
-  const button = $(id);
+async function getSession() {
+  const { data, error } = await supabase.auth.getSession();
 
-  button.disabled = loading;
-  button.textContent = loading ? "Menyimpan..." : normalText;
+  if (error || !data?.session) {
+    window.location.replace("/login.html");
+    return null;
+  }
+
+  accessToken = data.session.access_token;
+  currentUser = data.session.user;
+
+  return data.session;
+}
+
+async function requestProfile(method = "GET", body = null) {
+  const response = await fetch(
+    "/.netlify/functions/buyer-profile",
+    {
+      method,
+      headers: {
+        Authorization: "Bearer " + accessToken,
+        ...(body ? { "Content-Type": "application/json" } : {})
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store"
+    }
+  );
+
+  const result = await response.json();
+
+  if (response.status === 401) {
+    await supabase.auth.signOut();
+    window.location.replace("/login.html");
+    throw new Error("Sesi login berakhir.");
+  }
+
+  if (!response.ok) {
+    throw new Error(result.error || "Permintaan gagal.");
+  }
+
+  return result;
 }
 
 async function loadProfile() {
-  const { data, error } = await supabase.auth.getUser();
+  try {
+    const session = await getSession();
+    if (!session) return;
 
-  if (error || !data.user) {
-    window.location.replace("/login.html");
-    return;
+    const result = await requestProfile();
+
+    const profile = result.profile;
+
+    $("accountEmail").textContent =
+      "Email akun: " + (profile.email || currentUser.email || "-");
+
+    $("displayName").value = profile.display_name || "";
+    $("phoneNumber").value = profile.phone_number || "";
+    $("newEmail").value = currentUser.email || "";
+
+  } catch (error) {
+    message("profileMessage", error.message);
   }
-
-  currentUser = data.user;
-
-  const metadata = currentUser.user_metadata || {};
-
-  $("accountEmail").textContent =
-    "Email akun: " + (currentUser.email || "-");
-
-  $("displayName").value =
-    metadata.display_name ||
-    metadata.username ||
-    "";
-
-  $("phoneNumber").value =
-    metadata.phone_number ||
-    metadata.phone ||
-    "";
-
-  $("newEmail").value = currentUser.email || "";
 }
 
 $("profileForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const displayName = $("displayName").value.trim();
-  const phoneNumber = $("phoneNumber").value.trim();
+  const button = $("profileButton");
 
-  if (!displayName) {
-    showMessage("profileMessage", "Nama tampilan wajib diisi.");
-    return;
-  }
-
-  if (displayName.length > 60) {
-    showMessage("profileMessage", "Nama tampilan terlalu panjang.");
-    return;
-  }
-
-  setLoading("profileButton", true, "Simpan Profil");
-  showMessage("profileMessage", "");
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
 
   try {
-    const { data, error } = await supabase.auth.updateUser({
-      data: {
-        display_name: displayName,
-        phone_number: phoneNumber
-      }
+    await requestProfile("POST", {
+      display_name: $("displayName").value.trim(),
+      phone_number: $("phoneNumber").value.trim()
     });
 
-    if (error) throw error;
-
-    currentUser = data.user;
-
-    showMessage(
+    message(
       "profileMessage",
       "Profil berhasil diperbarui.",
       true
     );
 
   } catch (error) {
-    showMessage("profileMessage", error.message);
+    message("profileMessage", error.message);
+
   } finally {
-    setLoading("profileButton", false, "Simpan Profil");
+    button.disabled = false;
+    button.textContent = "Simpan Profil";
   }
 });
 
 $("emailForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const newEmail = $("newEmail").value.trim().toLowerCase();
+  const button = $("emailButton");
+  const email = $("newEmail").value.trim().toLowerCase();
 
-  if (!newEmail) {
-    showMessage("emailMessage", "Email baru wajib diisi.");
-    return;
-  }
-
-  if (newEmail === currentUser.email) {
-    showMessage("emailMessage", "Email tidak berubah.", true);
-    return;
-  }
-
-  setLoading("emailButton", true, "Ubah Email");
-  showMessage("emailMessage", "");
+  button.disabled = true;
+  button.textContent = "Memproses...";
 
   try {
     const { error } = await supabase.auth.updateUser({
-      email: newEmail
+      email
     });
 
     if (error) throw error;
 
-    showMessage(
+    message(
       "emailMessage",
-      "Permintaan perubahan email berhasil. Periksa email baru untuk konfirmasi jika diminta oleh Supabase.",
+      "Permintaan perubahan email berhasil. Periksa email untuk konfirmasi jika diminta.",
       true
     );
 
   } catch (error) {
-    showMessage("emailMessage", error.message);
+    message("emailMessage", error.message);
+
   } finally {
-    setLoading("emailButton", false, "Ubah Email");
+    button.disabled = false;
+    button.textContent = "Ubah Email";
   }
 });
 
@@ -150,25 +156,20 @@ $("passwordForm").addEventListener("submit", async event => {
 
   const password = $("newPassword").value;
   const confirmation = $("confirmPassword").value;
+  const button = $("passwordButton");
 
   if (password.length < 8) {
-    showMessage(
-      "passwordMessage",
-      "Password minimal 8 karakter."
-    );
+    message("passwordMessage", "Password minimal 8 karakter.");
     return;
   }
 
   if (password !== confirmation) {
-    showMessage(
-      "passwordMessage",
-      "Konfirmasi password tidak cocok."
-    );
+    message("passwordMessage", "Konfirmasi password tidak cocok.");
     return;
   }
 
-  setLoading("passwordButton", true, "Ubah Password");
-  showMessage("passwordMessage", "");
+  button.disabled = true;
+  button.textContent = "Memproses...";
 
   try {
     const { error } = await supabase.auth.updateUser({
@@ -180,16 +181,18 @@ $("passwordForm").addEventListener("submit", async event => {
     $("newPassword").value = "";
     $("confirmPassword").value = "";
 
-    showMessage(
+    message(
       "passwordMessage",
       "Password berhasil diperbarui.",
       true
     );
 
   } catch (error) {
-    showMessage("passwordMessage", error.message);
+    message("passwordMessage", error.message);
+
   } finally {
-    setLoading("passwordButton", false, "Ubah Password");
+    button.disabled = false;
+    button.textContent = "Ubah Password";
   }
 });
 
