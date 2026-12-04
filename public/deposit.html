@@ -3,68 +3,33 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FBF3DE">
   <title>Deposit Wallet — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
 
   <style>
-    body.auth-checking {
-      visibility: hidden;
-    }
-
-    :root {
-      --bg: #FBF3DE;
-      --panel: #FFFDF5;
-      --text: #171717;
-      --line: #000;
-      --accent: #E63B2E;
-      --yellow: #FFD93D;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, sans-serif;
-    }
-
     .deposit-wrap {
-      max-width: 520px;
-      margin: 35px auto;
-      padding: 18px;
+      max-width: 600px;
+      margin: 25px auto;
     }
 
     .deposit-card {
-      background: var(--panel);
-      border: 2px solid var(--line);
+      background: #FFFDF5;
+      border: 2px solid #000;
       border-radius: 16px;
-      padding: 22px;
-      box-shadow: 5px 5px 0 var(--line);
-    }
-
-    .back {
-      display: inline-block;
-      color: var(--text);
-      text-decoration: none;
-      font-weight: bold;
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      font-size: 25px;
-      margin: 0 0 8px;
+      padding: 20px;
     }
 
     .subtitle {
-      color: #555;
+      color: #716b5d;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     .balance {
-      background: var(--yellow);
-      border: 2px solid var(--line);
+      background: #FFD93D;
+      border: 2px solid #000;
       border-radius: 12px;
       padding: 15px;
       margin: 20px 0;
@@ -72,50 +37,55 @@
 
     .balance small {
       display: block;
-      margin-bottom: 7px;
+      font-weight: bold;
     }
 
     .balance strong {
+      display: block;
       font-size: 25px;
+      margin-top: 6px;
     }
 
-    label {
+    #depositForm label {
       display: block;
       font-weight: bold;
-      margin: 16px 0 8px;
+      margin-bottom: 8px;
     }
 
-    input {
+    #amount {
       width: 100%;
-      box-sizing: border-box;
-      padding: 14px;
-      border: 2px solid var(--line);
+      padding: 13px;
+      border: 2px solid #000;
       border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 12px;
       background: white;
-      font-size: 16px;
     }
 
-    button {
+    #depositButton,
+    .pay-button {
+      display: block;
       width: 100%;
-      padding: 15px;
-      margin-top: 16px;
-      background: var(--accent);
-      color: white;
-      border: 2px solid var(--line);
+      padding: 14px;
+      border: 2px solid #000;
       border-radius: 10px;
+      background: #E63B2E;
+      color: white;
       font-weight: bold;
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
+      text-align: center;
+      text-decoration: none;
     }
 
-    button:disabled {
+    #depositButton:disabled {
       opacity: .6;
       cursor: not-allowed;
     }
 
     .message {
-      margin-top: 14px;
-      font-size: 14px;
+      margin-top: 12px;
+      font-size: 13px;
       line-height: 1.5;
     }
 
@@ -123,95 +93,54 @@
       display: none;
       margin-top: 22px;
       padding-top: 20px;
-      border-top: 2px dashed var(--line);
+      border-top: 2px dashed #aaa;
     }
 
     .payment img {
       display: block;
       width: 100%;
-      max-width: 260px;
+      max-width: 270px;
       margin: 15px auto;
       border: 1px solid #ddd;
       border-radius: 10px;
     }
 
     .pay-total {
-      font-size: 23px;
-      font-weight: bold;
       text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      margin: 15px 0;
     }
 
     .history-link {
       display: block;
       margin-top: 20px;
       text-align: center;
-      color: var(--text);
+      color: #000;
       font-weight: bold;
     }
+
+    .pay-button {
+      background: #FFD93D;
+      color: #000;
+      margin-top: 12px;
+    }
   </style>
-
-  <!-- PROTEKSI LOGIN -->
-  <script>
-    document.documentElement.style.visibility = "hidden";
-  </script>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/supabase-config.js"></script>
-
-  <script>
-    (async function () {
-      try {
-        const client = window.supabaseClient ||
-          (window.supabase?.createClient &&
-           window.RAKXZ_SUPABASE_URL &&
-           window.RAKXZ_SUPABASE_KEY
-            ? window.supabase.createClient(
-                window.RAKXZ_SUPABASE_URL,
-                window.RAKXZ_SUPABASE_KEY
-              )
-            : null);
-
-        if (!client?.auth) {
-          throw new Error("Konfigurasi Supabase tidak ditemukan.");
-        }
-
-        const { data, error } = await client.auth.getSession();
-
-        if (error || !data?.session) {
-          window.location.replace("/login.html");
-          return;
-        }
-
-        document.documentElement.style.visibility = "visible";
-
-        client.auth.onAuthStateChange((event, session) => {
-          if (event === "SIGNED_OUT" || !session) {
-            window.location.replace("/login.html");
-          }
-        });
-
-      } catch (error) {
-        console.error("Pemeriksaan login gagal:", error);
-        window.location.replace("/login.html");
-      }
-    })();
-  </script>
 </head>
 
 <body>
   <main class="deposit-wrap">
-    <a class="back" href="/dashboard.html">← Kembali ke Dashboard</a>
-
     <section class="deposit-card">
       <h1>Deposit Wallet</h1>
 
       <p class="subtitle">
         Isi saldo wallet untuk membeli produk RAKXZ STORE.
-        Saldo akan bertambah otomatis setelah pembayaran diverifikasi.
+        Saldo akan bertambah otomatis setelah pembayaran
+        diverifikasi oleh Dipayuk.
       </p>
 
       <div class="balance">
-        <small>Saldo Wallet</small>
+        <small>SALDO WALLET</small>
         <strong id="walletBalance">Memuat...</strong>
       </div>
 
@@ -239,8 +168,8 @@
         <h3>Menunggu Pembayaran</h3>
 
         <p class="subtitle">
-          Silakan scan QRIS berikut menggunakan aplikasi pembayaran
-          yang mendukung QRIS. Jangan tutup halaman sebelum pembayaran selesai.
+          Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.
+          Saldo akan masuk setelah pembayaran berhasil diverifikasi.
         </p>
 
         <img id="qrisImage" alt="QRIS Deposit">
@@ -249,8 +178,18 @@
 
         <p class="subtitle" id="depositReference"></p>
 
+        <a
+          id="payUrl"
+          class="pay-button"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Lanjutkan Pembayaran
+        </a>
+
         <p class="message" id="paymentStatus">
-          Menunggu pembayaran. Status akan diperiksa otomatis.
+          Menunggu pembayaran. Status diperiksa otomatis.
         </p>
       </section>
 
@@ -260,6 +199,8 @@
     </section>
   </main>
 
-  <script src="/deposit.js"></script>
+  <script src="/supabase-config.js"></script>
+  <script type="module" src="/buyer-shell.js"></script>
+  <script type="module" src="/deposit.js"></script>
 </body>
 </html>
