@@ -8,9 +8,9 @@ export async function handler(event) {
     });
   }
 
-  if (!isAdmin(event)) {
+  if (!(await isAdmin(event))) {
     return json(401, {
-      error: "Password admin salah."
+      error: "Sesi admin tidak valid atau sudah berakhir."
     });
   }
 
