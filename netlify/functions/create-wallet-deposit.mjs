@@ -37,11 +37,11 @@ export async function handler(event) {
 
     if (
       !Number.isSafeInteger(amount) ||
-      amount < 10000 ||
+      amount < 1000 ||
       amount > 10000000
     ) {
       return json(400, {
-        error: "Nominal deposit minimal Rp10.000 dan maksimal Rp10.000.000."
+        error: "Nominal deposit minimal Rp1.000 dan maksimal Rp10.000.000."
       });
     }
 
