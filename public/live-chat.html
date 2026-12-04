@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="/style.css">
 
   <style>
+    html.auth-checking {
+      visibility: hidden;
+    }
+
     .chat-page {
       max-width: 650px;
       margin: 25px auto;
@@ -89,19 +93,20 @@
       margin-top: 5px;
     }
 
-    /* KOLOM PESAN BARU */
     .chat-compose {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      width: 100%;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 12px !important;
+      width: 100% !important;
       box-sizing: border-box;
-      min-height: 72px;
-      padding: 9px 12px 9px 17px;
+      min-height: 72px !important;
+      padding: 9px 12px 9px 17px !important;
       margin-top: 10px;
-      border: 2px solid #aeb8ed;
-      border-radius: 21px;
-      background: #fff;
+      border: 2px solid #aeb8ed !important;
+      border-radius: 21px !important;
+      background: #fff !important;
       box-shadow:
         0 0 5px rgba(79, 104, 220, .35),
         0 0 12px rgba(79, 104, 220, .2);
@@ -109,22 +114,26 @@
     }
 
     .chat-compose:focus-within {
-      border-color: #7185df;
+      border-color: #7185df !important;
       box-shadow:
         0 0 6px rgba(79, 104, 220, .55),
         0 0 15px rgba(79, 104, 220, .3);
     }
 
     .chat-compose input[type="text"] {
-      flex: 1;
-      min-width: 0;
-      height: 48px;
-      padding: 0;
-      border: 0;
-      outline: none;
-      background: transparent;
-      box-shadow: none;
-      font-size: 18px;
+      display: block !important;
+      flex: 1 1 auto !important;
+      width: 0 !important;
+      min-width: 0 !important;
+      height: 48px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      font-size: 18px !important;
       color: #222;
     }
 
@@ -133,35 +142,43 @@
       opacity: 1;
     }
 
-    /* IKON PENJEPIT KERTAS */
-    .chat-file-button {
-      display: flex;
-      flex-shrink: 0;
-      align-items: center;
-      justify-content: center;
-      width: 39px;
-      height: 42px;
-      padding: 0;
-      border: 0;
-      background: transparent;
+    .chat-compose .chat-file-button {
+      display: flex !important;
+      flex: 0 0 39px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 39px !important;
+      height: 42px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 9px !important;
+      background: transparent !important;
       color: #222;
       cursor: pointer;
-      border-radius: 9px;
       transition: background .2s;
     }
 
     .chat-file-button:hover {
-      background: #f1f1f1;
+      background: #f1f1f1 !important;
     }
 
-    .chat-file-button svg {
-      width: 31px;
-      height: 31px;
-      display: block;
+    .chat-compose .chat-file-button svg {
+      display: block !important;
+      width: 31px !important;
+      height: 31px !important;
+    }
+
+    .chat-compose input[type="file"][hidden] {
+      display: none !important;
     }
 
     .chat-compose button[type="submit"] {
-      flex-shrink: 0;
+      display: block !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      margin: 0 !important;
+      white-space: nowrap !important;
       border: 0;
       border-radius: 12px;
       padding: 12px 17px;
@@ -222,116 +239,34 @@
       }
 
       .chat-compose {
-        min-height: 62px;
-        gap: 7px;
-        padding: 7px 8px 7px 13px;
+        gap: 7px !important;
+        min-height: 62px !important;
+        padding: 7px 8px 7px 13px !important;
       }
 
       .chat-compose input[type="text"] {
-        font-size: 16px;
+        font-size: 16px !important;
       }
 
-      .chat-file-button {
-        width: 34px;
+      .chat-compose .chat-file-button {
+        flex-basis: 34px !important;
+        width: 34px !important;
       }
 
-      .chat-file-button svg {
-        width: 27px;
-        height: 27px;
+      .chat-compose .chat-file-button svg {
+        width: 27px !important;
+        height: 27px !important;
       }
 
       .chat-compose button[type="submit"] {
         padding: 11px 12px;
       }
     }
-
-    
-/* PERBAIKAN KOLOM PESAN LIVE CHAT */
-.chat-compose {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  flex-wrap: nowrap !important;
-  gap: 12px !important;
-  width: 100% !important;
-  min-height: 72px !important;
-  padding: 9px 12px 9px 17px !important;
-  border: 2px solid #aeb8ed !important;
-  border-radius: 21px !important;
-  background: #fff !important;
-}
-
-.chat-compose input[type="text"] {
-  display: block !important;
-  flex: 1 1 auto !important;
-  width: 0 !important;
-  min-width: 0 !important;
-  height: 48px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  outline: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  font-size: 18px !important;
-}
-
-.chat-compose .chat-file-button {
-  display: flex !important;
-  flex: 0 0 39px !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 39px !important;
-  height: 42px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 9px !important;
-  background: transparent !important;
-  cursor: pointer;
-}
-
-.chat-compose .chat-file-button svg {
-  display: block !important;
-  width: 31px !important;
-  height: 31px !important;
-}
-
-.chat-compose input[type="file"][hidden] {
-  display: none !important;
-}
-
-.chat-compose button[type="submit"] {
-  display: block !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  margin: 0 !important;
-  white-space: nowrap !important;
-}
-
-@media(max-width:480px) {
-  .chat-compose {
-    gap: 7px !important;
-    min-height: 62px !important;
-    padding: 7px 8px 7px 13px !important;
-  }
-
-  .chat-compose .chat-file-button {
-    flex-basis: 34px !important;
-    width: 34px !important;
-  }
-
-  .chat-compose .chat-file-button svg {
-    width: 27px !important;
-    height: 27px !important;
-  }
-
-  .chat-compose input[type="text"] {
-    font-size: 16px !important;
-  }
-}
   </style>
+
+  <script>
+    document.documentElement.classList.add("auth-checking");
+  </script>
 </head>
 
 <body>
@@ -432,6 +367,55 @@
   </section>
 
 </main>
+
+<script src="/supabase-config.js"></script>
+
+<script>
+  (async function () {
+    try {
+      let client = window.supabaseClient;
+
+      if (!client?.auth && window.supabase?.auth) {
+        client = window.supabase;
+      }
+
+      if (
+        !client?.auth &&
+        window.supabase?.createClient &&
+        window.RAKXZ_SUPABASE_URL &&
+        window.RAKXZ_SUPABASE_KEY
+      ) {
+        client = window.supabase.createClient(
+          window.RAKXZ_SUPABASE_URL,
+          window.RAKXZ_SUPABASE_KEY
+        );
+      }
+
+      if (!client?.auth) {
+        throw new Error("Konfigurasi Supabase tidak ditemukan.");
+      }
+
+      const { data, error } = await client.auth.getSession();
+
+      if (error || !data?.session) {
+        location.replace("/login.html");
+        return;
+      }
+
+      document.documentElement.classList.remove("auth-checking");
+
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT" || !session) {
+          location.replace("/login.html");
+        }
+      });
+
+    } catch (error) {
+      console.error("Pemeriksaan login gagal:", error);
+      location.replace("/login.html");
+    }
+  })();
+</script>
 
 <script src="/live-chat.js"></script>
 </body>
