@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deposit Wallet — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
+
   <style>
     :root {
       --bg: #FBF3DE;
@@ -135,19 +136,6 @@
       text-align: center;
     }
 
-    .pay-link {
-      display: block;
-      text-align: center;
-      padding: 14px;
-      margin-top: 12px;
-      background: var(--yellow);
-      border: 2px solid var(--line);
-      border-radius: 10px;
-      color: #000;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
     .history-link {
       display: block;
       margin-top: 20px;
@@ -157,12 +145,14 @@
     }
   </style>
 </head>
+
 <body>
   <main class="deposit-wrap">
     <a class="back" href="/dashboard.html">← Kembali ke Dashboard</a>
 
     <section class="deposit-card">
       <h1>Deposit Wallet</h1>
+
       <p class="subtitle">
         Isi saldo wallet untuk membeli produk RAKXZ STORE.
         Saldo akan bertambah otomatis setelah pembayaran diverifikasi.
@@ -175,6 +165,7 @@
 
       <form id="depositForm">
         <label for="amount">Nominal Deposit</label>
+
         <input
           id="amount"
           type="number"
@@ -184,6 +175,7 @@
           placeholder="Minimal Rp1.000"
           required
         >
+
         <button id="depositButton" type="submit">
           Buat Tagihan Deposit
         </button>
@@ -193,28 +185,20 @@
 
       <section id="paymentBox" class="payment">
         <h3>Menunggu Pembayaran</h3>
+
         <p class="subtitle">
-          Scan QRIS berikut atau buka halaman pembayaran.
-          Jangan tutup halaman sebelum pembayaran selesai.
+          Silakan scan QRIS berikut menggunakan aplikasi pembayaran
+          yang mendukung QRIS. Jangan tutup halaman sebelum pembayaran selesai.
         </p>
 
         <img id="qrisImage" alt="QRIS Deposit">
 
         <div class="pay-total" id="paymentTotal">-</div>
 
-        <a
-          id="payUrl"
-          class="pay-link"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Lanjutkan Pembayaran
-        </a>
-
         <p class="subtitle" id="depositReference"></p>
+
         <p class="message" id="paymentStatus">
-          Saldo akan diperbarui setelah pembayaran diverifikasi.
+          Menunggu pembayaran. Status akan diperiksa otomatis.
         </p>
       </section>
 
