@@ -1,12 +1,5 @@
 
-import { createHash } from "node:crypto";
 import { db, json, isAdmin } from "./_shared.mjs";
-
-function hashToken(token) {
-  return createHash("sha256")
-    .update(token)
-    .digest("hex");
-}
 
 function getBearerToken(event) {
   const authorization =
@@ -17,14 +10,16 @@ function getBearerToken(event) {
   return authorization.replace(/^Bearer\s+/i, "").trim();
 }
 
-async function verifyBuyer(event, supabase) {
+async function getBuyer(event, supabase) {
   const token = getBearerToken(event);
 
-  if (!token) return false;
+  if (!token) return null;
 
   const { data, error } = await supabase.auth.getUser(token);
 
-  return !error && !!data?.user;
+  if (error || !data?.user) return null;
+
+  return data.user;
 }
 
 export async function handler(event) {
@@ -35,25 +30,19 @@ export async function handler(event) {
   }
 
   try {
-    const admin = await isAdmin(event);
     const supabase = db();
+    const admin = await isAdmin(event);
+    const buyer = admin ? null : await getBuyer(event, supabase);
 
-    if (!admin && !(await verifyBuyer(event, supabase))) {
+    if (!admin && !buyer) {
       return json(401, {
         error: "Sesi login tidak valid. Silakan login kembali."
       });
     }
 
     const params = event.queryStringParameters || {};
-
     const chatId = String(params.chatId || "").trim();
     const messageId = String(params.messageId || "").trim();
-
-    const token = String(
-      event.headers?.["x-chat-token"] ||
-      event.headers?.["X-Chat-Token"] ||
-      ""
-    ).trim();
 
     if (!chatId || !messageId) {
       return json(400, {
@@ -61,22 +50,13 @@ export async function handler(event) {
       });
     }
 
-    if (!admin && !token) {
-      return json(401, {
-        error: "Token akses Live Chat tidak ditemukan."
-      });
-    }
-
     let chatQuery = supabase
       .from("live_chats")
-      .select("id, status, expires_at")
+      .select("id, buyer_id, status, delete_at")
       .eq("id", chatId);
 
     if (!admin) {
-      chatQuery = chatQuery.eq(
-        "access_token_hash",
-        hashToken(token)
-      );
+      chatQuery = chatQuery.eq("buyer_id", buyer.id);
     }
 
     const { data: chat, error: chatError } =
@@ -92,23 +72,20 @@ export async function handler(event) {
 
     if (
       chat.status !== "active" ||
-      !chat.expires_at ||
-      new Date(chat.expires_at).getTime() <= Date.now()
+      (
+        chat.delete_at &&
+        new Date(chat.delete_at).getTime() <= Date.now()
+      )
     ) {
-      await supabase
-        .from("live_chats")
-        .update({ status: "expired" })
-        .eq("id", chat.id);
-
       return json(410, {
-        error: "Sesi Live Chat sudah berakhir."
+        error: "Percakapan sudah melewati batas penyimpanan."
       });
     }
 
     const { data: message, error: messageError } =
       await supabase
         .from("live_chat_messages")
-        .select("file_path, file_name, file_type, message_type")
+        .select("file_path, file_name, file_type")
         .eq("id", messageId)
         .eq("chat_id", chatId)
         .eq("message_type", "file")
