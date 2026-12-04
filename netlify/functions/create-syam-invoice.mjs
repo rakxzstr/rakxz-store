@@ -1,46 +1,93 @@
 
 import { db, json } from "./_shared.mjs";
 
-const PRICES = {
-  "Member 1 Hari": 3000,
-  "Member 7 Hari": 15000,
-  "Member 30 Hari": 25000,
-  "FULL UP (PERMANENT)": 40000,
-  "Nokos Whatsapp Indonesia": 5000
-};
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
-function getPrice(product, license) {
-  if (product === "NOKOS") {
-    return license === "Nokos Whatsapp Indonesia"
-      ? PRICES[license]
-      : null;
+function getBearerToken(event) {
+  const authorization =
+    event.headers?.authorization ||
+    event.headers?.Authorization ||
+    "";
+
+  return authorization.replace(/^Bearer\s+/i, "").trim();
+}
+
+async function sendWalletOrderNotification(order) {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!botToken || !chatId) {
+    console.error("Konfigurasi Telegram belum lengkap.");
+    return;
   }
 
-  if (product !== "SYAM") return null;
+  const lines = [
+    "<b>RAKXZ STORE — PEMBELIAN WALLET BERHASIL</b>",
+    "",
+    `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
+    `<b>Buyer:</b> ${escapeHTML(order.email || "-")}`,
+    `<b>Username:</b> ${escapeHTML(order.username || "-")}`,
+    `<b>Password:</b> ${escapeHTML(order.password || "-")}`,
+    `<b>Produk:</b> ${escapeHTML(order.product)}`,
+    `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
+    `<b>Total:</b> Rp${Number(order.amount).toLocaleString("id-ID")}`,
+    "<b>Pembayaran:</b> LUNAS VIA WALLET"
+  ];
 
-  if (PRICES[license]) return PRICES[license];
+  if (order.product === "NOKOS") {
+    lines.push(
+      "",
+      `<b>Nomor NOKOS:</b> ${escapeHTML(order.nokos_number || "Menunggu stok")}`
+    );
+  }
 
-  const custom =
-    typeof license === "string"
-      ? license.match(/^Member Custom ([1-5]) Hari$/)
-      : null;
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: lines.join("\n"),
+          parse_mode: "HTML"
+        })
+      }
+    );
 
-  return custom ? Number(custom[1]) * 3000 : null;
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      console.error("Telegram notification gagal:", result);
+    }
+  } catch (error) {
+    console.error("Telegram notification error:", error);
+  }
 }
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
-      error: "Method tidak diizinkan."
+      error: "Metode tidak diizinkan."
     });
   }
 
   try {
-    const apiKey = process.env.DIPAYKU_API_KEY;
+    const token = getBearerToken(event);
 
-    if (!apiKey) {
-      return json(500, {
-        error: "DIPAYKU_API_KEY belum dikonfigurasi di Netlify."
+    if (!token) {
+      return json(401, {
+        error: "Silakan login terlebih dahulu."
       });
     }
 
@@ -71,14 +118,6 @@ export async function handler(event) {
       });
     }
 
-    const amount = getPrice(product, license);
-
-    if (!amount) {
-      return json(400, {
-        error: "Produk atau harga tidak valid."
-      });
-    }
-
     if (product === "SYAM") {
       if (
         typeof username !== "string" ||
@@ -103,167 +142,114 @@ export async function handler(event) {
 
     const supabase = db();
 
+    // Verifikasi sesi buyer.
     const {
-      data: existing,
-      error: existingError
-    } = await supabase
-      .from("orders")
-      .select("id")
-      .eq("order_id", cleanOrderId)
-      .maybeSingle();
+      data: authData,
+      error: authError
+    } = await supabase.auth.getUser(token);
 
-    if (existingError) throw existingError;
-
-    if (existing) {
-      return json(409, {
-        error: "ID Order sudah pernah digunakan. Silakan pilih ulang produk."
+    if (authError || !authData.user) {
+      return json(401, {
+        error: "Sesi login tidak valid. Silakan login kembali."
       });
     }
 
-    const {
-      data: store,
-      error: storeError
-    } = await supabase
-      .from("store_settings")
-      .select("is_open")
-      .eq("id", 1)
-      .single();
+    const user = authData.user;
 
-    if (storeError || !store) {
-      throw new Error("Gagal memeriksa status toko.");
-    }
-
-    if (store.is_open !== true) {
-      return json(403, {
-        error: "Web sedang tutup."
+    // Proses pembuatan order dan pemotongan saldo
+    // dilakukan secara atomik di database.
+    const { data: result, error: purchaseError } =
+      await supabase.rpc("create_wallet_order", {
+        p_user_id: user.id,
+        p_order_id: cleanOrderId,
+        p_product: product,
+        p_license: license,
+        p_username: product === "SYAM" ? username.trim() : null,
+        p_password: product === "SYAM" ? password : null
       });
-    }
 
-    if (product === "NOKOS") {
-      const {
-        count,
-        error
-      } = await supabase
-        .from("nokos_coupons")
-        .select("id", {
-          count: "exact",
-          head: true
-        })
-        .eq("status", "available");
+    if (purchaseError) {
+      console.error("Wallet purchase error:", {
+        code: purchaseError.code,
+        message: purchaseError.message
+      });
 
-      if (error) throw error;
+      const message = purchaseError.message || "";
 
-      if (!count) {
-        return json(409, {
-          error: "Stok nokos habis, tunggu admin mengisi stok kembali."
+      if (message.includes("Saldo tidak mencukupi")) {
+        return json(400, {
+          error: "Saldo wallet tidak mencukupi. Silakan deposit terlebih dahulu."
         });
       }
+
+      if (message.includes("Stok NOKOS habis")) {
+        return json(409, {
+          error: "Stok NOKOS habis, tunggu admin mengisi stok kembali."
+        });
+      }
+
+      if (message.includes("Web sedang tutup")) {
+        return json(403, {
+          error: "Web sedang tutup."
+        });
+      }
+
+      if (message.includes("ID Order sudah digunakan")) {
+        return json(409, {
+          error: "ID Order sudah digunakan. Silakan pilih ulang produk."
+        });
+      }
+
+      if (
+        message.includes("Username atau password") ||
+        message.includes("Produk tidak valid") ||
+        message.includes("Lisensi SYAM") ||
+        message.includes("Produk NOKOS")
+      ) {
+        return json(400, {
+          error: message
+        });
+      }
+
+      throw purchaseError;
     }
 
-    const baseUrl =
-      process.env.DIPAYKU_CALLBACK_URL ||
-      process.env.URL ||
-      process.env.DEPLOY_PRIME_URL;
+    if (!result?.ok) {
+      throw new Error("Transaksi wallet tidak memberikan hasil yang valid.");
+    }
 
-    const webhookPath = "/.netlify/functions/dipayuk-webhook";
-
-    const callbackUrl = baseUrl
-      ? baseUrl.replace(/\/$/, "").endsWith(webhookPath)
-        ? baseUrl.replace(/\/$/, "")
-        : baseUrl.replace(/\/$/, "") + webhookPath
-      : "";
-
-    const params = new URLSearchParams({
-      apikey: apiKey,
-      amount: String(amount),
-      ref: cleanOrderId,
-      note: `RAKXZ STORE - ${product} - ${license}`,
-      qris_type: "qris"
+    // Kirim notifikasi setelah transaksi database berhasil.
+    await sendWalletOrderNotification({
+      order_id: result.order_id,
+      email: user.email,
+      username: product === "SYAM" ? username.trim() : null,
+      password: product === "SYAM" ? password : null,
+      product: result.product,
+      license: result.license,
+      amount: result.price,
+      nokos_number: result.nokos_number
     });
-
-    if (callbackUrl) {
-      params.set("callback_url", callbackUrl);
-    }
-
-    const response = await fetch(
-      "https://www.dipayuk.com/api/create?" + params
-    );
-
-    const invoice = await response.json();
-
-    if (!response.ok || !invoice.id) {
-      console.error("Dipayuk create invoice:", invoice);
-
-      return json(502, {
-        error: invoice.error || "Gagal membuat tagihan Dipayuk."
-      });
-    }
-
-    if (
-      Number(invoice.amount) !== amount ||
-      !Number.isInteger(Number(invoice.total)) ||
-      typeof invoice.pay_url !== "string" ||
-      !invoice.pay_url.startsWith("https://www.dipayuk.com/pay/") ||
-      typeof invoice.qris_image !== "string" ||
-      !invoice.qris_image.startsWith("https://www.dipayuk.com/qr/")
-    ) {
-      throw new Error("Respons tagihan Dipayuk tidak valid.");
-    }
-
-    const {
-      data: created,
-      error: insertError
-    } = await supabase
-      .from("orders")
-      .insert({
-        order_id: cleanOrderId,
-        product,
-        license,
-        price: amount,
-        username:
-          product === "SYAM" ? username.trim() : null,
-        request_password:
-          product === "SYAM" ? password : null,
-        proof_path: null,
-        status: "Menunggu Pembayaran",
-        payment_status: "pending",
-        payment_provider: "dipayuk",
-        payment_invoice_id: invoice.id,
-        payment_total: Number(invoice.total),
-        payment_url: invoice.pay_url,
-        qris_image: invoice.qris_image,
-        payment_expires_at: invoice.expires_at || null
-      })
-      .select("id")
-      .single();
-
-    if (insertError) {
-      console.error("Simpan order Dipayuk:", insertError);
-
-      throw new Error(
-        "Tagihan dibuat, tetapi pesanan gagal disimpan. Hubungi admin dengan ID Order: " +
-        cleanOrderId
-      );
-    }
 
     return json(200, {
       ok: true,
-      id: created.id,
-      orderId: cleanOrderId,
-      product,
-      amount,
-      total: Number(invoice.total),
-      invoiceId: invoice.id,
-      qrisImage: invoice.qris_image,
-      payUrl: invoice.pay_url,
-      expiresAt: invoice.expires_at || null
+      id: result.order_id,
+      orderId: result.order_id,
+      product: result.product,
+      license: result.license,
+      amount: result.price,
+      total: result.price,
+      balance: result.balance,
+      status: result.status,
+      nokosNumber: result.nokos_number || null,
+      paymentMethod: "wallet",
+      message: "Pembelian berhasil menggunakan saldo wallet."
     });
 
   } catch (error) {
-    console.error("Create Dipayuk invoice:", error);
+    console.error("Create wallet order:", error);
 
     return json(500, {
-      error: error.message || "Gagal membuat pembayaran."
+      error: "Terjadi kesalahan saat memproses pembelian. Silakan coba lagi."
     });
   }
 }
