@@ -81,9 +81,9 @@ export async function handler(event) {
     });
   }
 
-  if (!isAdmin(event)) {
+  if (!(await isAdmin(event))) {
     return json(401, {
-      error: "Akses admin ditolak."
+      error: "Sesi admin tidak valid atau sudah berakhir."
     });
   }
 
@@ -255,8 +255,6 @@ export async function handler(event) {
       }
     }
 
-    // Tidak perlu mengirim notifikasi jika status tidak berubah
-    // dan tidak ada perubahan data NOKOS.
     const statusChanged = previousStatus !== status;
 
     const { data: updatedRows, error: updateError } = await supabase
@@ -274,7 +272,6 @@ export async function handler(event) {
       });
     }
 
-    // Kembalikan stok NOKOS jika pesanan ditolak.
     if (
       status === "Ditolak" &&
       order.product === "NOKOS"
@@ -302,7 +299,6 @@ export async function handler(event) {
       }
     }
 
-    // Kirim Telegram hanya jika status benar-benar berubah.
     if (statusChanged) {
       await sendStatusNotification(
         order,
