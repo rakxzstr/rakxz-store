@@ -1,12 +1,6 @@
 
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { db, json, isAdmin } from "./_shared.mjs";
-
-function hashToken(token) {
-  return createHash("sha256")
-    .update(token)
-    .digest("hex");
-}
 
 function getBearerToken(event) {
   const authorization =
@@ -17,14 +11,16 @@ function getBearerToken(event) {
   return authorization.replace(/^Bearer\s+/i, "").trim();
 }
 
-async function verifyBuyer(event, supabase) {
+async function getBuyer(event, supabase) {
   const token = getBearerToken(event);
 
-  if (!token) return false;
+  if (!token) return null;
 
   const { data, error } = await supabase.auth.getUser(token);
 
-  return !error && !!data?.user;
+  if (error || !data?.user) return null;
+
+  return data.user;
 }
 
 export async function handler(event) {
@@ -37,10 +33,11 @@ export async function handler(event) {
   let uploadedPath = null;
 
   try {
-    const admin = await isAdmin(event);
     const supabase = db();
+    const admin = await isAdmin(event);
+    const buyer = admin ? null : await getBuyer(event, supabase);
 
-    if (!admin && !(await verifyBuyer(event, supabase))) {
+    if (!admin && !buyer) {
       return json(401, {
         error: "Sesi login tidak valid. Silakan login kembali."
       });
@@ -49,7 +46,6 @@ export async function handler(event) {
     const body = JSON.parse(event.body || "{}");
 
     const chatId = String(body.chatId || "").trim();
-    const token = String(body.token || "").trim();
     const fileName = String(body.fileName || "file").trim();
     const fileType = String(
       body.fileType || "application/octet-stream"
@@ -59,12 +55,6 @@ export async function handler(event) {
     if (!chatId || !fileData) {
       return json(400, {
         error: "Data file tidak lengkap."
-      });
-    }
-
-    if (!admin && !token) {
-      return json(401, {
-        error: "Token akses Live Chat tidak ditemukan."
       });
     }
 
@@ -113,14 +103,11 @@ export async function handler(event) {
 
     let query = supabase
       .from("live_chats")
-      .select("id, status, expires_at, access_token_hash")
+      .select("id, buyer_id, status, delete_at")
       .eq("id", chatId);
 
     if (!admin) {
-      query = query.eq(
-        "access_token_hash",
-        hashToken(token)
-      );
+      query = query.eq("buyer_id", buyer.id);
     }
 
     const { data: chat, error: chatError } =
@@ -136,20 +123,17 @@ export async function handler(event) {
 
     if (
       chat.status !== "active" ||
-      !chat.expires_at ||
-      new Date(chat.expires_at).getTime() <= Date.now()
+      (
+        chat.delete_at &&
+        new Date(chat.delete_at).getTime() <= Date.now()
+      )
     ) {
-      await supabase
-        .from("live_chats")
-        .update({ status: "expired" })
-        .eq("id", chat.id);
-
       return json(410, {
-        error: "Sesi Live Chat sudah berakhir."
+        error: "Percakapan sudah melewati batas penyimpanan."
       });
     }
 
-    const safeExtension = fileName.includes(".")
+    const extension = fileName.includes(".")
       ? fileName
           .split(".")
           .pop()
@@ -157,10 +141,8 @@ export async function handler(event) {
           .replace(/[^a-z0-9]/g, "")
       : "bin";
 
-    const extension = safeExtension || "bin";
-
     const path =
-      `${chat.id}/${randomBytes(16).toString("hex")}.${extension}`;
+      `${chat.id}/${randomBytes(16).toString("hex")}.${extension || "bin"}`;
 
     const { error: uploadError } = await supabase.storage
       .from("live-chat-files")
@@ -198,17 +180,6 @@ export async function handler(event) {
     if (insertError) throw insertError;
 
     uploadedPath = null;
-
-    const { error: updateError } = await supabase
-      .from("live_chats")
-      .update({
-        last_message_at: new Date().toISOString()
-      })
-      .eq("id", chat.id);
-
-    if (updateError) {
-      console.error("CHAT LAST MESSAGE UPDATE ERROR:", updateError);
-    }
 
     return json(200, {
       success: true,
