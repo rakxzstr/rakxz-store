@@ -33,7 +33,8 @@ export async function handler(event) {
       .order("last_message_at", {
         ascending: false,
         nullsFirst: false
-      });
+      })
+      .limit(100);
 
     if (chatError) throw chatError;
 
@@ -63,57 +64,59 @@ export async function handler(event) {
       profiles = data || [];
     }
 
-    const chatIds = activeChats.map(chat => chat.id);
-    let messages = [];
+    const profileMap = new Map(
+      profiles.map(profile => [profile.user_id, profile])
+    );
 
-    if (chatIds.length) {
-      const { data, error } = await supabase
-        .from("live_chat_messages")
-        .select(`
-          id,
-          chat_id,
-          sender,
-          message_type,
-          message,
-          file_name,
-          file_type,
-          created_at
-        `)
-        .in("chat_id", chatIds)
-        .order("created_at", {
-          ascending: false
-        });
+    const result = await Promise.all(
+      activeChats.map(async chat => {
+        const profile = profileMap.get(chat.buyer_id);
 
-      if (error) throw error;
+        const label =
+          profile?.display_name ||
+          profile?.username ||
+          profile?.email ||
+          (
+            chat.buyer_id
+              ? "Buyer " + chat.buyer_id.slice(0, 8)
+              : "Percakapan lama"
+          );
 
-      messages = data || [];
-    }
+        const { data: latestMessage, error } = await supabase
+          .from("live_chat_messages")
+          .select(`
+            id,
+            chat_id,
+            sender,
+            message_type,
+            message,
+            file_name,
+            file_type,
+            created_at
+          `)
+          .eq("chat_id", chat.id)
+          .order("created_at", {
+            ascending: false
+          })
+          .order("id", {
+            ascending: false
+          })
+          .limit(1)
+          .maybeSingle();
 
-    const result = activeChats.map(chat => {
-      const profile = profiles.find(
-        item => item.user_id === chat.buyer_id
-      );
+        if (error) throw error;
 
-      const label =
-        profile?.display_name ||
-        profile?.username ||
-        profile?.email ||
-        (
-          chat.buyer_id
-            ? "Buyer " + chat.buyer_id.slice(0, 8)
-            : "Percakapan lama"
-        );
-
-      return {
-        ...chat,
-        buyer_label: label,
-        buyer_username: profile?.username || "",
-        latest_message:
-          messages.find(message => message.chat_id === chat.id) || null
-      };
-    });
+        return {
+          ...chat,
+          buyer_label: label,
+          buyer_username: profile?.username || "",
+          latest_message: latestMessage || null
+        };
+      })
+    );
 
     return json(200, {
+      success: true,
       chats: result
     });
 
