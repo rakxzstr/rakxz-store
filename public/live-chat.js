@@ -47,6 +47,24 @@ function showRoom() {
     "ID Order: " + chatSession.orderId;
 }
 
+async function getBuyerAccessToken() {
+  const client = window.rakxzSupabaseClient;
+
+  if (!client?.auth) {
+    throw new Error("Konfigurasi login tidak ditemukan.");
+  }
+
+  const { data, error } = await client.auth.getSession();
+
+  if (error || !data?.session?.access_token) {
+    clearSession();
+    location.replace("/login.html");
+    throw new Error("Sesi login berakhir. Silakan login kembali.");
+  }
+
+  return data.session.access_token;
+}
+
 async function api(url, options = {}) {
   const response = await fetch(url, options);
   const data = await response.json().catch(() => ({}));
@@ -61,6 +79,13 @@ async function api(url, options = {}) {
   }
 
   return data;
+}
+
+function buyerHeaders(extra = {}) {
+  return {
+    ...extra,
+    "Authorization": "Bearer " + window.rakxzCurrentAccessToken
+  };
 }
 
 // ==================================================
@@ -83,6 +108,8 @@ async function startChat() {
   $("chatLoginError").textContent = "";
 
   try {
+    const accessToken = await getBuyerAccessToken();
+
     const previous = JSON.parse(
       localStorage.getItem(SESSION_KEY) || "null"
     );
@@ -90,7 +117,8 @@ async function startChat() {
     const data = await api("/.netlify/functions/chat-start", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
       },
       body: JSON.stringify({
         orderId,
@@ -151,6 +179,8 @@ async function loadMessages() {
   loadingMessages = true;
 
   try {
+    const accessToken = await getBuyerAccessToken();
+
     const params = new URLSearchParams({
       chatId: chatSession.chatId
     });
@@ -159,7 +189,8 @@ async function loadMessages() {
       "/.netlify/functions/chat-messages?" + params,
       {
         headers: {
-          "x-chat-token": chatSession.token
+          "x-chat-token": chatSession.token,
+          "Authorization": "Bearer " + accessToken
         }
       }
     );
@@ -193,7 +224,10 @@ async function loadMessages() {
     }
 
   } catch (error) {
-    if (
+    if (error.status === 401) {
+      clearSession();
+      location.replace("/login.html");
+    } else if (
       error.status === 410 ||
       error.status === 403
     ) {
@@ -216,6 +250,8 @@ async function getChatFileUrl(messageId) {
     throw new Error("Sesi Live Chat sudah berakhir.");
   }
 
+  const accessToken = await getBuyerAccessToken();
+
   const params = new URLSearchParams({
     chatId: chatSession.chatId,
     messageId
@@ -225,7 +261,8 @@ async function getChatFileUrl(messageId) {
     "/.netlify/functions/chat-file?" + params,
     {
       headers: {
-        "x-chat-token": chatSession.token
+        "x-chat-token": chatSession.token,
+        "Authorization": "Bearer " + accessToken
       }
     }
   );
@@ -327,7 +364,10 @@ async function openChatFile(messageId) {
   } catch (error) {
     $("chatMessageStatus").textContent = error.message;
 
-    if (error.status === 410) {
+    if (error.status === 401) {
+      clearSession();
+      location.replace("/login.html");
+    } else if (error.status === 410) {
       endSession(error.message);
     }
   }
@@ -350,10 +390,13 @@ async function sendMessage(event) {
   button.disabled = true;
 
   try {
+    const accessToken = await getBuyerAccessToken();
+
     await api("/.netlify/functions/chat-messages", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
       },
       body: JSON.stringify({
         chatId: chatSession.chatId,
@@ -371,7 +414,10 @@ async function sendMessage(event) {
   } catch (error) {
     $("chatMessageStatus").textContent = error.message;
 
-    if (error.status === 410) {
+    if (error.status === 401) {
+      clearSession();
+      location.replace("/login.html");
+    } else if (error.status === 410) {
       endSession(error.message);
     }
 
@@ -398,6 +444,8 @@ async function uploadFile(file) {
     "Mengunggah file...";
 
   try {
+    const accessToken = await getBuyerAccessToken();
+
     const fileData = await new Promise((resolve, reject) => {
       const reader = new FileReader();
 
@@ -413,7 +461,8 @@ async function uploadFile(file) {
     await api("/.netlify/functions/chat-upload", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
       },
       body: JSON.stringify({
         chatId: chatSession.chatId,
@@ -432,7 +481,10 @@ async function uploadFile(file) {
   } catch (error) {
     $("chatMessageStatus").textContent = error.message;
 
-    if (error.status === 410) {
+    if (error.status === 401) {
+      clearSession();
+      location.replace("/login.html");
+    } else if (error.status === 410) {
       endSession(error.message);
     }
   }
@@ -477,7 +529,7 @@ $("chatFileInput").addEventListener(
 );
 
 $("chatBack").addEventListener("click", () => {
-  window.location.href = "/";
+  window.location.href = "/dashboard.html";
 });
 
 // ==================================================
@@ -486,6 +538,8 @@ $("chatBack").addEventListener("click", () => {
 
 (async function restoreSession() {
   try {
+    const accessToken = await getBuyerAccessToken();
+
     const saved = JSON.parse(
       localStorage.getItem(SESSION_KEY) || "null"
     );
@@ -511,6 +565,9 @@ $("chatBack").addEventListener("click", () => {
 
   } catch (error) {
     clearSession();
-    showLogin();
+
+    if (error.message !== "Sesi login berakhir. Silakan login kembali.") {
+      showLogin(error.message);
+    }
   }
 })();
