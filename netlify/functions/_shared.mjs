@@ -1,6 +1,10 @@
 
 import { createClient } from "@supabase/supabase-js";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import {
+  createHmac,
+  createHash,
+  timingSafeEqual
+} from "node:crypto";
 
 export function db() {
   const url = process.env.SUPABASE_URL;
@@ -13,8 +17,7 @@ export function db() {
   return createClient(url, key);
 }
 
-// MEMBUAT TOKEN SESI ADMIN
-export function createAdminToken(deviceId) {
+export function createAdminToken(deviceId, rawToken) {
   const secret = process.env.ADMIN_SESSION_SECRET;
 
   if (!secret) {
@@ -23,6 +26,7 @@ export function createAdminToken(deviceId) {
 
   const payload = {
     deviceId,
+    rawToken,
     exp: Date.now() + 12 * 60 * 60 * 1000
   };
 
@@ -37,11 +41,10 @@ export function createAdminToken(deviceId) {
   return `${encoded}.${signature}`;
 }
 
-// MEMERIKSA TOKEN ADMIN
-export function isAdmin(event) {
+export async function isAdmin(event) {
   const secret = process.env.ADMIN_SESSION_SECRET;
-
   const headers = event.headers || {};
+
   const token =
     headers["x-admin-device-token"] ||
     headers["X-Admin-Device-Token"];
@@ -82,11 +85,31 @@ export function isAdmin(event) {
       Buffer.from(encoded, "base64url").toString("utf8")
     );
 
-    return (
-      payload.deviceId === deviceId &&
-      typeof payload.exp === "number" &&
-      payload.exp > Date.now()
-    );
+    if (
+      payload.deviceId !== deviceId ||
+      typeof payload.rawToken !== "string" ||
+      typeof payload.exp !== "number" ||
+      payload.exp <= Date.now()
+    ) {
+      return false;
+    }
+
+    const tokenHash = createHash("sha256")
+      .update(payload.rawToken)
+      .digest("hex");
+
+    const supabase = db();
+
+    const { data, error } = await supabase
+      .from("admin_devices")
+      .select("id")
+      .eq("device_id", deviceId)
+      .eq("token_hash", tokenHash)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    return !error && !!data;
+
   } catch {
     return false;
   }
