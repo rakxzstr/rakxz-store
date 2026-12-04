@@ -7,8 +7,65 @@
   <meta name="theme-color" content="#FBF3DE">
   <title>RAKXZ STORE — Riwayat Order</title>
   <link rel="stylesheet" href="/style.css">
+
+  <style>
+    body.auth-checking {
+      visibility: hidden;
+    }
+  </style>
+
+  <!-- PROTEKSI LOGIN SUPABASE -->
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL =
+      "https://ngkfuwkycldpylgdpdis.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
+
+    window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
+    window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
+    window.supabase = { createClient };
+
+    const supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    try {
+      const { data, error } =
+        await supabaseClient.auth.getSession();
+
+      if (error || !data?.session) {
+        window.location.replace("/login.html");
+      } else {
+        document.body.classList.remove("auth-checking");
+      }
+
+      supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+          if (event === "SIGNED_OUT" || !session) {
+            window.location.replace("/login.html");
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error("Pemeriksaan login gagal:", error);
+      window.location.replace("/login.html");
+    }
+  </script>
 </head>
-<body>
+
+<body class="auth-checking">
 
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
