@@ -12,9 +12,10 @@ async function getAllFilePaths(supabase, chatId) {
   while (true) {
     const { data, error } = await supabase
       .from("live_chat_messages")
-      .select("file_path")
+      .select("id, file_path")
       .eq("chat_id", chatId)
       .not("file_path", "is", null)
+      .order("id", { ascending: true })
       .range(offset, offset + MESSAGE_BATCH_SIZE - 1);
 
     if (error) throw error;
@@ -57,15 +58,14 @@ export default async function cleanupLiveChats() {
   const supabase = db();
   const now = new Date().toISOString();
 
-  const { data: expiredChats, error: chatsError } = await supabase
-    .from("live_chats")
-    .select("id, delete_at")
-    .not("delete_at", "is", null)
-    .lte("delete_at", now)
-    .order("delete_at", {
-      ascending: true
-    })
-    .limit(CHAT_BATCH_SIZE);
+  const { data: expiredChats, error: chatsError } =
+    await supabase
+      .from("live_chats")
+      .select("id, delete_at")
+      .not("delete_at", "is", null)
+      .lte("delete_at", now)
+      .order("delete_at", { ascending: true })
+      .limit(CHAT_BATCH_SIZE);
 
   if (chatsError) {
     console.error("CHAT CLEANUP QUERY ERROR:", chatsError);
@@ -74,38 +74,30 @@ export default async function cleanupLiveChats() {
 
   for (const chat of expiredChats || []) {
     try {
-      // Ambil seluruh lokasi file secara bertahap.
       const paths = await getAllFilePaths(
         supabase,
         chat.id
       );
 
-      // Hapus file Storage terlebih dahulu.
       await removeStorageFiles(
         supabase,
         paths
       );
 
-      // Hapus pesan percakapan.
-      const { error: deleteMessagesError } = await supabase
+      const { error: messagesError } = await supabase
         .from("live_chat_messages")
         .delete()
         .eq("chat_id", chat.id);
 
-      if (deleteMessagesError) {
-        throw deleteMessagesError;
-      }
+      if (messagesError) throw messagesError;
 
-      // Hapus chat hanya jika masih melewati tenggat.
-      const { error: deleteChatError } = await supabase
+      const { error: chatError } = await supabase
         .from("live_chats")
         .delete()
         .eq("id", chat.id)
         .lte("delete_at", now);
 
-      if (deleteChatError) {
-        throw deleteChatError;
-      }
+      if (chatError) throw chatError;
 
       console.log(
         "Live Chat berhasil dibersihkan:",
