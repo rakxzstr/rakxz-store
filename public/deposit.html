@@ -4,10 +4,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FBF3DE">
   <title>Deposit Wallet — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
 
   <style>
+    body.auth-checking {
+      visibility: hidden;
+    }
+
     :root {
       --bg: #FBF3DE;
       --panel: #FFFDF5;
@@ -144,6 +149,53 @@
       font-weight: bold;
     }
   </style>
+
+  <!-- PROTEKSI LOGIN -->
+  <script>
+    document.documentElement.style.visibility = "hidden";
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
+
+  <script>
+    (async function () {
+      try {
+        const client = window.supabaseClient ||
+          (window.supabase?.createClient &&
+           window.RAKXZ_SUPABASE_URL &&
+           window.RAKXZ_SUPABASE_KEY
+            ? window.supabase.createClient(
+                window.RAKXZ_SUPABASE_URL,
+                window.RAKXZ_SUPABASE_KEY
+              )
+            : null);
+
+        if (!client?.auth) {
+          throw new Error("Konfigurasi Supabase tidak ditemukan.");
+        }
+
+        const { data, error } = await client.auth.getSession();
+
+        if (error || !data?.session) {
+          window.location.replace("/login.html");
+          return;
+        }
+
+        document.documentElement.style.visibility = "visible";
+
+        client.auth.onAuthStateChange((event, session) => {
+          if (event === "SIGNED_OUT" || !session) {
+            window.location.replace("/login.html");
+          }
+        });
+
+      } catch (error) {
+        console.error("Pemeriksaan login gagal:", error);
+        window.location.replace("/login.html");
+      }
+    })();
+  </script>
 </head>
 
 <body>
@@ -208,8 +260,6 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/supabase-config.js"></script>
   <script src="/deposit.js"></script>
 </body>
 </html>
