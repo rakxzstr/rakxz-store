@@ -9,10 +9,6 @@
   <link rel="stylesheet" href="/style.css">
 
   <style>
-    html.auth-checking {
-      visibility: hidden;
-    }
-
     .dashboard-wrap {
       max-width: 850px;
       margin: 25px auto;
@@ -135,10 +131,6 @@
       }
     }
   </style>
-
-  <script>
-    document.documentElement.classList.add("auth-checking");
-  </script>
 </head>
 
 <body>
@@ -174,6 +166,7 @@
     <section class="balance-card">
       <div class="balance-label">SALDO DOMPET</div>
       <div class="balance-value" id="walletBalance">Rp0</div>
+
       <a href="/deposit.html" class="primary"
          style="display:inline-block;text-decoration:none">
         + Deposit Saldo
@@ -208,47 +201,6 @@
   </main>
 
   <script src="/supabase-config.js"></script>
-
-<script>
-(async function () {
-  const client = window.rakxzSupabaseClient;
-
-  if (!client?.auth) {
-    console.error("Supabase client tidak ditemukan.");
-    document.documentElement.classList.remove("auth-checking");
-    document.getElementById("dashboardMessage").textContent =
-      "Konfigurasi login gagal dimuat. Silakan muat ulang halaman.";
-    return;
-  }
-
-  try {
-    const { data, error } = await client.auth.getSession();
-
-    if (error) throw error;
-
-    if (!data?.session) {
-      location.replace("/login.html");
-      return;
-    }
-
-    document.documentElement.classList.remove("auth-checking");
-
-    client.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session) {
-        location.replace("/login.html");
-      }
-    });
-
-  } catch (error) {
-    console.error("Pemeriksaan login gagal:", error);
-    document.documentElement.classList.remove("auth-checking");
-    document.getElementById("dashboardMessage").textContent =
-      "Gagal memeriksa sesi login. Silakan muat ulang halaman.";
-  }
-})();
-</script>
-
-
   <script type="module" src="/dashboard.js"></script>
 </body>
 </html>
