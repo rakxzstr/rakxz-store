@@ -197,41 +197,10 @@
 
 <body class="auth-checking">
 
-<header class="top">
-  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
-
-  <button id="menuToggle" class="menu-toggle" type="button"
-    aria-label="Buka menu" aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-</header>
-
-<nav id="sideMenu" class="side-menu hidden">
-  <a href="https://t.me/rakxzstr" target="_blank" rel="noopener noreferrer">
-    <span class="menu-icon">✈</span>
-    <span>
-      <b>CS TELEGRAM</b>
-      <small>Hubungi customer service</small>
-    </span>
-  </a>
-
-  <a href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"
-    target="_blank" rel="noopener noreferrer">
-    <span class="menu-icon">◉</span>
-    <span>
-      <b>SALURAN WHATSAPP</b>
-      <small>Ikuti informasi terbaru</small>
-    </span>
-  </a>
-</nav>
-
 <main class="wrap">
 
   <!-- HALAMAN UTAMA -->
   <section id="homeView">
-
     <section class="hero">
       <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
       <h1>APK BUG & <span>NOKOS</span></h1>
@@ -277,7 +246,7 @@
       <a href="/history.html" class="history-home">
         <span class="history-icon">⌕</span>
         <span class="history-content">
-          <b>CARI RIWAYAT ORDER</b>
+          <b>RIWAYAT ORDER</b>
           <small>Periksa status pesananmu</small>
         </span>
         <span class="history-arrow">›</span>
@@ -287,7 +256,6 @@
 
   <!-- HALAMAN SYAM -->
   <section id="syamView" class="hidden">
-
     <div class="page-navigation">
       <button id="backHome" class="icon-button" type="button"
         aria-label="Kembali ke halaman utama">←</button>
@@ -298,7 +266,6 @@
       <h2>Lisensi akses SYAM</h2>
 
       <div class="plans">
-
         <button class="plan" data-license="Member 1 Hari" data-price="3000">
           <span>MEMBER 1 HARI</span>
           <b>Rp3.000</b>
@@ -341,14 +308,12 @@
             Pilih custom
           </button>
         </div>
-
       </div>
     </section>
   </section>
 
   <!-- HALAMAN NOKOS -->
   <section id="nokosView" class="hidden">
-
     <div class="page-navigation">
       <button id="backNokosHome" class="icon-button" type="button"
         aria-label="Kembali ke halaman utama">←</button>
@@ -373,13 +338,13 @@
 
       <div id="nokosStockNotice" class="nokos-stock-notice">
         <b>NOKOS</b>
-        <span>Stok sedang habis. Silakan cek kembali nanti.</span>
+        <span>Stok NOKOS habis, tunggu admin mengisi stok kembali</span>
       </div>
 
       <button id="openNokosTips" class="nokos-tips-link" type="button">
         <span>
-          <b>Tips nokos agar tidak rawan kenon</b>
-          <small>Baca tips penggunaan NOKOS</small>
+          <b>Tips NOKOS</b>
+          <small>Baca informasi penggunaan NOKOS</small>
         </span>
         <span class="nokos-tips-arrow">›</span>
       </button>
@@ -398,21 +363,19 @@
 
       <div class="nokos-tips-card">
         <h2 class="nokos-tips-heading">
-          TIPS AGAR NOKOS GAK RAWAN KENON PAS BARU LOGIN
+          TIPS PENGGUNAAN NOKOS
         </h2>
 
         <p class="nokos-tips-subtitle">
-          Perhatikan beberapa hal berikut:
+          Perhatikan keamanan akun dan ketentuan layanan.
         </p>
 
         <ul class="nokos-tips-list">
-          <li><span class="nokos-tips-number">01</span><span>MATIIN IZIN KONTAK</span></li>
-          <li><span class="nokos-tips-number">02</span><span>DIEMIN MINIMAL 7 JAM</span></li>
-          <li><span class="nokos-tips-number">03</span><span>JANGAN CHAT ORANG LANGSUNG</span></li>
-          <li><span class="nokos-tips-number">04</span><span>KELUAR ALL GROUP</span></li>
-          <li><span class="nokos-tips-number">05</span><span>KAITKAN EMAIL</span></li>
-          <li><span class="nokos-tips-number">06</span><span>NYALAIN VERIFIKASI 2 LANGKAH</span></li>
-          <li><span class="nokos-tips-number">07</span><span>NYALAIN PROXY DENGAN PORT 1.1.1.1 SELAMA MASA PENYIMPANAN NOKOS</span></li>
+          <li><span class="nokos-tips-number">01</span><span>Gunakan nomor sesuai ketentuan layanan.</span></li>
+          <li><span class="nokos-tips-number">02</span><span>Jaga keamanan kode verifikasi akun.</span></li>
+          <li><span class="nokos-tips-number">03</span><span>Aktifkan verifikasi dua langkah jika tersedia.</span></li>
+          <li><span class="nokos-tips-number">04</span><span>Jangan membagikan informasi login kepada orang lain.</span></li>
+          <li><span class="nokos-tips-number">05</span><span>Hubungi admin jika mengalami kendala pesanan.</span></li>
         </ul>
       </div>
     </section>
@@ -458,7 +421,7 @@
     </form>
   </section>
 
-  <!-- PEMBAYARAN -->
+  <!-- PEMBAYARAN WALLET -->
   <section class="panel hidden" id="paymentPanel">
     <div class="page-navigation">
       <button type="button" class="icon-button" id="paymentBack"
@@ -475,10 +438,12 @@
         <button type="button" class="secondary" id="backRequestPayment">
           Kembali
         </button>
+
         <button class="primary" type="submit" id="sendOrder">
-          Lanjutkan Pembayaran
+          Bayar dengan Saldo Wallet
         </button>
       </div>
+
       <p class="hint" id="paymentMessage"></p>
     </form>
   </section>
@@ -486,10 +451,10 @@
   <!-- PESANAN BERHASIL -->
   <section class="panel hidden" id="successPanel">
     <div class="success-mark">✓</div>
-    <h2 id="orderPageHeading">Menunggu Pembayaran</h2>
+    <h2 id="orderPageHeading">Pembelian Berhasil</h2>
 
     <p class="muted">
-      Status pembayaran dan pesanan akan diperbarui otomatis.
+      Status pesanan akan diperbarui otomatis.
     </p>
 
     <div class="order-id" id="finalOrderId" hidden></div>
@@ -501,15 +466,15 @@
 
     <div class="actions">
       <a href="/history.html" class="secondary menu-link">
-        Cari Riwayat Order
+        Riwayat Order
       </a>
     </div>
   </section>
 
   <footer>© 2026 RAKXZ STORE</footer>
-
 </main>
 
+<script type="module" src="/buyer-shell.js"></script>
 <script src="/app.js"></script>
 <script type="module" src="/effects.js"></script>
 <script src="/live-chat-widget.js"></script>
