@@ -1,10 +1,57 @@
 
 import { db } from "./_shared.mjs";
 
-const BUCKET = "live-chat-files";
-const MESSAGE_BATCH = 500;
-const FILE_BATCH = 100;
-const CHAT_BATCH = 30;
+const MESSAGE_BATCH_SIZE = 500;
+const STORAGE_BATCH_SIZE = 100;
+const CHAT_BATCH_SIZE = 30;
+
+async function getAllFilePaths(supabase, chatId) {
+  const paths = [];
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from("live_chat_messages")
+      .select("file_path")
+      .eq("chat_id", chatId)
+      .not("file_path", "is", null)
+      .range(offset, offset + MESSAGE_BATCH_SIZE - 1);
+
+    if (error) throw error;
+
+    const rows = data || [];
+
+    for (const row of rows) {
+      if (row.file_path) {
+        paths.push(row.file_path);
+      }
+    }
+
+    if (rows.length < MESSAGE_BATCH_SIZE) {
+      break;
+    }
+
+    offset += MESSAGE_BATCH_SIZE;
+  }
+
+  return paths;
+}
+
+async function removeStorageFiles(supabase, paths) {
+  for (
+    let i = 0;
+    i < paths.length;
+    i += STORAGE_BATCH_SIZE
+  ) {
+    const batch = paths.slice(i, i + STORAGE_BATCH_SIZE);
+
+    const { error } = await supabase.storage
+      .from("live-chat-files")
+      .remove(batch);
+
+    if (error) throw error;
+  }
+}
 
 export default async function cleanupLiveChats() {
   const supabase = db();
@@ -15,66 +62,59 @@ export default async function cleanupLiveChats() {
     .select("id, delete_at")
     .not("delete_at", "is", null)
     .lte("delete_at", now)
-    .order("delete_at", { ascending: true })
-    .limit(CHAT_BATCH);
+    .order("delete_at", {
+      ascending: true
+    })
+    .limit(CHAT_BATCH_SIZE);
 
-  if (chatsError) throw chatsError;
+  if (chatsError) {
+    console.error("CHAT CLEANUP QUERY ERROR:", chatsError);
+    throw chatsError;
+  }
 
   for (const chat of expiredChats || []) {
     try {
-      const paths = [];
-      let offset = 0;
+      // Ambil seluruh lokasi file secara bertahap.
+      const paths = await getAllFilePaths(
+        supabase,
+        chat.id
+      );
 
-      // Ambil seluruh daftar file secara bertahap.
-      while (true) {
-        const { data: messages, error } = await supabase
-          .from("live_chat_messages")
-          .select("file_path")
-          .eq("chat_id", chat.id)
-          .not("file_path", "is", null)
-          .range(offset, offset + MESSAGE_BATCH - 1);
+      // Hapus file Storage terlebih dahulu.
+      await removeStorageFiles(
+        supabase,
+        paths
+      );
 
-        if (error) throw error;
+      // Hapus pesan percakapan.
+      const { error: deleteMessagesError } = await supabase
+        .from("live_chat_messages")
+        .delete()
+        .eq("chat_id", chat.id);
 
-        const rows = messages || [];
-
-        paths.push(
-          ...rows.map(item => item.file_path).filter(Boolean)
-        );
-
-        if (rows.length < MESSAGE_BATCH) break;
-
-        offset += MESSAGE_BATCH;
+      if (deleteMessagesError) {
+        throw deleteMessagesError;
       }
 
-      // Hapus file dari Storage dalam kelompok kecil.
-      for (let i = 0; i < paths.length; i += FILE_BATCH) {
-        const batch = paths.slice(i, i + FILE_BATCH);
-
-        const { error } = await supabase.storage
-          .from(BUCKET)
-          .remove(batch);
-
-        if (error) throw error;
-      }
-
-      // Hapus chat. Pesan ikut terhapus melalui ON DELETE CASCADE.
-      const { data: deleted, error: deleteError } = await supabase
+      // Hapus chat hanya jika masih melewati tenggat.
+      const { error: deleteChatError } = await supabase
         .from("live_chats")
         .delete()
         .eq("id", chat.id)
-        .lte("delete_at", now)
-        .select("id");
+        .lte("delete_at", now);
 
-      if (deleteError) throw deleteError;
-
-      if (deleted?.length) {
-        console.log("Live Chat dihapus:", chat.id);
+      if (deleteChatError) {
+        throw deleteChatError;
       }
+
+      console.log(
+        "Live Chat berhasil dibersihkan:",
+        chat.id
+      );
 
     } catch (error) {
       console.error(
-        "Gagal menghapus Live Chat:",
+        "Gagal membersihkan Live Chat:",
         chat.id,
         error
       );
