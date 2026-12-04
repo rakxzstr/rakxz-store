@@ -172,11 +172,20 @@ export async function handler(event) {
       message: newMessage
     });
 
-  } catch (error) {
+   } catch (error) {
     console.error("CHAT MESSAGES ERROR:", error);
+
+    if (
+      String(error?.message || "").includes("LIVE_CHAT_EXPIRED") ||
+      String(error?.details || "").includes("LIVE_CHAT_EXPIRED")
+    ) {
+      return json(410, {
+        error: "Percakapan telah melewati batas penyimpanan 24 jam."
+      });
+    }
 
     return json(500, {
       error: "Gagal memproses pesan Live Chat."
     });
   }
-}
+  
