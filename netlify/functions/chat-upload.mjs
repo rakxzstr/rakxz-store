@@ -336,6 +336,15 @@ export async function handler(event) {
       }
     }
 
+    if (
+      String(error?.message || "").includes("LIVE_CHAT_EXPIRED") ||
+      String(error?.details || "").includes("LIVE_CHAT_EXPIRED")
+    ) {
+      return json(410, {
+        error: "Percakapan telah melewati batas penyimpanan 24 jam."
+      });
+    }
+
     return json(500, {
       error: "Gagal mengunggah file."
     });
