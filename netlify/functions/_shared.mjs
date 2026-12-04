@@ -1,6 +1,6 @@
 
 import { createClient } from "@supabase/supabase-js";
-import { timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 export function db() {
   const url = process.env.SUPABASE_URL;
@@ -13,30 +13,83 @@ export function db() {
   return createClient(url, key);
 }
 
-export function isAdmin(event) {
-  const expected = process.env.ADMIN_PASSWORD;
+// MEMBUAT TOKEN SESI ADMIN
+export function createAdminToken(deviceId) {
+  const secret = process.env.ADMIN_SESSION_SECRET;
 
-  const supplied =
-    event.headers?.["x-admin-password"] ||
-    event.headers?.["X-Admin-Password"];
+  if (!secret) {
+    throw new Error("ADMIN_SESSION_SECRET belum diatur.");
+  }
+
+  const payload = {
+    deviceId,
+    exp: Date.now() + 12 * 60 * 60 * 1000
+  };
+
+  const encoded = Buffer
+    .from(JSON.stringify(payload))
+    .toString("base64url");
+
+  const signature = createHmac("sha256", secret)
+    .update(encoded)
+    .digest("base64url");
+
+  return `${encoded}.${signature}`;
+}
+
+// MEMERIKSA TOKEN ADMIN
+export function isAdmin(event) {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+
+  const headers = event.headers || {};
+  const token =
+    headers["x-admin-device-token"] ||
+    headers["X-Admin-Device-Token"];
+
+  const deviceId =
+    headers["x-admin-device-id"] ||
+    headers["X-Admin-Device-Id"];
 
   if (
-    typeof expected !== "string" ||
-    typeof supplied !== "string" ||
-    !expected ||
-    !supplied
+    !secret ||
+    typeof token !== "string" ||
+    typeof deviceId !== "string"
   ) {
     return false;
   }
 
-  const expectedBuffer = Buffer.from(expected);
-  const suppliedBuffer = Buffer.from(supplied);
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 2) return false;
 
-  if (expectedBuffer.length !== suppliedBuffer.length) {
+    const [encoded, suppliedSignature] = parts;
+
+    const expectedSignature = createHmac("sha256", secret)
+      .update(encoded)
+      .digest("base64url");
+
+    const expectedBuffer = Buffer.from(expectedSignature);
+    const suppliedBuffer = Buffer.from(suppliedSignature);
+
+    if (
+      expectedBuffer.length !== suppliedBuffer.length ||
+      !timingSafeEqual(expectedBuffer, suppliedBuffer)
+    ) {
+      return false;
+    }
+
+    const payload = JSON.parse(
+      Buffer.from(encoded, "base64url").toString("utf8")
+    );
+
+    return (
+      payload.deviceId === deviceId &&
+      typeof payload.exp === "number" &&
+      payload.exp > Date.now()
+    );
+  } catch {
     return false;
   }
-
-  return timingSafeEqual(expectedBuffer, suppliedBuffer);
 }
 
 export function json(statusCode, body) {
