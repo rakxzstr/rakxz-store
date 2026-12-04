@@ -1,6 +1,79 @@
 
 import { db, json, isAdmin } from "./_shared.mjs";
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function sendStatusNotification(order, previousStatus, newStatus, reason) {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+
+  if (!botToken || !chatId) {
+    console.error("Konfigurasi Telegram belum lengkap.");
+    return;
+  }
+
+  const lines = [
+    "<b>RAKXZ STORE — STATUS PESANAN DIPERBARUI</b>",
+    "",
+    `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
+    `<b>Username:</b> ${escapeHTML(order.username || "-")}`,
+    `<b>Produk:</b> ${escapeHTML(order.product)}`,
+    `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
+    `<b>Harga:</b> Rp${Number(order.price || 0).toLocaleString("id-ID")}`,
+    "",
+    `<b>Status sebelumnya:</b> ${escapeHTML(previousStatus)}`,
+    `<b>Status terbaru:</b> ${escapeHTML(newStatus)}`
+  ];
+
+  if (newStatus === "Ditolak" && reason) {
+    lines.push(
+      "",
+      `<b>Alasan penolakan:</b> ${escapeHTML(reason)}`
+    );
+  }
+
+  if (order.product === "NOKOS") {
+    lines.push(
+      "",
+      `<b>Nomor NOKOS:</b> ${escapeHTML(order.nokos_number || "-")}`,
+      `<b>Kode NOKOS:</b> ${escapeHTML(order.nokos_code || "-")}`
+    );
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.telegram.org/bot${botToken}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: lines.join("\n"),
+          parse_mode: "HTML"
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      console.error("Telegram status notification gagal:", result);
+    }
+  } catch (error) {
+    console.error("Telegram status notification error:", error);
+  }
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
@@ -73,7 +146,11 @@ export async function handler(event) {
         id,
         order_id,
         product,
+        license,
+        price,
+        username,
         payment_status,
+        status,
         nokos_number,
         nokos_code
       `)
@@ -98,6 +175,8 @@ export async function handler(event) {
           "Status pengerjaan hanya dapat diubah setelah pembayaran terverifikasi."
       });
     }
+
+    const previousStatus = order.status;
 
     const updateData = {
       status,
@@ -176,12 +255,24 @@ export async function handler(event) {
       }
     }
 
-    const { error: updateError } = await supabase
+    // Tidak perlu mengirim notifikasi jika status tidak berubah
+    // dan tidak ada perubahan data NOKOS.
+    const statusChanged = previousStatus !== status;
+
+    const { data: updatedRows, error: updateError } = await supabase
       .from("orders")
       .update(updateData)
-      .eq("id", id);
+      .eq("id", id)
+      .eq("status", previousStatus)
+      .select("id");
 
     if (updateError) throw updateError;
+
+    if (!updatedRows || updatedRows.length === 0) {
+      return json(409, {
+        error: "Pesanan sudah berubah. Muat ulang data lalu coba lagi."
+      });
+    }
 
     // Kembalikan stok NOKOS jika pesanan ditolak.
     if (
@@ -209,6 +300,16 @@ export async function handler(event) {
             "Pesanan ditolak, tetapi stok gagal dikembalikan."
         });
       }
+    }
+
+    // Kirim Telegram hanya jika status benar-benar berubah.
+    if (statusChanged) {
+      await sendStatusNotification(
+        order,
+        previousStatus,
+        status,
+        reason
+      );
     }
 
     return json(200, {
