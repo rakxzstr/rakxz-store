@@ -71,6 +71,34 @@
     .admin-back-button {
       margin-bottom:14px;
     }
+
+    .device-card {
+      border:1px solid #e5e5e5;
+      border-radius:12px;
+      padding:14px;
+      margin-bottom:12px;
+      background:#fffdf5;
+    }
+
+    .device-card p {
+      overflow-wrap:anywhere;
+    }
+
+    .device-card button {
+      margin-top:8px;
+    }
+
+    .device-status {
+      font-weight:700;
+    }
+
+    .device-status.active {
+      color:#16803c;
+    }
+
+    .device-status.inactive {
+      color:#d12d24;
+    }
   </style>
 </head>
 
@@ -116,7 +144,6 @@
   <!-- DASHBOARD -->
   <section class="panel hidden" id="dashboard">
 
-    <!-- HAMBURGER -->
     <div class="admin-toolbar">
       <div>
         <h2 style="margin:0">Panel Admin</h2>
@@ -159,6 +186,13 @@
         data-admin-view="historyView"
       >
         🔎 Riwayat Order Buyer
+      </button>
+
+      <button
+        type="button"
+        data-admin-view="devicesView"
+      >
+        📱 Perangkat Admin
       </button>
 
       <button
@@ -342,6 +376,48 @@
         <p class="hint" id="buyerHistoryMessage"></p>
 
         <div id="buyerHistoryResults" class="orders"></div>
+      </section>
+
+    </div>
+
+    <!-- MENU PERANGKAT ADMIN -->
+    <div class="admin-view" id="devicesView">
+
+      <button
+        type="button"
+        class="secondary small admin-back-button"
+        data-admin-view="dashboardView"
+      >
+        ← Kembali ke Dashboard
+      </button>
+
+      <section class="panel">
+        <h2>Perangkat Admin</h2>
+
+        <p class="hint">
+          Maksimal 3 perangkat dapat terdaftar.
+          Cabut akses perangkat lama untuk menyediakan slot baru.
+        </p>
+
+        <p class="hint">
+          <b>Perangkat aktif:
+            <span id="adminDeviceCount">0</span>/3
+          </b>
+        </p>
+
+        <button
+          type="button"
+          class="secondary"
+          id="refreshAdminDevices"
+        >
+          Refresh Daftar Perangkat
+        </button>
+
+        <p class="hint" id="adminDeviceMessage"></p>
+
+        <div id="adminDeviceList">
+          <p class="muted">Daftar perangkat belum dimuat.</p>
+        </div>
       </section>
 
     </div>
