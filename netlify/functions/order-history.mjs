@@ -2,76 +2,72 @@
 import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
-  if (event.httpMethod !== "POST") {
+  if (event.httpMethod !== "GET") {
     return json(405, {
-      error: "Method tidak diizinkan."
+      error: "Metode tidak diizinkan."
     });
   }
 
   try {
-    const body = JSON.parse(event.body || "{}");
+    const authorization =
+      event.headers?.authorization ||
+      event.headers?.Authorization ||
+      "";
 
-    const cleanOrderId =
-      typeof body.orderId === "string"
-        ? body.orderId.trim().toUpperCase()
-        : "";
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
 
-    // Format ID: RKZ- + 10 karakter = 14 karakter
-    if (!/^RKZ-[A-Z0-9]{10}$/.test(cleanOrderId)) {
-      return json(400, {
-        error: "Format ID Order tidak valid."
+    if (!token) {
+      return json(401, {
+        error: "Silakan login terlebih dahulu."
       });
     }
 
-    const { data, error } = await db()
+    const supabase = db();
+
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser(token);
+
+    if (authError || !authData.user) {
+      return json(401, {
+        error: "Sesi login tidak valid."
+      });
+    }
+
+    const { data: orders, error } = await supabase
       .from("orders")
       .select(`
         order_id,
         product,
         license,
         price,
+        username,
+        request_password,
+        nokos_number,
+        nokos_code,
         status,
         payment_status,
         payment_total,
         rejection_reason,
         created_at
       `)
-      .eq("order_id", cleanOrderId)
-      .maybeSingle();
+      .eq("user_id", authData.user.id)
+      .order("created_at", {
+        ascending: false
+      })
+      .limit(100);
 
-    if (error) {
-      throw error;
-    }
-
-    if (!data) {
-      return json(404, {
-        error: "Pesanan tidak ditemukan. Periksa kembali ID Order."
-      });
-    }
+    if (error) throw error;
 
     return json(200, {
       ok: true,
-      order: {
-        order_id: data.order_id,
-        product: data.product,
-        license: data.license,
-        price: data.price,
-        status: data.status,
-        payment_status: data.payment_status,
-        payment_total: data.payment_total,
-        rejection_reason:
-          data.status === "Ditolak"
-            ? data.rejection_reason
-            : null,
-        created_at: data.created_at
-      }
+      orders: orders || []
     });
 
   } catch (error) {
-    console.error("Order history:", error);
+    console.error("ORDER HISTORY ERROR:", error);
 
     return json(500, {
-      error: "Gagal memeriksa riwayat pesanan."
+      error: "Gagal memuat riwayat order."
     });
   }
 }
