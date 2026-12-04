@@ -3,22 +3,25 @@ import { createHash } from "node:crypto";
 import { db, json, isAdmin } from "./_shared.mjs";
 
 function hashToken(token) {
-  return createHash("sha256").update(token).digest("hex");
+  return createHash("sha256")
+    .update(token)
+    .digest("hex");
 }
 
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
     return json(405, {
-      error: "Method tidak diizinkan."
+      error: "Metode tidak diizinkan."
     });
   }
 
   try {
-    const admin = isAdmin(event);
+    const admin = await isAdmin(event);
     const params = event.queryStringParameters || {};
 
     const chatId = String(params.chatId || "").trim();
     const messageId = String(params.messageId || "").trim();
+
     const token = String(
       event.headers?.["x-chat-token"] ||
       event.headers?.["X-Chat-Token"] ||
@@ -65,11 +68,14 @@ export async function handler(event) {
 
     if (
       chat.status !== "active" ||
+      !chat.expires_at ||
       new Date(chat.expires_at).getTime() <= Date.now()
     ) {
       await supabase
         .from("live_chats")
-        .update({ status: "expired" })
+        .update({
+          status: "expired"
+        })
         .eq("id", chat.id);
 
       return json(410, {
