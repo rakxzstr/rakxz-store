@@ -8,6 +8,25 @@ function hashToken(token) {
     .digest("hex");
 }
 
+function getBearerToken(event) {
+  const authorization =
+    event.headers?.authorization ||
+    event.headers?.Authorization ||
+    "";
+
+  return authorization.replace(/^Bearer\s+/i, "").trim();
+}
+
+async function verifyBuyer(event, supabase) {
+  const token = getBearerToken(event);
+
+  if (!token) return false;
+
+  const { data, error } = await supabase.auth.getUser(token);
+
+  return !error && !!data?.user;
+}
+
 export async function handler(event) {
   if (!["GET", "POST"].includes(event.httpMethod)) {
     return json(405, {
@@ -18,6 +37,13 @@ export async function handler(event) {
   try {
     const admin = await isAdmin(event);
     const supabase = db();
+
+    // Buyer wajib login. Admin memakai autentikasi perangkat.
+    if (!admin && !(await verifyBuyer(event, supabase))) {
+      return json(401, {
+        error: "Sesi login tidak valid. Silakan login kembali."
+      });
+    }
 
     const body = event.httpMethod === "POST"
       ? JSON.parse(event.body || "{}")
@@ -45,7 +71,7 @@ export async function handler(event) {
 
     if (!admin && !token) {
       return json(401, {
-        error: "Token akses tidak ditemukan."
+        error: "Token akses Live Chat tidak ditemukan."
       });
     }
 
@@ -79,9 +105,7 @@ export async function handler(event) {
     ) {
       await supabase
         .from("live_chats")
-        .update({
-          status: "expired"
-        })
+        .update({ status: "expired" })
         .eq("id", chat.id);
 
       return json(410, {
@@ -89,7 +113,6 @@ export async function handler(event) {
       });
     }
 
-    // AMBIL RIWAYAT PESAN
     if (event.httpMethod === "GET") {
       const { data: messages, error: messagesError } =
         await supabase
@@ -117,10 +140,7 @@ export async function handler(event) {
       });
     }
 
-    // KIRIM PESAN TEKS
-    const message = String(
-      body.message || ""
-    ).trim();
+    const message = String(body.message || "").trim();
 
     if (!message) {
       return json(400, {
