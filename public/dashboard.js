@@ -18,18 +18,28 @@ const $ = id => document.getElementById(id);
 const rupiah = value =>
   "Rp" + Number(value || 0).toLocaleString("id-ID");
 
+let redirecting = false;
+
+function goToLogin() {
+  if (redirecting) return;
+
+  redirecting = true;
+  window.location.replace("/login.html");
+}
+
 async function loadDashboard() {
-  const { data: sessionData, error: sessionError } =
-    await supabase.auth.getSession();
-
-  const session = sessionData?.session;
-
-  if (sessionError || !session) {
-    window.location.replace("/login.html");
-    return;
-  }
-
   try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    const session = data?.session;
+
+    if (!session) {
+      goToLogin();
+      return;
+    }
+
     const response = await fetch(
       "/.netlify/functions/buyer-dashboard",
       {
@@ -43,51 +53,63 @@ async function loadDashboard() {
 
     if (response.status === 401) {
       await supabase.auth.signOut();
-      window.location.replace("/login.html");
+      goToLogin();
       return;
     }
 
     if (!response.ok) {
-      throw new Error(result.error || "Gagal memuat dashboard.");
+      throw new Error(
+        result.error || "Gagal memuat dashboard."
+      );
     }
 
     const name =
-      result.user.display_name ||
-      result.user.username ||
+      result.user?.display_name ||
+      result.user?.username ||
       "Buyer";
 
     $("buyerName").textContent = name;
-    $("buyerEmail").textContent = result.user.email || "";
+    $("buyerEmail").textContent = result.user?.email || "";
     $("walletBalance").textContent = rupiah(result.balance);
     $("topBalance").textContent = rupiah(result.balance);
 
   } catch (error) {
-    console.error(error);
+    console.error("DASHBOARD ERROR:", error);
+
     $("dashboardMessage").textContent =
       error.message || "Gagal memuat data akun.";
   }
 }
 
-$("menuToggle").addEventListener("click", () => {
-  $("dashboardMenu").classList.toggle("open");
+$("menuToggle")?.addEventListener("click", () => {
+  $("dashboardMenu")?.classList.toggle("open");
 });
 
-$("profileButton").addEventListener("click", () => {
+$("profileButton")?.addEventListener("click", () => {
   window.location.href = "/profile.html";
 });
 
-$("logoutButton").addEventListener("click", async () => {
-  const confirmed = confirm("Yakin ingin logout dari akun ini?");
+$("logoutButton")?.addEventListener("click", async () => {
+  const confirmed = confirm(
+    "Yakin ingin logout dari akun ini?"
+  );
 
   if (!confirmed) return;
 
-  await supabase.auth.signOut();
-  window.location.replace("/login.html");
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    alert("Logout gagal. Silakan coba lagi.");
+    return;
+  }
+
+  goToLogin();
 });
 
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT" || !session) {
-    window.location.replace("/login.html");
+// Hanya redirect saat sesi benar-benar berakhir.
+supabase.auth.onAuthStateChange(event => {
+  if (event === "SIGNED_OUT") {
+    goToLogin();
   }
 });
 
