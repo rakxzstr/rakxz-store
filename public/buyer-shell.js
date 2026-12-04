@@ -4,42 +4,62 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 (() => {
   if (document.getElementById("rakxzBuyerShell")) return;
 
-  const supabase = createClient(
-    window.RAKXZ_SUPABASE_URL,
-    window.RAKXZ_SUPABASE_KEY,
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
+  const supabase =
+    window.rakxzSupabaseClient ||
+    window.supabaseClient ||
+    createClient(
+      window.RAKXZ_SUPABASE_URL,
+      window.RAKXZ_SUPABASE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
       }
-    }
-  );
+    );
+
+  window.rakxzSupabaseClient = supabase;
 
   const icons = {
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
     dashboard: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     order: '<path d="M6 2h12l3 5v14H3V7l3-5Z"/><path d="M3 7h18M8 11h8M8 15h8"/>',
     wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
     whatsapp: '<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5Z"/>',
-    telegram: '<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>',
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    close: '<path d="m6 6 12 12M18 6 6 18"/>'
+    telegram: '<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>'
   };
 
-  const icon = name =>
-    `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icons[name]}</g></svg>`;
+  function icon(name) {
+    return `
+      <svg viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+        ${icons[name]}
+      </svg>
+    `;
+  }
 
   const style = document.createElement("style");
 
+  style.id = "rakxzBuyerShellStyle";
+
   style.textContent = `
     body {
-      padding-top: 76px !important;
+      padding-top: 78px !important;
     }
 
     #rakxzBuyerShell {
       position: fixed;
-      inset: 0 0 auto;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 66px;
       z-index: 100000;
       display: flex;
@@ -50,6 +70,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       background: #FFFDF5;
       border-bottom: 2px solid #000;
       box-shadow: 0 3px 0 rgba(0,0,0,.08);
+      box-sizing: border-box;
     }
 
     #rakxzBuyerShell .rks-left,
@@ -72,8 +93,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       color: #E63B2E;
     }
 
-    #rakxzBuyerShell button {
-      cursor: pointer;
+    #rakxzBuyerShell button,
+    #rakxzBuyerShell a {
+      -webkit-tap-highlight-color: transparent;
     }
 
     #rakxzBuyerShell .rks-menu-btn,
@@ -82,19 +104,25 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       height: 42px;
       display: grid;
       place-items: center;
+      padding: 0;
       background: #FFD93D;
       border: 2px solid #000;
       border-radius: 11px;
       color: #17130a;
+      text-decoration: none;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    #rakxzBuyerShell svg {
+    #rakxzBuyerShell svg,
+    #rakxzBuyerDrawer svg {
       width: 21px;
       height: 21px;
+      flex-shrink: 0;
     }
 
     #rakxzBuyerShell .rks-balance {
-      max-width: 132px;
+      max-width: 145px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -122,6 +150,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       box-shadow: 5px 7px 0 rgba(0,0,0,.14);
       display: grid;
       gap: 8px;
+      box-sizing: border-box;
       transform: translateX(-110%);
       transition: transform .2s ease;
     }
@@ -131,7 +160,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     #rakxzBuyerDrawer a {
-      min-height: 48px;
+      min-height: 46px;
       display: flex;
       align-items: center;
       gap: 11px;
@@ -143,12 +172,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       text-decoration: none;
       font-size: 13px;
       font-weight: 850;
+      box-sizing: border-box;
     }
 
-    #rakxzBuyerDrawer a svg {
-      width: 20px;
-      height: 20px;
-      flex: none;
+    #rakxzBuyerDrawer a:active {
+      transform: scale(.98);
     }
 
     @media(max-width:380px) {
@@ -169,7 +197,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   shell.innerHTML = `
     <div class="rks-left">
-      <button class="rks-menu-btn"
+      <button
+        class="rks-menu-btn"
         id="rakxzGlobalMenuToggle"
         type="button"
         aria-label="Buka menu"
@@ -183,13 +212,15 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     </div>
 
     <div class="rks-right">
-      <a class="rks-balance"
+      <a
+        class="rks-balance"
         id="rakxzGlobalBalance"
         href="/deposit.html">
         Saldo: memuat...
       </a>
 
-      <a class="rks-profile"
+      <a
+        class="rks-profile"
         href="/profile.html"
         aria-label="Profil">
         ${icon("profile")}
@@ -221,14 +252,18 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Riwayat Deposit</span>
     </a>
 
-    <a href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"
-      target="_blank" rel="noopener noreferrer">
+    <a
+      href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"
+      target="_blank"
+      rel="noopener noreferrer">
       ${icon("whatsapp")}
       <span>Saluran WhatsApp</span>
     </a>
 
-    <a href="https://t.me/rakxzstr"
-      target="_blank" rel="noopener noreferrer">
+    <a
+      href="https://t.me/rakxzstr"
+      target="_blank"
+      rel="noopener noreferrer">
       ${icon("telegram")}
       <span>Contact Telegram</span>
     </a>
@@ -246,10 +281,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   }
 
   toggle.addEventListener("click", () => {
-    const open = drawer.classList.toggle("open");
+    const opened = drawer.classList.toggle("open");
 
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.innerHTML = icon(open ? "close" : "menu");
+    toggle.setAttribute("aria-expanded", String(opened));
+    toggle.innerHTML = icon(opened ? "close" : "menu");
   });
 
   document.addEventListener("click", event => {
@@ -265,19 +300,22 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     link.addEventListener("click", closeMenu);
   });
 
+  let balanceLoading = false;
+
   async function refreshBalance() {
+    if (balanceLoading) return;
+
+    balanceLoading = true;
+
     try {
       const { data, error } = await supabase.auth.getSession();
 
       if (error) throw error;
 
-      if (!data.session) {
-        if (
-          !location.pathname.endsWith("/login.html") &&
-          !location.pathname.endsWith("/register.html")
-        ) {
-          location.replace("/login.html");
-        }
+      const session = data?.session;
+
+      if (!session) {
+        location.replace("/login.html");
         return;
       }
 
@@ -285,7 +323,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         "/.netlify/functions/buyer-dashboard",
         {
           headers: {
-            Authorization: `Bearer ${data.session.access_token}`
+            Authorization: "Bearer " + session.access_token
           },
           cache: "no-store"
         }
@@ -311,6 +349,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
       shell.querySelector("#rakxzGlobalBalance").textContent =
         "Saldo: --";
+    } finally {
+      balanceLoading = false;
     }
   }
 
@@ -329,4 +369,6 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       refreshBalance();
     }
   });
+
+  window.rakxzRefreshBalance = refreshBalance;
 })();
