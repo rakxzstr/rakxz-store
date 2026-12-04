@@ -50,7 +50,7 @@ export async function handler(event) {
         rejection_reason,
         created_at
       `)
-      .eq("user_id", authData.user.id)
+      .eq("buyer_id", authData.user.id)
       .order("created_at", {
         ascending: false
       })
