@@ -437,9 +437,9 @@
     selectionVersion++;
     displayedMessages.clear();
 
-    $("adminChatHeading").textContent =
-      "Percakapan: " + chat.order_id;
-
+   $("adminChatHeading").textContent =
+  "Percakapan: " + (chat.buyer_label || "Buyer");
+    
     $("adminChatMessages").replaceChildren();
     $("adminChatInput").disabled = false;
     $("adminChatSend").disabled = false;
