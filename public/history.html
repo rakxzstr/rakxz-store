@@ -5,106 +5,125 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#FBF3DE">
-  <title>RAKXZ STORE — Riwayat Order</title>
+  <title>Riwayat Order — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
 
   <style>
-    body.auth-checking {
-      visibility: hidden;
+    .history-wrap {
+      max-width: 700px;
+      margin: 25px auto;
+    }
+
+    .history-card {
+      background: #FFFDF5;
+      border: 2px solid #000;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-product {
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .history-status {
+      padding: 7px 10px;
+      border-radius: 20px;
+      background: #fff0c2;
+      color: #8a6100;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .history-status.success {
+      background: #d8f5df;
+      color: #16803c;
+    }
+
+    .history-status.failed {
+      background: #ffdada;
+      color: #b00020;
+    }
+
+    .history-info {
+      margin-top: 13px;
+      font-size: 12px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+      color: #666;
+    }
+
+    .history-info strong {
+      color: #17130a;
+    }
+
+    .history-empty {
+      padding: 35px 10px;
+      text-align: center;
+      color: #777;
+    }
+
+    .credential-box {
+      background: #fff5d9;
+      border: 1px solid #e8d39b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+
+    .refresh-button {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid #000;
+      border-radius: 10px;
+      background: #FFD93D;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .refresh-button:disabled {
+      opacity: .6;
     }
   </style>
-
-  <!-- PROTEKSI LOGIN SUPABASE -->
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
-    const SUPABASE_URL =
-      "https://ngkfuwkycldpylgdpdis.supabase.co";
-
-    const SUPABASE_KEY =
-      "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
-
-    window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
-    window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
-    window.supabase = { createClient };
-
-    const supabaseClient = createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
-    );
-
-    try {
-      const { data, error } =
-        await supabaseClient.auth.getSession();
-
-      if (error || !data?.session) {
-        window.location.replace("/login.html");
-      } else {
-        document.body.classList.remove("auth-checking");
-      }
-
-      supabaseClient.auth.onAuthStateChange(
-        (event, session) => {
-          if (event === "SIGNED_OUT" || !session) {
-            window.location.replace("/login.html");
-          }
-        }
-      );
-
-    } catch (error) {
-      console.error("Pemeriksaan login gagal:", error);
-      window.location.replace("/login.html");
-    }
-  </script>
 </head>
 
-<body class="auth-checking">
+<body>
+  <main class="history-wrap">
+    <section class="panel">
+      <p class="eyebrow">RAKXZ STORE</p>
+      <h2>Riwayat Order</h2>
+      <p>Semua pesanan yang dibuat menggunakan akun ini.</p>
+    </section>
 
-<header class="top">
-  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
-</header>
+    <section style="margin-top:16px">
+      <div id="historyList" class="history-empty">
+        Memuat riwayat order...
+      </div>
+    </section>
 
-<main class="wrap">
-  <section class="panel">
-    <p class="eyebrow">RAKXZ STORE</p>
-    <h2>Cari Riwayat Order</h2>
+    <button
+      id="refreshHistory"
+      class="refresh-button"
+      type="button"
+    >
+      Muat Ulang
+    </button>
+  </main>
 
-    <form id="historyForm" onsubmit="return false;">
-      <label for="historyOrderId">
-        ID Order
-        <input
-          id="historyOrderId"
-          type="text"
-          required
-          autocomplete="off"
-          placeholder="Masukkan ID Order"
-        >
-      </label>
-
-      <button class="primary" type="button" id="historySearch">
-        Cari
-      </button>
-    </form>
-
-    <div id="historyResult" class="orders"></div>
-
-    <div class="actions">
-      <a href="/" class="secondary menu-link">Kembali</a>
-    </div>
-  </section>
-
-  <footer>© 2026 RAKXZ STORE</footer>
-</main>
-
-<script src="/app.js"></script>
-<script src="/live-chat-widget.js"></script>
-
+  <script src="/supabase-config.js"></script>
+  <script type="module" src="/buyer-shell.js"></script>
+  <script type="module" src="/history.js"></script>
 </body>
 </html>
