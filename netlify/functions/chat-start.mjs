@@ -1,12 +1,5 @@
 
-import { randomBytes, createHash } from "node:crypto";
 import { db, json } from "./_shared.mjs";
-
-function hashToken(token) {
-  return createHash("sha256")
-    .update(token)
-    .digest("hex");
-}
 
 function getBearerToken(event) {
   const authorization =
@@ -25,12 +18,11 @@ export async function handler(event) {
   }
 
   try {
-    // WAJIB LOGIN BUYER
     const accessToken = getBearerToken(event);
 
     if (!accessToken) {
       return json(401, {
-        error: "Silakan login terlebih dahulu untuk menggunakan Live Chat."
+        error: "Silakan login terlebih dahulu."
       });
     }
 
@@ -39,107 +31,119 @@ export async function handler(event) {
     const { data: authData, error: authError } =
       await supabase.auth.getUser(accessToken);
 
-    if (authError || !authData.user) {
+    if (authError || !authData?.user) {
       return json(401, {
         error: "Sesi login tidak valid. Silakan login kembali."
       });
     }
 
-    const body = JSON.parse(event.body || "{}");
-    const orderId = String(body.orderId || "").trim();
-    const existingToken = String(body.token || "").trim();
+    const buyerId = authData.user.id;
 
-    if (!orderId) {
-      return json(400, {
-        error: "ID Order wajib diisi."
-      });
-    }
+    const { data: existingChat, error: findError } =
+      await supabase
+        .from("live_chats")
+        .select("id, status, delete_at")
+        .eq("buyer_id", buyerId)
+        .maybeSingle();
 
-    // VALIDASI ORDER
-    const { data: order, error: orderError } = await supabase
-      .from("orders")
-      .select("order_id")
-      .eq("order_id", orderId)
-      .maybeSingle();
+    if (findError) throw findError;
 
-    if (orderError) {
-      throw orderError;
-    }
+    if (existingChat) {
+      const deletionDue =
+        existingChat.delete_at &&
+        new Date(existingChat.delete_at).getTime() <= Date.now();
 
-    if (!order) {
-      return json(404, {
-        error: "ID Order tidak valid."
-      });
-    }
-
-    // PULIHKAN SESI CHAT YANG MASIH AKTIF
-    if (existingToken) {
-      const tokenHash = hashToken(existingToken);
-
-      const { data: existingChat, error: chatError } =
-        await supabase
-          .from("live_chats")
-          .select("id, order_id, status, expires_at")
-          .eq("order_id", orderId)
-          .eq("access_token_hash", tokenHash)
-          .maybeSingle();
-
-      if (chatError) {
-        throw chatError;
-      }
-
-      if (existingChat) {
-        const expired =
-          existingChat.status !== "active" ||
-          !existingChat.expires_at ||
-          new Date(existingChat.expires_at).getTime() <= Date.now();
-
-        if (!expired) {
-          return json(200, {
-            success: true,
-            chatId: existingChat.id,
-            orderId: existingChat.order_id,
-            token: existingToken,
-            expiresAt: existingChat.expires_at,
-            restored: true
-          });
+      if (!deletionDue) {
+        if (existingChat.status !== "active") {
+          await supabase
+            .from("live_chats")
+            .update({ status: "active" })
+            .eq("id", existingChat.id);
         }
 
-        await supabase
-          .from("live_chats")
-          .update({ status: "expired" })
-          .eq("id", existingChat.id);
+        return json(200, {
+          success: true,
+          chatId: existingChat.id,
+          restored: true
+        });
       }
-    }
 
-    // BUAT SESI CHAT BARU
-    const token = randomBytes(32).toString("hex");
-    const tokenHash = hashToken(token);
+      // Percakapan yang sudah melewati batas 24 jam dibersihkan
+      // sebelum membuat percakapan baru.
+      const { data: oldMessages, error: oldMessagesError } =
+        await supabase
+          .from("live_chat_messages")
+          .select("file_path")
+          .eq("chat_id", existingChat.id);
+
+      if (oldMessagesError) throw oldMessagesError;
+
+      const oldPaths = (oldMessages || [])
+        .map(item => item.file_path)
+        .filter(Boolean);
+
+      if (oldPaths.length) {
+        const { error: storageError } = await supabase.storage
+          .from("live-chat-files")
+          .remove(oldPaths);
+
+        if (storageError) {
+          console.error("OLD CHAT FILE CLEANUP ERROR:", storageError);
+        }
+      }
+
+      const { error: deleteMessagesError } = await supabase
+        .from("live_chat_messages")
+        .delete()
+        .eq("chat_id", existingChat.id);
+
+      if (deleteMessagesError) throw deleteMessagesError;
+
+      const { error: deleteChatError } = await supabase
+        .from("live_chats")
+        .delete()
+        .eq("id", existingChat.id);
+
+      if (deleteChatError) throw deleteChatError;
+    }
 
     const { data: newChat, error: insertError } =
       await supabase
         .from("live_chats")
         .insert({
-          order_id: orderId,
-          access_token_hash: tokenHash,
-          status: "active",
-          expires_at: new Date(
-            Date.now() + 30 * 60 * 1000
-          ).toISOString()
+          buyer_id: buyerId,
+          status: "active"
         })
-        .select("id, order_id, expires_at")
+        .select("id")
         .single();
 
     if (insertError) {
+      // Tangani dua tab yang membuat chat bersamaan.
+      if (insertError.code === "23505") {
+        const { data: retryChat, error: retryError } =
+          await supabase
+            .from("live_chats")
+            .select("id")
+            .eq("buyer_id", buyerId)
+            .maybeSingle();
+
+        if (retryError) throw retryError;
+
+        if (retryChat) {
+          return json(200, {
+            success: true,
+            chatId: retryChat.id,
+            restored: true
+          });
+        }
+      }
+
       throw insertError;
     }
 
     return json(200, {
       success: true,
       chatId: newChat.id,
-      orderId: newChat.order_id,
-      token,
-      expiresAt: newChat.expires_at,
       restored: false
     });
 
@@ -147,7 +151,7 @@ export async function handler(event) {
     console.error("CHAT START ERROR:", error);
 
     return json(500, {
-      error: "Gagal memulai Live Chat."
+      error: "Gagal menghubungkan Live Chat."
     });
   }
 }
