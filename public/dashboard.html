@@ -209,52 +209,45 @@
 
   <script src="/supabase-config.js"></script>
 
-  <script>
-    (async function () {
-      try {
-        let client = window.supabaseClient;
+<script>
+(async function () {
+  const client = window.rakxzSupabaseClient;
 
-        if (!client?.auth && window.supabase?.auth) {
-          client = window.supabase;
-        }
+  if (!client?.auth) {
+    console.error("Supabase client tidak ditemukan.");
+    document.documentElement.classList.remove("auth-checking");
+    document.getElementById("dashboardMessage").textContent =
+      "Konfigurasi login gagal dimuat. Silakan muat ulang halaman.";
+    return;
+  }
 
-        if (
-          !client?.auth &&
-          window.supabase?.createClient &&
-          window.RAKXZ_SUPABASE_URL &&
-          window.RAKXZ_SUPABASE_KEY
-        ) {
-          client = window.supabase.createClient(
-            window.RAKXZ_SUPABASE_URL,
-            window.RAKXZ_SUPABASE_KEY
-          );
-        }
+  try {
+    const { data, error } = await client.auth.getSession();
 
-        if (!client?.auth) {
-          throw new Error("Konfigurasi Supabase tidak ditemukan.");
-        }
+    if (error) throw error;
 
-        const { data, error } = await client.auth.getSession();
+    if (!data?.session) {
+      location.replace("/login.html");
+      return;
+    }
 
-        if (error || !data?.session) {
-          location.replace("/login.html");
-          return;
-        }
+    document.documentElement.classList.remove("auth-checking");
 
-        document.documentElement.classList.remove("auth-checking");
-
-        client.auth.onAuthStateChange((event, session) => {
-          if (event === "SIGNED_OUT" || !session) {
-            location.replace("/login.html");
-          }
-        });
-
-      } catch (error) {
-        console.error("Pemeriksaan login gagal:", error);
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
         location.replace("/login.html");
       }
-    })();
-  </script>
+    });
+
+  } catch (error) {
+    console.error("Pemeriksaan login gagal:", error);
+    document.documentElement.classList.remove("auth-checking");
+    document.getElementById("dashboardMessage").textContent =
+      "Gagal memeriksa sesi login. Silakan muat ulang halaman.";
+  }
+})();
+</script>
+
 
   <script type="module" src="/dashboard.js"></script>
 </body>
