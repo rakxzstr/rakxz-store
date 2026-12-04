@@ -10,20 +10,28 @@
   let panelInstalled = false;
   let selectionVersion = 0;
 
-  function getAdminKey() {
-    return localStorage.getItem("rakxz_admin_key") || "";
+  function getAdminToken() {
+    return localStorage.getItem("rakxz_admin_device_token") || "";
+  }
+
+  function getAdminDeviceId() {
+    return localStorage.getItem("rakxz_admin_device_id") || "";
   }
 
   async function request(url, options = {}) {
-    const key = getAdminKey();
+    const token = getAdminToken();
+    const deviceId = getAdminDeviceId();
 
-    if (!key) {
-      throw new Error("Sesi admin tidak ditemukan. Silakan login ulang.");
+    if (!token || !deviceId) {
+      throw new Error(
+        "Sesi admin tidak ditemukan. Silakan login ulang."
+      );
     }
 
     const headers = {
       ...(options.headers || {}),
-      "x-admin-password": key
+      "x-admin-device-token": token,
+      "x-admin-device-id": deviceId
     };
 
     if (options.body && !headers["Content-Type"]) {
@@ -39,7 +47,10 @@
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      const error = new Error(data.error || "Terjadi kesalahan.");
+      const error = new Error(
+        data.error || "Terjadi kesalahan."
+      );
+
       error.status = response.status;
       throw error;
     }
@@ -358,7 +369,7 @@
   }
 
   async function loadChatList() {
-    if (!getAdminKey()) return;
+    if (!getAdminToken() || !getAdminDeviceId()) return;
 
     try {
       const data = await request("/.netlify/functions/chat-admin-list");
