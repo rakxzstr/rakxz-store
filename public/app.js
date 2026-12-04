@@ -1679,3 +1679,4 @@ document.addEventListener("DOMContentLoaded", () => {
 
   stockTimer = setInterval(loadNokosStock, 15000);
 });
+      
