@@ -23,18 +23,7 @@ function clearSession() {
   }
 }
 
-function validSession(session) {
-  return !!(
-    session &&
-    session.chatId &&
-    session.orderId &&
-    session.token &&
-    session.expiresAt &&
-    new Date(session.expiresAt).getTime() > Date.now()
-  );
-}
-
-function showLogin(message = "") {
+function showConnecting(message = "Menghubungkan ke percakapan akun kamu...") {
   $("chatLogin").classList.remove("chat-hidden");
   $("chatRoom").classList.add("chat-hidden");
   $("chatLoginError").textContent = message;
@@ -43,8 +32,7 @@ function showLogin(message = "") {
 function showRoom() {
   $("chatLogin").classList.add("chat-hidden");
   $("chatRoom").classList.remove("chat-hidden");
-  $("chatOrderLabel").textContent =
-    "ID Order: " + chatSession.orderId;
+  $("chatOrderLabel").textContent = "Percakapan dengan Admin";
 }
 
 async function getBuyerAccessToken() {
@@ -66,14 +54,23 @@ async function getBuyerAccessToken() {
 }
 
 async function api(url, options = {}) {
-  const response = await fetch(url, options);
+  const accessToken = await getBuyerAccessToken();
+
+  const headers = {
+    ...(options.headers || {}),
+    Authorization: "Bearer " + accessToken
+  };
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    cache: "no-store"
+  });
+
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    const error = new Error(
-      data.error || "Terjadi kesalahan."
-    );
-
+    const error = new Error(data.error || "Terjadi kesalahan.");
     error.status = response.status;
     throw error;
   }
@@ -81,84 +78,46 @@ async function api(url, options = {}) {
   return data;
 }
 
-function buyerHeaders(extra = {}) {
-  return {
-    ...extra,
-    "Authorization": "Bearer " + window.rakxzCurrentAccessToken
-  };
-}
-
 // ==================================================
-// MULAI LIVE CHAT
+// HUBUNGKAN AKUN KE PERCAKAPAN PERMANEN
 // ==================================================
 
 async function startChat() {
-  const orderId = $("chatOrderId").value.trim();
-
-  if (!orderId) {
-    $("chatLoginError").textContent =
-      "Masukkan ID Order terlebih dahulu.";
-    return;
-  }
-
-  const button = $("chatStartButton");
-
-  button.disabled = true;
-  button.textContent = "Menghubungkan...";
-  $("chatLoginError").textContent = "";
+  showConnecting();
 
   try {
-    const accessToken = await getBuyerAccessToken();
-
-    const previous = JSON.parse(
-      localStorage.getItem(SESSION_KEY) || "null"
-    );
-
     const data = await api("/.netlify/functions/chat-start", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + accessToken
+        "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        orderId,
-        token:
-          previous?.orderId === orderId &&
-          validSession(previous)
-            ? previous.token
-            : ""
-      })
+      body: JSON.stringify({})
     });
 
     chatSession = {
-      chatId: data.chatId,
-      orderId: data.orderId,
-      token: data.token,
-      expiresAt: data.expiresAt
+      chatId: data.chatId
     };
 
     saveSession(chatSession);
     displayedMessages.clear();
-
     $("chatMessages").replaceChildren();
 
     showRoom();
 
     await loadMessages();
 
-    if (messagesTimer) {
-      clearInterval(messagesTimer);
-    }
+    if (messagesTimer) clearInterval(messagesTimer);
 
-    if (chatSession) {
-      messagesTimer = setInterval(loadMessages, 3000);
-    }
+    messagesTimer = setInterval(loadMessages, 3000);
 
   } catch (error) {
-    $("chatLoginError").textContent = error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Mulai Live Chat";
+    if (error.status === 401) {
+      clearSession();
+      location.replace("/login.html");
+      return;
+    }
+
+    showConnecting(error.message);
   }
 }
 
@@ -167,32 +126,17 @@ async function startChat() {
 // ==================================================
 
 async function loadMessages() {
-  if (loadingMessages) return;
-
-  if (!validSession(chatSession)) {
-    endSession(
-      "Sesi Live Chat sudah berakhir. Silakan masuk kembali."
-    );
-    return;
-  }
+  if (loadingMessages || !chatSession?.chatId) return;
 
   loadingMessages = true;
 
   try {
-    const accessToken = await getBuyerAccessToken();
-
     const params = new URLSearchParams({
       chatId: chatSession.chatId
     });
 
     const data = await api(
-      "/.netlify/functions/chat-messages?" + params,
-      {
-        headers: {
-          "x-chat-token": chatSession.token,
-          "Authorization": "Bearer " + accessToken
-        }
-      }
+      "/.netlify/functions/chat-messages?" + params
     );
 
     const container = $("chatMessages");
@@ -210,14 +154,7 @@ async function loadMessages() {
     }
 
     $("chatSessionStatus").textContent =
-      "Terhubung • Sesi berlaku sampai " +
-      new Date(chatSession.expiresAt).toLocaleTimeString(
-        "id-ID",
-        {
-          hour: "2-digit",
-          minute: "2-digit"
-        }
-      );
+      "Terhubung dengan admin";
 
     if (wasAtBottom) {
       container.scrollTop = container.scrollHeight;
@@ -227,11 +164,12 @@ async function loadMessages() {
     if (error.status === 401) {
       clearSession();
       location.replace("/login.html");
-    } else if (
-      error.status === 410 ||
-      error.status === 403
-    ) {
-      endSession(error.message);
+    } else if (error.status === 410 || error.status === 404) {
+      clearSession();
+      showConnecting(
+        "Percakapan ini sudah dihapus karena melewati batas penyimpanan 24 jam. Memulai percakapan baru..."
+      );
+      await startChat();
     } else {
       $("chatSessionStatus").textContent =
         "Menghubungkan kembali...";
@@ -242,41 +180,22 @@ async function loadMessages() {
 }
 
 // ==================================================
-// MENDAPATKAN URL FILE AMAN
+// URL FILE AMAN
 // ==================================================
 
 async function getChatFileUrl(messageId) {
-  if (!validSession(chatSession)) {
-    throw new Error("Sesi Live Chat sudah berakhir.");
+  if (!chatSession?.chatId) {
+    throw new Error("Percakapan tidak ditemukan.");
   }
-
-  const accessToken = await getBuyerAccessToken();
 
   const params = new URLSearchParams({
     chatId: chatSession.chatId,
     messageId
   });
 
-  const response = await fetch(
-    "/.netlify/functions/chat-file?" + params,
-    {
-      headers: {
-        "x-chat-token": chatSession.token,
-        "Authorization": "Bearer " + accessToken
-      }
-    }
+  const data = await api(
+    "/.netlify/functions/chat-file?" + params
   );
-
-  const data = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    const error = new Error(
-      data.error || "Gagal membuka file."
-    );
-
-    error.status = response.status;
-    throw error;
-  }
 
   return data.url;
 }
@@ -310,42 +229,32 @@ async function renderMessage(message) {
     if ((message.file_type || "").startsWith("image/")) {
       try {
         const url = await getChatFileUrl(message.id);
-
         const image = document.createElement("img");
 
         image.alt = fileName;
         image.src = url;
         image.loading = "lazy";
 
-        image.onerror = () => {
-          image.alt = "Foto tidak dapat ditampilkan";
-        };
-
         bubble.appendChild(image);
-
       } catch (error) {
         console.error("Gagal menampilkan foto:", error);
       }
     }
-
   } else {
     const text = document.createElement("div");
-
     text.textContent = message.message || "";
-
     bubble.appendChild(text);
   }
 
   const time = document.createElement("small");
-
   time.className = "chat-time";
-
-  time.textContent = new Date(
-    message.created_at
-  ).toLocaleTimeString("id-ID", {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+  time.textContent = new Date(message.created_at).toLocaleTimeString(
+    "id-ID",
+    {
+      hour: "2-digit",
+      minute: "2-digit"
+    }
+  );
 
   bubble.appendChild(time);
   container.appendChild(bubble);
@@ -358,17 +267,13 @@ async function renderMessage(message) {
 async function openChatFile(messageId) {
   try {
     const url = await getChatFileUrl(messageId);
-
     window.open(url, "_blank", "noopener");
-
   } catch (error) {
     $("chatMessageStatus").textContent = error.message;
 
     if (error.status === 401) {
       clearSession();
       location.replace("/login.html");
-    } else if (error.status === 410) {
-      endSession(error.message);
     }
   }
 }
@@ -383,30 +288,24 @@ async function sendMessage(event) {
   const input = $("chatMessageInput");
   const message = input.value.trim();
 
-  if (!message || !validSession(chatSession)) return;
+  if (!message || !chatSession?.chatId) return;
 
   const button = $("chatSendButton");
-
   button.disabled = true;
 
   try {
-    const accessToken = await getBuyerAccessToken();
-
     await api("/.netlify/functions/chat-messages", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + accessToken
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         chatId: chatSession.chatId,
-        token: chatSession.token,
         message
       })
     });
 
     input.value = "";
-
     $("chatMessageStatus").textContent = "";
 
     await loadMessages();
@@ -417,10 +316,7 @@ async function sendMessage(event) {
     if (error.status === 401) {
       clearSession();
       location.replace("/login.html");
-    } else if (error.status === 410) {
-      endSession(error.message);
     }
-
   } finally {
     button.disabled = false;
     input.focus();
@@ -432,7 +328,7 @@ async function sendMessage(event) {
 // ==================================================
 
 async function uploadFile(file) {
-  if (!file || !validSession(chatSession)) return;
+  if (!file || !chatSession?.chatId) return;
 
   if (file.size > 4 * 1024 * 1024) {
     $("chatMessageStatus").textContent =
@@ -440,20 +336,14 @@ async function uploadFile(file) {
     return;
   }
 
-  $("chatMessageStatus").textContent =
-    "Mengunggah file...";
+  $("chatMessageStatus").textContent = "Mengunggah file...";
 
   try {
-    const accessToken = await getBuyerAccessToken();
-
     const fileData = await new Promise((resolve, reject) => {
       const reader = new FileReader();
 
       reader.onload = () => resolve(reader.result);
-
-      reader.onerror = () => {
-        reject(new Error("Gagal membaca file."));
-      };
+      reader.onerror = () => reject(new Error("Gagal membaca file."));
 
       reader.readAsDataURL(file);
     });
@@ -461,21 +351,17 @@ async function uploadFile(file) {
     await api("/.netlify/functions/chat-upload", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + accessToken
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         chatId: chatSession.chatId,
-        token: chatSession.token,
         fileName: file.name,
         fileType: file.type || "application/octet-stream",
         fileData
       })
     });
 
-    $("chatMessageStatus").textContent =
-      "File berhasil dikirim.";
-
+    $("chatMessageStatus").textContent = "File berhasil dikirim.";
     await loadMessages();
 
   } catch (error) {
@@ -484,90 +370,30 @@ async function uploadFile(file) {
     if (error.status === 401) {
       clearSession();
       location.replace("/login.html");
-    } else if (error.status === 410) {
-      endSession(error.message);
     }
   }
-}
-
-// ==================================================
-// AKHIR SESI
-// ==================================================
-
-function endSession(message) {
-  clearSession();
-
-  $("chatMessages").replaceChildren();
-  $("chatSessionStatus").textContent = "";
-
-  showLogin(message);
 }
 
 // ==================================================
 // EVENT
 // ==================================================
 
-$("chatStartButton").addEventListener(
-  "click",
-  startChat
-);
+$("chatMessageForm").addEventListener("submit", sendMessage);
 
-$("chatMessageForm").addEventListener(
-  "submit",
-  sendMessage
-);
+$("chatFileInput").addEventListener("change", async event => {
+  const file = event.target.files[0];
 
-$("chatFileInput").addEventListener(
-  "change",
-  async event => {
-    const file = event.target.files[0];
+  await uploadFile(file);
 
-    await uploadFile(file);
-
-    event.target.value = "";
-  }
-);
+  event.target.value = "";
+});
 
 $("chatBack").addEventListener("click", () => {
   window.location.href = "/dashboard.html";
 });
 
 // ==================================================
-// PULIHKAN SESI CHAT
+// MULAI OTOMATIS SETELAH LOGIN
 // ==================================================
 
-(async function restoreSession() {
-  try {
-    const accessToken = await getBuyerAccessToken();
-
-    const saved = JSON.parse(
-      localStorage.getItem(SESSION_KEY) || "null"
-    );
-
-    if (!validSession(saved)) {
-      clearSession();
-      showLogin();
-      return;
-    }
-
-    chatSession = saved;
-
-    showRoom();
-
-    await loadMessages();
-
-    if (chatSession) {
-      messagesTimer = setInterval(
-        loadMessages,
-        3000
-      );
-    }
-
-  } catch (error) {
-    clearSession();
-
-    if (error.message !== "Sesi login berakhir. Silakan login kembali.") {
-      showLogin(error.message);
-    }
-  }
-})();
+startChat();
