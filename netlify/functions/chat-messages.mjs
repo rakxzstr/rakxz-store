@@ -40,15 +40,20 @@ export async function handler(event) {
       });
     }
 
-    const body = event.httpMethod === "POST"
-      ? JSON.parse(event.body || "{}")
-      : {};
+    let body = {};
+
+    if (event.httpMethod === "POST") {
+      try {
+        body = JSON.parse(event.body || "{}");
+      } catch {
+        return json(400, {
+          error: "Format permintaan tidak valid."
+        });
+      }
+    }
 
     const params = event.queryStringParameters || {};
-
-    const chatId = String(
-      body.chatId || params.chatId || ""
-    ).trim();
+    const chatId = String(body.chatId || params.chatId || "").trim();
 
     if (!chatId) {
       return json(400, {
@@ -91,6 +96,7 @@ export async function handler(event) {
       });
     }
 
+    // AMBIL 300 PESAN TERBARU
     if (event.httpMethod === "GET") {
       const { data: messages, error: messagesError } =
         await supabase
@@ -106,18 +112,25 @@ export async function handler(event) {
           `)
           .eq("chat_id", chat.id)
           .order("created_at", {
-            ascending: true
+            ascending: false
+          })
+          .order("id", {
+            ascending: false
           })
           .limit(300);
 
       if (messagesError) throw messagesError;
 
+      // Balik urutan agar tampil dari pesan lama ke terbaru.
+      const orderedMessages = (messages || []).reverse();
+
       return json(200, {
         success: true,
-        messages: messages || []
+        messages: orderedMessages
       });
     }
 
+    // KIRIM PESAN TEKS
     const message = String(body.message || "").trim();
 
     if (!message) {
