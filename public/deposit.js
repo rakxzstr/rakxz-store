@@ -1,10 +1,23 @@
 
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
 const $ = id => document.getElementById(id);
 
-const walletSupabase = window.supabase.createClient(
-  window.RAKXZ_SUPABASE_URL,
-  window.RAKXZ_SUPABASE_KEY
-);
+const supabase =
+  window.rakxzSupabaseClient ||
+  createClient(
+    window.RAKXZ_SUPABASE_URL,
+    window.RAKXZ_SUPABASE_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
+
+window.rakxzSupabaseClient = supabase;
 
 let accessToken = "";
 let activeDepositId = "";
@@ -20,10 +33,10 @@ function showMessage(message, error = false) {
 }
 
 async function getSession() {
-  const { data, error } = await walletSupabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
 
   if (error || !data.session) {
-    location.href = "/login.html";
+    window.location.replace("/login.html");
     return null;
   }
 
@@ -37,7 +50,8 @@ async function loadBalance() {
     {
       headers: {
         Authorization: `Bearer ${accessToken}`
-      }
+      },
+      cache: "no-store"
     }
   );
 
@@ -56,7 +70,11 @@ async function createDeposit(event) {
   const amount = Number($("amount").value);
   const button = $("depositButton");
 
-  if (!Number.isSafeInteger(amount) || amount < 1000 || amount > 10000000) {
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < 1000 ||
+    amount > 10000000
+  ) {
     showMessage(
       "Nominal deposit minimal Rp1.000 dan maksimal Rp10.000.000.",
       true
@@ -93,10 +111,11 @@ async function createDeposit(event) {
     $("qrisImage").src = result.qrisImage;
     $("paymentTotal").textContent = rupiah(result.total);
     $("payUrl").href = result.payUrl;
-    $("depositReference").textContent = "ID Deposit: " + result.depositId;
+    $("depositReference").textContent =
+      "ID Deposit: " + result.depositId;
 
     $("paymentStatus").textContent =
-      "Menunggu pembayaran. Saldo akan bertambah setelah pembayaran diverifikasi.";
+      "Menunggu pembayaran. Saldo bertambah setelah pembayaran diverifikasi.";
 
     showMessage("Tagihan berhasil dibuat.");
 
@@ -122,7 +141,8 @@ async function checkDepositStatus() {
       {
         headers: {
           Authorization: `Bearer ${accessToken}`
-        }
+        },
+        cache: "no-store"
       }
     );
 
@@ -139,23 +159,35 @@ async function checkDepositStatus() {
       $("paymentStatus").style.color = "#16803c";
 
       await loadBalance();
+
+      if (window.rakxzRefreshBalance) {
+        await window.rakxzRefreshBalance();
+      }
+
       stopPolling();
       return;
     }
 
-    if (result.status === "expired" || result.status === "failed") {
+    if (
+      result.status === "expired" ||
+      result.status === "failed"
+    ) {
       $("paymentStatus").textContent =
         "Tagihan deposit sudah tidak berlaku. Silakan buat deposit baru.";
 
+      $("paymentStatus").style.color = "#c62828";
+
       stopPolling();
+
       $("amount").disabled = false;
       $("depositButton").disabled = false;
       $("depositButton").textContent = "Buat Tagihan Deposit";
+
       return;
     }
 
     $("paymentStatus").textContent =
-      "Menunggu pembayaran. Status akan diperiksa otomatis.";
+      "Menunggu pembayaran. Status diperiksa otomatis.";
 
   } catch (error) {
     console.error("Cek deposit:", error);
@@ -182,11 +214,21 @@ async function init() {
 
     await loadBalance();
 
-    $("depositForm").addEventListener("submit", createDeposit);
+    $("depositForm").addEventListener(
+      "submit",
+      createDeposit
+    );
 
   } catch (error) {
     showMessage(error.message, true);
   }
 }
+
+supabase.auth.onAuthStateChange(event => {
+  if (event === "SIGNED_OUT") {
+    stopPolling();
+    window.location.replace("/login.html");
+  }
+});
 
 init();
