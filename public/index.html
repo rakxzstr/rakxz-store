@@ -7,7 +7,12 @@
   <meta name="theme-color" content="#FBF3DE">
   <title>RAKXZ STORE — Apk bug & Nokos</title>
   <link rel="stylesheet" href="/style.css">
+
   <style>
+    body.auth-checking {
+      visibility: hidden;
+    }
+
     .nokos-stock-notice {
       display: none;
       margin-top: 12px;
@@ -36,7 +41,6 @@
       cursor: not-allowed;
     }
 
-    /* TOMBOL TIPS NOKOS */
     .nokos-tips-link {
       display: flex;
       align-items: center;
@@ -80,7 +84,6 @@
       font-weight: bold;
     }
 
-    /* HALAMAN TIPS NOKOS */
     .nokos-tips-card {
       position: relative;
       overflow: hidden;
@@ -140,8 +143,59 @@
       font-weight: 900;
     }
   </style>
+
+  <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL =
+      "https://ngkfuwkycldpylgdpdis.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
+
+    window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
+    window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
+    window.supabase = { createClient };
+
+    const supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    try {
+      const { data, error } =
+        await supabaseClient.auth.getSession();
+
+      if (error || !data?.session) {
+        window.location.replace("/login.html");
+      } else {
+        document.body.classList.remove("auth-checking");
+      }
+
+      supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+          if (event === "SIGNED_OUT" || !session) {
+            window.location.replace("/login.html");
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error("Pemeriksaan login gagal:", error);
+      window.location.replace("/login.html");
+    }
+  </script>
 </head>
-<body>
+
+<body class="auth-checking">
 
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
@@ -198,7 +252,6 @@
 
       <button id="openSyam" class="category-bar" type="button">
         <span class="category-icon">S</span>
-
         <span class="category-content">
           <small class="category-number">KATEGORI 01</small>
           <b class="category-name">SYAM</b>
@@ -206,13 +259,11 @@
             Lisensi dan akses akun SYAM
           </small>
         </span>
-
         <span class="category-arrow">›</span>
       </button>
 
       <button id="openNokos" class="category-bar" type="button">
         <span class="category-icon">N</span>
-
         <span class="category-content">
           <small class="category-number">KATEGORI 02</small>
           <b class="category-name">NOKOS</b>
@@ -220,7 +271,6 @@
             NOKOS WhatsApp digital
           </small>
         </span>
-
         <span class="category-arrow">›</span>
       </button>
 
@@ -233,7 +283,6 @@
         <span class="history-arrow">›</span>
       </a>
     </section>
-
   </section>
 
   <!-- HALAMAN SYAM -->
@@ -327,7 +376,6 @@
         <span>Stok sedang habis. Silakan cek kembali nanti.</span>
       </div>
 
-      <!-- TOMBOL TIPS NOKOS -->
       <button id="openNokosTips" class="nokos-tips-link" type="button">
         <span>
           <b>Tips nokos agar tidak rawan kenon</b>
@@ -410,7 +458,7 @@
     </form>
   </section>
 
-  <!-- PEMBAYARAN QRIS -->
+  <!-- PEMBAYARAN -->
   <section class="panel hidden" id="paymentPanel">
     <div class="page-navigation">
       <button type="button" class="icon-button" id="paymentBack"
@@ -424,8 +472,12 @@
 
     <form id="paymentForm">
       <div class="actions">
-        <button type="button" class="secondary" id="backRequestPayment">Kembali</button>
-        <button class="primary" type="submit" id="sendOrder">Lanjutkan Pembayaran</button>
+        <button type="button" class="secondary" id="backRequestPayment">
+          Kembali
+        </button>
+        <button class="primary" type="submit" id="sendOrder">
+          Lanjutkan Pembayaran
+        </button>
       </div>
       <p class="hint" id="paymentMessage"></p>
     </form>
@@ -461,5 +513,6 @@
 <script src="/app.js"></script>
 <script type="module" src="/effects.js"></script>
 <script src="/live-chat-widget.js"></script>
+
 </body>
 </html>
