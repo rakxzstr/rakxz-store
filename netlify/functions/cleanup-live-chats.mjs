@@ -1,6 +1,11 @@
 
 import { db } from "./_shared.mjs";
 
+const BUCKET = "live-chat-files";
+const MESSAGE_BATCH = 500;
+const FILE_BATCH = 100;
+const CHAT_BATCH = 30;
+
 export default async function cleanupLiveChats() {
   const supabase = db();
   const now = new Date().toISOString();
@@ -10,55 +15,66 @@ export default async function cleanupLiveChats() {
     .select("id, delete_at")
     .not("delete_at", "is", null)
     .lte("delete_at", now)
-    .limit(30);
+    .order("delete_at", { ascending: true })
+    .limit(CHAT_BATCH);
 
-  if (chatsError) {
-    console.error("CHAT CLEANUP QUERY ERROR:", chatsError);
-    throw chatsError;
-  }
+  if (chatsError) throw chatsError;
 
   for (const chat of expiredChats || []) {
     try {
-      const { data: messages, error: messagesError } =
-        await supabase
+      const paths = [];
+      let offset = 0;
+
+      // Ambil seluruh daftar file secara bertahap.
+      while (true) {
+        const { data: messages, error } = await supabase
           .from("live_chat_messages")
           .select("file_path")
-          .eq("chat_id", chat.id);
+          .eq("chat_id", chat.id)
+          .not("file_path", "is", null)
+          .range(offset, offset + MESSAGE_BATCH - 1);
 
-      if (messagesError) throw messagesError;
+        if (error) throw error;
 
-      const paths = (messages || [])
-        .map(message => message.file_path)
-        .filter(Boolean);
+        const rows = messages || [];
 
-      if (paths.length) {
-        const { error: storageError } = await supabase.storage
-          .from("live-chat-files")
-          .remove(paths);
+        paths.push(
+          ...rows.map(item => item.file_path).filter(Boolean)
+        );
 
-        if (storageError) throw storageError;
+        if (rows.length < MESSAGE_BATCH) break;
+
+        offset += MESSAGE_BATCH;
       }
 
-      const { error: deleteMessagesError } = await supabase
-        .from("live_chat_messages")
-        .delete()
-        .eq("chat_id", chat.id);
+      // Hapus file dari Storage dalam kelompok kecil.
+      for (let i = 0; i < paths.length; i += FILE_BATCH) {
+        const batch = paths.slice(i, i + FILE_BATCH);
 
-      if (deleteMessagesError) throw deleteMessagesError;
+        const { error } = await supabase.storage
+          .from(BUCKET)
+          .remove(batch);
 
-      const { error: deleteChatError } = await supabase
+        if (error) throw error;
+      }
+
+      // Hapus chat. Pesan ikut terhapus melalui ON DELETE CASCADE.
+      const { data: deleted, error: deleteError } = await supabase
         .from("live_chats")
         .delete()
         .eq("id", chat.id)
-        .lte("delete_at", now);
+        .lte("delete_at", now)
+        .select("id");
 
-      if (deleteChatError) throw deleteChatError;
+      if (deleteError) throw deleteError;
 
-      console.log("Live Chat berhasil dibersihkan:", chat.id);
+      if (deleted?.length) {
+        console.log("Live Chat dihapus:", chat.id);
+      }
 
     } catch (error) {
       console.error(
-        "Gagal membersihkan Live Chat:",
+        "Gagal menghapus Live Chat:",
         chat.id,
         error
       );
