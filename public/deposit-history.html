@@ -4,9 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FBF3DE">
   <title>Riwayat Deposit — RAKXZ STORE</title>
+
   <style>
     * { box-sizing: border-box; }
+
+    html.auth-checking {
+      visibility: hidden;
+    }
+
     body {
       margin: 0;
       padding: 20px;
@@ -14,38 +21,48 @@
       color: #000;
       font-family: Arial, sans-serif;
     }
+
     .container { max-width: 650px; margin: auto; }
+
     .header {
       display: flex;
       align-items: center;
       gap: 12px;
       margin-bottom: 22px;
     }
+
     .back {
       color: #000;
       text-decoration: none;
       font-size: 25px;
       font-weight: bold;
     }
+
     h2 { margin: 0; font-size: 21px; }
+
     .panel {
       background: #FFFDF5;
       border: 2px solid #000;
       border-radius: 14px;
       padding: 17px;
     }
+
     .item {
       padding: 14px 0;
       border-bottom: 1px solid #ddd;
     }
+
     .item:last-child { border-bottom: 0; }
+
     .top {
       display: flex;
       justify-content: space-between;
       gap: 10px;
       align-items: center;
     }
+
     .amount { font-size: 17px; font-weight: bold; }
+
     .status {
       font-size: 12px;
       font-weight: bold;
@@ -53,9 +70,11 @@
       border-radius: 20px;
       background: #eee;
     }
+
     .paid { background: #d8f5df; color: #16803c; }
     .pending { background: #fff0c2; color: #8a6100; }
     .failed { background: #ffdada; color: #b00020; }
+
     .detail {
       margin-top: 8px;
       color: #666;
@@ -63,11 +82,13 @@
       line-height: 1.7;
       overflow-wrap: anywhere;
     }
+
     .empty, .loading {
       text-align: center;
       padding: 30px 10px;
       color: #666;
     }
+
     .refresh {
       width: 100%;
       margin-top: 15px;
@@ -79,7 +100,63 @@
       cursor: pointer;
     }
   </style>
+
+  <!-- CEK LOGIN SUPABASE -->
+  <script>
+    document.documentElement.classList.add("auth-checking");
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/supabase-config.js"></script>
+
+  <script>
+    (async function () {
+      try {
+        let client = window.supabaseClient;
+
+        if (!client?.auth && window.supabase?.auth) {
+          client = window.supabase;
+        }
+
+        if (
+          !client?.auth &&
+          window.supabase?.createClient &&
+          window.RAKXZ_SUPABASE_URL &&
+          window.RAKXZ_SUPABASE_KEY
+        ) {
+          client = window.supabase.createClient(
+            window.RAKXZ_SUPABASE_URL,
+            window.RAKXZ_SUPABASE_KEY
+          );
+        }
+
+        if (!client?.auth) {
+          throw new Error("Konfigurasi Supabase tidak ditemukan.");
+        }
+
+        const { data, error } = await client.auth.getSession();
+
+        if (error || !data?.session) {
+          window.location.replace("/login.html");
+          return;
+        }
+
+        document.documentElement.classList.remove("auth-checking");
+
+        client.auth.onAuthStateChange((event, session) => {
+          if (event === "SIGNED_OUT" || !session) {
+            window.location.replace("/login.html");
+          }
+        });
+
+      } catch (error) {
+        console.error("Pemeriksaan login gagal:", error);
+        window.location.replace("/login.html");
+      }
+    })();
+  </script>
 </head>
+
 <body>
   <main class="container">
     <div class="header">
@@ -88,7 +165,9 @@
     </div>
 
     <section class="panel">
-      <div id="historyList" class="loading">Memuat riwayat deposit...</div>
+      <div id="historyList" class="loading">
+        Memuat riwayat deposit...
+      </div>
     </section>
 
     <button class="refresh" id="refreshButton" onclick="loadHistory()">
@@ -96,8 +175,6 @@
     </button>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/supabase-config.js"></script>
   <script src="/deposit-history.js"></script>
 </body>
 </html>
