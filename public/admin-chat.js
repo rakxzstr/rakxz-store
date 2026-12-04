@@ -397,7 +397,7 @@
           (selectedChat?.id === chat.id ? " active" : "");
 
         const title = document.createElement("strong");
-        title.textContent = chat.order_id;
+        title.textContent = chat.buyer_label || "Buyer";
 
         const preview = document.createElement("small");
         const latest = chat.latest_message;
