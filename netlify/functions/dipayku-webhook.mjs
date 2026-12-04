@@ -40,19 +40,15 @@ async function sendPaymentNotification(order) {
     );
   }
 
-  const message = lines.join("\n");
-
   try {
     const response = await fetch(
       `https://api.telegram.org/bot${botToken}/sendMessage`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text: message,
+          text: lines.join("\n"),
           parse_mode: "HTML"
         })
       }
@@ -66,6 +62,65 @@ async function sendPaymentNotification(order) {
   } catch (error) {
     console.error("Telegram notification error:", error);
   }
+}
+
+async function processWalletDeposit(supabase, data) {
+  const { data: deposit, error } = await supabase
+    .from("wallet_deposits")
+    .select(`
+      deposit_id,
+      amount,
+      payment_total,
+      payment_invoice_id,
+      status
+    `)
+    .eq("payment_invoice_id", String(data.id))
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (!deposit || deposit.deposit_id !== String(data.ref)) {
+    return null;
+  }
+
+  if (
+    Number(data.amount) !== Number(deposit.amount) ||
+    Number(data.total) !== Number(deposit.payment_total)
+  ) {
+    return {
+      response: json(400, {
+        error: "Nominal deposit tidak cocok."
+      })
+    };
+  }
+
+  const { data: result, error: applyError } = await supabase.rpc(
+    "apply_wallet_deposit",
+    {
+      p_deposit_id: deposit.deposit_id,
+      p_invoice_id: deposit.payment_invoice_id,
+      p_paid_at: data.paid_at || new Date().toISOString()
+    }
+  );
+
+  if (applyError) throw applyError;
+
+  if (!result?.ok) {
+    return {
+      response: json(400, {
+        error: result?.message || "Deposit gagal diproses."
+      })
+    };
+  }
+
+  return {
+    response: json(200, {
+      ok: true,
+      message: result.already_paid
+        ? "Deposit sudah pernah diproses."
+        : "Deposit berhasil. Saldo wallet telah ditambahkan."
+    })
+  };
 }
 
 export async function handler(event) {
@@ -136,6 +191,14 @@ export async function handler(event) {
 
     const supabase = db();
 
+    // Periksa apakah invoice merupakan deposit wallet.
+    const walletResult = await processWalletDeposit(supabase, data);
+
+    if (walletResult) {
+      return walletResult.response;
+    }
+
+    // Jika bukan deposit, lanjutkan proses order SYAM/NOKOS.
     const { data: order, error: findError } = await supabase
       .from("orders")
       .select(`
@@ -151,14 +214,14 @@ export async function handler(event) {
         nokos_number,
         nokos_code
       `)
-      .eq("payment_invoice_id", data.id)
+      .eq("payment_invoice_id", String(data.id))
       .maybeSingle();
 
     if (findError) throw findError;
 
     if (!order || order.order_id !== data.ref) {
       return json(404, {
-        error: "Pesanan tidak ditemukan."
+        error: "Pesanan atau deposit tidak ditemukan."
       });
     }
 
@@ -291,9 +354,7 @@ export async function handler(event) {
 
         const { error: statusError } = await supabase
           .from("orders")
-          .update({
-            status: nextStatus
-          })
+          .update({ status: nextStatus })
           .eq("id", latest.id)
           .in("status", [
             "Menunggu",
@@ -307,7 +368,6 @@ export async function handler(event) {
       order.nokos_number = finalNumber;
     }
 
-    // Telegram hanya dikirim saat pembayaran pertama kali menjadi paid.
     if (paymentJustPaid) {
       await sendPaymentNotification(order);
     }
