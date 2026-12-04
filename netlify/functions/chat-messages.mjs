@@ -12,14 +12,22 @@ function getBearerToken(event) {
 
 async function getBuyer(event, supabase) {
   const token = getBearerToken(event);
-
   if (!token) return null;
 
   const { data, error } = await supabase.auth.getUser(token);
 
   if (error || !data?.user) return null;
-
   return data.user;
+}
+
+function isExpiredError(error) {
+  return [
+    error?.message,
+    error?.details,
+    error?.hint
+  ].some(value =>
+    String(value || "").includes("LIVE_CHAT_EXPIRED")
+  );
 }
 
 export async function handler(event) {
@@ -53,7 +61,9 @@ export async function handler(event) {
     }
 
     const params = event.queryStringParameters || {};
-    const chatId = String(body.chatId || params.chatId || "").trim();
+    const chatId = String(
+      body.chatId || params.chatId || ""
+    ).trim();
 
     if (!chatId) {
       return json(400, {
@@ -81,22 +91,20 @@ export async function handler(event) {
       });
     }
 
-    if (chat.status !== "active") {
-      return json(410, {
-        error: "Percakapan sudah tidak aktif."
-      });
-    }
-
     if (
-      chat.delete_at &&
-      new Date(chat.delete_at).getTime() <= Date.now()
+      chat.status !== "active" ||
+      (
+        chat.delete_at &&
+        new Date(chat.delete_at).getTime() <= Date.now()
+      )
     ) {
       return json(410, {
         error: "Percakapan telah melewati batas penyimpanan 24 jam."
       });
     }
 
-    // AMBIL 300 PESAN TERBARU
+    // Ambil maksimal 300 pesan TERBARU,
+    // lalu balik agar urutannya lama ke baru.
     if (event.httpMethod === "GET") {
       const { data: messages, error: messagesError } =
         await supabase
@@ -111,26 +119,18 @@ export async function handler(event) {
             created_at
           `)
           .eq("chat_id", chat.id)
-          .order("created_at", {
-            ascending: false
-          })
-          .order("id", {
-            ascending: false
-          })
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false })
           .limit(300);
 
       if (messagesError) throw messagesError;
 
-      // Balik urutan agar tampil dari pesan lama ke terbaru.
-      const orderedMessages = (messages || []).reverse();
-
       return json(200, {
         success: true,
-        messages: orderedMessages
+        messages: (messages || []).reverse()
       });
     }
 
-    // KIRIM PESAN TEKS
     const message = String(body.message || "").trim();
 
     if (!message) {
@@ -172,13 +172,10 @@ export async function handler(event) {
       message: newMessage
     });
 
-   } catch (error) {
+  } catch (error) {
     console.error("CHAT MESSAGES ERROR:", error);
 
-    if (
-      String(error?.message || "").includes("LIVE_CHAT_EXPIRED") ||
-      String(error?.details || "").includes("LIVE_CHAT_EXPIRED")
-    ) {
+    if (isExpiredError(error)) {
       return json(410, {
         error: "Percakapan telah melewati batas penyimpanan 24 jam."
       });
@@ -188,4 +185,4 @@ export async function handler(event) {
       error: "Gagal memproses pesan Live Chat."
     });
   }
-  
+}
