@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+  <title>Profil Saya — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .profile-wrap {
+      max-width: 600px;
+      margin: 25px auto;
+    }
+
+    .profile-card {
+      background: #FFFDF5;
+      border: 2px solid #000;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .profile-card h3 {
+      margin: 0 0 8px;
+    }
+
+    .profile-card p {
+      color: #82765f;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .profile-card label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .profile-card input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin-top: 7px;
+      border: 2px solid #000;
+      border-radius: 9px;
+      background: white;
+      font-size: 14px;
+    }
+
+    .profile-card button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      border: 2px solid #000;
+      border-radius: 10px;
+      background: #FFD93D;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .profile-card button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .profile-message {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .account-email {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="profile-wrap">
+    <section class="panel">
+      <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
+      <h2>Profil Saya</h2>
+      <p>Kelola informasi akun buyer kamu.</p>
+      <p class="account-email" id="accountEmail">Memuat akun...</p>
+    </section>
+
+    <form id="profileForm" class="profile-card">
+      <h3>Informasi Profil</h3>
+      <p>Ubah nama tampilan dan nomor handphone.</p>
+
+      <label for="displayName">Nama Tampilan</label>
+      <input
+        id="displayName"
+        type="text"
+        maxlength="60"
+        placeholder="Nama tampilan"
+        required
+      >
+
+      <label for="phoneNumber">Nomor Handphone</label>
+      <input
+        id="phoneNumber"
+        type="tel"
+        maxlength="20"
+        placeholder="Contoh: 081234567890"
+      >
+
+      <button id="profileButton" type="submit">
+        Simpan Profil
+      </button>
+
+      <div id="profileMessage" class="profile-message"></div>
+    </form>
+
+    <form id="emailForm" class="profile-card">
+      <h3>Ubah Email</h3>
+      <p>
+        Supabase mungkin meminta konfirmasi melalui email baru
+        sebelum perubahan email berlaku.
+      </p>
+
+      <label for="newEmail">Email Baru</label>
+      <input
+        id="newEmail"
+        type="email"
+        autocomplete="email"
+        placeholder="Masukkan email baru"
+        required
+      >
+
+      <button id="emailButton" type="submit">
+        Ubah Email
+      </button>
+
+      <div id="emailMessage" class="profile-message"></div>
+    </form>
+
+    <form id="passwordForm" class="profile-card">
+      <h3>Ubah Password</h3>
+      <p>Gunakan password baru yang kuat dan tidak mudah ditebak.</p>
+
+      <label for="newPassword">Password Baru</label>
+      <input
+        id="newPassword"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="Minimal 8 karakter"
+        required
+      >
+
+      <label for="confirmPassword">Konfirmasi Password Baru</label>
+      <input
+        id="confirmPassword"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="Ulangi password baru"
+        required
+      >
+
+      <button id="passwordButton" type="submit">
+        Ubah Password
+      </button>
+
+      <div id="passwordMessage" class="profile-message"></div>
+    </form>
+  </main>
+
+  <script src="/supabase-config.js"></script>
+  <script type="module" src="/buyer-shell.js"></script>
+  <script type="module" src="/profile.js"></script>
+</body>
+</html>
