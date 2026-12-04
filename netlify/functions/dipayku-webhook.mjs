@@ -21,15 +21,26 @@ async function sendPaymentNotification(order) {
     return;
   }
 
-  const message = [
+  const lines = [
     "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
     "",
     `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
+    `<b>Username:</b> ${escapeHTML(order.username || "-")}`,
     `<b>Produk:</b> ${escapeHTML(order.product)}`,
     `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
     `<b>Total:</b> Rp${Number(order.payment_total || 0).toLocaleString("id-ID")}`,
-    `<b>Pembayaran:</b> LUNAS`
-  ].join("\n");
+    "<b>Pembayaran:</b> LUNAS"
+  ];
+
+  if (order.product === "NOKOS") {
+    lines.push(
+      "",
+      `<b>Nomor NOKOS:</b> ${escapeHTML(order.nokos_number || "Menunggu alokasi stok")}`,
+      `<b>Kode NOKOS:</b> ${escapeHTML(order.nokos_code || "Belum diisi admin")}`
+    );
+  }
+
+  const message = lines.join("\n");
 
   try {
     const response = await fetch(
@@ -133,6 +144,7 @@ export async function handler(event) {
         product,
         license,
         price,
+        username,
         payment_total,
         payment_status,
         status,
@@ -159,7 +171,6 @@ export async function handler(event) {
       });
     }
 
-    // Verifikasi pembayaran dan deteksi pembayaran pertama kali berhasil.
     let paymentJustPaid = false;
 
     if (order.payment_status !== "paid") {
@@ -191,12 +202,6 @@ export async function handler(event) {
         updatedPayment.length > 0;
     }
 
-    // Telegram hanya dikirim saat pembayaran pertama kali menjadi paid.
-    // Tidak memeriksa status pesanan.
-    if (paymentJustPaid) {
-      await sendPaymentNotification(order);
-    }
-
     // Alokasi nomor NOKOS.
     if (order.product === "NOKOS") {
       const { data: latest, error: latestError } = await supabase
@@ -212,8 +217,11 @@ export async function handler(event) {
 
       if (latestError) throw latestError;
 
-      // Pesanan yang ditolak tidak boleh dialokasikan kembali.
       if (latest.status === "Ditolak") {
+        if (paymentJustPaid) {
+          await sendPaymentNotification(order);
+        }
+
         return json(200, {
           ok: true,
           message: "Pembayaran tercatat. Pesanan berstatus Ditolak."
@@ -222,7 +230,6 @@ export async function handler(event) {
 
       let finalNumber = latest.nokos_number || null;
 
-      // Nomor otomatis hanya dialokasikan jika belum tersedia.
       if (!finalNumber) {
         const { data: coupon, error: couponError } =
           await supabase.rpc("assign_nokos_coupon", {
@@ -232,7 +239,6 @@ export async function handler(event) {
         if (couponError) throw couponError;
 
         if (coupon) {
-          // Jangan menimpa nomor yang mungkin sudah diubah admin.
           const { data: updatedRows, error: numberError } =
             await supabase
               .from("orders")
@@ -259,6 +265,10 @@ export async function handler(event) {
             if (currentError) throw currentError;
 
             if (current.status === "Ditolak") {
+              if (paymentJustPaid) {
+                await sendPaymentNotification(order);
+              }
+
               return json(200, {
                 ok: true,
                 message: "Pesanan sudah ditolak."
@@ -270,7 +280,6 @@ export async function handler(event) {
         }
       }
 
-      // Status Berhasil tetap hanya boleh ditentukan admin.
       if (
         ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
           latest.status
@@ -294,6 +303,13 @@ export async function handler(event) {
 
         if (statusError) throw statusError;
       }
+
+      order.nokos_number = finalNumber;
+    }
+
+    // Telegram hanya dikirim saat pembayaran pertama kali menjadi paid.
+    if (paymentJustPaid) {
+      await sendPaymentNotification(order);
     }
 
     return json(200, {
