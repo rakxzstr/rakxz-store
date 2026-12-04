@@ -11,12 +11,12 @@ function hashToken(token) {
 export async function handler(event) {
   if (!["GET", "POST"].includes(event.httpMethod)) {
     return json(405, {
-      error: "Method tidak diizinkan."
+      error: "Metode tidak diizinkan."
     });
   }
 
   try {
-    const admin = isAdmin(event);
+    const admin = await isAdmin(event);
     const supabase = db();
 
     const body = event.httpMethod === "POST"
@@ -172,10 +172,7 @@ export async function handler(event) {
     });
 
   } catch (error) {
-    console.error(
-      "CHAT MESSAGES ERROR:",
-      error
-    );
+    console.error("CHAT MESSAGES ERROR:", error);
 
     return json(500, {
       error: "Gagal memproses pesan Live Chat."
