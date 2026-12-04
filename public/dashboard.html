@@ -14,21 +14,6 @@
       margin: 25px auto;
     }
 
-    .dashboard-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-
-    .dashboard-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
     .balance-card {
       background: #FFD93D;
       color: #17130a;
@@ -73,58 +58,6 @@
       font-weight: 500;
     }
 
-    .profile-button {
-      border: 2px solid #000;
-      background: #FFFDF5;
-      border-radius: 50%;
-      width: 42px;
-      height: 42px;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    .menu-button {
-      border: 2px solid #000;
-      background: #FFFDF5;
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    .dashboard-menu {
-      display: none;
-      background: #FFFDF5;
-      border: 2px solid #000;
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 18px;
-    }
-
-    .dashboard-menu.open {
-      display: block;
-    }
-
-    .dashboard-menu a,
-    .dashboard-menu button {
-      display: block;
-      width: 100%;
-      padding: 12px;
-      text-align: left;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: #17130a;
-      text-decoration: none;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .dashboard-menu a:hover,
-    .dashboard-menu button:hover {
-      background: #FBF3DE;
-    }
-
     @media (max-width: 480px) {
       .dashboard-grid {
         grid-template-columns: 1fr;
@@ -135,27 +68,6 @@
 
 <body>
   <main class="wrap dashboard-wrap">
-
-    <div class="dashboard-top">
-      <button class="menu-button" id="menuToggle" type="button">☰</button>
-
-      <a class="brand" href="/">RAKXZ <span>STORE</span></a>
-
-      <div class="dashboard-actions">
-        <strong id="topBalance">Rp0</strong>
-        <button class="profile-button" id="profileButton" type="button">👤</button>
-      </div>
-    </div>
-
-    <nav class="dashboard-menu" id="dashboardMenu">
-      <a href="/dashboard.html">🏠 Dashboard</a>
-      <a href="/profile.html">👤 Profil</a>
-      <a href="/history.html">📦 Riwayat Order</a>
-      <a href="/deposit-history.html">💳 Riwayat Deposit</a>
-      <a href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v" target="_blank" rel="noopener">📢 Saluran WhatsApp</a>
-      <a href="https://t.me/rakxzstr" target="_blank" rel="noopener">💬 Contact Telegram</a>
-      <button id="logoutButton" type="button">🚪 Logout</button>
-    </nav>
 
     <section class="panel">
       <p class="eyebrow">BUYER DASHBOARD</p>
@@ -175,32 +87,34 @@
 
     <section class="dashboard-grid">
       <a class="dashboard-link" href="/">
-        🛍️ Belanja Produk
+        Belanja Produk
         <small>Pilih produk dan lisensi</small>
       </a>
 
       <a class="dashboard-link" href="/history.html">
-        📦 Riwayat Order
+        Riwayat Order
         <small>Lihat pesanan akunmu</small>
       </a>
 
       <a class="dashboard-link" href="/deposit-history.html">
-        💳 Riwayat Deposit
+        Riwayat Deposit
         <small>Lihat transaksi saldo</small>
       </a>
 
       <a class="dashboard-link" href="/live-chat.html">
-        💬 Live Chat
+        Live Chat
         <small>Hubungi admin kapan saja</small>
       </a>
     </section>
 
-    <p id="dashboardMessage" style="text-align:center;margin-top:20px"></p>
+    <p id="dashboardMessage"
+       style="text-align:center;margin-top:20px"></p>
 
     <footer>© 2026 RAKXZ STORE</footer>
   </main>
 
   <script src="/supabase-config.js"></script>
+  <script type="module" src="/buyer-shell.js"></script>
   <script type="module" src="/dashboard.js"></script>
 </body>
 </html>
