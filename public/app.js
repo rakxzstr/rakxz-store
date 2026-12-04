@@ -7,6 +7,42 @@ let statusTimer = null;
 let historyTimer = null;
 let stockTimer = null;
 let nokosStockValue = null;
+let buyerSupabaseClient = null;
+
+function getBuyerSupabaseClient() {
+  if (buyerSupabaseClient) return buyerSupabaseClient;
+
+  if (
+    !window.supabase ||
+    typeof window.supabase.createClient !== "function" ||
+    !window.RAKXZ_SUPABASE_URL ||
+    !window.RAKXZ_SUPABASE_KEY
+  ) {
+    throw new Error("Konfigurasi login buyer tidak ditemukan. Muat ulang halaman.");
+  }
+
+  buyerSupabaseClient = window.supabase.createClient(
+    window.RAKXZ_SUPABASE_URL,
+    window.RAKXZ_SUPABASE_KEY
+  );
+
+  return buyerSupabaseClient;
+}
+
+async function getBuyerAccessToken() {
+  const client = getBuyerSupabaseClient();
+  const { data, error } = await client.auth.getSession();
+
+  if (error) throw new Error("Gagal memeriksa sesi login buyer.");
+
+  const token = data?.session?.access_token;
+
+  if (!token) {
+    throw new Error("Silakan login terlebih dahulu sebelum membeli.");
+  }
+
+  return token;
+}
 
 // ==================================================
 // SIMPAN DAN PULIHKAN HALAMAN TERAKHIR
@@ -560,10 +596,16 @@ function updateCustomPrice() {
 
   if (!daysInput) return;
 
+  // Batas Custom Member: 1 sampai 30 hari.
+  daysInput.min = "1";
+  daysInput.max = "30";
+
   const days = Math.max(
     1,
-    Math.min(5, Number(daysInput.value) || 1)
+    Math.min(30, Number(daysInput.value) || 1)
   );
+
+  daysInput.value = String(days);
 
   const price = days * SYAM_CUSTOM_DAILY_PRICE;
 
@@ -833,7 +875,7 @@ function generateOrderId() {
 }
 
 // ==================================================
-// PEMBUATAN TAGIHAN DIPAYUK
+// PEMBELIAN MENGGUNAKAN SALDO WALLET
 // ==================================================
 
 if ($("paymentForm")) {
@@ -850,11 +892,11 @@ if ($("paymentForm")) {
 
     if (button) {
       button.disabled = true;
-      button.textContent = "Membuat tagihan...";
+      button.textContent = "Memproses Pembelian...";
     }
 
     if (message) {
-      message.textContent = "Sedang membuat tagihan pembayaran...";
+      message.textContent = "Memeriksa akun dan saldo wallet...";
     }
 
     try {
@@ -873,11 +915,12 @@ if ($("paymentForm")) {
 
         if (stock === null || stock <= 0) {
           throw new Error(
-            "Stok NOKOS habis. Silakan coba lagi nanti."
+            "Stok NOKOS habis, tunggu admin mengisi stok kembali."
           );
         }
       }
 
+      const accessToken = await getBuyerAccessToken();
       const newOrderId = generateOrderId();
 
       const response = await fetch(
@@ -885,7 +928,8 @@ if ($("paymentForm")) {
         {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${accessToken}`
           },
           body: JSON.stringify({
             ...requestData,
@@ -896,70 +940,46 @@ if ($("paymentForm")) {
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || "Gagal membuat tagihan.");
+      if (!response.ok || !data.ok) {
+        const error = new Error(data.error || "Gagal memproses pembelian.");
+        error.insufficientBalance =
+          String(data.error || "").toLowerCase().includes("saldo");
+        throw error;
       }
 
-      if (!data.invoiceId) {
-        throw new Error("Respons tagihan tidak valid.");
+      if (!data.orderId || data.paymentMethod !== "wallet") {
+        throw new Error("Respons pembelian tidak valid.");
       }
 
-      orderId = newOrderId;
+      orderId = data.orderId;
 
       localStorage.setItem(LAST_ORDER_KEY, orderId);
       localStorage.setItem(LAST_PAGE_KEY, "successPanel");
 
-      const qrImage = data.qrisImage || data.qris_image;
-      const paymentTotal = data.total ?? data.payment_total;
-      const payUrl = data.payUrl || data.pay_url;
-
       if ($("paymentDetails")) {
         $("paymentDetails").replaceChildren();
 
-        if (qrImage) {
-          const img = document.createElement("img");
+        const paymentInfo = document.createElement("p");
+        paymentInfo.textContent =
+          "Pembayaran berhasil menggunakan saldo wallet.";
 
-          img.src = qrImage;
-          img.alt = "QRIS pembayaran";
-          img.loading = "lazy";
+        const balanceInfo = document.createElement("p");
+        balanceInfo.textContent =
+          "Sisa saldo: " + money(data.balance);
 
-          img.style.cssText = `
-            display:block;
-            width:min(100%,280px);
-            height:auto;
-            margin:12px auto;
-            border-radius:12px;
-          `;
+        $("paymentDetails").append(paymentInfo, balanceInfo);
 
-          $("paymentDetails").appendChild(img);
-        }
-
-        if (paymentTotal) {
-          const total = document.createElement("p");
-
-          total.textContent =
-            "Total pembayaran: " + money(paymentTotal);
-
-          $("paymentDetails").appendChild(total);
-        }
-
-        if (!qrImage && payUrl) {
-          const link = document.createElement("a");
-
-          link.href = payUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.className = "primary menu-link";
-          link.textContent = "Lanjutkan Pembayaran";
-
-          $("paymentDetails").appendChild(link);
+        if (data.nokosNumber) {
+          const numberInfo = document.createElement("p");
+          numberInfo.textContent = "Nomor NOKOS berhasil dialokasikan.";
+          $("paymentDetails").appendChild(numberInfo);
         }
       }
 
       show("successPanel");
 
       if ($("orderPageHeading")) {
-        $("orderPageHeading").textContent = "Menunggu Pembayaran";
+        $("orderPageHeading").textContent = "Pembelian Berhasil";
       }
 
       if ($("finalOrderId")) {
@@ -968,6 +988,10 @@ if ($("paymentForm")) {
 
       if ($("copyOrder")) {
         $("copyOrder").hidden = true;
+      }
+
+      if (message) {
+        message.textContent = "";
       }
 
       stopStatusTimer();
@@ -979,11 +1003,25 @@ if ($("paymentForm")) {
       }
 
     } catch (error) {
-      console.error("Pembuatan tagihan:", error);
+      console.error("Pembelian wallet:", error);
 
       if (message) {
-        message.textContent =
-          error.message || "Terjadi kesalahan.";
+        message.replaceChildren();
+
+        const errorText = document.createElement("span");
+        errorText.textContent = error.message || "Terjadi kesalahan.";
+        message.appendChild(errorText);
+
+        if (error.insufficientBalance) {
+          const depositLink = document.createElement("a");
+          depositLink.href = "/deposit.html";
+          depositLink.textContent = "Deposit saldo sekarang";
+          depositLink.className = "primary menu-link";
+          depositLink.style.display = "inline-block";
+          depositLink.style.marginTop = "10px";
+          message.appendChild(document.createElement("br"));
+          message.appendChild(depositLink);
+        }
       } else {
         alert(error.message || "Terjadi kesalahan.");
       }
@@ -991,7 +1029,7 @@ if ($("paymentForm")) {
     } finally {
       if (button) {
         button.disabled = false;
-        button.textContent = "Lanjutkan Pembayaran";
+        button.textContent = "Bayar dengan Saldo Wallet";
       }
     }
   };
@@ -1109,13 +1147,13 @@ function installNokosResultStyle() {
     }
 
     .nokos-result-note {
-  margin-top:20px;
-  font-size:19px;
-  font-weight:900;
-  line-height:1.6;
-  color:#000000;
-  text-align:center;
-}
+      margin-top:20px;
+      font-size:19px;
+      font-weight:900;
+      line-height:1.6;
+      color:#000000;
+      text-align:center;
+    }
   `;
 
   document.head.appendChild(style);
