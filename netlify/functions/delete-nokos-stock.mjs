@@ -9,10 +9,10 @@ export async function handler(event) {
     });
   }
 
-  if (!isAdmin(event)) {
+  if (!(await isAdmin(event))) {
     return json(401, {
       ok: false,
-      error: "Akses admin ditolak."
+      error: "Sesi admin tidak valid atau sudah berakhir."
     });
   }
 
@@ -63,7 +63,7 @@ export async function handler(event) {
     });
 
   } catch (error) {
-    console.error("delete-nokos-stock error:", error);
+    console.error("DELETE NOKOS STOCK ERROR:", error);
 
     return json(500, {
       ok: false,
