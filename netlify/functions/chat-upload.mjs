@@ -3,26 +3,30 @@ import { randomBytes, createHash } from "node:crypto";
 import { db, json, isAdmin } from "./_shared.mjs";
 
 function hashToken(token) {
-  return createHash("sha256").update(token).digest("hex");
+  return createHash("sha256")
+    .update(token)
+    .digest("hex");
 }
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
-      error: "Method tidak diizinkan."
+      error: "Metode tidak diizinkan."
     });
   }
 
   let uploadedPath = null;
 
   try {
-    const admin = isAdmin(event);
+    const admin = await isAdmin(event);
     const body = JSON.parse(event.body || "{}");
 
     const chatId = String(body.chatId || "").trim();
     const token = String(body.token || "").trim();
     const fileName = String(body.fileName || "file").trim();
-    const fileType = String(body.fileType || "application/octet-stream");
+    const fileType = String(
+      body.fileType || "application/octet-stream"
+    );
     const fileData = String(body.fileData || "");
 
     if (!chatId || !fileData) {
@@ -107,11 +111,14 @@ export async function handler(event) {
 
     if (
       chat.status !== "active" ||
+      !chat.expires_at ||
       new Date(chat.expires_at).getTime() <= Date.now()
     ) {
       await supabase
         .from("live_chats")
-        .update({ status: "expired" })
+        .update({
+          status: "expired"
+        })
         .eq("id", chat.id);
 
       return json(410, {
@@ -169,12 +176,16 @@ export async function handler(event) {
 
     uploadedPath = null;
 
-    await supabase
+    const { error: updateError } = await supabase
       .from("live_chats")
       .update({
         last_message_at: new Date().toISOString()
       })
       .eq("id", chat.id);
+
+    if (updateError) {
+      console.error("CHAT LAST MESSAGE UPDATE ERROR:", updateError);
+    }
 
     return json(200, {
       success: true,
