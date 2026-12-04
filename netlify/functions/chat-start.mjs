@@ -87,9 +87,9 @@ export async function handler(event) {
           .from("live-chat-files")
           .remove(oldPaths);
 
-        if (storageError) {
-          console.error("OLD CHAT FILE CLEANUP ERROR:", storageError);
-        }
+       if (storageError) {
+         throw storageError;
+       }
       }
 
       const { error: deleteMessagesError } = await supabase
