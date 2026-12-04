@@ -1474,12 +1474,15 @@ async function checkOrderStatus() {
   const checkingOrderId = orderId;
 
   try {
+    const accessToken = await getBuyerAccessToken();
+
     const response = await fetch(
       "/.netlify/functions/order-result",
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
         },
         cache: "no-store",
         body: JSON.stringify({
@@ -1491,6 +1494,14 @@ async function checkOrderStatus() {
     const data = await response.json();
 
     if (orderId !== checkingOrderId) return false;
+
+    if (response.status === 401) {
+      throw new Error("Sesi login berakhir. Silakan login kembali.");
+    }
+
+    if (response.status === 404) {
+      throw new Error("Pesanan tidak ditemukan atau bukan milik akun ini.");
+    }
 
     if (!response.ok) {
       throw new Error(data.error || "Gagal memeriksa status.");
@@ -1542,6 +1553,11 @@ async function checkOrderStatus() {
 
   } catch (error) {
     console.error("Pengecekan status:", error);
+
+    if ($("paymentMessage")) {
+      $("paymentMessage").textContent = error.message;
+    }
+
     return true;
   }
 }
