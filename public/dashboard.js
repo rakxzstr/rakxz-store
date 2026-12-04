@@ -1,17 +1,21 @@
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const supabase = createClient(
-  window.RAKXZ_SUPABASE_URL,
-  window.RAKXZ_SUPABASE_KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
+const supabase =
+  window.rakxzSupabaseClient ||
+  createClient(
+    window.RAKXZ_SUPABASE_URL,
+    window.RAKXZ_SUPABASE_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
     }
-  }
-);
+  );
+
+window.rakxzSupabaseClient = supabase;
 
 const $ = id => document.getElementById(id);
 
@@ -45,7 +49,8 @@ async function loadDashboard() {
       {
         headers: {
           Authorization: "Bearer " + session.access_token
-        }
+        },
+        cache: "no-store"
       }
     );
 
@@ -71,7 +76,6 @@ async function loadDashboard() {
     $("buyerName").textContent = name;
     $("buyerEmail").textContent = result.user?.email || "";
     $("walletBalance").textContent = rupiah(result.balance);
-    $("topBalance").textContent = rupiah(result.balance);
 
   } catch (error) {
     console.error("DASHBOARD ERROR:", error);
@@ -81,32 +85,6 @@ async function loadDashboard() {
   }
 }
 
-$("menuToggle")?.addEventListener("click", () => {
-  $("dashboardMenu")?.classList.toggle("open");
-});
-
-$("profileButton")?.addEventListener("click", () => {
-  window.location.href = "/profile.html";
-});
-
-$("logoutButton")?.addEventListener("click", async () => {
-  const confirmed = confirm(
-    "Yakin ingin logout dari akun ini?"
-  );
-
-  if (!confirmed) return;
-
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    alert("Logout gagal. Silakan coba lagi.");
-    return;
-  }
-
-  goToLogin();
-});
-
-// Hanya redirect saat sesi benar-benar berakhir.
 supabase.auth.onAuthStateChange(event => {
   if (event === "SIGNED_OUT") {
     goToLogin();
