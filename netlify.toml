@@ -1,6 +1,19 @@
+
 [build]
   publish = "public"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+
+# URL Dashboard tanpa ekstensi
+[[redirects]]
+  from = "/dashboard"
+  to = "/index.html"
+  status = 200
+
+# URL Login tanpa ekstensi
+[[redirects]]
+  from = "/login"
+  to = "/login.html"
+  status = 200
