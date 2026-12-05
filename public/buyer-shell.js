@@ -1,3 +1,4 @@
+
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 (() => {
@@ -28,7 +29,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     order: '<path d="M6 2h12l3 5v14H3V7l3-5Z"/><path d="M3 7h18M8 11h8M8 15h8"/>',
     wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
     whatsapp: '<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5Z"/>',
-    telegram: '<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>'
+    telegram: '<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>',
+    logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>'
   };
 
   function icon(name) {
@@ -93,7 +95,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
     #rakxzBuyerShell button,
     #rakxzBuyerShell a,
-    #rakxzBuyerDrawer a {
+    #rakxzBuyerDrawer a,
+    #rakxzBuyerDrawer button {
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -179,7 +182,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       opacity: 1;
     }
 
-    #rakxzBuyerDrawer a {
+    #rakxzBuyerDrawer a,
+    #rakxzBuyerDrawer .rks-logout {
       min-height: 46px;
       display: flex;
       align-items: center;
@@ -201,8 +205,33 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       transform: translateX(3px);
     }
 
-    #rakxzBuyerDrawer a:active {
+    #rakxzBuyerDrawer a:active,
+    #rakxzBuyerDrawer .rks-logout:active {
       transform: scale(.98);
+    }
+
+    #rakxzBuyerDrawer .rks-menu-divider {
+      height: 1px;
+      margin: 5px 2px;
+      background: rgba(0,0,0,.25);
+    }
+
+    #rakxzBuyerDrawer .rks-logout {
+      width: 100%;
+      justify-content: flex-start;
+      background: #E63B2E;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    #rakxzBuyerDrawer .rks-logout:hover {
+      background: #c92e24;
+    }
+
+    #rakxzBuyerDrawer .rks-logout:disabled {
+      opacity: .65;
+      cursor: wait;
     }
 
     #rakxzBuyerOverlay {
@@ -233,6 +262,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     @media(prefers-reduced-motion:reduce) {
       #rakxzBuyerDrawer,
       #rakxzBuyerDrawer a,
+      #rakxzBuyerDrawer button,
       #rakxzBuyerOverlay {
         transition: none;
       }
@@ -289,6 +319,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Dashboard</span>
     </a>
 
+    <a href="/">
+      ${icon("order")}
+      <span>Belanja Produk</span>
+    </a>
+
     <a href="/profile">
       ${icon("profile")}
       <span>Profil</span>
@@ -329,6 +364,16 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       ${icon("telegram")}
       <span>Contact Telegram</span>
     </a>
+
+    <div class="rks-menu-divider"></div>
+
+    <button
+      class="rks-logout"
+      id="rakxzBuyerLogout"
+      type="button">
+      ${icon("logout")}
+      <span>Keluar Akun</span>
+    </button>
   `;
 
   const overlay = document.createElement("div");
@@ -340,6 +385,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   document.body.prepend(shell);
 
   const toggle = shell.querySelector("#rakxzGlobalMenuToggle");
+  const logoutButton = drawer.querySelector("#rakxzBuyerLogout");
 
   function openMenu() {
     drawer.classList.add("open");
@@ -381,6 +427,33 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   drawer.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", closeMenu);
+  });
+
+  logoutButton.addEventListener("click", async () => {
+    if (logoutButton.disabled) return;
+
+    const originalContent = logoutButton.innerHTML;
+
+    logoutButton.disabled = true;
+    logoutButton.textContent = "Keluar...";
+
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      localStorage.removeItem("rakxz_live_chat_session");
+      sessionStorage.removeItem("rkz_active_order");
+
+      location.replace("/login");
+    } catch (error) {
+      console.error("Logout gagal:", error);
+
+      logoutButton.disabled = false;
+      logoutButton.innerHTML = originalContent;
+
+      alert("Gagal keluar dari akun. Silakan coba lagi.");
+    }
   });
 
   let balanceLoading = false;
