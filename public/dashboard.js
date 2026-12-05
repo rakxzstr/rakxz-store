@@ -1,6 +1,8 @@
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+const $ = id => document.getElementById(id);
+
 const supabase =
   window.rakxzSupabaseClient ||
   createClient(
@@ -17,10 +19,9 @@ const supabase =
 
 window.rakxzSupabaseClient = supabase;
 
-const $ = id => document.getElementById(id);
-
-const rupiah = value =>
-  "Rp" + Number(value || 0).toLocaleString("id-ID");
+function rupiah(value) {
+  return "Rp" + Number(value || 0).toLocaleString("id-ID");
+}
 
 let redirecting = false;
 
@@ -28,7 +29,11 @@ function goToLogin() {
   if (redirecting) return;
 
   redirecting = true;
-  window.location.replace("/login.html");
+  window.location.replace("/login");
+}
+
+function showError(message) {
+  $("dashboardMessage").textContent = message;
 }
 
 async function loadDashboard() {
@@ -47,8 +52,9 @@ async function loadDashboard() {
     const response = await fetch(
       "/.netlify/functions/buyer-dashboard",
       {
+        method: "GET",
         headers: {
-          Authorization: "Bearer " + session.access_token
+          Authorization: `Bearer ${session.access_token}`
         },
         cache: "no-store"
       }
@@ -62,26 +68,49 @@ async function loadDashboard() {
       return;
     }
 
-    if (!response.ok) {
+    if (!response.ok || !result.ok) {
       throw new Error(
         result.error || "Gagal memuat dashboard."
       );
     }
 
-    const name =
-      result.user?.display_name ||
-      result.user?.username ||
+    const user = result.user || {};
+
+    $("buyerName").textContent =
+      user.display_name ||
+      user.username ||
       "Buyer";
 
-    $("buyerName").textContent = name;
-    $("buyerEmail").textContent = result.user?.email || "";
-    $("walletBalance").textContent = rupiah(result.balance);
+    $("buyerEmail").textContent =
+      user.email || "";
+
+    $("walletBalance").textContent =
+      rupiah(result.balance);
+
+    $("orderCount").textContent =
+      Number(result.orderCount || 0).toLocaleString("id-ID");
+
+    const isOpen = result.store?.isOpen === true;
+
+    $("storeStatus").textContent =
+      isOpen ? "BUKA" : "TUTUP";
+
+    $("storeDescription").textContent =
+      isOpen
+        ? "Toko sedang buka. Kamu bisa melakukan pemesanan."
+        : "Toko sedang tutup. Kamu tetap bisa melihat produk.";
+
+    $("storeDot").className =
+      "dash-store-dot " + (isOpen ? "open" : "closed");
+
+    $("dashboardMessage").textContent = "";
 
   } catch (error) {
     console.error("DASHBOARD ERROR:", error);
 
-    $("dashboardMessage").textContent =
-      error.message || "Gagal memuat data akun.";
+    showError(
+      error.message || "Terjadi kesalahan saat memuat dashboard."
+    );
   }
 }
 
