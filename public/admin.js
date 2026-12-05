@@ -159,6 +159,20 @@ $("logout").onclick = () => {
   $("orders").replaceChildren();
   $("count").textContent = "0 pesanan";
 
+  stopOrderNotificationPolling();
+
+knownOrderIds = new Set();
+notificationInitialized = false;
+newOrderNotifications = [];
+
+$("orderNotifications").innerHTML =
+  '<p class="muted">Belum ada notifikasi pesanan baru.</p>';
+
+$("newOrderCount").textContent = "0 baru";
+
+$("notificationStatus").textContent =
+  "Pemantauan pesanan dihentikan.";
+
   $("nokosStockMessage").textContent = "";
   $("buyerHistorySearch").value = "";
   $("buyerHistoryMessage").textContent = "";
