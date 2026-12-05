@@ -22,6 +22,7 @@ window.rakxzSupabaseClient = supabase;
 let accessToken = "";
 let activeDepositId = "";
 let pollingTimer = null;
+let checkingStatus = false;
 
 function rupiah(value) {
   return "Rp" + Number(value || 0).toLocaleString("id-ID");
@@ -36,7 +37,7 @@ async function getSession() {
   const { data, error } = await supabase.auth.getSession();
 
   if (error || !data.session) {
-    window.location.replace("/login.html");
+    window.location.replace("/login");
     return null;
   }
 
@@ -64,11 +65,47 @@ async function loadBalance() {
   $("walletBalance").textContent = rupiah(result.balance);
 }
 
+function showPayment(deposit) {
+  activeDepositId = deposit.deposit_id;
+
+  $("paymentBox").style.display = "block";
+  $("qrisImage").src = deposit.qris_image || "";
+  $("qrisImage").style.display = deposit.qris_image ? "block" : "none";
+
+  $("paymentTotal").textContent = rupiah(
+    deposit.payment_total ?? deposit.total
+  );
+
+  $("payUrl").href = deposit.payment_url || deposit.payUrl || "#";
+  $("payUrl").style.display =
+    deposit.payment_url || deposit.payUrl ? "block" : "none";
+
+  $("depositReference").textContent =
+    "ID Deposit: " + deposit.deposit_id;
+
+  $("amount").disabled = true;
+  $("depositButton").disabled = true;
+  $("depositButton").textContent = "Tagihan Sedang Aktif";
+
+  $("paymentStatus").textContent =
+    "Menunggu pembayaran. Status diperiksa otomatis.";
+
+  $("paymentStatus").style.color = "#8a6100";
+}
+
+function resetDepositForm() {
+  activeDepositId = "";
+
+  $("amount").disabled = false;
+  $("depositButton").disabled = false;
+  $("depositButton").textContent = "Buat Tagihan Deposit";
+  $("paymentBox").style.display = "none";
+}
+
 async function createDeposit(event) {
   event.preventDefault();
 
   const amount = Number($("amount").value);
-  const button = $("depositButton");
 
   if (
     !Number.isSafeInteger(amount) ||
@@ -81,6 +118,8 @@ async function createDeposit(event) {
     );
     return;
   }
+
+  const button = $("depositButton");
 
   button.disabled = true;
   button.textContent = "Membuat Tagihan...";
@@ -105,22 +144,15 @@ async function createDeposit(event) {
       throw new Error(result.error || "Gagal membuat tagihan.");
     }
 
-    activeDepositId = result.depositId;
-
-    $("paymentBox").style.display = "block";
-    $("qrisImage").src = result.qrisImage;
-    $("paymentTotal").textContent = rupiah(result.total);
-    $("payUrl").href = result.payUrl;
-    $("depositReference").textContent =
-      "ID Deposit: " + result.depositId;
-
-    $("paymentStatus").textContent =
-      "Menunggu pembayaran. Saldo bertambah setelah pembayaran diverifikasi.";
+    showPayment({
+      deposit_id: result.depositId,
+      amount: result.amount,
+      payment_total: result.total,
+      payment_url: result.payUrl,
+      qris_image: result.qrisImage
+    });
 
     showMessage("Tagihan berhasil dibuat.");
-
-    $("amount").disabled = true;
-    button.textContent = "Tagihan Dibuat";
 
     startPolling();
 
@@ -131,8 +163,51 @@ async function createDeposit(event) {
   }
 }
 
+async function restorePendingDeposit() {
+  const response = await fetch(
+    "/.netlify/functions/wallet-deposit-history",
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`
+      },
+      cache: "no-store"
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || "Gagal memeriksa deposit sebelumnya."
+    );
+  }
+
+  const deposits = Array.isArray(result.deposits)
+    ? result.deposits
+    : [];
+
+  const pending = deposits.find(deposit =>
+    deposit.status === "pending"
+  );
+
+  if (!pending) return false;
+
+  showPayment(pending);
+
+  $("paymentStatus").textContent =
+    "Deposit sebelumnya ditemukan. Menunggu pembayaran dan status diperiksa otomatis.";
+
+  showMessage("Deposit sebelumnya berhasil dipulihkan.");
+
+  startPolling();
+
+  return true;
+}
+
 async function checkDepositStatus() {
-  if (!activeDepositId) return;
+  if (!activeDepositId || checkingStatus) return;
+
+  checkingStatus = true;
 
   try {
     const response = await fetch(
@@ -149,7 +224,9 @@ async function checkDepositStatus() {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.error || "Gagal memeriksa deposit.");
+      throw new Error(
+        result.error || "Gagal memeriksa deposit."
+      );
     }
 
     if (result.status === "paid") {
@@ -158,13 +235,22 @@ async function checkDepositStatus() {
 
       $("paymentStatus").style.color = "#16803c";
 
+      stopPolling();
+
       await loadBalance();
 
       if (window.rakxzRefreshBalance) {
         await window.rakxzRefreshBalance();
       }
 
-      stopPolling();
+      $("amount").disabled = false;
+      $("depositButton").disabled = false;
+      $("depositButton").textContent = "Buat Deposit Baru";
+
+      showMessage("Saldo berhasil ditambahkan.");
+
+      activeDepositId = "";
+
       return;
     }
 
@@ -178,6 +264,7 @@ async function checkDepositStatus() {
       $("paymentStatus").style.color = "#c62828";
 
       stopPolling();
+      activeDepositId = "";
 
       $("amount").disabled = false;
       $("depositButton").disabled = false;
@@ -189,15 +276,24 @@ async function checkDepositStatus() {
     $("paymentStatus").textContent =
       "Menunggu pembayaran. Status diperiksa otomatis.";
 
+    $("paymentStatus").style.color = "#8a6100";
+
   } catch (error) {
     console.error("Cek deposit:", error);
+  } finally {
+    checkingStatus = false;
   }
 }
 
 function startPolling() {
   stopPolling();
+
   checkDepositStatus();
-  pollingTimer = setInterval(checkDepositStatus, 5000);
+
+  pollingTimer = setInterval(
+    checkDepositStatus,
+    5000
+  );
 }
 
 function stopPolling() {
@@ -219,6 +315,12 @@ async function init() {
       createDeposit
     );
 
+    const restored = await restorePendingDeposit();
+
+    if (!restored) {
+      showMessage("Silakan masukkan nominal deposit.");
+    }
+
   } catch (error) {
     showMessage(error.message, true);
   }
@@ -227,7 +329,11 @@ async function init() {
 supabase.auth.onAuthStateChange(event => {
   if (event === "SIGNED_OUT") {
     stopPolling();
-    window.location.replace("/login.html");
+    window.location.replace("/login");
+  }
+
+  if (event === "TOKEN_REFRESHED") {
+    getSession();
   }
 });
 
