@@ -1057,3 +1057,141 @@ html.lenis.lenis-stopped {
   line-height: 1.5;
   text-align: center;
 }
+
+
+/* ========================================
+   RAKXZ STORE - GLOBAL MOTION SYSTEM
+======================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: rk-page-out .16s ease both;
+}
+
+::view-transition-new(root) {
+  animation: rk-page-in .24s ease both;
+}
+
+@keyframes rk-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rk-page-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+.plan,
+.panel,
+.category-bar,
+.history-home,
+.order-card {
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    background-color .2s ease,
+    border-color .2s ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #E63B2E;
+  outline-offset: 3px;
+}
+
+.rk-motion-ready .rk-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity .45s ease,
+    transform .45s cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--rk-delay, 0ms);
+}
+
+.rk-motion-ready .rk-reveal.rk-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dash-deposit-btn,
+.dash-link {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dash-deposit-btn:active,
+.dash-link:active {
+  transform: scale(.98);
+}
+
+.dash-balance {
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-balance::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -35px;
+  top: -65px;
+  border: 14px solid rgba(255,255,255,.25);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.dash-stat,
+.dash-link {
+  box-shadow: 0 4px 0 rgba(0,0,0,.12);
+}
+
+.dash-link:hover {
+  border-color: #E63B2E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rk-motion-ready .rk-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
