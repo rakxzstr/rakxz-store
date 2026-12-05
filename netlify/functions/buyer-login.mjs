@@ -1,7 +1,9 @@
 
 import { db, json } from "./_shared.mjs";
 
-const SUPABASE_URL = "https://ngkfuwkycldpylgdpdis.supabase.co";
+const SUPABASE_URL =
+  "https://ngkfuwkycldpylgdpdis.supabase.co";
+
 const SUPABASE_KEY =
   process.env.SUPABASE_PUBLISHABLE_KEY ||
   process.env.SUPABASE_ANON_KEY ||
@@ -9,13 +11,29 @@ const SUPABASE_KEY =
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, { error: "Metode tidak diizinkan." });
+    return json(405, {
+      error: "Metode tidak diizinkan."
+    });
   }
 
   try {
-    const body = JSON.parse(event.body || "{}");
-    const identity = String(body.identity || "").trim().toLowerCase();
-    const password = String(body.password || "");
+    let body;
+
+    try {
+      body = JSON.parse(event.body || "{}");
+    } catch {
+      return json(400, {
+        error: "Format data tidak valid."
+      });
+    }
+
+    const identity = String(
+      body.identity || ""
+    ).trim().toLowerCase();
+
+    const password = String(
+      body.password || ""
+    );
 
     if (!identity || !password) {
       return json(400, {
@@ -25,26 +43,47 @@ export async function handler(event) {
 
     let email = identity;
 
-    // Jika input bukan email, cari email berdasarkan username.
     if (!identity.includes("@")) {
-      const { data: profile, error } = await db()
+      const supabase = db();
+
+      const { data: profile, error } = await supabase
         .from("buyer_profiles")
-        .select("email")
-        .eq("username", identity)
+        .select("user_id")
+        .ilike("username", identity)
         .maybeSingle();
 
       if (error) throw error;
 
-      if (!profile || !profile.email) {
-        return json(404, {
-          error: "Tidak dapat menemukan akun."
+      if (!profile) {
+        return json(401, {
+          error: "Username atau password salah."
         });
       }
 
-      email = profile.email;
+      // Ambil email terbaru dari Supabase Auth.
+      const { data: authResult, error: authError } =
+        await supabase.auth.admin.getUserById(
+          profile.user_id
+        );
+
+      if (authError || !authResult?.user?.email) {
+        return json(401, {
+          error: "Username atau password salah."
+        });
+      }
+
+      email = authResult.user.email;
+
+      // Perbarui email profil jika berubah.
+      await supabase
+        .from("buyer_profiles")
+        .update({
+          email,
+          updated_at: new Date().toISOString()
+        })
+        .eq("user_id", profile.user_id);
     }
 
-    // Verifikasi password melalui Supabase Auth.
     const response = await fetch(
       `${SUPABASE_URL}/auth/v1/token?grant_type=password`,
       {
@@ -53,7 +92,10 @@ export async function handler(event) {
           "Content-Type": "application/json",
           apikey: SUPABASE_KEY
         },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({
+          email,
+          password
+        })
       }
     );
 
@@ -77,8 +119,9 @@ export async function handler(event) {
         email: result.user.email
       }
     });
+
   } catch (error) {
-    console.error("Buyer login error:", error.message);
+    console.error("BUYER LOGIN ERROR:", error);
 
     return json(500, {
       error: "Terjadi kesalahan server saat login."
