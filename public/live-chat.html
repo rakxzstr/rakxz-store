@@ -275,7 +275,6 @@
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
   <span class="tag">LIVE CHAT</span>
 </header>
-
 <main class="wrap chat-page">
 
   <div class="chat-header">
@@ -355,26 +354,19 @@
 
 </main>
 
-
+  
 <script src="/supabase-config.js"></script>
 
+<!-- Header dan menu buyer -->
+<script type="module" src="/buyer-shell.js"></script>
+
 <script type="module">
-  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
   try {
-    const supabase = createClient(
-      window.RAKXZ_SUPABASE_URL,
-      window.RAKXZ_SUPABASE_KEY,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
-    );
+    const supabase = window.rakxzSupabaseClient;
 
-    window.rakxzSupabaseClient = supabase;
+    if (!supabase?.auth) {
+      throw new Error("Koneksi akun tidak ditemukan.");
+    }
 
     const { data, error } = await supabase.auth.getSession();
 
