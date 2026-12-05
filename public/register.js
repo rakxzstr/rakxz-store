@@ -32,7 +32,7 @@ if (sessionData.session) {
   window.location.replace("/dashboard.html");
 }
 
-// Pendaftaran menggunakan email dan password.
+// Pendaftaran email dan password melalui backend.
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -43,7 +43,9 @@ form.addEventListener("submit", async event => {
   const confirmation = $("regConfirmPassword").value;
 
   if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-    showMessage("Username harus 3-24 karakter dan hanya boleh memakai huruf, angka, atau underscore.");
+    showMessage(
+      "Username harus 3-24 karakter dan hanya boleh memakai huruf, angka, atau underscore."
+    );
     return;
   }
 
@@ -52,8 +54,13 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  if (password.length < 8) {
-    showMessage("Password minimal 8 karakter.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    showMessage("Format email tidak valid.");
+    return;
+  }
+
+  if (password.length < 8 || password.length > 128) {
+    showMessage("Password harus terdiri dari 8-128 karakter.");
     return;
   }
 
@@ -67,22 +74,43 @@ form.addEventListener("submit", async event => {
   showMessage("Sedang membuat akun...", true);
 
   try {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
+    const response = await fetch(
+      "/.netlify/functions/buyer-register",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
           username,
-          phone_number: phone,
-          display_name: username
-        }
+          phone,
+          email,
+          password
+        })
       }
-    });
+    );
 
-    if (error) throw error;
+    const result = await response.json();
 
-    if (data.session) {
-      showMessage("Pendaftaran berhasil. Mengalihkan ke dashboard...", true);
+    if (!response.ok) {
+      throw new Error(
+        result.error || "Pendaftaran gagal. Silakan coba lagi."
+      );
+    }
+
+    if (result.session?.access_token && result.session?.refresh_token) {
+      const { error } = await supabase.auth.setSession({
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token
+      });
+
+      if (error) throw error;
+
+      showMessage(
+        "Pendaftaran berhasil. Mengalihkan ke dashboard...",
+        true
+      );
+
       window.location.replace("/dashboard.html");
       return;
     }
@@ -93,15 +121,10 @@ form.addEventListener("submit", async event => {
 
   } catch (error) {
     console.error("Registration error:", error);
-    const errorText = String(error.message || "").toLowerCase();
 
-    if (errorText.includes("duplicate") || errorText.includes("unique")) {
-      showMessage("Username tersebut sudah digunakan. Silakan pilih username lain.");
-    } else if (errorText.includes("already registered")) {
-      showMessage("Email tersebut sudah terdaftar.");
-    } else {
-      showMessage(error.message || "Pendaftaran gagal. Silakan coba lagi.");
-    }
+    showMessage(
+      error.message || "Pendaftaran gagal. Silakan coba lagi."
+    );
 
   } finally {
     button.disabled = false;
@@ -110,19 +133,23 @@ form.addEventListener("submit", async event => {
 });
 
 // Pendaftaran atau login menggunakan Google.
+// Alur Google tetap dipertahankan.
 googleButton.addEventListener("click", async () => {
   googleButton.disabled = true;
   showMessage("Menghubungkan ke Google...", true);
 
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.origin + "/dashboard.html"
-    }
-  });
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/dashboard.html"
+      }
+    });
 
-  if (error) {
-    showMessage(error.message);
+    if (error) throw error;
+
+  } catch (error) {
+    showMessage(error.message || "Gagal menghubungkan ke Google.");
     googleButton.disabled = false;
   }
 });
