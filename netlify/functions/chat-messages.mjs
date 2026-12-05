@@ -1,6 +1,9 @@
 
 import { db, json, isAdmin } from "./_shared.mjs";
 
+const MAX_MESSAGES = 10;
+const WINDOW_SECONDS = 60;
+
 function getBearerToken(event) {
   const authorization =
     event.headers?.authorization ||
@@ -28,6 +31,24 @@ function isExpiredError(error) {
   ].some(value =>
     String(value || "").includes("LIVE_CHAT_EXPIRED")
   );
+}
+
+async function checkMessageRateLimit(supabase, buyerId) {
+  const { data, error } = await supabase.rpc(
+    "consume_live_chat_message_attempt",
+    {
+      p_buyer_id: buyerId,
+      p_max_attempts: MAX_MESSAGES,
+      p_window_seconds: WINDOW_SECONDS
+    }
+  );
+
+  if (error) {
+    console.error("LIVE CHAT RATE LIMIT ERROR:", error);
+    throw new Error("LIVE_CHAT_RATE_LIMIT_DATABASE_ERROR");
+  }
+
+  return data;
 }
 
 export async function handler(event) {
@@ -103,8 +124,7 @@ export async function handler(event) {
       });
     }
 
-    // Ambil maksimal 300 pesan TERBARU,
-    // lalu balik agar urutannya lama ke baru.
+    // Mengambil pesan tidak dihitung sebagai pengiriman pesan.
     if (event.httpMethod === "GET") {
       const { data: messages, error: messagesError } =
         await supabase
@@ -145,6 +165,37 @@ export async function handler(event) {
       });
     }
 
+    // Buyer dibatasi 10 pesan per 60 detik.
+    // Admin tidak terkena batas ini.
+    if (!admin) {
+      const rateLimit = await checkMessageRateLimit(
+        supabase,
+        buyer.id
+      );
+
+      if (!rateLimit?.allowed) {
+        const retryAfter = Math.max(
+          1,
+          Number(rateLimit.retry_after_seconds) || WINDOW_SECONDS
+        );
+
+        return {
+          ...json(429, {
+            error:
+              "Kamu mengirim pesan terlalu cepat. Silakan tunggu " +
+              retryAfter +
+              " detik sebelum mengirim pesan lagi.",
+            retryAfterSeconds: retryAfter
+          }),
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+            "Retry-After": String(retryAfter)
+          }
+        };
+      }
+    }
+
     const { data: newMessage, error: insertError } =
       await supabase
         .from("live_chat_messages")
@@ -178,6 +229,15 @@ export async function handler(event) {
     if (isExpiredError(error)) {
       return json(410, {
         error: "Percakapan telah melewati batas penyimpanan 24 jam."
+      });
+    }
+
+    if (
+      error.message ===
+      "LIVE_CHAT_RATE_LIMIT_DATABASE_ERROR"
+    ) {
+      return json(503, {
+        error: "Sistem keamanan chat sedang bermasalah. Coba kembali nanti."
       });
     }
 
