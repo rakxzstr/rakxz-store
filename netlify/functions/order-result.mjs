@@ -1,6 +1,15 @@
 
 import { db, json } from "./_shared.mjs";
 
+function getBearerToken(event) {
+  const authorization =
+    event.headers?.authorization ||
+    event.headers?.Authorization ||
+    "";
+
+  return authorization.replace(/^Bearer\s+/i, "").trim();
+}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -15,10 +24,7 @@ async function notifyTelegram(order) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
-  if (!token || !chatId) {
-    console.error("Konfigurasi Telegram belum lengkap.");
-    return;
-  }
+  if (!token || !chatId) return;
 
   const message = [
     "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
@@ -68,7 +74,9 @@ async function refreshPaymentIfNeeded(supabase, order) {
     ? new Date(order.payment_last_checked_at).getTime()
     : 0;
 
-  if (Date.now() - last < 15000) return order;
+  if (Date.now() - last < 15000) {
+    return order;
+  }
 
   await supabase
     .from("orders")
@@ -78,6 +86,7 @@ async function refreshPaymentIfNeeded(supabase, order) {
     .eq("id", order.id);
 
   const apiKey = process.env.DIPAYKU_API_KEY;
+
   if (!apiKey) return order;
 
   try {
@@ -130,9 +139,7 @@ async function refreshPaymentIfNeeded(supabase, order) {
 
       if (error) throw error;
 
-      // Hanya proses yang pertama kali mengubah pembayaran menjadi paid
-      // yang mengirim notifikasi Telegram.
-      if (updatedRows && updatedRows.length > 0) {
+      if (updatedRows?.length > 0) {
         await notifyTelegram(order);
       }
 
@@ -184,18 +191,19 @@ async function refreshPaymentIfNeeded(supabase, order) {
 }
 
 async function allocateNokos(supabase, order) {
-  const { data: latest, error: latestError } = await supabase
-    .from("orders")
-    .select(`
-      id,
-      order_id,
-      status,
-      nokos_number,
-      nokos_code,
-      rejection_reason
-    `)
-    .eq("id", order.id)
-    .single();
+  const { data: latest, error: latestError } =
+    await supabase
+      .from("orders")
+      .select(`
+        id,
+        order_id,
+        status,
+        nokos_number,
+        nokos_code,
+        rejection_reason
+      `)
+      .eq("id", order.id)
+      .single();
 
   if (latestError) throw latestError;
 
@@ -227,7 +235,7 @@ async function allocateNokos(supabase, order) {
 
       if (numberError) throw numberError;
 
-      if (updatedRows && updatedRows.length > 0) {
+      if (updatedRows?.length > 0) {
         finalNumber = updatedRows[0].nokos_number;
       } else {
         const { data: current, error: currentError } =
@@ -304,7 +312,27 @@ export async function handler(event) {
   }
 
   try {
-    const { orderId } = JSON.parse(event.body || "{}");
+    const token = getBearerToken(event);
+
+    if (!token) {
+      return json(401, {
+        error: "Silakan login terlebih dahulu."
+      });
+    }
+
+    const supabase = db();
+
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser(token);
+
+    if (authError || !authData?.user) {
+      return json(401, {
+        error: "Sesi login tidak valid. Silakan login kembali."
+      });
+    }
+
+    const body = JSON.parse(event.body || "{}");
+    const { orderId } = body;
 
     const clean =
       typeof orderId === "string"
@@ -317,13 +345,12 @@ export async function handler(event) {
       });
     }
 
-    const supabase = db();
-
     const { data: found, error } = await supabase
       .from("orders")
       .select(`
         id,
         order_id,
+        buyer_id,
         product,
         license,
         status,
@@ -342,6 +369,7 @@ export async function handler(event) {
         price
       `)
       .eq("order_id", clean)
+      .eq("buyer_id", authData.user.id)
       .maybeSingle();
 
     if (error) throw error;
@@ -352,7 +380,10 @@ export async function handler(event) {
       });
     }
 
-    let order = await refreshPaymentIfNeeded(supabase, found);
+    let order = await refreshPaymentIfNeeded(
+      supabase,
+      found
+    );
 
     const paymentStatus = order.payment_status || "unpaid";
 
@@ -381,7 +412,10 @@ export async function handler(event) {
     }
 
     if (order.product === "NOKOS") {
-      const latest = await allocateNokos(supabase, order);
+      const latest = await allocateNokos(
+        supabase,
+        order
+      );
 
       return json(200, {
         order: {
@@ -423,6 +457,7 @@ export async function handler(event) {
           order.status === "Ditolak"
             ? order.rejection_reason
             : null,
+
         ...(completed
           ? {
               username: order.username,
