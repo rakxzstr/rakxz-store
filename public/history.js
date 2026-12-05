@@ -142,20 +142,40 @@ async function loadHistory() {
 
     list.innerHTML = orders.map(order => {
       const status = getStatus(order.status);
-      const isSyam = String(order.product).toUpperCase() === "SYAM";
-      const isNokos = String(order.product).toUpperCase() === "NOKOS";
+      const isSyam =
+        String(order.product).toUpperCase() === "SYAM";
+
+      const isNokos =
+        String(order.product).toUpperCase() === "NOKOS";
+
+      const isPaid =
+        String(order.payment_status || "").toLowerCase() === "paid";
 
       let credentials = "";
 
       if (isSyam) {
+        const completed = [
+          "Berhasil",
+          "Akun Berhasil Dibuat"
+        ].includes(order.status);
+
         credentials = `
           <div class="credential-box">
             <strong>Informasi Akun SYAM</strong><br>
             Username:
             ${escapeHTML(order.username || "-")}
             <br>
-            Password:
-            ${escapeHTML(order.request_password || "-")}
+            ${
+              completed && order.request_password
+                ? `
+                  Password:
+                  ${escapeHTML(order.request_password)}
+                `
+                : `
+                  Password:
+                  Akun belum selesai dibuat. Password akan tersedia setelah proses selesai.
+                `
+            }
           </div>
         `;
       }
@@ -165,7 +185,7 @@ async function loadHistory() {
           <div class="credential-box">
             <strong>Informasi NOKOS</strong><br>
             Nomor:
-            ${escapeHTML(order.nokos_number || "Belum tersedia")}
+            ${escapeHTML(order.nokos_number || (isPaid ? "Menunggu stok" : "Belum tersedia"))}
             <br>
             Kode:
             ${escapeHTML(order.nokos_code || "Belum tersedia")}
