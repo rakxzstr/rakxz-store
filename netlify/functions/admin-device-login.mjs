@@ -19,13 +19,9 @@ const BLOCK_SECONDS = 15 * 60;
 function getClientIP(event) {
   const headers = event.headers || {};
 
-  // Gunakan IP koneksi dari Netlify, bukan nilai bebas
-  // yang dikirim melalui X-Forwarded-For.
   const ip =
     headers["x-nf-client-connection-ip"] ||
-    headers["X-Nf-Client-Connection-Ip"] ||
-    headers["client-ip"] ||
-    headers["Client-Ip"];
+    headers["X-Nf-Client-Connection-Ip"];
 
   if (
     typeof ip !== "string" ||
@@ -46,11 +42,7 @@ function createIPHash(ip, secret) {
     .digest("hex");
 }
 
-async function updateRateLimit(
-  supabase,
-  ipHash,
-  success
-) {
+async function updateRateLimit(supabase, ipHash, success) {
   const { data, error } = await supabase.rpc(
     "consume_admin_login_attempt",
     {
@@ -131,10 +123,8 @@ export async function handler(event) {
     }
 
     const supabase = db();
-
     const ipHash = createIPHash(ip, secret);
 
-    // Catat percobaan sebelum memeriksa password.
     const rateLimit = await updateRateLimit(
       supabase,
       ipHash,
@@ -149,7 +139,8 @@ export async function handler(event) {
 
       return {
         ...json(429, {
-          error: "Terlalu banyak percobaan login. Silakan coba kembali setelah " +
+          error:
+            "Terlalu banyak percobaan login. Silakan coba kembali setelah " +
             Math.ceil(retryAfter / 60) +
             " menit.",
           retryAfterSeconds: retryAfter
@@ -176,7 +167,6 @@ export async function handler(event) {
       });
     }
 
-    // Password benar: reset hitungan percobaan IP.
     await updateRateLimit(
       supabase,
       ipHash,
@@ -208,7 +198,8 @@ export async function handler(event) {
 
     if (registered !== true) {
       return json(403, {
-        error: "Batas 3 perangkat admin sudah tercapai atau perangkat ini telah dicabut aksesnya."
+        error:
+          "Batas 3 perangkat admin sudah tercapai atau perangkat ini telah dicabut aksesnya."
       });
     }
 
@@ -226,7 +217,8 @@ export async function handler(event) {
 
     if (error.message === "RATE_LIMIT_DATABASE_ERROR") {
       return json(503, {
-        error: "Sistem keamanan login sedang bermasalah. Silakan coba kembali."
+        error:
+          "Sistem keamanan login sedang bermasalah. Silakan coba kembali."
       });
     }
 
