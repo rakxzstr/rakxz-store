@@ -50,20 +50,52 @@ export async function handler(event) {
         });
       }
 
+      // Sinkronkan email dengan email aktif Supabase Auth.
+      if (
+        buyer.email &&
+        profile.email !== buyer.email
+      ) {
+        const { data: updated, error: updateError } =
+          await supabase
+            .from("buyer_profiles")
+            .update({
+              email: buyer.email,
+              updated_at: new Date().toISOString()
+            })
+            .eq("user_id", buyer.id)
+            .select("user_id, username, phone_number, display_name, email")
+            .single();
+
+        if (updateError) throw updateError;
+
+        return json(200, {
+          ok: true,
+          profile: updated
+        });
+      }
+
       return json(200, {
         ok: true,
         profile
       });
     }
 
-    const body = JSON.parse(event.body || "{}");
+    let body;
+
+    try {
+      body = JSON.parse(event.body || "{}");
+    } catch {
+      return json(400, {
+        error: "Format data tidak valid."
+      });
+    }
 
     const displayName = String(
-      body.display_name || ""
+      body.display_name ?? ""
     ).trim();
 
     const phoneNumber = String(
-      body.phone_number || ""
+      body.phone_number ?? ""
     ).trim();
 
     if (!displayName || displayName.length > 60) {
@@ -72,23 +104,12 @@ export async function handler(event) {
       });
     }
 
-    if (phoneNumber.length > 20) {
+    if (
+      phoneNumber &&
+      !/^[0-9+()\-\s]{8,20}$/.test(phoneNumber)
+    ) {
       return json(400, {
-        error: "Nomor handphone maksimal 20 karakter."
-      });
-    }
-
-    const { data: profile, error: findError } = await supabase
-      .from("buyer_profiles")
-      .select("user_id")
-      .eq("user_id", buyer.id)
-      .maybeSingle();
-
-    if (findError) throw findError;
-
-    if (!profile) {
-      return json(404, {
-        error: "Profil buyer belum ditemukan."
+        error: "Format nomor handphone tidak valid."
       });
     }
 
@@ -96,14 +117,21 @@ export async function handler(event) {
       .from("buyer_profiles")
       .update({
         display_name: displayName,
-        phone_number: phoneNumber,
+        phone_number: phoneNumber || null,
+        email: buyer.email || null,
         updated_at: new Date().toISOString()
       })
       .eq("user_id", buyer.id)
       .select("user_id, username, phone_number, display_name, email")
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
+
+    if (!data) {
+      return json(404, {
+        error: "Profil buyer belum ditemukan."
+      });
+    }
 
     return json(200, {
       ok: true,
