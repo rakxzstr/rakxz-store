@@ -16,7 +16,10 @@ async function getAllFilePaths(supabase, chatId) {
       .eq("chat_id", chatId)
       .not("file_path", "is", null)
       .order("id", { ascending: true })
-      .range(offset, offset + MESSAGE_BATCH_SIZE - 1);
+      .range(
+        offset,
+        offset + MESSAGE_BATCH_SIZE - 1
+      );
 
     if (error) throw error;
 
@@ -44,7 +47,10 @@ async function removeStorageFiles(supabase, paths) {
     i < paths.length;
     i += STORAGE_BATCH_SIZE
   ) {
-    const batch = paths.slice(i, i + STORAGE_BATCH_SIZE);
+    const batch = paths.slice(
+      i,
+      i + STORAGE_BATCH_SIZE
+    );
 
     const { error } = await supabase.storage
       .from("live-chat-files")
@@ -54,7 +60,7 @@ async function removeStorageFiles(supabase, paths) {
   }
 }
 
-export default async function cleanupLiveChats() {
+async function cleanupLiveChats() {
   const supabase = db();
   const now = new Date().toISOString();
 
@@ -68,7 +74,11 @@ export default async function cleanupLiveChats() {
       .limit(CHAT_BATCH_SIZE);
 
   if (chatsError) {
-    console.error("CHAT CLEANUP QUERY ERROR:", chatsError);
+    console.error(
+      "CHAT CLEANUP QUERY ERROR:",
+      chatsError
+    );
+
     throw chatsError;
   }
 
@@ -84,20 +94,26 @@ export default async function cleanupLiveChats() {
         paths
       );
 
-      const { error: messagesError } = await supabase
-        .from("live_chat_messages")
-        .delete()
-        .eq("chat_id", chat.id);
+      const { error: messagesError } =
+        await supabase
+          .from("live_chat_messages")
+          .delete()
+          .eq("chat_id", chat.id);
 
-      if (messagesError) throw messagesError;
+      if (messagesError) {
+        throw messagesError;
+      }
 
-      const { error: chatError } = await supabase
-        .from("live_chats")
-        .delete()
-        .eq("id", chat.id)
-        .lte("delete_at", now);
+      const { error: chatError } =
+        await supabase
+          .from("live_chats")
+          .delete()
+          .eq("id", chat.id)
+          .lte("delete_at", now);
 
-      if (chatError) throw chatError;
+      if (chatError) {
+        throw chatError;
+      }
 
       console.log(
         "Live Chat berhasil dibersihkan:",
@@ -111,6 +127,26 @@ export default async function cleanupLiveChats() {
         error
       );
     }
+  }
+}
+
+export default async function handler() {
+  try {
+    await cleanupLiveChats();
+
+    return new Response(null, {
+      status: 204
+    });
+
+  } catch (error) {
+    console.error(
+      "Live Chat scheduled cleanup gagal:",
+      error
+    );
+
+    return new Response("Cleanup gagal", {
+      status: 500
+    });
   }
 }
 
