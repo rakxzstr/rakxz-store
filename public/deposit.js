@@ -292,7 +292,7 @@ function startPolling() {
 
   pollingTimer = setInterval(
     checkDepositStatus,
-    5000
+    15000
   );
 }
 
