@@ -1473,23 +1473,23 @@ async function checkOrderStatus() {
 
   const checkingOrderId = orderId;
 
-  try {
-    const accessToken = await getBuyerAccessToken();
+  try {  
+const accessToken = await getBuyerAccessToken();
 
-    const response = await fetch(
-      "/.netlify/functions/order-result",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${accessToken}`
-        },
-        cache: "no-store",
-        body: JSON.stringify({
-          orderId: checkingOrderId
-        })
-      }
-    );
+const response = await fetch(
+  "/.netlify/functions/order-result",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${accessToken}`
+    },
+    cache: "no-store",
+    body: JSON.stringify({
+      orderId: checkingOrderId
+    })
+  }
+);
 
     const data = await response.json();
 
