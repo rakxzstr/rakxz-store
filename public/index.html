@@ -144,55 +144,60 @@
     }
   </style>
 
-  <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+<!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
+<script type="module">
+  import {
+    createClient
+  } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-    const SUPABASE_URL =
-      "https://ngkfuwkycldpylgdpdis.supabase.co";
+  const SUPABASE_URL =
+    "https://ngkfuwkycldpylgdpdis.supabase.co";
 
-    const SUPABASE_KEY =
-      "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
+  const SUPABASE_KEY =
+    "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
 
-    window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
-    window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
-    window.supabase = { createClient };
+  window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
+  window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
 
-    const supabaseClient = createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
+  const supabaseClient = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
+
+  window.rakxzSupabaseClient = supabaseClient;
+
+  try {
+    const {
+      data,
+      error
+    } = await supabaseClient.auth.getSession();
+
+    if (error || !data?.session) {
+      window.location.replace("/login");
+    } else {
+      document.body.classList.remove("auth-checking");
+    }
+
+    supabaseClient.auth.onAuthStateChange(
+      (event, session) => {
+        if (event === "SIGNED_OUT" || !session) {
+          window.location.replace("/login");
         }
       }
     );
 
-    try {
-      const { data, error } =
-        await supabaseClient.auth.getSession();
-
-      if (error || !data?.session) {
-        window.location.replace("/login.html");
-      } else {
-        document.body.classList.remove("auth-checking");
-      }
-
-      supabaseClient.auth.onAuthStateChange(
-        (event, session) => {
-          if (event === "SIGNED_OUT" || !session) {
-            window.location.replace("/login.html");
-          }
-        }
-      );
-
-    } catch (error) {
-      console.error("Pemeriksaan login gagal:", error);
-      window.location.replace("/login.html");
-    }
-  </script>
+  } catch (error) {
+    console.error("Pemeriksaan login gagal:", error);
+    window.location.replace("/login");
+  }
+</script>
 </head>
 
 <body class="auth-checking">
