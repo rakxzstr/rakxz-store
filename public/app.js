@@ -10,23 +10,15 @@ let nokosStockValue = null;
 let buyerSupabaseClient = null;
 
 function getBuyerSupabaseClient() {
-  if (buyerSupabaseClient) return buyerSupabaseClient;
+  const client = window.rakxzSupabaseClient;
 
-  if (
-    !window.supabase ||
-    typeof window.supabase.createClient !== "function" ||
-    !window.RAKXZ_SUPABASE_URL ||
-    !window.RAKXZ_SUPABASE_KEY
-  ) {
-    throw new Error("Konfigurasi login buyer tidak ditemukan. Muat ulang halaman.");
+  if (!client || !client.auth) {
+    throw new Error(
+      "Koneksi akun tidak ditemukan. Silakan muat ulang halaman."
+    );
   }
 
-  buyerSupabaseClient = window.supabase.createClient(
-    window.RAKXZ_SUPABASE_URL,
-    window.RAKXZ_SUPABASE_KEY
-  );
-
-  return buyerSupabaseClient;
+  return client;
 }
 
 async function getBuyerAccessToken() {
