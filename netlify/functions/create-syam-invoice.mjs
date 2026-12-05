@@ -35,7 +35,6 @@ async function sendWalletOrderNotification(order) {
     `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
     `<b>Buyer:</b> ${escapeHTML(order.email || "-")}`,
     `<b>Username:</b> ${escapeHTML(order.username || "-")}`,
-    `<b>Password:</b> ${escapeHTML(order.password || "-")}`,
     `<b>Produk:</b> ${escapeHTML(order.product)}`,
     `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
     `<b>Total:</b> Rp${Number(order.amount).toLocaleString("id-ID")}`,
@@ -142,13 +141,12 @@ export async function handler(event) {
 
     const supabase = db();
 
-    // Verifikasi sesi buyer.
     const {
       data: authData,
       error: authError
     } = await supabase.auth.getUser(token);
 
-    if (authError || !authData.user) {
+    if (authError || !authData?.user) {
       return json(401, {
         error: "Sesi login tidak valid. Silakan login kembali."
       });
@@ -156,8 +154,6 @@ export async function handler(event) {
 
     const user = authData.user;
 
-    // Proses pembuatan order dan pemotongan saldo
-    // dilakukan secara atomik di database.
     const { data: result, error: purchaseError } =
       await supabase.rpc("create_wallet_order", {
         p_user_id: user.id,
@@ -215,15 +211,16 @@ export async function handler(event) {
     }
 
     if (!result?.ok) {
-      throw new Error("Transaksi wallet tidak memberikan hasil yang valid.");
+      throw new Error(
+        "Transaksi wallet tidak memberikan hasil yang valid."
+      );
     }
 
-    // Kirim notifikasi setelah transaksi database berhasil.
+    // Password sengaja tidak dikirim ke Telegram.
     await sendWalletOrderNotification({
       order_id: result.order_id,
       email: user.email,
       username: product === "SYAM" ? username.trim() : null,
-      password: product === "SYAM" ? password : null,
       product: result.product,
       license: result.license,
       amount: result.price,
