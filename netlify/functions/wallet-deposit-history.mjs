@@ -3,7 +3,9 @@ import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
-    return json(405, { error: "Method tidak diizinkan." });
+    return json(405, {
+      error: "Method tidak diizinkan."
+    });
   }
 
   try {
@@ -13,7 +15,9 @@ export async function handler(event) {
       "";
 
     if (!authorization.startsWith("Bearer ")) {
-      return json(401, { error: "Silakan login terlebih dahulu." });
+      return json(401, {
+        error: "Silakan login terlebih dahulu."
+      });
     }
 
     const supabase = db();
@@ -22,7 +26,9 @@ export async function handler(event) {
       await supabase.auth.getUser(authorization.slice(7));
 
     if (authError || !authData.user) {
-      return json(401, { error: "Sesi login tidak valid." });
+      return json(401, {
+        error: "Sesi login tidak valid."
+      });
     }
 
     const { data: deposits, error } = await supabase
@@ -31,6 +37,8 @@ export async function handler(event) {
         deposit_id,
         amount,
         payment_total,
+        payment_url,
+        qris_image,
         status,
         paid_at,
         created_at
