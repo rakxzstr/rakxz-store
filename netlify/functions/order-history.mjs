@@ -1,6 +1,11 @@
 
 import { db, json } from "./_shared.mjs";
 
+const SYAM_COMPLETED_STATUSES = [
+  "Berhasil",
+  "Akun Berhasil Dibuat"
+];
+
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
     return json(405, {
@@ -27,11 +32,13 @@ export async function handler(event) {
     const { data: authData, error: authError } =
       await supabase.auth.getUser(token);
 
-    if (authError || !authData.user) {
+    if (authError || !authData?.user) {
       return json(401, {
         error: "Sesi login tidak valid."
       });
     }
+
+    const buyerId = authData.user.id;
 
     const { data: orders, error } = await supabase
       .from("orders")
@@ -50,7 +57,7 @@ export async function handler(event) {
         rejection_reason,
         created_at
       `)
-      .eq("buyer_id", authData.user.id)
+      .eq("buyer_id", buyerId)
       .order("created_at", {
         ascending: false
       })
@@ -58,9 +65,66 @@ export async function handler(event) {
 
     if (error) throw error;
 
+    const safeOrders = (orders || []).map(order => {
+      const product = String(
+        order.product || ""
+      ).toUpperCase();
+
+      const status = String(
+        order.status || ""
+      );
+
+      const paymentPaid =
+        String(order.payment_status || "").toLowerCase() === "paid";
+
+      const syamCompleted =
+        SYAM_COMPLETED_STATUSES.includes(status);
+
+      const isRejected = status === "Ditolak";
+
+      const safeOrder = {
+        order_id: order.order_id,
+        product: order.product,
+        license: order.license,
+        price: order.price,
+        username: order.username,
+        status: order.status,
+        payment_status: order.payment_status,
+        payment_total: order.payment_total,
+        rejection_reason: order.rejection_reason,
+        created_at: order.created_at
+      };
+
+      // Password SYAM hanya diberikan setelah akun selesai dibuat.
+      if (
+        product === "SYAM" &&
+        paymentPaid &&
+        syamCompleted &&
+        !isRejected
+      ) {
+        safeOrder.request_password =
+          order.request_password || null;
+      }
+
+      // Informasi NOKOS hanya diberikan setelah pembayaran lunas.
+      if (
+        product === "NOKOS" &&
+        paymentPaid &&
+        !isRejected
+      ) {
+        safeOrder.nokos_number =
+          order.nokos_number || null;
+
+        safeOrder.nokos_code =
+          order.nokos_code || null;
+      }
+
+      return safeOrder;
+    });
+
     return json(200, {
       ok: true,
-      orders: orders || []
+      orders: safeOrders
     });
 
   } catch (error) {
