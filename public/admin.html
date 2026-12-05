@@ -238,9 +238,24 @@
         </button>
       </div>
 
-      <p class="hint" id="count">0 pesanan</p>
-      <div id="orders" class="orders"></div>
+     <p class="hint" id="count">0 pesanan</p>
 
+<section class="panel" id="orderNotificationPanel">
+  <div class="section-head">
+    <h2>Notifikasi Pesanan Baru</h2>
+    <span class="hint" id="newOrderCount">0 baru</span>
+  </div>
+
+  <p class="hint" id="notificationStatus">
+    Menunggu pemeriksaan pesanan...
+  </p>
+
+  <div id="orderNotifications" class="orders">
+    <p class="muted">Belum ada notifikasi pesanan baru.</p>
+  </div>
+</section>
+
+<div id="orders" class="orders"></div>
       <div class="actions">
         <button
           class="secondary"
