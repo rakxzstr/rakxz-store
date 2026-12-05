@@ -1,4 +1,3 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 (() => {
@@ -146,28 +145,38 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       z-index: 99999;
       top: 66px;
       left: 0;
-      width: min(290px, 72vw);
-      max-height: calc(100vh - 78px);
+      width: min(290px, 70vw);
+      height: calc(100dvh - 66px);
+      max-height: calc(100vh - 66px);
       overflow-y: auto;
       padding: 12px;
-      background: linear-gradient(145deg, #FFF0A6 0%, #FFD93D 55%, #FF9D32 100%);
+      background: linear-gradient(
+        145deg,
+        #FFF0A6 0%,
+        #FFD93D 55%,
+        #FF9D32 100%
+      );
       border: 2px solid #000;
       border-left: 0;
       border-radius: 0 0 16px 0;
       box-shadow: 5px 7px 0 rgba(0,0,0,.14);
       display: grid;
+      align-content: start;
       gap: 9px;
       box-sizing: border-box;
       transform: translateX(-110%);
       visibility: hidden;
+      opacity: 0;
       transition:
         transform .22s ease,
+        opacity .22s ease,
         visibility .22s ease;
     }
 
     #rakxzBuyerDrawer.open {
       transform: translateX(0);
       visibility: visible;
+      opacity: 1;
     }
 
     #rakxzBuyerDrawer a {
@@ -196,6 +205,21 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       transform: scale(.98);
     }
 
+    #rakxzBuyerOverlay {
+      position: fixed;
+      inset: 66px 0 0;
+      z-index: 99998;
+      background: rgba(0,0,0,.28);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .22s ease, visibility .22s ease;
+    }
+
+    #rakxzBuyerOverlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
     @media(max-width:380px) {
       #rakxzBuyerShell .rks-brand {
         display: none;
@@ -208,7 +232,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
     @media(prefers-reduced-motion:reduce) {
       #rakxzBuyerDrawer,
-      #rakxzBuyerDrawer a {
+      #rakxzBuyerDrawer a,
+      #rakxzBuyerOverlay {
         transition: none;
       }
     }
@@ -274,9 +299,19 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Riwayat Order</span>
     </a>
 
+    <a href="/deposit">
+      ${icon("wallet")}
+      <span>Deposit Saldo</span>
+    </a>
+
     <a href="/deposit-history">
       ${icon("wallet")}
       <span>Riwayat Deposit</span>
+    </a>
+
+    <a href="/live-chat">
+      ${icon("telegram")}
+      <span>Live Chat</span>
     </a>
 
     <a
@@ -296,39 +331,49 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     </a>
   `;
 
+  const overlay = document.createElement("div");
+  overlay.id = "rakxzBuyerOverlay";
+  overlay.setAttribute("aria-hidden", "true");
+
+  document.body.prepend(overlay);
   document.body.prepend(drawer);
   document.body.prepend(shell);
 
   const toggle = shell.querySelector("#rakxzGlobalMenuToggle");
 
+  function openMenu() {
+    drawer.classList.add("open");
+    overlay.classList.add("open");
+
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-label", "Tutup menu");
+    toggle.innerHTML = icon("close");
+
+    document.body.style.overflow = "hidden";
+  }
+
   function closeMenu() {
     drawer.classList.remove("open");
+    overlay.classList.remove("open");
+
     toggle.setAttribute("aria-expanded", "false");
     toggle.setAttribute("aria-label", "Buka menu");
     toggle.innerHTML = icon("menu");
+
+    document.body.style.overflow = "";
   }
 
   toggle.addEventListener("click", event => {
     event.stopPropagation();
 
-    const opened = drawer.classList.toggle("open");
-
-    toggle.setAttribute("aria-expanded", String(opened));
-    toggle.setAttribute(
-      "aria-label",
-      opened ? "Tutup menu" : "Buka menu"
-    );
-    toggle.innerHTML = icon(opened ? "close" : "menu");
-  });
-
-  document.addEventListener("click", event => {
-    if (
-      !drawer.contains(event.target) &&
-      !toggle.contains(event.target)
-    ) {
+    if (drawer.classList.contains("open")) {
       closeMenu();
+    } else {
+      openMenu();
     }
   });
+
+  overlay.addEventListener("click", closeMenu);
 
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeMenu();
@@ -345,6 +390,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
     balanceLoading = true;
 
+    const balanceElement =
+      shell.querySelector("#rakxzGlobalBalance");
+
     try {
       const { data, error } = await supabase.auth.getSession();
 
@@ -352,7 +400,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
       const session = data?.session;
 
-      if (!session) {
+      if (!session?.access_token) {
         location.replace("/login");
         return;
       }
@@ -376,7 +424,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }
 
       if (!response.ok) {
-        throw new Error(result.error || "Gagal memuat saldo.");
+        throw new Error(
+          result.error || "Gagal memuat saldo."
+        );
       }
 
       const balance = Number(result.balance);
@@ -385,14 +435,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         throw new Error("Format saldo tidak valid.");
       }
 
-      shell.querySelector("#rakxzGlobalBalance").textContent =
+      balanceElement.textContent =
         "Saldo: Rp" + balance.toLocaleString("id-ID");
 
     } catch (error) {
       console.error("Header buyer:", error);
-
-      shell.querySelector("#rakxzGlobalBalance").textContent =
-        "Saldo: --";
+      balanceElement.textContent = "Saldo: --";
     } finally {
       balanceLoading = false;
     }
@@ -402,7 +450,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   window.addEventListener("pageshow", refreshBalance);
   window.addEventListener("focus", refreshBalance);
-  window.addEventListener("rakxz:balance-updated", refreshBalance);
+  window.addEventListener(
+    "rakxz:balance-updated",
+    refreshBalance
+  );
 
   supabase.auth.onAuthStateChange(event => {
     if (event === "SIGNED_OUT") {
@@ -410,7 +461,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       return;
     }
 
-    if (event === "TOKEN_REFRESHED" || event === "SIGNED_IN") {
+    if (
+      event === "TOKEN_REFRESHED" ||
+      event === "SIGNED_IN"
+    ) {
       refreshBalance();
     }
   });
