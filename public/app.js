@@ -320,48 +320,6 @@ function returnFromPayment() {
 // ==================================================
 
 function installPageBackArrows() {
-  if (!$("pageBackArrowStyle")) {
-    const style = document.createElement("style");
-
-    style.id = "pageBackArrowStyle";
-
-    style.textContent = `
-      .page-back-arrow {
-        width: 43px;
-        height: 43px;
-        display: grid;
-        place-items: center;
-        margin: 0 0 18px 0;
-        padding: 0;
-        background: #FFD93D;
-        color: #000000;
-        border: 2px solid #000000;
-        border-radius: 11px;
-        font-family: Arial, sans-serif;
-        font-size: 29px;
-        font-weight: 900;
-        line-height: 1;
-        cursor: pointer;
-        box-shadow: 0 4px 0 #D6B52F;
-        transition: .2s;
-      }
-
-      .page-back-arrow:hover {
-        background: #E63B2E;
-        color: #ffffff;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 0 #A92820;
-      }
-
-      .page-back-arrow:active {
-        transform: translateY(3px);
-        box-shadow: 0 1px 0 #A92820;
-      }
-    `;
-
-    document.head.appendChild(style);
-  }
-
   [
     "backHome",
     "backNokosHome",
@@ -371,94 +329,14 @@ function installPageBackArrows() {
     "paymentBack",
     "backRequestPayment"
   ].forEach(id => {
-    const oldButton = $(id);
-
-    if (oldButton) {
-      oldButton.hidden = true;
-      oldButton.style.display = "none";
-    }
-  });
-
-  const pages = [
-    {
-      id: "syamView",
-      action: () => show("homeView")
-    },
-    {
-      id: "nokosView",
-      action: () => show("homeView")
-    },
-    {
-      id: "nokosTipsView",
-      action: () => show("nokosView")
-    },
-    {
-      id: "requestPanel",
-      action: () => returnToSelectedCategory()
-    },
-    {
-      id: "paymentPanel",
-      action: () => returnFromPayment()
-    },
-    {
-      id: "successPanel",
-      action: () => show("paymentPanel")
-    }
-  ];
-
-  pages.forEach(page => {
-    const container = $(page.id);
-
-    if (!container) return;
-
-    if (container.querySelector(".page-back-arrow")) return;
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "page-back-arrow";
-    button.textContent = "←";
-    button.setAttribute("aria-label", "Kembali");
-
-    button.onclick = page.action;
-
-    container.prepend(button);
-  });
-}
-
-// ==================================================
-// MENU
-// ==================================================
-
-function toggleMenu() {
-  const menu = $("sideMenu");
-
-  if (!menu) return;
-
-  const isHidden = menu.classList.toggle("hidden");
-
-  [
-    "menuToggle",
-    "syamMenuToggle",
-    "nokosMenuToggle"
-  ].forEach(id => {
     const button = $(id);
 
     if (button) {
-      button.setAttribute("aria-expanded", String(!isHidden));
+      button.hidden = true;
+      button.style.display = "none";
     }
   });
 }
-
-[
-  "menuToggle",
-  "syamMenuToggle",
-  "nokosMenuToggle"
-].forEach(id => {
-  if ($(id)) {
-    $(id).onclick = toggleMenu;
-  }
-});
 
 // ==================================================
 // KATEGORI
