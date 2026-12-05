@@ -2,6 +2,7 @@
 import { db, json } from "./_shared.mjs";
 
 const SUPABASE_URL =
+  process.env.SUPABASE_URL ||
   "https://ngkfuwkycldpylgdpdis.supabase.co";
 
 const SUPABASE_KEY =
@@ -27,15 +28,18 @@ export async function handler(event) {
       });
     }
 
-    const identity = String(
-      body.identity || ""
-    ).trim().toLowerCase();
+    const identity = String(body.identity || "")
+      .trim()
+      .toLowerCase();
 
-    const password = String(
-      body.password || ""
-    );
+    const password = String(body.password || "");
 
-    if (!identity || !password) {
+    if (
+      !identity ||
+      !password ||
+      identity.length > 254 ||
+      password.length > 1024
+    ) {
       return json(400, {
         error: "Username/email dan password wajib diisi."
       });
@@ -43,45 +47,48 @@ export async function handler(event) {
 
     let email = identity;
 
+    // Jika bukan email, cari username secara tepat.
     if (!identity.includes("@")) {
-      const supabase = db();
-
-      const { data: profile, error } = await supabase
-        .from("buyer_profiles")
-        .select("user_id")
-        .ilike("username", identity)
-        .maybeSingle();
-
-      if (error) throw error;
-
-      if (!profile) {
+      if (!/^[a-z0-9_]{3,24}$/.test(identity)) {
         return json(401, {
           error: "Username atau password salah."
         });
       }
 
-      // Ambil email terbaru dari Supabase Auth.
+      const supabase = db();
+
+      const { data: profile, error } = await supabase
+        .from("buyer_profiles")
+        .select("user_id")
+        .eq("username", identity)
+        .maybeSingle();
+
+      if (error) {
+        console.error("USERNAME LOOKUP ERROR:", error);
+        throw error;
+      }
+
+      if (!profile?.user_id) {
+        return json(401, {
+          error: "Username atau password salah."
+        });
+      }
+
       const { data: authResult, error: authError } =
         await supabase.auth.admin.getUserById(
           profile.user_id
         );
 
-      if (authError || !authResult?.user?.email) {
+      if (
+        authError ||
+        !authResult?.user?.email
+      ) {
         return json(401, {
           error: "Username atau password salah."
         });
       }
 
       email = authResult.user.email;
-
-      // Perbarui email profil jika berubah.
-      await supabase
-        .from("buyer_profiles")
-        .update({
-          email,
-          updated_at: new Date().toISOString()
-        })
-        .eq("user_id", profile.user_id);
     }
 
     const response = await fetch(
@@ -101,9 +108,9 @@ export async function handler(event) {
 
     const result = await response.json();
 
-    if (!response.ok) {
+    if (!response.ok || !result.access_token) {
       return json(401, {
-        error: "Email/username atau password salah."
+        error: "Username/email atau password salah."
       });
     }
 
