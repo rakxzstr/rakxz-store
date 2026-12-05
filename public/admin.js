@@ -174,8 +174,176 @@ $("logout").onclick = () => {
 };
 
 // ========================================
-// REFRESH PESANAN
+// REFRESH DAN NOTIFIKASI PESANAN OTOMATIS
 // ========================================
+
+let orderNotificationTimer = null;
+let knownOrderIds = new Set();
+let notificationInitialized = false;
+let newOrderNotifications = [];
+
+function stopOrderNotificationPolling() {
+  if (orderNotificationTimer) {
+    clearInterval(orderNotificationTimer);
+    orderNotificationTimer = null;
+  }
+}
+
+function initializeOrderNotifications(orders) {
+  if (notificationInitialized) return;
+
+  knownOrderIds = new Set(
+    orders.map(order => String(order.id))
+  );
+
+  notificationInitialized = true;
+
+  $("notificationStatus").textContent =
+    "Pemantauan pesanan aktif setiap 5 detik.";
+
+  startOrderNotificationPolling();
+}
+
+function startOrderNotificationPolling() {
+  if (orderNotificationTimer || !adminToken || !adminDeviceId) {
+    return;
+  }
+
+  orderNotificationTimer = setInterval(
+    checkNewOrders,
+    5000
+  );
+}
+
+async function checkNewOrders() {
+  if (!adminToken || !adminDeviceId) {
+    stopOrderNotificationPolling();
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/list-orders",
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      stopOrderNotificationPolling();
+      clearAdminToken();
+      notificationInitialized = false;
+      showLogin(
+        data.error || "Sesi admin berakhir. Silakan login kembali."
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal memeriksa pesanan baru."
+      );
+    }
+
+    const orders = data.orders || [];
+    const incoming = [];
+
+    for (const order of orders) {
+      const id = String(order.id);
+
+      if (!knownOrderIds.has(id)) {
+        knownOrderIds.add(id);
+        incoming.push(order);
+      }
+    }
+
+    if (incoming.length) {
+      incoming.reverse().forEach(order => {
+        newOrderNotifications.unshift(order);
+      });
+
+      newOrderNotifications =
+        newOrderNotifications.slice(0, 30);
+
+      renderOrderNotifications();
+
+      // Perbarui daftar pesanan utama.
+      render(orders);
+    }
+
+    $("notificationStatus").textContent =
+      "Pemantauan aktif · Pemeriksaan terakhir " +
+      new Date().toLocaleTimeString("id-ID");
+
+  } catch (error) {
+    $("notificationStatus").textContent =
+      "Pemantauan tertunda: " + error.message;
+  }
+}
+
+function renderOrderNotifications() {
+  const root = $("orderNotifications");
+  const count = $("newOrderCount");
+
+  if (!root || !count) return;
+
+  count.textContent =
+    newOrderNotifications.length + " baru";
+
+  root.replaceChildren();
+
+  if (!newOrderNotifications.length) {
+    root.innerHTML =
+      '<p class="muted">Belum ada notifikasi pesanan baru.</p>';
+    return;
+  }
+
+  newOrderNotifications.forEach(order => {
+    const isNokos = order.product === "NOKOS";
+
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = isNokos
+      ? "📱 Pesanan NOKOS Baru"
+      : "🛒 Pesanan SYAM Baru";
+
+    const orderId = document.createElement("p");
+    orderId.textContent = "Order ID: " + (order.order_id || "-");
+
+    const product = document.createElement("p");
+    product.textContent =
+      "Produk: " + (order.product || "-") +
+      " — " + (order.license || "-");
+
+    const price = document.createElement("p");
+    price.textContent = "Harga: " + money(order.price);
+
+    const payment = document.createElement("p");
+    payment.textContent =
+      "Pembayaran: " + paymentStatus(order.payment_status);
+
+    const time = document.createElement("p");
+    time.textContent =
+      "Waktu masuk: " + formatDate(order.created_at);
+
+    card.append(
+      heading,
+      orderId,
+      product,
+      price,
+      payment,
+      time
+    );
+
+    root.appendChild(card);
+  });
+}
 
 $("refresh").onclick = () => loadOrders(false);
 
@@ -226,6 +394,8 @@ async function loadOrders() {
     await loadAdminDevices();
 
     render(data.orders || []);
+
+    initializeOrderNotifications(data.orders || []);
 
     return true;
 
