@@ -33,38 +33,69 @@ export async function handler(event) {
 
     const supabase = db();
 
-    const { data, error } = await supabase
+    const columns = `
+      id,
+      order_id,
+      product,
+      license,
+      price,
+      username,
+      request_password,
+      nokos_number,
+      nokos_code,
+      status,
+      payment_status,
+      payment_provider,
+      payment_total,
+      payment_paid_at,
+      rejection_reason,
+      created_at
+    `;
+
+    // Pencarian Order ID menggunakan exact match.
+    const orderQuery = supabase
       .from("orders")
-      .select(`
-        id,
-        order_id,
-        product,
-        license,
-        price,
-        username,
-        request_password,
-        nokos_number,
-        nokos_code,
-        status,
-        payment_status,
-        payment_provider,
-        payment_total,
-        payment_paid_at,
-        rejection_reason,
-        created_at
-      `)
-      .or(
-        `order_id.eq.${search},username.eq.${search}`
-      )
-      .order("created_at", {
-        ascending: false
-      })
+      .select(columns)
+      .eq("order_id", search)
       .limit(100);
 
-    if (error) throw error;
+    // Pencarian username menggunakan exact match.
+    const usernameQuery = supabase
+      .from("orders")
+      .select(columns)
+      .eq("username", search)
+      .limit(100);
+
+    const [
+      { data: orderResults, error: orderError },
+      { data: usernameResults, error: usernameError }
+    ] = await Promise.all([
+      orderQuery,
+      usernameQuery
+    ]);
+
+    if (orderError) throw orderError;
+    if (usernameError) throw usernameError;
+
+    // Gabungkan hasil dan hilangkan duplikasi.
+    const uniqueOrders = new Map();
+
+    for (const order of [
+      ...(orderResults || []),
+      ...(usernameResults || [])
+    ]) {
+      uniqueOrders.set(order.id, order);
+    }
+
+    const orders = [...uniqueOrders.values()]
+      .sort((a, b) =>
+        new Date(b.created_at).getTime() -
+        new Date(a.created_at).getTime()
+      )
+      .slice(0, 100);
 
     return json(200, {
-      orders: data || []
+      orders
     });
 
   } catch (error) {
