@@ -45,7 +45,6 @@ function clearAdminToken() {
 
   localStorage.removeItem("rakxz_admin_device_token");
 
-  // Hapus sistem login password lama.
   localStorage.removeItem("rakxz_admin_key");
   sessionStorage.removeItem("rakxz_admin_key");
 }
@@ -127,7 +126,7 @@ $("loginForm").addEventListener("submit", async e => {
 
     $("adminPassword").value = "";
 
-    const success = await loadOrders(false);
+    const success = await loadOrders();
 
     if (!success) {
       clearAdminToken();
@@ -161,17 +160,17 @@ $("logout").onclick = () => {
 
   stopOrderNotificationPolling();
 
-knownOrderIds = new Set();
-notificationInitialized = false;
-newOrderNotifications = [];
+  knownOrderIds = new Set();
+  notificationInitialized = false;
+  newOrderNotifications = [];
 
-$("orderNotifications").innerHTML =
-  '<p class="muted">Belum ada notifikasi pesanan baru.</p>';
+  $("orderNotifications").innerHTML =
+    '<p class="muted">Belum ada notifikasi pesanan baru.</p>';
 
-$("newOrderCount").textContent = "0 baru";
+  $("newOrderCount").textContent = "0 baru";
 
-$("notificationStatus").textContent =
-  "Pemantauan pesanan dihentikan.";
+  $("notificationStatus").textContent =
+    "Pemantauan pesanan dihentikan.";
 
   $("nokosStockMessage").textContent = "";
   $("buyerHistorySearch").value = "";
@@ -185,6 +184,11 @@ $("notificationStatus").textContent =
   $("adminDeviceList").replaceChildren();
   $("adminDeviceCount").textContent = "0";
   $("adminDeviceMessage").textContent = "";
+
+  $("adminBuyerSearch").value = "";
+  $("adminBuyerMessage").textContent = "";
+  $("adminBuyerList").innerHTML =
+    '<p class="muted">Daftar akun buyer belum dimuat.</p>';
 };
 
 // ========================================
@@ -284,8 +288,6 @@ async function checkNewOrders() {
         newOrderNotifications.slice(0, 30);
 
       renderOrderNotifications();
-
-      // Perbarui daftar pesanan utama.
       render(orders);
     }
 
@@ -359,7 +361,7 @@ function renderOrderNotifications() {
   });
 }
 
-$("refresh").onclick = () => loadOrders(false);
+$("refresh").onclick = () => loadOrders();
 
 // ========================================
 // AMBIL DATA PESANAN
@@ -936,6 +938,7 @@ async function loadAdminDevices() {
 }
 
 // REFRESH PERANGKAT
+
 if ($("refreshAdminDevices")) {
   $("refreshAdminDevices").addEventListener(
     "click",
@@ -1001,6 +1004,307 @@ function paymentStatus(value) {
 
   return statuses[value] || value || "Tidak diketahui";
 }
+
+// ========================================
+// MANAJEMEN AKUN BUYER
+// ========================================
+
+let adminBuyerSearchTimer = null;
+
+async function loadAdminBuyers(search = "") {
+  const root = $("adminBuyerList");
+  const message = $("adminBuyerMessage");
+
+  if (!root) return;
+
+  root.innerHTML =
+    '<p class="muted">Memuat akun buyer...</p>';
+
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      "/api/admin-buyer-list?q=" +
+      encodeURIComponent(search),
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      clearAdminToken();
+      stopOrderNotificationPolling();
+      showLogin(
+        data.error || "Sesi admin tidak valid. Silakan login kembali."
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mengambil daftar akun buyer."
+      );
+    }
+
+    const buyers = data.buyers || [];
+
+    renderAdminBuyers(buyers);
+
+    message.textContent = search
+      ? `Ditemukan ${buyers.length} akun buyer.`
+      : `Total akun yang ditampilkan: ${buyers.length}.`;
+
+  } catch (error) {
+    root.replaceChildren();
+
+    const errorText = document.createElement("p");
+    errorText.className = "muted";
+    errorText.textContent = error.message;
+
+    root.appendChild(errorText);
+    message.textContent = error.message;
+  }
+}
+
+// ========================================
+// TAMPILKAN DAFTAR AKUN BUYER
+// ========================================
+
+function renderAdminBuyers(buyers) {
+  const root = $("adminBuyerList");
+
+  root.replaceChildren();
+
+  if (!buyers.length) {
+    root.innerHTML =
+      '<p class="muted">Akun buyer tidak ditemukan.</p>';
+    return;
+  }
+
+  buyers.forEach(buyer => {
+    const card = document.createElement("article");
+    card.className = "buyer-card";
+
+    const username = buyer.username || "Tanpa username";
+    const displayName = buyer.display_name || "";
+    const email = buyer.email || "-";
+    const phone = buyer.phone_number || "-";
+    const balance = Number(buyer.balance || 0);
+
+    card.innerHTML = `
+      <h3>${esc(username)}</h3>
+
+      ${
+        displayName
+          ? `<p><b>Nama:</b> ${esc(displayName)}</p>`
+          : ""
+      }
+
+      <p><b>Email:</b> ${esc(email)}</p>
+      <p><b>Nomor HP:</b> ${esc(phone)}</p>
+
+      <p class="buyer-balance">
+        Saldo: ${money(balance)}
+      </p>
+
+      <div class="buyer-wallet-actions">
+        <button
+          type="button"
+          class="primary small buyer-add-balance"
+        >
+          + Tambah Saldo
+        </button>
+
+        <button
+          type="button"
+          class="secondary small buyer-subtract-balance"
+        >
+          − Kurangi Saldo
+        </button>
+      </div>
+    `;
+
+    const addButton = card.querySelector(
+      ".buyer-add-balance"
+    );
+
+    const subtractButton = card.querySelector(
+      ".buyer-subtract-balance"
+    );
+
+    addButton.addEventListener("click", () => {
+      adjustBuyerBalance(buyer, "add", addButton);
+    });
+
+    subtractButton.addEventListener("click", () => {
+      adjustBuyerBalance(buyer, "subtract", subtractButton);
+    });
+
+    root.appendChild(card);
+  });
+}
+
+// ========================================
+// TAMBAH / KURANGI SALDO BUYER
+// ========================================
+
+async function adjustBuyerBalance(buyer, direction, button) {
+  const username = buyer.username || "buyer";
+
+  const actionText = direction === "add"
+    ? "menambahkan"
+    : "mengurangi";
+
+  const amountInput = prompt(
+    `Masukkan nominal untuk ${actionText} saldo ${username}.\n\n` +
+    "Masukkan angka saja, tanpa Rp atau titik."
+  );
+
+  if (amountInput === null) return;
+
+  const amountText = amountInput.trim();
+
+  if (!/^\d+$/.test(amountText)) {
+    alert("Nominal harus berupa angka bulat.");
+    return;
+  }
+
+  const amount = Number(amountText);
+
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < 1 ||
+    amount > 100000000
+  ) {
+    alert("Nominal harus Rp1 sampai Rp100.000.000.");
+    return;
+  }
+
+  const noteInput = prompt(
+    "Catatan perubahan saldo (opsional):",
+    direction === "add"
+      ? "Penambahan saldo oleh admin"
+      : "Pengurangan saldo oleh admin"
+  );
+
+  if (noteInput === null) return;
+
+  const note = noteInput.trim();
+
+  if (note.length > 250) {
+    alert("Catatan maksimal 250 karakter.");
+    return;
+  }
+
+  const oldBalance = Number(buyer.balance || 0);
+
+  if (direction === "subtract" && amount > oldBalance) {
+    alert(
+      "Saldo buyer tidak mencukupi.\n\n" +
+      "Saldo saat ini: " + money(oldBalance)
+    );
+    return;
+  }
+
+  const confirmation = confirm(
+    `Konfirmasi perubahan saldo\n\n` +
+    `Buyer: ${username}\n` +
+    `Aksi: ${direction === "add" ? "Tambah saldo" : "Kurangi saldo"}\n` +
+    `Nominal: ${money(amount)}\n` +
+    `Saldo sekarang: ${money(oldBalance)}\n` +
+    `Saldo setelah perubahan: ${
+      money(
+        direction === "add"
+          ? oldBalance + amount
+          : oldBalance - amount
+      )
+    }\n\n` +
+    "Lanjutkan?"
+  );
+
+  if (!confirmation) return;
+
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Memproses...";
+
+  try {
+    const response = await fetch(
+      "/api/admin-wallet-adjust",
+      {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          userId: buyer.user_id,
+          direction,
+          amount,
+          note
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      clearAdminToken();
+      stopOrderNotificationPolling();
+      showLogin(
+        data.error || "Sesi admin tidak valid. Silakan login kembali."
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mengubah saldo buyer."
+      );
+    }
+
+    alert(
+      (data.message || "Saldo berhasil diperbarui.") +
+      "\n\nBuyer: " + (data.username || username) +
+      "\nSaldo sebelumnya: " + money(data.previousBalance) +
+      "\nSaldo sekarang: " + money(data.balance)
+    );
+
+    await loadAdminBuyers(
+      $("adminBuyerSearch").value.trim()
+    );
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+// ========================================
+// FORM PENCARIAN AKUN BUYER
+// ========================================
+
+$("adminBuyerSearchForm").addEventListener(
+  "submit",
+  async e => {
+    e.preventDefault();
+
+    const button = $("adminBuyerSearchButton");
+    const search = $("adminBuyerSearch").value.trim();
+
+    button.disabled = true;
+    button.textContent = "Mencari...";
+
+    await loadAdminBuyers(search);
+
+    button.disabled = false;
+    button.textContent = "Cari";
+  }
+);
 
 // ========================================
 // PENCARIAN RIWAYAT ORDER BUYER
