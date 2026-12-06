@@ -1,7 +1,16 @@
+
 {
   "version": 2,
   "outputDirectory": "public",
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/dashboard.html"
+    },
+    {
+      "source": "/store",
+      "destination": "/index.html"
+    },
     {
       "source": "/dashboard",
       "destination": "/dashboard.html"
