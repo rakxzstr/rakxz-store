@@ -1,3 +1,4 @@
+
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { listSkeleton } from "/skeleton.js";
 
@@ -150,13 +151,14 @@ async function loadHistory() {
       const isPaid =
         String(order.payment_status || "").toLowerCase() === "paid";
 
+      const isRejected =
+        String(order.status || "").toLowerCase() === "ditolak";
+
       let credentials = "";
 
       if (isSyam) {
-        const completed = [
-          "Berhasil",
-          "Akun Berhasil Dibuat"
-        ].includes(order.status);
+        const canShowPassword =
+          isPaid && !isRejected;
 
         credentials = `
           <div class="credential-box">
@@ -164,16 +166,13 @@ async function loadHistory() {
             Username:
             ${escapeHTML(order.username || "-")}
             <br>
+            Password:
             ${
-              completed && order.request_password
-                ? `
-                  Password:
-                  ${escapeHTML(order.request_password)}
-                `
-                : `
-                  Password:
-                  Akun belum selesai dibuat. Password akan tersedia setelah proses selesai.
-                `
+              canShowPassword && order.request_password
+                ? escapeHTML(order.request_password)
+                : canShowPassword
+                  ? "Belum tersedia"
+                  : "Tidak tersedia"
             }
           </div>
         `;
@@ -229,7 +228,7 @@ async function loadHistory() {
             ${formatDate(order.created_at)}
 
             ${
-              order.status === "Ditolak" && order.rejection_reason
+              isRejected && order.rejection_reason
                 ? `
                   <br>
                   <strong>Alasan Penolakan:</strong>
