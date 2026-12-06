@@ -72,7 +72,8 @@
       margin-bottom:14px;
     }
 
-    .device-card {
+    .device-card,
+    .buyer-card {
       border:1px solid #e5e5e5;
       border-radius:12px;
       padding:14px;
@@ -80,11 +81,13 @@
       background:#fffdf5;
     }
 
-    .device-card p {
+    .device-card p,
+    .buyer-card p {
       overflow-wrap:anywhere;
     }
 
-    .device-card button {
+    .device-card button,
+    .buyer-card button {
       margin-top:8px;
     }
 
@@ -98,6 +101,46 @@
 
     .device-status.inactive {
       color:#d12d24;
+    }
+
+    .buyer-balance {
+      font-size:20px;
+      font-weight:800;
+      margin:10px 0;
+    }
+
+    .buyer-wallet-form {
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid #e5e5e5;
+    }
+
+    .buyer-wallet-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .buyer-wallet-actions button {
+      flex:1;
+      min-width:120px;
+    }
+
+    .buyer-search-row {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .buyer-search-row input {
+      flex:1;
+      min-width:180px;
+    }
+
+    .buyer-message {
+      overflow-wrap:anywhere;
     }
   </style>
 </head>
@@ -114,7 +157,7 @@
   <section class="hero">
     <p class="eyebrow">PRIVATE AREA</p>
     <h1>Dashboard <span>Admin</span></h1>
-    <p class="muted">Kelola pesanan SYAM dan NOKOS.</p>
+    <p class="muted">Kelola pesanan SYAM, NOKOS, dan akun buyer.</p>
   </section>
 
   <!-- LOGIN -->
@@ -176,6 +219,13 @@
 
       <button
         type="button"
+        data-admin-view="buyersView"
+      >
+        👥 Akun Buyer
+      </button>
+
+      <button
+        type="button"
         data-admin-view="stockView"
       >
         📦 Stok NOKOS
@@ -210,6 +260,7 @@
       <section class="panel">
         <h2>Pengaturan Status Toko</h2>
         <p class="hint">Atur apakah toko sedang buka atau tutup.</p>
+
         <p id="storeStatusText" class="hint">
           Memuat status toko...
         </p>
@@ -238,24 +289,25 @@
         </button>
       </div>
 
-     <p class="hint" id="count">0 pesanan</p>
+      <p class="hint" id="count">0 pesanan</p>
 
-<section class="panel" id="orderNotificationPanel">
-  <div class="section-head">
-    <h2>Notifikasi Pesanan Baru</h2>
-    <span class="hint" id="newOrderCount">0 baru</span>
-  </div>
+      <section class="panel" id="orderNotificationPanel">
+        <div class="section-head">
+          <h2>Notifikasi Pesanan Baru</h2>
+          <span class="hint" id="newOrderCount">0 baru</span>
+        </div>
 
-  <p class="hint" id="notificationStatus">
-    Menunggu pemeriksaan pesanan...
-  </p>
+        <p class="hint" id="notificationStatus">
+          Menunggu pemeriksaan pesanan...
+        </p>
 
-  <div id="orderNotifications" class="orders">
-    <p class="muted">Belum ada notifikasi pesanan baru.</p>
-  </div>
-</section>
+        <div id="orderNotifications" class="orders">
+          <p class="muted">Belum ada notifikasi pesanan baru.</p>
+        </div>
+      </section>
 
-<div id="orders" class="orders"></div>
+      <div id="orders" class="orders"></div>
+
       <div class="actions">
         <button
           class="secondary"
@@ -265,6 +317,55 @@
           Keluar dari Dashboard
         </button>
       </div>
+
+    </div>
+
+    <!-- MENU AKUN BUYER -->
+    <div class="admin-view" id="buyersView">
+
+      <button
+        type="button"
+        class="secondary small admin-back-button"
+        data-admin-view="dashboardView"
+      >
+        ← Kembali ke Dashboard
+      </button>
+
+      <section class="panel">
+        <h2>Manajemen Akun Buyer</h2>
+
+        <p class="hint">
+          Lihat akun buyer dan kelola saldo masing-masing akun.
+        </p>
+
+        <form id="adminBuyerSearchForm">
+          <label>
+            Cari Buyer
+            <div class="buyer-search-row">
+              <input
+                id="adminBuyerSearch"
+                type="search"
+                placeholder="Username, nama, email, atau nomor HP..."
+                autocomplete="off"
+              >
+
+              <button
+                class="primary"
+                id="adminBuyerSearchButton"
+                type="submit"
+              >
+                Cari
+              </button>
+            </div>
+          </label>
+        </form>
+
+        <p class="hint buyer-message" id="adminBuyerMessage"></p>
+
+        <div id="adminBuyerList" class="orders">
+          <p class="muted">Daftar akun buyer belum dimuat.</p>
+        </div>
+      </section>
 
     </div>
 
