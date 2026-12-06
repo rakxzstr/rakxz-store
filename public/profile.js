@@ -1,5 +1,6 @@
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { textSkeleton } from "/skeleton.js";
 
 const supabase =
   window.rakxzSupabaseClient ||
@@ -24,7 +25,14 @@ let accessToken = "";
 
 function message(id, text, success = false) {
   $(id).textContent = text;
-  $(id).style.color = success ? "#16803c" : "#d83c2e";
+  $(id).style.color = success ? "#15803D" : "#DC2626";
+}
+
+function showLoading() {
+  $("accountEmail").innerHTML = textSkeleton("65%");
+  $("displayName").placeholder = "Memuat...";
+  $("phoneNumber").placeholder = "Memuat...";
+  $("newEmail").placeholder = "Memuat...";
 }
 
 async function getSession() {
@@ -42,18 +50,15 @@ async function getSession() {
 }
 
 async function requestProfile(method = "GET", body = null) {
-  const response = await fetch(
-    "/api/buyer-profile",
-    {
-      method,
-      headers: {
-        Authorization: "Bearer " + accessToken,
-        ...(body ? { "Content-Type": "application/json" } : {})
-      },
-      body: body ? JSON.stringify(body) : undefined,
-      cache: "no-store"
-    }
-  );
+  const response = await fetch("/api/buyer-profile", {
+    method,
+    headers: {
+      Authorization: "Bearer " + accessToken,
+      ...(body ? { "Content-Type": "application/json" } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store"
+  });
 
   const result = await response.json();
 
@@ -71,12 +76,13 @@ async function requestProfile(method = "GET", body = null) {
 }
 
 async function loadProfile() {
+  showLoading();
+
   try {
     const session = await getSession();
     if (!session) return;
 
     const result = await requestProfile();
-
     const profile = result.profile;
 
     $("accountEmail").textContent =
@@ -105,11 +111,7 @@ $("profileForm").addEventListener("submit", async event => {
       phone_number: $("phoneNumber").value.trim()
     });
 
-    message(
-      "profileMessage",
-      "Profil berhasil diperbarui.",
-      true
-    );
+    message("profileMessage", "Profil berhasil diperbarui.", true);
 
   } catch (error) {
     message("profileMessage", error.message);
@@ -130,9 +132,7 @@ $("emailForm").addEventListener("submit", async event => {
   button.textContent = "Memproses...";
 
   try {
-    const { error } = await supabase.auth.updateUser({
-      email
-    });
+    const { error } = await supabase.auth.updateUser({ email });
 
     if (error) throw error;
 
@@ -172,20 +172,14 @@ $("passwordForm").addEventListener("submit", async event => {
   button.textContent = "Memproses...";
 
   try {
-    const { error } = await supabase.auth.updateUser({
-      password
-    });
+    const { error } = await supabase.auth.updateUser({ password });
 
     if (error) throw error;
 
     $("newPassword").value = "";
     $("confirmPassword").value = "";
 
-    message(
-      "passwordMessage",
-      "Password berhasil diperbarui.",
-      true
-    );
+    message("passwordMessage", "Password berhasil diperbarui.", true);
 
   } catch (error) {
     message("passwordMessage", error.message);
