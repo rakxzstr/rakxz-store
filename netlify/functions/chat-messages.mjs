@@ -216,13 +216,23 @@ export async function handler(event) {
         `)
         .single();
 
-    if (insertError) throw insertError;
+   if (insertError) throw insertError;
 
-    return json(200, {
-      success: true,
-      message: newMessage
-    });
+// Kirim notifikasi Telegram hanya untuk pesan buyer.
+if (!admin) {
+  await notifyBuyerChatTelegram(supabase, {
+    buyerId: buyer.id,
+    chatId: chat.id,
+    message,
+    type: "text"
+  });
+}
 
+return json(200, {
+  success: true,
+  message: newMessage
+});
+    
   } catch (error) {
     console.error("CHAT MESSAGES ERROR:", error);
 
