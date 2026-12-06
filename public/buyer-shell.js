@@ -67,9 +67,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       justify-content: space-between;
       gap: 10px;
       padding: 8px 14px;
-      background: #FFFDF5;
-      border-bottom: 2px solid #000;
-      box-shadow: 0 3px 0 rgba(0,0,0,.08);
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid #CBD5E1;
+      box-shadow: 0 5px 20px rgba(15,23,42,.08);
+      backdrop-filter: blur(14px);
       box-sizing: border-box;
     }
 
@@ -84,13 +85,13 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       font-size: 16px;
       font-weight: 900;
       letter-spacing: 1px;
-      color: #17130a;
+      color: #0B1220;
       text-decoration: none;
       white-space: nowrap;
     }
 
     #rakxzBuyerShell .rks-brand span {
-      color: #E63B2E;
+      color: #2563EB;
     }
 
     #rakxzBuyerShell button,
@@ -107,13 +108,20 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       display: grid;
       place-items: center;
       padding: 0;
-      background: #FFD93D;
-      border: 2px solid #000;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
       border-radius: 11px;
-      color: #17130a;
+      color: #2563EB;
       text-decoration: none;
       cursor: pointer;
       flex-shrink: 0;
+      transition: .2s ease;
+    }
+
+    #rakxzBuyerShell .rks-menu-btn:hover,
+    #rakxzBuyerShell .rks-profile:hover {
+      background: #DBEAFE;
+      transform: translateY(-2px);
     }
 
     #rakxzBuyerShell .rks-menu-btn:active,
@@ -134,13 +142,19 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 10px 11px;
-      background: #FFD93D;
-      border: 2px solid #000;
+      background: #0B1220;
+      border: 1px solid #2563EB;
       border-radius: 11px;
       font-size: 12px;
       font-weight: 900;
-      color: #17130a;
+      color: #FFFFFF;
       text-decoration: none;
+      transition: .2s ease;
+    }
+
+    #rakxzBuyerShell .rks-balance:hover {
+      background: #1E293B;
+      transform: translateY(-2px);
     }
 
     #rakxzBuyerDrawer {
@@ -153,16 +167,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       max-height: calc(100vh - 66px);
       overflow-y: auto;
       padding: 12px;
-      background: linear-gradient(
-        145deg,
-        #FFF0A6 0%,
-        #FFD93D 55%,
-        #FF9D32 100%
-      );
-      border: 2px solid #000;
+      background: linear-gradient(145deg, #FFFFFF, #EAF2FF);
+      border: 1px solid #CBD5E1;
       border-left: 0;
       border-radius: 0 0 16px 0;
-      box-shadow: 5px 7px 0 rgba(0,0,0,.14);
+      box-shadow: 5px 7px 25px rgba(15,23,42,.12);
       display: grid;
       align-content: start;
       gap: 9px;
@@ -189,10 +198,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       align-items: center;
       gap: 11px;
       padding: 9px 11px;
-      border: 1.5px solid #000;
+      border: 1px solid #CBD5E1;
       border-radius: 10px;
-      background: #FFFDF5;
-      color: #17130a;
+      background: #FFFFFF;
+      color: #0B1220;
       text-decoration: none;
       font-size: 13px;
       font-weight: 850;
@@ -201,7 +210,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     #rakxzBuyerDrawer a:hover {
-      background: #FFF7D6;
+      background: #DBEAFE;
+      border-color: #93C5FD;
       transform: translateX(3px);
     }
 
@@ -213,20 +223,22 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     #rakxzBuyerDrawer .rks-menu-divider {
       height: 1px;
       margin: 5px 2px;
-      background: rgba(0,0,0,.25);
+      background: #CBD5E1;
     }
 
     #rakxzBuyerDrawer .rks-logout {
       width: 100%;
       justify-content: flex-start;
-      background: #E63B2E;
-      color: #fff;
+      background: #DC2626;
+      border-color: #DC2626;
+      color: #FFFFFF;
       cursor: pointer;
       font-family: inherit;
     }
 
     #rakxzBuyerDrawer .rks-logout:hover {
-      background: #c92e24;
+      background: #B91C1C;
+      border-color: #B91C1C;
     }
 
     #rakxzBuyerDrawer .rks-logout:disabled {
@@ -238,7 +250,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       position: fixed;
       inset: 66px 0 0;
       z-index: 99998;
-      background: rgba(0,0,0,.28);
+      background: rgba(11,18,32,.45);
+      backdrop-filter: blur(2px);
       opacity: 0;
       visibility: hidden;
       transition: opacity .22s ease, visibility .22s ease;
@@ -263,8 +276,10 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       #rakxzBuyerDrawer,
       #rakxzBuyerDrawer a,
       #rakxzBuyerDrawer button,
-      #rakxzBuyerOverlay {
-        transition: none;
+      #rakxzBuyerOverlay,
+      #rakxzBuyerShell a,
+      #rakxzBuyerShell button {
+        transition: none !important;
       }
     }
   `;
