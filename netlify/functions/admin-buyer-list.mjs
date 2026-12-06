@@ -1,54 +1,117 @@
 
 import { db, json, isAdmin } from "./_shared.mjs";
 
+const MAX_RESULTS = 500;
+
+function cleanSearch(value) {
+  return String(value || "")
+    .trim()
+    .slice(0, 120)
+    .replace(/[\\%_*(),]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
-    return json(405, { error: "Metode tidak diizinkan." });
+    return json(405, {
+      error: "Metode tidak diizinkan."
+    });
   }
 
   if (!(await isAdmin(event))) {
-    return json(401, { error: "Sesi admin tidak valid." });
+    return json(401, {
+      error: "Sesi admin tidak valid."
+    });
   }
 
   try {
     const supabase = db();
-    const q = String(event.queryStringParameters?.q || "")
-      .trim()
-      .slice(0, 120);
+    const search = cleanSearch(
+      event.queryStringParameters?.q
+    );
 
-    let query = supabase
-      .from("buyer_profiles")
-      .select("user_id, username, display_name, email, phone_number")
-      .order("username", { ascending: true })
-      .limit(500);
+    let profiles = [];
 
-    if (q) {
-      const safe = q.replace(/[,%()]/g, " ").trim();
+    if (!search) {
+      const { data, error } = await supabase
+        .from("buyer_profiles")
+        .select(
+          "user_id, username, display_name, email, phone_number"
+        )
+        .order("username", {
+          ascending: true
+        })
+        .limit(MAX_RESULTS);
 
-      if (safe) {
-        query = query.or(
-          `username.ilike.%${safe}%,display_name.ilike.%${safe}%,email.ilike.%${safe}%,phone_number.ilike.%${safe}%`
-        );
+      if (error) throw error;
+
+      profiles = data || [];
+
+    } else {
+      const pattern = `%${search}%`;
+
+      // Query dipisahkan agar input tidak disisipkan
+      // ke dalam ekspresi filter .or().
+      const columns = [
+        "username",
+        "display_name",
+        "email",
+        "phone_number"
+      ];
+
+      const results = await Promise.all(
+        columns.map(column =>
+          supabase
+            .from("buyer_profiles")
+            .select(
+              "user_id, username, display_name, email, phone_number"
+            )
+            .ilike(column, pattern)
+            .limit(MAX_RESULTS)
+        )
+      );
+
+      for (const result of results) {
+        if (result.error) throw result.error;
       }
+
+      const uniqueProfiles = new Map();
+
+      for (const result of results) {
+        for (const profile of result.data || []) {
+          uniqueProfiles.set(
+            profile.user_id,
+            profile
+          );
+        }
+      }
+
+      profiles = [...uniqueProfiles.values()]
+        .sort((a, b) =>
+          String(a.username || "").localeCompare(
+            String(b.username || ""),
+            "id"
+          )
+        )
+        .slice(0, MAX_RESULTS);
     }
 
-    const { data: profiles, error } = await query;
-    if (error) throw error;
-
-    const ids = (profiles || [])
-      .map(row => row.user_id)
+    const ids = profiles
+      .map(profile => profile.user_id)
       .filter(Boolean);
 
     let wallets = [];
 
     if (ids.length) {
-      const result = await supabase
+      const { data, error } = await supabase
         .from("buyer_wallets")
         .select("user_id, balance")
         .in("user_id", ids);
 
-      if (result.error) throw result.error;
-      wallets = result.data || [];
+      if (error) throw error;
+
+      wallets = data || [];
     }
 
     const balances = new Map(
@@ -60,7 +123,7 @@ export async function handler(event) {
 
     return json(200, {
       ok: true,
-      buyers: (profiles || []).map(profile => ({
+      buyers: profiles.map(profile => ({
         ...profile,
         balance: balances.get(profile.user_id) || 0
       }))
@@ -68,6 +131,7 @@ export async function handler(event) {
 
   } catch (error) {
     console.error("ADMIN BUYER LIST ERROR:", error);
+
     return json(500, {
       error: "Gagal mengambil daftar akun buyer."
     });
