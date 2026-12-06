@@ -1,7 +1,7 @@
 
 (() => {
   if (document.getElementById("rakxzLiveChatWidget")) return;
-  if (location.pathname === "/live-chat.html") return;
+  if (location.pathname === "/live-chat") return;
 
   const style = document.createElement("style");
 
