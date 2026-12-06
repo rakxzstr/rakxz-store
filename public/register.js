@@ -21,6 +21,8 @@ const button = $("registerButton");
 const googleButton = $("googleRegister");
 
 function showMessage(text, success = false) {
+  if (!message) return;
+
   message.textContent = text;
   message.style.color = success ? "#16803c" : "#d83c2e";
 }
@@ -29,11 +31,11 @@ function showMessage(text, success = false) {
 const { data: sessionData } = await supabase.auth.getSession();
 
 if (sessionData.session) {
-  window.location.replace("/dashboard.html");
+  window.location.replace("/dashboard");
 }
 
 // Pendaftaran email dan password melalui backend.
-form.addEventListener("submit", async event => {
+form?.addEventListener("submit", async event => {
   event.preventDefault();
 
   const username = $("regUsername").value.trim().toLowerCase();
@@ -74,21 +76,18 @@ form.addEventListener("submit", async event => {
   showMessage("Sedang membuat akun...", true);
 
   try {
-    const response = await fetch(
-      "/api/buyer-register",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          username,
-          phone,
-          email,
-          password
-        })
-      }
-    );
+    const response = await fetch("/api/buyer-register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username,
+        phone,
+        email,
+        password
+      })
+    });
 
     const result = await response.json();
 
@@ -98,7 +97,10 @@ form.addEventListener("submit", async event => {
       );
     }
 
-    if (result.session?.access_token && result.session?.refresh_token) {
+    if (
+      result.session?.access_token &&
+      result.session?.refresh_token
+    ) {
       const { error } = await supabase.auth.setSession({
         access_token: result.session.access_token,
         refresh_token: result.session.refresh_token
@@ -111,7 +113,7 @@ form.addEventListener("submit", async event => {
         true
       );
 
-      window.location.replace("/dashboard.html");
+      window.location.replace("/dashboard");
       return;
     }
 
@@ -133,8 +135,7 @@ form.addEventListener("submit", async event => {
 });
 
 // Pendaftaran atau login menggunakan Google.
-// Alur Google tetap dipertahankan.
-googleButton.addEventListener("click", async () => {
+googleButton?.addEventListener("click", async () => {
   googleButton.disabled = true;
   showMessage("Menghubungkan ke Google...", true);
 
@@ -142,7 +143,7 @@ googleButton.addEventListener("click", async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin + "/dashboard.html"
+        redirectTo: window.location.origin + "/dashboard"
       }
     });
 
