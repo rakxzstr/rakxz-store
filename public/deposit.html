@@ -4,96 +4,131 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FBF3DE">
+  <meta name="theme-color" content="#0B1220">
   <title>Deposit Wallet — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
 
   <style>
+    body {
+      background: #eef4ff;
+      color: #0b1220;
+    }
+
     .deposit-wrap {
       max-width: 600px;
       margin: 25px auto;
+      padding: 0 15px 30px;
     }
 
     .deposit-card {
-      background: #FFFDF5;
-      border: 2px solid #000;
-      border-radius: 16px;
-      padding: 20px;
+      background: #fff;
+      border: 1px solid #d8e4f5;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 35px rgba(15, 45, 90, .09);
+    }
+
+    .deposit-card h1 {
+      color: #0b1220;
+      font-size: 27px;
+      font-weight: 900;
     }
 
     .subtitle {
-      color: #716b5d;
+      color: #64748b;
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
     .balance {
-      background: #FFD93D;
-      border: 2px solid #000;
-      border-radius: 12px;
-      padding: 15px;
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      color: white;
+      border: 0;
+      border-radius: 16px;
+      padding: 19px;
       margin: 20px 0;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, .2);
     }
 
     .balance small {
       display: block;
-      font-weight: bold;
+      font-weight: 800;
+      letter-spacing: 1px;
+      opacity: .85;
     }
 
     .balance strong {
       display: block;
-      font-size: 25px;
-      margin-top: 6px;
+      font-size: 28px;
+      margin-top: 8px;
     }
 
     #depositForm label {
       display: block;
-      font-weight: bold;
+      font-weight: 800;
       margin-bottom: 8px;
+      color: #1e293b;
     }
 
     #amount {
       width: 100%;
-      padding: 13px;
-      border: 2px solid #000;
-      border-radius: 10px;
+      padding: 15px;
+      border: 1.5px solid #cbdaf0;
+      border-radius: 12px;
       font-size: 16px;
-      margin-bottom: 12px;
-      background: white;
+      margin-bottom: 13px;
+      background: #f8fbff;
+      color: #0b1220;
+      transition: .2s;
     }
 
-    #depositButton,
-    .pay-button {
+    #amount:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+    }
+
+    #depositButton {
       display: block;
       width: 100%;
-      padding: 14px;
-      border: 2px solid #000;
-      border-radius: 10px;
-      background: #E63B2E;
+      padding: 15px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0891b2);
       color: white;
-      font-weight: bold;
+      font-weight: 900;
       font-size: 15px;
       cursor: pointer;
-      text-align: center;
-      text-decoration: none;
+      transition: .2s;
+    }
+
+    #depositButton:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .2);
     }
 
     #depositButton:disabled {
       opacity: .6;
       cursor: not-allowed;
+      transform: none;
     }
 
     .message {
       margin-top: 12px;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     .payment {
       display: none;
-      margin-top: 22px;
-      padding-top: 20px;
-      border-top: 2px dashed #aaa;
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid #dbe5f2;
+    }
+
+    .payment h3 {
+      color: #0b1220;
     }
 
     .payment img {
@@ -101,29 +136,55 @@
       width: 100%;
       max-width: 270px;
       margin: 15px auto;
-      border: 1px solid #ddd;
-      border-radius: 10px;
+      border: 1px solid #dbe5f2;
+      border-radius: 14px;
+      background: white;
+      padding: 8px;
     }
 
     .pay-total {
       text-align: center;
-      font-size: 24px;
-      font-weight: 900;
+      font-size: 25px;
+      font-weight: 950;
+      color: #2563eb;
       margin: 15px 0;
+    }
+
+    .deposit-reference {
+      padding: 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .payment-status {
+      padding: 13px;
+      border-radius: 11px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 13px;
+      line-height: 1.6;
     }
 
     .history-link {
       display: block;
       margin-top: 20px;
       text-align: center;
-      color: #000;
-      font-weight: bold;
+      color: #2563eb;
+      font-weight: 800;
+      text-decoration: none;
     }
 
-    .pay-button {
-      background: #FFD93D;
-      color: #000;
-      margin-top: 12px;
+    .history-link:hover {
+      color: #0891b2;
+    }
+
+    @media (max-width: 480px) {
+      .deposit-card {
+        padding: 17px;
+      }
     }
   </style>
 </head>
@@ -176,19 +237,9 @@
 
         <div class="pay-total" id="paymentTotal">-</div>
 
-        <p class="subtitle" id="depositReference"></p>
+        <p class="deposit-reference" id="depositReference"></p>
 
-        <a
-          id="payUrl"
-          class="pay-button"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Lanjutkan Pembayaran
-        </a>
-
-        <p class="message" id="paymentStatus">
+        <p class="payment-status" id="paymentStatus">
           Menunggu pembayaran. Status diperiksa otomatis.
         </p>
       </section>
