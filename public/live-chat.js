@@ -46,7 +46,7 @@ async function getBuyerAccessToken() {
 
   if (error || !data?.session?.access_token) {
     clearSession();
-    location.replace("/login.html");
+    location.replace("/login");
     throw new Error("Sesi login berakhir. Silakan login kembali.");
   }
 
@@ -113,7 +113,7 @@ async function startChat() {
   } catch (error) {
     if (error.status === 401) {
       clearSession();
-      location.replace("/login.html");
+      location.replace("/login");
       return;
     }
 
@@ -163,17 +163,22 @@ async function loadMessages() {
   } catch (error) {
     if (error.status === 401) {
       clearSession();
-      location.replace("/login.html");
+      location.replace("/login");
+
     } else if (error.status === 410 || error.status === 404) {
       clearSession();
+
       showConnecting(
         "Percakapan ini sudah dihapus karena melewati batas penyimpanan 24 jam. Memulai percakapan baru..."
       );
+
       await startChat();
+
     } else {
       $("chatSessionStatus").textContent =
         "Menghubungkan kembali...";
     }
+
   } finally {
     loadingMessages = false;
   }
@@ -240,6 +245,7 @@ async function renderMessage(message) {
         console.error("Gagal menampilkan foto:", error);
       }
     }
+
   } else {
     const text = document.createElement("div");
     text.textContent = message.message || "";
@@ -268,12 +274,13 @@ async function openChatFile(messageId) {
   try {
     const url = await getChatFileUrl(messageId);
     window.open(url, "_blank", "noopener");
+
   } catch (error) {
     $("chatMessageStatus").textContent = error.message;
 
     if (error.status === 401) {
       clearSession();
-      location.replace("/login.html");
+      location.replace("/login");
     }
   }
 }
@@ -315,8 +322,9 @@ async function sendMessage(event) {
 
     if (error.status === 401) {
       clearSession();
-      location.replace("/login.html");
+      location.replace("/login");
     }
+
   } finally {
     button.disabled = false;
     input.focus();
@@ -369,7 +377,7 @@ async function uploadFile(file) {
 
     if (error.status === 401) {
       clearSession();
-      location.replace("/login.html");
+      location.replace("/login");
     }
   }
 }
@@ -389,7 +397,7 @@ $("chatFileInput").addEventListener("change", async event => {
 });
 
 $("chatBack").addEventListener("click", () => {
-  window.location.href = "/dashboard.html";
+  window.location.href = "/dashboard";
 });
 
 // ==================================================
