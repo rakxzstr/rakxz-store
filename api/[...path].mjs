@@ -27,8 +27,12 @@ import * as updateOrder from "../netlify/functions/update-order.mjs";
 import * as updateStoreStatus from "../netlify/functions/update-store-status.mjs";
 import * as walletDepositHistory from "../netlify/functions/wallet-deposit-history.mjs";
 import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status.mjs";
+import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
+import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
 
 const functions = {
+  "admin-buyer-list": adminBuyerList.handler,
+  "admin-wallet-adjust": adminWalletAdjust.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-revoke": adminDeviceRevoke.handler,
