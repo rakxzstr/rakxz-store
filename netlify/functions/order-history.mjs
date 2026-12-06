@@ -1,11 +1,6 @@
 
 import { db, json } from "./_shared.mjs";
 
-const SYAM_COMPLETED_STATUSES = [
-  "Berhasil",
-  "Akun Berhasil Dibuat"
-];
-
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
     return json(405, {
@@ -19,7 +14,9 @@ export async function handler(event) {
       event.headers?.Authorization ||
       "";
 
-    const token = authorization.replace(/^Bearer\s+/i, "").trim();
+    const token = authorization
+      .replace(/^Bearer\s+/i, "")
+      .trim();
 
     if (!token) {
       return json(401, {
@@ -77,10 +74,8 @@ export async function handler(event) {
       const paymentPaid =
         String(order.payment_status || "").toLowerCase() === "paid";
 
-      const syamCompleted =
-        SYAM_COMPLETED_STATUSES.includes(status);
-
-      const isRejected = status === "Ditolak";
+      const isRejected =
+        status.toLowerCase() === "ditolak";
 
       const safeOrder = {
         order_id: order.order_id,
@@ -95,11 +90,11 @@ export async function handler(event) {
         created_at: order.created_at
       };
 
-      // Password SYAM hanya diberikan setelah akun selesai dibuat.
+      // Password hanya diberikan kepada pemilik pesanan
+      // setelah pembayaran terverifikasi dan pesanan tidak ditolak.
       if (
         product === "SYAM" &&
         paymentPaid &&
-        syamCompleted &&
         !isRejected
       ) {
         safeOrder.request_password =
