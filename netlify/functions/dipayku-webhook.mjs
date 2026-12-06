@@ -12,14 +12,44 @@ function escapeHTML(value) {
   })[char]);
 }
 
+function getSignature(headers = {}) {
+  const key = Object.keys(headers).find(
+    name => name.toLowerCase() === "x-dipay-signature"
+  );
+
+  return key ? headers[key] : "";
+}
+
+function verifySignature(rawBody, signature, apiKey) {
+  if (
+    typeof signature !== "string" ||
+    !/^[a-f0-9]{64}$/i.test(signature)
+  ) {
+    return false;
+  }
+
+  const expected = createHmac("sha256", apiKey)
+    .update(rawBody)
+    .digest();
+
+  const supplied = Buffer.from(signature, "hex");
+
+  return (
+    expected.length === supplied.length &&
+    timingSafeEqual(expected, supplied)
+  );
+}
+
+function validAmount(value) {
+  const amount = Number(value);
+  return Number.isSafeInteger(amount) && amount > 0;
+}
+
 async function sendPaymentNotification(order) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
-  if (!botToken || !chatId) {
-    console.error("Konfigurasi Telegram belum lengkap.");
-    return;
-  }
+  if (!botToken || !chatId) return;
 
   const lines = [
     "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
@@ -45,12 +75,15 @@ async function sendPaymentNotification(order) {
       `https://api.telegram.org/bot${botToken}/sendMessage`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           chat_id: chatId,
           text: lines.join("\n"),
           parse_mode: "HTML"
-        })
+        }),
+        signal: AbortSignal.timeout(10000)
       }
     );
 
@@ -60,7 +93,7 @@ async function sendPaymentNotification(order) {
       console.error("Telegram notification gagal:", result);
     }
   } catch (error) {
-    console.error("Telegram notification error:", error);
+    console.error("Telegram notification error:", error.message);
   }
 }
 
@@ -79,11 +112,20 @@ async function processWalletDeposit(supabase, data) {
 
   if (error) throw error;
 
-  if (!deposit || deposit.deposit_id !== String(data.ref)) {
-    return null;
+  // Bukan invoice deposit wallet.
+  if (!deposit) return null;
+
+  if (String(deposit.deposit_id) !== String(data.ref)) {
+    return {
+      response: json(400, {
+        error: "Referensi deposit tidak cocok."
+      })
+    };
   }
 
   if (
+    !validAmount(data.amount) ||
+    !validAmount(data.total) ||
     Number(data.amount) !== Number(deposit.amount) ||
     Number(data.total) !== Number(deposit.payment_total)
   ) {
@@ -94,20 +136,18 @@ async function processWalletDeposit(supabase, data) {
     };
   }
 
-  const { data: result, error: applyError } = await supabase.rpc(
-    "apply_wallet_deposit",
-    {
+  const { data: result, error: applyError } =
+    await supabase.rpc("apply_wallet_deposit", {
       p_deposit_id: deposit.deposit_id,
       p_invoice_id: deposit.payment_invoice_id,
       p_paid_at: data.paid_at || new Date().toISOString()
-    }
-  );
+    });
 
   if (applyError) throw applyError;
 
   if (!result?.ok) {
     return {
-      response: json(400, {
+      response: json(409, {
         error: result?.message || "Deposit gagal diproses."
       })
     };
@@ -121,6 +161,206 @@ async function processWalletDeposit(supabase, data) {
         : "Deposit berhasil. Saldo wallet telah ditambahkan."
     })
   };
+}
+
+async function getOrderById(supabase, id) {
+  const { data, error } = await supabase
+    .from("orders")
+    .select(`
+      id,
+      order_id,
+      product,
+      license,
+      price,
+      username,
+      payment_total,
+      payment_status,
+      payment_invoice_id,
+      status,
+      nokos_number,
+      nokos_code
+    `)
+    .eq("id", id)
+    .single();
+
+  if (error) throw error;
+
+  return data;
+}
+
+async function processOrderPayment(supabase, data) {
+  const { data: found, error: findError } = await supabase
+    .from("orders")
+    .select(`
+      id,
+      order_id,
+      product,
+      license,
+      price,
+      username,
+      payment_total,
+      payment_status,
+      payment_invoice_id,
+      status,
+      nokos_number,
+      nokos_code
+    `)
+    .eq("payment_invoice_id", String(data.id))
+    .maybeSingle();
+
+  if (findError) throw findError;
+
+  if (!found || String(found.order_id) !== String(data.ref)) {
+    return json(404, {
+      error: "Pesanan atau deposit tidak ditemukan."
+    });
+  }
+
+  if (
+    !validAmount(data.amount) ||
+    !validAmount(data.total) ||
+    Number(data.amount) !== Number(found.price) ||
+    Number(data.total) !== Number(found.payment_total)
+  ) {
+    return json(400, {
+      error: "Nominal pembayaran tidak cocok."
+    });
+  }
+
+  let paymentJustPaid = false;
+
+  if (found.payment_status !== "paid") {
+    // Jangan menghidupkan kembali invoice expired atau status lain.
+    if (found.payment_status !== "pending") {
+      return json(409, {
+        error: "Status pembayaran pesanan bukan pending."
+      });
+    }
+
+    const paymentUpdate = {
+      payment_status: "paid",
+      payment_paid_at:
+        data.paid_at || new Date().toISOString()
+    };
+
+    if (
+      found.product === "SYAM" &&
+      ["Menunggu", "Menunggu Pembayaran"].includes(found.status)
+    ) {
+      paymentUpdate.status = "Akun Sedang Dibuat";
+    }
+
+    const { data: updatedPayment, error: paymentError } =
+      await supabase
+        .from("orders")
+        .update(paymentUpdate)
+        .eq("id", found.id)
+        .eq("payment_status", "pending")
+        .select("id");
+
+    if (paymentError) throw paymentError;
+
+    paymentJustPaid =
+      Array.isArray(updatedPayment) &&
+      updatedPayment.length > 0;
+  }
+
+  // Wajib baca ulang database. Jangan alokasikan NOKOS
+  // hanya berdasarkan respons update yang belum tentu berhasil.
+  let order = await getOrderById(supabase, found.id);
+
+  if (order.payment_status !== "paid") {
+    return json(409, {
+      error: "Pembayaran belum tercatat sebagai lunas."
+    });
+  }
+
+  if (order.product === "NOKOS") {
+    const { data: latest, error: latestError } =
+      await supabase
+        .from("orders")
+        .select(`
+          id,
+          order_id,
+          status,
+          nokos_number,
+          nokos_code
+        `)
+        .eq("id", order.id)
+        .single();
+
+    if (latestError) throw latestError;
+
+    if (latest.status !== "Ditolak" && !latest.nokos_number) {
+      // Fungsi database harus menangani penguncian stok dan
+      // idempotensi berdasarkan order_id.
+      const { data: coupon, error: couponError } =
+        await supabase.rpc("assign_nokos_coupon", {
+          p_order_id: latest.order_id
+        });
+
+      if (couponError) throw couponError;
+
+      if (coupon) {
+        const { error: numberError } = await supabase
+          .from("orders")
+          .update({
+            nokos_number: coupon
+          })
+          .eq("id", latest.id)
+          .is("nokos_number", null)
+          .neq("status", "Ditolak");
+
+        if (numberError) throw numberError;
+      }
+    }
+
+    // Perbarui status hanya untuk status antrean.
+    const { data: current, error: currentError } =
+      await supabase
+        .from("orders")
+        .select("status, nokos_number")
+        .eq("id", order.id)
+        .single();
+
+    if (currentError) throw currentError;
+
+    if (
+      current.status !== "Ditolak" &&
+      ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
+        current.status
+      )
+    ) {
+      const nextStatus = current.nokos_number
+        ? "Diproses"
+        : "Menunggu Stok";
+
+      const { error: statusError } = await supabase
+        .from("orders")
+        .update({
+          status: nextStatus
+        })
+        .eq("id", order.id)
+        .in("status", [
+          "Menunggu",
+          "Menunggu Pembayaran",
+          "Menunggu Stok"
+        ]);
+
+      if (statusError) throw statusError;
+    }
+
+    order = await getOrderById(supabase, found.id);
+  }
+
+  if (paymentJustPaid) {
+    await sendPaymentNotification(order);
+  }
+
+  return json(200, {
+    ok: true,
+    message: "Pembayaran berhasil diverifikasi."
+  });
 }
 
 export async function handler(event) {
@@ -143,47 +383,47 @@ export async function handler(event) {
       ? Buffer.from(event.body || "", "base64").toString("utf8")
       : event.body || "";
 
-    const headers = event.headers || {};
-
-    const signature =
-      headers["x-dipay-signature"] ||
-      headers["X-Dipay-Signature"] ||
-      "";
-
-    const expected = createHmac("sha256", apiKey)
-      .update(rawBody)
-      .digest("hex");
-
-    if (
-      typeof signature !== "string" ||
-      !/^[a-f0-9]{64}$/i.test(signature)
-    ) {
-      return json(401, {
-        error: "Signature tidak valid."
+    if (!rawBody || rawBody.length > 100000) {
+      return json(400, {
+        error: "Isi webhook kosong atau terlalu besar."
       });
     }
 
-    if (
-      !timingSafeEqual(
-        Buffer.from(expected, "hex"),
-        Buffer.from(signature, "hex")
-      )
-    ) {
+    const signature = getSignature(event.headers || {});
+
+    if (!verifySignature(rawBody, signature, apiKey)) {
       return json(401, {
         error: "Verifikasi signature gagal."
       });
     }
 
-    const data = JSON.parse(rawBody);
+    let data;
 
-    if (data.event !== "invoice.paid" || data.status !== "paid") {
+    try {
+      data = JSON.parse(rawBody);
+    } catch {
+      return json(400, {
+        error: "Format data webhook tidak valid."
+      });
+    }
+
+    if (
+      data.event !== "invoice.paid" ||
+      data.status !== "paid"
+    ) {
       return json(200, {
         ok: true,
         ignored: true
       });
     }
 
-    if (!data.id || !data.ref) {
+    if (
+      (typeof data.id !== "string" &&
+        typeof data.id !== "number") ||
+      !String(data.id).trim() ||
+      typeof data.ref !== "string" ||
+      !data.ref.trim()
+    ) {
       return json(400, {
         error: "Data invoice tidak lengkap."
       });
@@ -191,191 +431,18 @@ export async function handler(event) {
 
     const supabase = db();
 
-    // Periksa apakah invoice merupakan deposit wallet.
-    const walletResult = await processWalletDeposit(supabase, data);
+    // Deposit wallet diproses terlebih dahulu.
+    const walletResult = await processWalletDeposit(
+      supabase,
+      data
+    );
 
     if (walletResult) {
       return walletResult.response;
     }
 
-    // Jika bukan deposit, lanjutkan proses order SYAM/NOKOS.
-    const { data: order, error: findError } = await supabase
-      .from("orders")
-      .select(`
-        id,
-        order_id,
-        product,
-        license,
-        price,
-        username,
-        payment_total,
-        payment_status,
-        status,
-        nokos_number,
-        nokos_code
-      `)
-      .eq("payment_invoice_id", String(data.id))
-      .maybeSingle();
-
-    if (findError) throw findError;
-
-    if (!order || order.order_id !== data.ref) {
-      return json(404, {
-        error: "Pesanan atau deposit tidak ditemukan."
-      });
-    }
-
-    if (
-      Number(data.amount) !== Number(order.price) ||
-      Number(data.total) !== Number(order.payment_total)
-    ) {
-      return json(400, {
-        error: "Nominal pembayaran tidak cocok."
-      });
-    }
-
-    let paymentJustPaid = false;
-
-    if (order.payment_status !== "paid") {
-      const paymentUpdate = {
-        payment_status: "paid",
-        payment_paid_at:
-          data.paid_at || new Date().toISOString()
-      };
-
-      if (
-        order.product === "SYAM" &&
-        ["Menunggu", "Menunggu Pembayaran"].includes(order.status)
-      ) {
-        paymentUpdate.status = "Akun Sedang Dibuat";
-      }
-
-      const { data: updatedPayment, error: paymentError } =
-        await supabase
-          .from("orders")
-          .update(paymentUpdate)
-          .eq("id", order.id)
-          .eq("payment_status", "pending")
-          .select("id");
-
-      if (paymentError) throw paymentError;
-
-      paymentJustPaid =
-        Array.isArray(updatedPayment) &&
-        updatedPayment.length > 0;
-    }
-
-    // Alokasi nomor NOKOS.
-    if (order.product === "NOKOS") {
-      const { data: latest, error: latestError } = await supabase
-        .from("orders")
-        .select(`
-          id,
-          order_id,
-          status,
-          nokos_number
-        `)
-        .eq("id", order.id)
-        .single();
-
-      if (latestError) throw latestError;
-
-      if (latest.status === "Ditolak") {
-        if (paymentJustPaid) {
-          await sendPaymentNotification(order);
-        }
-
-        return json(200, {
-          ok: true,
-          message: "Pembayaran tercatat. Pesanan berstatus Ditolak."
-        });
-      }
-
-      let finalNumber = latest.nokos_number || null;
-
-      if (!finalNumber) {
-        const { data: coupon, error: couponError } =
-          await supabase.rpc("assign_nokos_coupon", {
-            p_order_id: latest.order_id
-          });
-
-        if (couponError) throw couponError;
-
-        if (coupon) {
-          const { data: updatedRows, error: numberError } =
-            await supabase
-              .from("orders")
-              .update({
-                nokos_number: coupon
-              })
-              .eq("id", latest.id)
-              .is("nokos_number", null)
-              .neq("status", "Ditolak")
-              .select("nokos_number");
-
-          if (numberError) throw numberError;
-
-          if (updatedRows && updatedRows.length > 0) {
-            finalNumber = updatedRows[0].nokos_number;
-          } else {
-            const { data: current, error: currentError } =
-              await supabase
-                .from("orders")
-                .select("nokos_number, status")
-                .eq("id", latest.id)
-                .single();
-
-            if (currentError) throw currentError;
-
-            if (current.status === "Ditolak") {
-              if (paymentJustPaid) {
-                await sendPaymentNotification(order);
-              }
-
-              return json(200, {
-                ok: true,
-                message: "Pesanan sudah ditolak."
-              });
-            }
-
-            finalNumber = current.nokos_number || null;
-          }
-        }
-      }
-
-      if (
-        ["Menunggu", "Menunggu Pembayaran", "Menunggu Stok"].includes(
-          latest.status
-        )
-      ) {
-        const nextStatus = finalNumber
-          ? "Diproses"
-          : "Menunggu Stok";
-
-        const { error: statusError } = await supabase
-          .from("orders")
-          .update({ status: nextStatus })
-          .eq("id", latest.id)
-          .in("status", [
-            "Menunggu",
-            "Menunggu Pembayaran",
-            "Menunggu Stok"
-          ]);
-
-        if (statusError) throw statusError;
-      }
-
-      order.nokos_number = finalNumber;
-    }
-
-    if (paymentJustPaid) {
-      await sendPaymentNotification(order);
-    }
-
-    return json(200, {
-      ok: true,
-      message: "Pembayaran berhasil diverifikasi."
-    });
+    // Jika bukan deposit, proses sebagai pesanan SYAM/NOKOS.
+    return await processOrderPayment(supabase, data);
 
   } catch (error) {
     console.error("Dipayuk webhook:", error);
