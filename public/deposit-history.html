@@ -1,29 +1,32 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FBF3DE">
+  <meta name="theme-color" content="#0B1220">
   <title>Riwayat Deposit — RAKXZ STORE</title>
+
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/digital-theme.css">
 
   <style>
     .history-wrap {
-      max-width: 650px;
+      max-width: 700px;
       margin: 25px auto;
+      padding: 0 16px 35px;
     }
 
     .history-panel {
-      background: #FFFDF5;
-      border: 2px solid #000;
-      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 17px;
       padding: 17px;
+      box-shadow: 0 7px 22px rgba(15,23,42,.06);
     }
 
     .deposit-item {
-      padding: 16px 0;
-      border-bottom: 1px solid #ddd;
+      padding: 17px 0;
+      border-bottom: 1px solid #E2E8F0;
     }
 
     .deposit-item:last-child {
@@ -35,64 +38,78 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .deposit-amount {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 900;
+      color: #0B1220;
     }
 
     .deposit-status {
       font-size: 11px;
-      font-weight: bold;
-      padding: 7px 10px;
+      font-weight: 800;
+      padding: 7px 11px;
       border-radius: 20px;
-      background: #eee;
+      background: #E2E8F0;
+      color: #475569;
       white-space: nowrap;
     }
 
     .deposit-status.paid {
-      background: #d8f5df;
-      color: #16803c;
+      background: #DCFCE7;
+      color: #15803D;
     }
 
     .deposit-status.pending {
-      background: #fff0c2;
-      color: #8a6100;
+      background: #DBEAFE;
+      color: #1D4ED8;
     }
 
     .deposit-status.failed {
-      background: #ffdada;
-      color: #b00020;
+      background: #FEE2E2;
+      color: #B91C1C;
     }
 
     .deposit-details {
       margin-top: 10px;
       font-size: 12px;
-      line-height: 1.8;
-      color: #666;
+      line-height: 1.9;
+      color: #64748B;
       overflow-wrap: anywhere;
     }
 
     .deposit-details strong {
-      color: #222;
+      color: #0B1220;
     }
 
     .history-empty {
       text-align: center;
       padding: 30px 10px;
-      color: #777;
+      color: #64748B;
     }
 
     .refresh-button {
       width: 100%;
       margin-top: 15px;
-      padding: 13px;
-      background: #FFD93D;
-      border: 2px solid #000;
-      border-radius: 10px;
-      font-weight: bold;
+      padding: 14px;
+      background: #2563EB;
+      color: #FFFFFF;
+      border: 1px solid #1D4ED8;
+      border-radius: 12px;
+      font-weight: 800;
       cursor: pointer;
+      transition: .2s;
+    }
+
+    .refresh-button:hover {
+      background: #1D4ED8;
+      transform: translateY(-2px);
+    }
+
+    .refresh-button:active {
+      transform: scale(.98);
     }
 
     .refresh-button:disabled {
@@ -105,8 +122,9 @@
 <body>
   <main class="history-wrap">
     <section class="panel">
+      <p class="eyebrow">WALLET RAKXZ STORE</p>
       <h2>Riwayat Deposit</h2>
-      <p>Daftar transaksi penambahan saldo wallet kamu.</p>
+      <p class="muted">Daftar transaksi penambahan saldo wallet kamu.</p>
     </section>
 
     <section class="history-panel">
