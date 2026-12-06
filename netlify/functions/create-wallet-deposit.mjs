@@ -11,10 +11,18 @@ function getBearerToken(event) {
   return header.replace(/^Bearer\s+/i, "").trim();
 }
 
+function parseBody(event) {
+  try {
+    return JSON.parse(event.body || "{}");
+  } catch {
+    return null;
+  }
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
     return json(405, {
-      error: "Method tidak diizinkan."
+      error: "Metode tidak diizinkan."
     });
   }
 
@@ -35,7 +43,14 @@ export async function handler(event) {
       });
     }
 
-    const body = JSON.parse(event.body || "{}");
+    const body = parseBody(event);
+
+    if (!body) {
+      return json(400, {
+        error: "Format data tidak valid."
+      });
+    }
+
     const amount = Number(body.amount);
 
     if (
@@ -50,10 +65,12 @@ export async function handler(event) {
 
     const supabase = db();
 
-    const { data: authData, error: authError } =
-      await supabase.auth.getUser(token);
+    const {
+      data: authData,
+      error: authError
+    } = await supabase.auth.getUser(token);
 
-    if (authError || !authData.user) {
+    if (authError || !authData?.user) {
       return json(401, {
         error: "Sesi login tidak valid."
       });
@@ -63,7 +80,10 @@ export async function handler(event) {
 
     const depositId =
       "RKZD-" +
-      randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
+      randomUUID()
+        .replace(/-/g, "")
+        .slice(0, 20)
+        .toUpperCase();
 
     const baseUrl =
       process.env.DIPAYKU_CALLBACK_URL ||
@@ -77,16 +97,32 @@ export async function handler(event) {
       });
     }
 
-    const callbackUrl =
-      baseUrl.replace(/\/$/, "") +
-      "/api/dipayku-webhook";
+    let callback;
+
+    try {
+      callback = new URL(
+        "/api/dipayku-webhook",
+        baseUrl
+      );
+    } catch {
+      return json(500, {
+        error: "URL callback pembayaran tidak valid."
+      });
+    }
+
+    if (callback.protocol !== "https:") {
+      return json(500, {
+        error: "Callback pembayaran wajib menggunakan HTTPS."
+      });
+    }
+
     const params = new URLSearchParams({
       apikey: apiKey,
       amount: String(amount),
       ref: depositId,
       note: "RAKXZ STORE - Deposit Wallet",
       qris_type: "qris",
-      callback_url: callbackUrl
+      callback_url: callback.toString()
     });
 
     const response = await fetch(
@@ -114,32 +150,56 @@ export async function handler(event) {
       });
     }
 
-    if (!response.ok || !invoice.id) {
+    if (!response.ok || !invoice?.id) {
       console.error("Dipayuk deposit invoice:", {
         status: response.status,
-        error: invoice.error || invoice.message || "Invoice gagal dibuat."
+        error:
+          invoice?.error ||
+          invoice?.message ||
+          "Invoice gagal dibuat."
       });
 
       return json(502, {
         error:
-          invoice.error ||
-          invoice.message ||
+          invoice?.error ||
+          invoice?.message ||
           "Gagal membuat tagihan deposit."
       });
     }
 
-    if (
-      Number(invoice.amount) !== amount ||
-      !Number.isInteger(Number(invoice.total)) ||
-      typeof invoice.pay_url !== "string" ||
-      !invoice.pay_url.startsWith("https://www.dipayuk.com/pay/") ||
-      typeof invoice.qris_image !== "string" ||
-      !invoice.qris_image.startsWith("https://www.dipayuk.com/qr/")
-    ) {
-      console.error("Respons invoice Dipayuk tidak valid.");
+    const invoiceAmount = Number(invoice.amount);
+    const invoiceTotal = Number(invoice.total);
+
+    const validInvoice =
+      String(invoice.ref || "") === depositId &&
+      Number.isSafeInteger(invoiceAmount) &&
+      invoiceAmount === amount &&
+      Number.isSafeInteger(invoiceTotal) &&
+      invoiceTotal >= amount &&
+      typeof invoice.pay_url === "string" &&
+      invoice.pay_url.startsWith(
+        "https://www.dipayuk.com/pay/"
+      ) &&
+      typeof invoice.qris_image === "string" &&
+      invoice.qris_image.startsWith(
+        "https://www.dipayuk.com/qr/"
+      );
+
+    if (!validInvoice) {
+      console.error(
+        "Respons invoice Dipayuk tidak cocok dengan permintaan deposit.",
+        {
+          hasId: !!invoice.id,
+          hasRef: !!invoice.ref,
+          amountMatches: invoiceAmount === amount,
+          totalValid:
+            Number.isSafeInteger(invoiceTotal) &&
+            invoiceTotal >= amount
+        }
+      );
 
       return json(502, {
-        error: "Data tagihan dari Dipayuk tidak valid."
+        error: "Data tagihan dari Dipayuk tidak cocok. Jangan lakukan pembayaran pada tagihan tersebut."
       });
     }
 
@@ -150,7 +210,7 @@ export async function handler(event) {
           user_id: userId,
           deposit_id: depositId,
           amount,
-          payment_total: Number(invoice.total),
+          payment_total: invoiceTotal,
           payment_invoice_id: String(invoice.id),
           payment_url: invoice.pay_url,
           qris_image: invoice.qris_image,
@@ -168,7 +228,10 @@ export async function handler(event) {
       });
 
       return json(500, {
-        error: "Tagihan berhasil dibuat, tetapi penyimpanan deposit gagal. Hubungi admin dengan ID " + depositId + "."
+        error:
+          "Tagihan berhasil dibuat, tetapi penyimpanan deposit gagal. Hubungi admin dengan ID " +
+          depositId +
+          "."
       });
     }
 
@@ -176,7 +239,7 @@ export async function handler(event) {
       ok: true,
       depositId: created.deposit_id,
       amount,
-      total: Number(invoice.total),
+      total: invoiceTotal,
       invoiceId: String(invoice.id),
       payUrl: invoice.pay_url,
       qrisImage: invoice.qris_image,
@@ -187,9 +250,10 @@ export async function handler(event) {
     console.error("Create wallet deposit:", error);
 
     return json(500, {
-      error: error.name === "TimeoutError"
-        ? "Server Dipayuk terlalu lama merespons. Coba lagi nanti."
-        : "Gagal membuat deposit. Silakan coba lagi."
+      error:
+        error.name === "TimeoutError"
+          ? "Server Dipayuk terlalu lama merespons. Coba lagi nanti."
+          : "Gagal membuat deposit. Silakan coba lagi."
     });
   }
 }
