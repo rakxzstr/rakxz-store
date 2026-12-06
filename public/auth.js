@@ -1,6 +1,9 @@
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+const SITE_URL = "https://rakxzstore.web.id";
+const DASHBOARD_URL = SITE_URL + "/dashboard";
+
 const supabase = createClient(
   window.RAKXZ_SUPABASE_URL,
   window.RAKXZ_SUPABASE_KEY,
@@ -27,11 +30,11 @@ function showMessage(message, success = false) {
   loginMessage.style.color = success ? "#16803c" : "#d83c2e";
 }
 
-// Jika buyer sudah login, langsung ke URL dashboard tanpa .html.
+// Jika buyer sudah login.
 const { data: sessionData } = await supabase.auth.getSession();
 
 if (sessionData.session) {
-  window.location.replace("/dashboard");
+  window.location.replace(DASHBOARD_URL);
 }
 
 // Login username/email dan password.
@@ -59,7 +62,8 @@ loginForm?.addEventListener("submit", async event => {
       body: JSON.stringify({
         identity,
         password
-      })
+      }),
+      cache: "no-store"
     });
 
     const result = await response.json();
@@ -67,6 +71,13 @@ loginForm?.addEventListener("submit", async event => {
     if (!response.ok) {
       showMessage(result.error || "Login gagal.");
       return;
+    }
+
+    if (
+      !result.session?.access_token ||
+      !result.session?.refresh_token
+    ) {
+      throw new Error("Data sesi login tidak lengkap.");
     }
 
     const { error } = await supabase.auth.setSession({
@@ -78,11 +89,11 @@ loginForm?.addEventListener("submit", async event => {
 
     showMessage("Login berhasil. Mengalihkan...", true);
 
-    window.location.replace("/dashboard");
+    window.location.replace(DASHBOARD_URL);
 
   } catch (error) {
-    console.error(error);
-    showMessage("Terjadi kesalahan. Silakan coba lagi.");
+    console.error("LOGIN ERROR:", error);
+    showMessage(error.message || "Terjadi kesalahan. Silakan coba lagi.");
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "Login";
@@ -94,15 +105,19 @@ googleButton?.addEventListener("click", async () => {
   googleButton.disabled = true;
   showMessage("Menghubungkan ke Google...", true);
 
-  const { error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: window.location.origin + "/dashboard"
-    }
-  });
+  try {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: DASHBOARD_URL
+      }
+    });
 
-  if (error) {
-    showMessage(error.message);
+    if (error) throw error;
+
+  } catch (error) {
+    console.error("GOOGLE LOGIN ERROR:", error);
+    showMessage(error.message || "Login Google gagal.");
     googleButton.disabled = false;
   }
 });
