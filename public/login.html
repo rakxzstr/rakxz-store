@@ -4,107 +4,199 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FBF3DE">
+  <meta name="theme-color" content="#0B1220">
   <title>Login — RAKXZ STORE</title>
+
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/digital-theme.css">
+
   <style>
     .auth-card {
       max-width: 430px;
       margin: 45px auto;
     }
+
     .auth-card h2 {
       margin-bottom: 8px;
     }
+
     .auth-description {
-      color: #82765f;
+      color: #64748B;
       font-size: 13px;
       margin-bottom: 25px;
+      line-height: 1.6;
     }
+
+    .auth-card label {
+      display: block;
+      margin-top: 17px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .auth-card input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      margin-top: 8px;
+    }
+
+    .auth-card .primary {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .auth-card .primary:active,
+    .google-button:active {
+      transform: scale(.98);
+    }
+
+    .auth-card button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
     .auth-links {
       text-align: center;
       margin-top: 20px;
       font-size: 13px;
+      color: #64748B;
     }
+
     .auth-links a {
-      color: #d83c2e;
-      font-weight: 800;
+      color: #2563EB;
+      font-weight: 900;
       text-decoration: none;
     }
+
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+
     .auth-message {
       margin-top: 15px;
       font-size: 13px;
       text-align: center;
+      line-height: 1.5;
     }
+
     .google-button {
       width: 100%;
       margin-top: 12px;
       padding: 13px;
-      border: 1px solid #ddd2bd;
+      border: 1px solid #CBD5E1;
       border-radius: 12px;
-      background: white;
-      color: #29251d;
+      background: #FFFFFF;
+      color: #0B1220;
       font-weight: 800;
       cursor: pointer;
+      transition: .2s;
+    }
+
+    .google-button:hover {
+      background: #EFF6FF;
+      border-color: #2563EB;
+      transform: translateY(-2px);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 19px;
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: #E2E8F0;
     }
   </style>
 </head>
+
 <body>
+  <header class="top">
+    <a class="brand" href="/">
+      RAKXZ <span>STORE</span>
+    </a>
+  </header>
 
-<header class="top">
-  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
-</header>
+  <main class="wrap">
+    <section class="panel auth-card">
+      <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
 
-<main class="wrap">
-  <section class="panel auth-card">
-    <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
-    <h2>Login Buyer</h2>
-    <p class="auth-description">
-      Masuk untuk melanjutkan ke dashboard RAKXZ STORE.
-    </p>
+      <h2>Login Buyer</h2>
 
-    <form id="loginForm">
-      <label>
-        Username atau Email
+      <p class="auth-description">
+        Masuk ke akun untuk melanjutkan ke dashboard RAKXZ STORE.
+      </p>
+
+      <form id="loginForm">
+        <label for="loginIdentity">
+          Username atau Email
+        </label>
+
         <input
           id="loginIdentity"
           type="text"
           required
           autocomplete="username"
-          placeholder="Masukkan username atau email">
-      </label>
+          placeholder="Masukkan username atau email"
+        >
 
-      <label>
-        Password
+        <label for="loginPassword">
+          Password
+        </label>
+
         <input
           id="loginPassword"
           type="password"
           required
           autocomplete="current-password"
-          placeholder="Masukkan password">
-      </label>
+          placeholder="Masukkan password"
+        >
 
-      <button class="primary" type="submit" id="loginButton">
-        Login
+        <button
+          class="primary"
+          type="submit"
+          id="loginButton"
+        >
+          Login
+        </button>
+      </form>
+
+      <div class="auth-divider">ATAU</div>
+
+      <button
+        class="google-button"
+        id="googleLogin"
+        type="button"
+      >
+        Lanjutkan dengan Google
       </button>
-    </form>
 
-    <button class="google-button" id="googleLogin" type="button">
-      Lanjutkan dengan Google
-    </button>
+      <p class="auth-message" id="loginMessage"></p>
 
-    <p class="auth-message" id="loginMessage"></p>
+      <div class="auth-links">
+        Belum punya akun?
+        <a href="/register.html">Daftar akun</a>
+      </div>
+    </section>
 
-    <div class="auth-links">
-      Belum punya akun?
-      <a href="/register.html">Daftar akun</a>
-    </div>
-  </section>
+    <footer>© 2026 RAKXZ STORE</footer>
+  </main>
 
-  <footer>© 2026 RAKXZ STORE</footer>
-</main>
-
-<script src="/supabase-config.js"></script>
-<script type="module" src="/auth.js"></script>
-
+  <script src="/supabase-config.js"></script>
+  <script type="module" src="/auth.js"></script>
 </body>
 </html>
