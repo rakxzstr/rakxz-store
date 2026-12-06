@@ -75,9 +75,7 @@ async function notifyTelegram(order) {
 async function getInvoiceStatus(invoiceId) {
   const apiKey = process.env.DIPAYKU_API_KEY;
 
-  if (!apiKey) {
-    return null;
-  }
+  if (!apiKey) return null;
 
   const params = new URLSearchParams({
     apikey: apiKey,
@@ -134,7 +132,6 @@ async function refreshPaymentIfNeeded(supabase, order) {
     return order;
   }
 
-  // Batasi pemeriksaan berulang ketika banyak request masuk.
   const checkedAt = new Date().toISOString();
 
   const { error: checkUpdateError } = await supabase
@@ -191,7 +188,6 @@ async function refreshPaymentIfNeeded(supabase, order) {
         changes.status = "Akun Sedang Dibuat";
       }
 
-      // Kondisi pending mencegah update ganda dengan webhook.
       const { data: updatedRows, error } = await supabase
         .from("orders")
         .update(changes)
@@ -253,7 +249,6 @@ async function refreshPaymentIfNeeded(supabase, order) {
     );
   }
 
-  // Jangan mengubah status menjadi lunas jika gateway gagal diperiksa.
   const { data: latest, error: latestError } =
     await supabase
       .from("orders")
@@ -409,7 +404,6 @@ export async function handler(event) {
         ? body.orderId.trim().toUpperCase()
         : "";
 
-    // Format yang digunakan app.js: RKZ- + 10 angka.
     if (!/^RKZ-\d{10}$/.test(clean)) {
       return json(400, {
         error: "Format ID Order tidak valid."
@@ -526,12 +520,7 @@ export async function handler(event) {
       });
     }
 
-    const completed = [
-      "Berhasil",
-      "Akun Berhasil Dibuat"
-    ].includes(order.status);
-
-       const isRejected = order.status === "Ditolak";
+    const isRejected = order.status === "Ditolak";
 
     return json(200, {
       order: {
