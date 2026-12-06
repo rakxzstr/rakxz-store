@@ -1,3 +1,4 @@
+
 package id.rakxz.admin;
 
 import android.app.Activity;
@@ -26,18 +27,21 @@ public class MainActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(5, 11, 28));
+
         webView = new WebView(this);
-        progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progressBar = new ProgressBar(this, null,
+                android.R.attr.progressBarStyleHorizontal);
         progressBar.setMax(100);
-        progressBar.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(0, 190, 255)));
+        progressBar.setProgressTintList(
+                android.content.res.ColorStateList.valueOf(Color.rgb(0, 190, 255)));
 
         root.addView(webView, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
-        ));
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+
         root.addView(progressBar, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, dp(3)
-        ));
+                FrameLayout.LayoutParams.MATCH_PARENT, dp(3)));
+
         setContentView(root);
 
         CookieManager.getInstance().setAcceptCookie(true);
@@ -53,34 +57,46 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setSupportMultipleWindows(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " RAKXZAdminApp/1.0");
+        settings.setUserAgentString(
+                settings.getUserAgentString() + " RAKXZAdminApp/1.0");
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int progress) {
                 progressBar.setProgress(progress);
-                progressBar.setVisibility(progress >= 100 ? View.GONE : View.VISIBLE);
+                progressBar.setVisibility(
+                        progress >= 100 ? View.GONE : View.VISIBLE);
             }
         });
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            public boolean shouldOverrideUrlLoading(
+                    WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost();
+
                 return host == null ||
-                    !(host.equals("rakxzstore.web.id") || host.endsWith(".rakxzstore.web.id"));
+                        !(host.equals("rakxzstore.web.id") ||
+                          host.endsWith(".rakxzstore.web.id"));
             }
 
             @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            public void onReceivedError(
+                    WebView view,
+                    WebResourceRequest request,
+                    WebResourceError error) {
+
                 if (request.isForMainFrame()) {
                     view.loadData(
-                        "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
-                        "<body style='font-family:sans-serif;background:#050b1c;color:white;padding:28px'>" +
-                        "<h2>RAKXZ ADMIN</h2><p>Koneksi gagal. Periksa internet lalu muat ulang aplikasi.</p>" +
-                        "<button onclick='location.href="" + ADMIN_URL + ""'>Coba Lagi</button></body>",
-                        "text/html", "UTF-8"
+                            "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
+                            "<body style='font-family:sans-serif;background:#050b1c;color:white;padding:28px'>" +
+                            "<h2>RAKXZ ADMIN</h2>" +
+                            "<p>Koneksi gagal. Periksa internet lalu muat ulang aplikasi.</p>" +
+                            "<button onclick=\"location.href='" + ADMIN_URL + "'\">Coba Lagi</button>" +
+                            "</body>",
+                            "text/html",
+                            "UTF-8"
                     );
                 }
             }
@@ -94,7 +110,8 @@ public class MainActivity extends Activity {
     }
 
     private int dp(int value) {
-        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+        return (int) (value *
+                getResources().getDisplayMetrics().density + 0.5f);
     }
 
     @Override
