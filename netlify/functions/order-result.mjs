@@ -1,6 +1,8 @@
 
 import { db, json } from "./_shared.mjs";
 
+const PAYMENT_CHECK_INTERVAL = 15000;
+
 function getBearerToken(event) {
   const authorization =
     event.headers?.authorization ||
@@ -10,14 +12,12 @@ function getBearerToken(event) {
   return authorization.replace(/^Bearer\s+/i, "").trim();
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+function parseBody(event) {
+  try {
+    return JSON.parse(event.body || "{}");
+  } catch {
+    return null;
+  }
 }
 
 async function notifyTelegram(order) {
@@ -25,6 +25,15 @@ async function notifyTelegram(order) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
   if (!token || !chatId) return;
+
+  const escapeHTML = value =>
+    String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
 
   const message = [
     "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
@@ -48,7 +57,8 @@ async function notifyTelegram(order) {
           chat_id: chatId,
           text: message,
           parse_mode: "HTML"
-        })
+        }),
+        signal: AbortSignal.timeout(10000)
       }
     );
 
@@ -58,8 +68,51 @@ async function notifyTelegram(order) {
       console.error("Telegram notification gagal:", result);
     }
   } catch (error) {
-    console.error("Telegram notification error:", error);
+    console.error("Telegram notification error:", error.message);
   }
+}
+
+async function getInvoiceStatus(invoiceId) {
+  const apiKey = process.env.DIPAYKU_API_KEY;
+
+  if (!apiKey) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    apikey: apiKey,
+    id: String(invoiceId)
+  });
+
+  const response = await fetch(
+    "https://www.dipayuk.com/api/status?" + params,
+    {
+      method: "GET",
+      signal: AbortSignal.timeout(12000)
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Dipayuk status HTTP ${response.status}`
+    );
+  }
+
+  const text = await response.text();
+
+  let invoice;
+
+  try {
+    invoice = JSON.parse(text);
+  } catch {
+    throw new Error("Respons status Dipayuk bukan JSON.");
+  }
+
+  if (!invoice || typeof invoice !== "object") {
+    throw new Error("Respons invoice Dipayuk tidak valid.");
+  }
+
+  return invoice;
 }
 
 async function refreshPaymentIfNeeded(supabase, order) {
@@ -70,49 +123,57 @@ async function refreshPaymentIfNeeded(supabase, order) {
     return order;
   }
 
-  const last = order.payment_last_checked_at
+  const lastChecked = order.payment_last_checked_at
     ? new Date(order.payment_last_checked_at).getTime()
     : 0;
 
-  if (Date.now() - last < 15000) {
+  if (
+    Number.isFinite(lastChecked) &&
+    Date.now() - lastChecked < PAYMENT_CHECK_INTERVAL
+  ) {
     return order;
   }
 
-  await supabase
+  // Batasi pemeriksaan berulang ketika banyak request masuk.
+  const checkedAt = new Date().toISOString();
+
+  const { error: checkUpdateError } = await supabase
     .from("orders")
     .update({
-      payment_last_checked_at: new Date().toISOString()
+      payment_last_checked_at: checkedAt
     })
-    .eq("id", order.id);
+    .eq("id", order.id)
+    .eq("payment_status", "pending");
 
-  const apiKey = process.env.DIPAYKU_API_KEY;
-
-  if (!apiKey) return order;
+  if (checkUpdateError) {
+    console.error(
+      "Gagal memperbarui waktu pemeriksaan pembayaran:",
+      checkUpdateError.message
+    );
+  }
 
   try {
-    const params = new URLSearchParams({
-      apikey: apiKey,
-      id: order.payment_invoice_id
-    });
-
-    const response = await fetch(
-      "https://www.dipayuk.com/api/status?" + params
+    const invoice = await getInvoiceStatus(
+      order.payment_invoice_id
     );
 
-    const invoice = await response.json();
-
     if (
-      !response.ok ||
-      invoice.id !== order.payment_invoice_id ||
-      invoice.ref !== order.order_id
+      String(invoice.id || "") !==
+        String(order.payment_invoice_id) ||
+      String(invoice.ref || "") !==
+        String(order.order_id)
     ) {
+      console.error("Identitas invoice Dipayuk tidak cocok.");
       return order;
     }
 
     if (
+      !Number.isSafeInteger(Number(invoice.amount)) ||
+      !Number.isSafeInteger(Number(invoice.total)) ||
       Number(invoice.amount) !== Number(order.price) ||
       Number(invoice.total) !== Number(order.payment_total)
     ) {
+      console.error("Nominal invoice Dipayuk tidak cocok.");
       return order;
     }
 
@@ -130,6 +191,7 @@ async function refreshPaymentIfNeeded(supabase, order) {
         changes.status = "Akun Sedang Dibuat";
       }
 
+      // Kondisi pending mencegah update ganda dengan webhook.
       const { data: updatedRows, error } = await supabase
         .from("orders")
         .update(changes)
@@ -183,11 +245,25 @@ async function refreshPaymentIfNeeded(supabase, order) {
 
       return updated;
     }
+
   } catch (error) {
-    console.error("Cek status Dipayuk:", error);
+    console.error(
+      "Cek status Dipayuk:",
+      error.message
+    );
   }
 
-  return order;
+  // Jangan mengubah status menjadi lunas jika gateway gagal diperiksa.
+  const { data: latest, error: latestError } =
+    await supabase
+      .from("orders")
+      .select("*")
+      .eq("id", order.id)
+      .single();
+
+  if (latestError) throw latestError;
+
+  return latest;
 }
 
 async function allocateNokos(supabase, order) {
@@ -320,6 +396,26 @@ export async function handler(event) {
       });
     }
 
+    const body = parseBody(event);
+
+    if (!body) {
+      return json(400, {
+        error: "Format data tidak valid."
+      });
+    }
+
+    const clean =
+      typeof body.orderId === "string"
+        ? body.orderId.trim().toUpperCase()
+        : "";
+
+    // Format yang digunakan app.js: RKZ- + 10 angka.
+    if (!/^RKZ-\d{10}$/.test(clean)) {
+      return json(400, {
+        error: "Format ID Order tidak valid."
+      });
+    }
+
     const supabase = db();
 
     const { data: authData, error: authError } =
@@ -328,20 +424,6 @@ export async function handler(event) {
     if (authError || !authData?.user) {
       return json(401, {
         error: "Sesi login tidak valid. Silakan login kembali."
-      });
-    }
-
-    const body = JSON.parse(event.body || "{}");
-    const { orderId } = body;
-
-    const clean =
-      typeof orderId === "string"
-        ? orderId.trim().toUpperCase()
-        : "";
-
-    if (!/^RKZ-[A-Z0-9]{10}$/.test(clean)) {
-      return json(400, {
-        error: "Format ID Order tidak valid."
       });
     }
 
@@ -385,7 +467,9 @@ export async function handler(event) {
       found
     );
 
-    const paymentStatus = order.payment_status || "unpaid";
+    const paymentStatus = String(
+      order.payment_status || "unpaid"
+    ).toLowerCase();
 
     if (paymentStatus !== "paid") {
       return json(200, {
