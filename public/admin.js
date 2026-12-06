@@ -1,0 +1,1356 @@
+
+const $ = id => document.getElementById(id);
+
+// ========================================
+// SESI ADMIN BERBASIS TOKEN PERANGKAT
+// ========================================
+
+let adminToken =
+  localStorage.getItem("rakxz_admin_device_token") || "";
+
+let adminDeviceId =
+  localStorage.getItem("rakxz_admin_device_id") || "";
+
+let storeIsOpen = true;
+
+function getDeviceId() {
+  let id = localStorage.getItem("rakxz_admin_device_id");
+
+  if (!id) {
+    id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : "rkz-" +
+        Date.now().toString(36) +
+        "-" +
+        Math.random().toString(36).slice(2) +
+        Math.random().toString(36).slice(2);
+
+    localStorage.setItem("rakxz_admin_device_id", id);
+  }
+
+  adminDeviceId = id;
+  return id;
+}
+
+function authHeaders() {
+  return {
+    "Content-Type": "application/json",
+    "x-admin-device-token": adminToken,
+    "x-admin-device-id": adminDeviceId
+  };
+}
+
+function clearAdminToken() {
+  adminToken = "";
+
+  localStorage.removeItem("rakxz_admin_device_token");
+
+  // Hapus sistem login password lama.
+  localStorage.removeItem("rakxz_admin_key");
+  sessionStorage.removeItem("rakxz_admin_key");
+}
+
+function showLogin(message = "") {
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  $("loginError").textContent = message;
+}
+
+function showDashboard() {
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+}
+
+// ========================================
+// LOGIN ADMIN
+// ========================================
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const password = $("adminPassword").value.trim();
+  const button = $("loginForm").querySelector(
+    'button[type="submit"]'
+  );
+
+  if (!password) {
+    $("loginError").textContent = "Password admin wajib diisi.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Memeriksa login...";
+  $("loginError").textContent = "";
+
+  try {
+    const deviceId = getDeviceId();
+
+    const response = await fetch(
+      "/api/admin-device-login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          password,
+          deviceId,
+          deviceName: "Browser Admin"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Login admin gagal."
+      );
+    }
+
+    if (!data.token) {
+      throw new Error("Token login tidak diterima.");
+    }
+
+    adminToken = data.token;
+    adminDeviceId = deviceId;
+
+    localStorage.setItem(
+      "rakxz_admin_device_token",
+      adminToken
+    );
+
+    localStorage.setItem(
+      "rakxz_admin_device_id",
+      adminDeviceId
+    );
+
+    $("adminPassword").value = "";
+
+    const success = await loadOrders(false);
+
+    if (!success) {
+      clearAdminToken();
+      showLogin("Login berhasil, tetapi dashboard gagal dimuat.");
+    }
+
+  } catch (error) {
+    clearAdminToken();
+    $("loginError").textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Masuk Dashboard";
+  }
+});
+
+// ========================================
+// LOGOUT
+// ========================================
+
+$("logout").onclick = () => {
+  clearAdminToken();
+
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+
+  $("adminPassword").value = "";
+  $("loginError").textContent = "";
+
+  $("orders").replaceChildren();
+  $("count").textContent = "0 pesanan";
+
+  stopOrderNotificationPolling();
+
+knownOrderIds = new Set();
+notificationInitialized = false;
+newOrderNotifications = [];
+
+$("orderNotifications").innerHTML =
+  '<p class="muted">Belum ada notifikasi pesanan baru.</p>';
+
+$("newOrderCount").textContent = "0 baru";
+
+$("notificationStatus").textContent =
+  "Pemantauan pesanan dihentikan.";
+
+  $("nokosStockMessage").textContent = "";
+  $("buyerHistorySearch").value = "";
+  $("buyerHistoryMessage").textContent = "";
+  $("buyerHistoryResults").replaceChildren();
+
+  $("deleteStockMessage").textContent = "";
+  $("deleteStockCount").textContent = "0";
+  $("nokosStockList").replaceChildren();
+
+  $("adminDeviceList").replaceChildren();
+  $("adminDeviceCount").textContent = "0";
+  $("adminDeviceMessage").textContent = "";
+};
+
+// ========================================
+// REFRESH DAN NOTIFIKASI PESANAN OTOMATIS
+// ========================================
+
+let orderNotificationTimer = null;
+let knownOrderIds = new Set();
+let notificationInitialized = false;
+let newOrderNotifications = [];
+
+function stopOrderNotificationPolling() {
+  if (orderNotificationTimer) {
+    clearInterval(orderNotificationTimer);
+    orderNotificationTimer = null;
+  }
+}
+
+function initializeOrderNotifications(orders) {
+  if (notificationInitialized) return;
+
+  knownOrderIds = new Set(
+    orders.map(order => String(order.id))
+  );
+
+  notificationInitialized = true;
+
+  $("notificationStatus").textContent =
+    "Pemantauan pesanan aktif setiap 5 detik.";
+
+  startOrderNotificationPolling();
+}
+
+function startOrderNotificationPolling() {
+  if (orderNotificationTimer || !adminToken || !adminDeviceId) {
+    return;
+  }
+
+  orderNotificationTimer = setInterval(
+    checkNewOrders,
+    5000
+  );
+}
+
+async function checkNewOrders() {
+  if (!adminToken || !adminDeviceId) {
+    stopOrderNotificationPolling();
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "/api/list-orders",
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      stopOrderNotificationPolling();
+      clearAdminToken();
+      notificationInitialized = false;
+      showLogin(
+        data.error || "Sesi admin berakhir. Silakan login kembali."
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal memeriksa pesanan baru."
+      );
+    }
+
+    const orders = data.orders || [];
+    const incoming = [];
+
+    for (const order of orders) {
+      const id = String(order.id);
+
+      if (!knownOrderIds.has(id)) {
+        knownOrderIds.add(id);
+        incoming.push(order);
+      }
+    }
+
+    if (incoming.length) {
+      incoming.reverse().forEach(order => {
+        newOrderNotifications.unshift(order);
+      });
+
+      newOrderNotifications =
+        newOrderNotifications.slice(0, 30);
+
+      renderOrderNotifications();
+
+      // Perbarui daftar pesanan utama.
+      render(orders);
+    }
+
+    $("notificationStatus").textContent =
+      "Pemantauan aktif · Pemeriksaan terakhir " +
+      new Date().toLocaleTimeString("id-ID");
+
+  } catch (error) {
+    $("notificationStatus").textContent =
+      "Pemantauan tertunda: " + error.message;
+  }
+}
+
+function renderOrderNotifications() {
+  const root = $("orderNotifications");
+  const count = $("newOrderCount");
+
+  if (!root || !count) return;
+
+  count.textContent =
+    newOrderNotifications.length + " baru";
+
+  root.replaceChildren();
+
+  if (!newOrderNotifications.length) {
+    root.innerHTML =
+      '<p class="muted">Belum ada notifikasi pesanan baru.</p>';
+    return;
+  }
+
+  newOrderNotifications.forEach(order => {
+    const isNokos = order.product === "NOKOS";
+
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = isNokos
+      ? "📱 Pesanan NOKOS Baru"
+      : "🛒 Pesanan SYAM Baru";
+
+    const orderId = document.createElement("p");
+    orderId.textContent = "Order ID: " + (order.order_id || "-");
+
+    const product = document.createElement("p");
+    product.textContent =
+      "Produk: " + (order.product || "-") +
+      " — " + (order.license || "-");
+
+    const price = document.createElement("p");
+    price.textContent = "Harga: " + money(order.price);
+
+    const payment = document.createElement("p");
+    payment.textContent =
+      "Pembayaran: " + paymentStatus(order.payment_status);
+
+    const time = document.createElement("p");
+    time.textContent =
+      "Waktu masuk: " + formatDate(order.created_at);
+
+    card.append(
+      heading,
+      orderId,
+      product,
+      price,
+      payment,
+      time
+    );
+
+    root.appendChild(card);
+  });
+}
+
+$("refresh").onclick = () => loadOrders(false);
+
+// ========================================
+// AMBIL DATA PESANAN
+// ========================================
+
+async function loadOrders() {
+  if (!adminToken || !adminDeviceId) {
+    showLogin("Silakan login terlebih dahulu.");
+    return false;
+  }
+
+  $("loginError").textContent = "";
+
+  try {
+    const response = await fetch(
+      "/api/list-orders",
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        clearAdminToken();
+        showLogin(
+          data.error ||
+          "Sesi admin tidak valid. Silakan login kembali."
+        );
+        return false;
+      }
+
+      throw new Error(
+        data.error || "Gagal mengambil pesanan."
+      );
+    }
+
+    showDashboard();
+
+    await loadNokosStock();
+    await loadNokosStockList();
+    await loadStoreStatus();
+    await loadAdminDevices();
+
+    render(data.orders || []);
+
+    initializeOrderNotifications(data.orders || []);
+
+    return true;
+
+  } catch (error) {
+    alert(error.message);
+    return false;
+  }
+}
+
+// ========================================
+// PENGATURAN STATUS TOKO
+// ========================================
+
+async function loadStoreStatus() {
+  const button = $("toggleStoreButton");
+  const statusText = $("storeStatusText");
+  const message = $("storeStatusMessage");
+
+  try {
+    const response = await fetch(
+      "/api/store-status",
+      {
+        method: "GET",
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mengambil status toko."
+      );
+    }
+
+    storeIsOpen = data.isOpen === true;
+
+    statusText.textContent = storeIsOpen
+      ? "Status toko: TOKO BUKA"
+      : "Status toko: TOKO TUTUP";
+
+    button.textContent = storeIsOpen
+      ? "Tutup Toko"
+      : "Buka Toko";
+
+    button.disabled = false;
+    message.textContent = "";
+
+  } catch (error) {
+    statusText.textContent = "Status toko gagal dimuat.";
+    button.textContent = "Coba Muat Ulang";
+    button.disabled = false;
+    message.textContent = error.message;
+  }
+}
+
+$("toggleStoreButton").addEventListener("click", async () => {
+  const button = $("toggleStoreButton");
+  const message = $("storeStatusMessage");
+
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      "/api/update-store-status",
+      {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({
+          isOpen: !storeIsOpen
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mengubah status toko."
+      );
+    }
+
+    storeIsOpen = data.isOpen === true;
+
+    $("storeStatusText").textContent = storeIsOpen
+      ? "Status toko: TOKO BUKA"
+      : "Status toko: TOKO TUTUP";
+
+    button.textContent = storeIsOpen
+      ? "Tutup Toko"
+      : "Buka Toko";
+
+    message.textContent =
+      "Status toko berhasil diperbarui.";
+
+  } catch (error) {
+    message.textContent = error.message;
+    await loadStoreStatus();
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ========================================
+// AMBIL JUMLAH STOK NOKOS
+// ========================================
+
+async function loadNokosStock() {
+  const stockElement = $("nokosStock");
+
+  if (!stockElement) return;
+
+  try {
+    const response = await fetch(
+      "/api/get-nokos-stock",
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mengambil stok nomor NOKOS."
+      );
+    }
+
+    stockElement.textContent = String(data.stock ?? 0);
+
+  } catch (error) {
+    stockElement.textContent = "-";
+    $("nokosStockMessage").textContent = error.message;
+  }
+}
+
+// ========================================
+// DAFTAR STOK NOKOS
+// ========================================
+
+async function loadNokosStockList() {
+  const root = $("nokosStockList");
+  const count = $("deleteStockCount");
+  const message = $("deleteStockMessage");
+
+  if (!root) return;
+
+  root.innerHTML =
+    '<p class="muted">Memuat daftar stok...</p>';
+
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      "/api/get-nokos-stock",
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mengambil daftar stok."
+      );
+    }
+
+    const items = data.items || [];
+
+    count.textContent = String(
+      data.stock ?? items.length
+    );
+
+    root.replaceChildren();
+
+    if (!items.length) {
+      root.innerHTML =
+        '<p class="muted">Stok NOKOS sedang kosong.</p>';
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "order-card";
+
+      const row = document.createElement("div");
+
+      row.style.cssText =
+        "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;";
+
+      const number = document.createElement("strong");
+      number.textContent = item.coupon_code || "-";
+
+      number.style.cssText =
+        "overflow-wrap:anywhere;flex:1;min-width:0;";
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "secondary small";
+      button.textContent = "Hapus";
+
+      button.style.cssText =
+        "width:auto;margin:0;flex-shrink:0;";
+
+      button.addEventListener("click", async () => {
+        const confirmed = confirm(
+          "Yakin ingin menghapus nomor " +
+          (item.coupon_code || "") +
+          " dari stok?"
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = "Menghapus...";
+
+        try {
+          const deleteResponse = await fetch(
+            "/api/delete-nokos-stock",
+            {
+              method: "POST",
+              headers: authHeaders(),
+              body: JSON.stringify({
+                id: item.id
+              })
+            }
+          );
+
+          const deleteData = await deleteResponse.json();
+
+          if (!deleteResponse.ok) {
+            throw new Error(
+              deleteData.error || "Gagal menghapus nomor."
+            );
+          }
+
+          message.textContent =
+            deleteData.message ||
+            "Nomor berhasil dihapus.";
+
+          await loadNokosStock();
+          await loadNokosStockList();
+
+        } catch (error) {
+          message.textContent = error.message;
+          button.disabled = false;
+          button.textContent = "Hapus";
+        }
+      });
+
+      row.append(number, button);
+      card.appendChild(row);
+      root.appendChild(card);
+    });
+
+  } catch (error) {
+    root.replaceChildren();
+
+    const errorText = document.createElement("p");
+    errorText.className = "muted";
+    errorText.textContent = error.message;
+
+    root.appendChild(errorText);
+    message.textContent = error.message;
+  }
+}
+
+// ========================================
+// REFRESH STOK NOKOS
+// ========================================
+
+if ($("refreshNokosStockList")) {
+  $("refreshNokosStockList").addEventListener(
+    "click",
+    async () => {
+      const button = $("refreshNokosStockList");
+
+      button.disabled = true;
+      button.textContent = "Memuat...";
+
+      await loadNokosStock();
+      await loadNokosStockList();
+
+      button.disabled = false;
+      button.textContent = "Refresh";
+    }
+  );
+}
+
+// ========================================
+// TAMBAHKAN NOMOR NOKOS
+// ========================================
+
+$("nokosStockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const textarea = $("nokosCodes");
+  const button = $("saveNokosStock");
+  const message = $("nokosStockMessage");
+
+  const codes = textarea.value
+    .split(/\r?\n/)
+    .map(code => code.trim())
+    .filter(Boolean);
+
+  if (!codes.length) {
+    message.textContent =
+      "Masukkan minimal satu nomor NOKOS.";
+    return;
+  }
+
+  if (codes.length > 500) {
+    message.textContent =
+      "Maksimal 500 nomor dalam satu kali penambahan.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Menambahkan...";
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      "/api/update-nokos-stock",
+      {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ codes })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal menambahkan nomor NOKOS."
+      );
+    }
+
+    textarea.value = "";
+
+    message.textContent =
+      data.message ||
+      `${data.added || 0} nomor NOKOS berhasil ditambahkan.`;
+
+    await loadNokosStock();
+    await loadNokosStockList();
+
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Tambahkan Nomor NOKOS";
+  }
+});
+
+// ========================================
+// PENGELOLAAN PERANGKAT ADMIN
+// ========================================
+
+async function loadAdminDevices() {
+  const root = $("adminDeviceList");
+  const count = $("adminDeviceCount");
+  const message = $("adminDeviceMessage");
+
+  if (!root) return;
+
+  root.innerHTML =
+    '<p class="muted">Memuat daftar perangkat...</p>';
+
+  message.textContent = "";
+
+  try {
+    const response = await fetch(
+      "/api/admin-device-list",
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mengambil daftar perangkat."
+      );
+    }
+
+    const devices = data.devices || [];
+
+    count.textContent = String(
+      data.activeCount ?? 0
+    );
+
+    root.replaceChildren();
+
+    if (!devices.length) {
+      root.innerHTML =
+        '<p class="muted">Belum ada perangkat terdaftar.</p>';
+      return;
+    }
+
+    devices.forEach(device => {
+      const card = document.createElement("article");
+      card.className = "device-card";
+
+      const name = document.createElement("h3");
+      name.textContent =
+        device.device_name || "Perangkat Admin";
+
+      const status = document.createElement("p");
+
+      status.className =
+        "device-status " +
+        (device.is_active ? "active" : "inactive");
+
+      status.textContent = device.is_active
+        ? "● Aktif"
+        : "● Tidak aktif";
+
+      const created = document.createElement("p");
+      created.className = "hint";
+      created.textContent =
+        "Terdaftar: " + formatDate(device.created_at);
+
+      const lastSeen = document.createElement("p");
+      lastSeen.className = "hint";
+      lastSeen.textContent =
+        "Terakhir digunakan: " +
+        formatDate(device.last_seen_at);
+
+      card.append(name, status, created, lastSeen);
+
+      const isCurrentDevice =
+        device.device_id === adminDeviceId;
+
+      if (isCurrentDevice) {
+        const current = document.createElement("p");
+        current.className = "hint";
+        current.textContent = "Perangkat ini sedang digunakan.";
+        card.appendChild(current);
+      }
+
+      if (device.is_active && !isCurrentDevice) {
+        const revokeButton = document.createElement("button");
+
+        revokeButton.type = "button";
+        revokeButton.className = "secondary small";
+        revokeButton.textContent = "Cabut Akses Perangkat";
+
+        revokeButton.addEventListener("click", async () => {
+          const confirmed = confirm(
+            "Cabut akses perangkat " +
+            (device.device_name || "ini") +
+            "?"
+          );
+
+          if (!confirmed) return;
+
+          revokeButton.disabled = true;
+          revokeButton.textContent = "Memproses...";
+
+          try {
+            const revokeResponse = await fetch(
+              "/api/admin-device-revoke",
+              {
+                method: "POST",
+                headers: authHeaders(),
+                body: JSON.stringify({
+                  deviceId: device.device_id
+                })
+              }
+            );
+
+            const revokeData = await revokeResponse.json();
+
+            if (!revokeResponse.ok) {
+              throw new Error(
+                revokeData.error ||
+                "Gagal mencabut akses perangkat."
+              );
+            }
+
+            message.textContent =
+              revokeData.message ||
+              "Akses perangkat berhasil dicabut.";
+
+            await loadAdminDevices();
+
+          } catch (error) {
+            message.textContent = error.message;
+            revokeButton.disabled = false;
+            revokeButton.textContent =
+              "Cabut Akses Perangkat";
+          }
+        });
+
+        card.appendChild(revokeButton);
+      }
+
+      root.appendChild(card);
+    });
+
+  } catch (error) {
+    root.replaceChildren();
+
+    const errorText = document.createElement("p");
+    errorText.className = "muted";
+    errorText.textContent = error.message;
+
+    root.appendChild(errorText);
+    message.textContent = error.message;
+  }
+}
+
+// REFRESH PERANGKAT
+if ($("refreshAdminDevices")) {
+  $("refreshAdminDevices").addEventListener(
+    "click",
+    async () => {
+      const button = $("refreshAdminDevices");
+
+      button.disabled = true;
+      button.textContent = "Memuat...";
+
+      await loadAdminDevices();
+
+      button.disabled = false;
+      button.textContent = "Refresh Daftar Perangkat";
+    }
+  );
+}
+
+// ========================================
+// AMANKAN TEKS HTML
+// ========================================
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// ========================================
+// FORMAT RUPIAH
+// ========================================
+
+function money(value) {
+  return "Rp" + Number(value || 0).toLocaleString("id-ID");
+}
+
+// ========================================
+// FORMAT WAKTU
+// ========================================
+
+function formatDate(value) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return date.toLocaleString("id-ID");
+}
+
+// ========================================
+// FORMAT STATUS PEMBAYARAN
+// ========================================
+
+function paymentStatus(value) {
+  const statuses = {
+    paid: "Lunas",
+    pending: "Menunggu Pembayaran",
+    expired: "Kedaluwarsa",
+    failed: "Gagal"
+  };
+
+  return statuses[value] || value || "Tidak diketahui";
+}
+
+// ========================================
+// PENCARIAN RIWAYAT ORDER BUYER
+// ========================================
+
+$("buyerHistoryForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const search = $("buyerHistorySearch").value.trim();
+  const button = $("buyerHistoryButton");
+  const message = $("buyerHistoryMessage");
+  const results = $("buyerHistoryResults");
+
+  if (!search) {
+    message.textContent =
+      "Masukkan Order ID atau username.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Mencari...";
+  message.textContent = "";
+  results.replaceChildren();
+
+  try {
+    const response = await fetch(
+      "/api/search-buyer-orders?q=" +
+      encodeURIComponent(search),
+      {
+        method: "GET",
+        headers: authHeaders(),
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal mencari riwayat order."
+      );
+    }
+
+    const orders = data.orders || [];
+
+    if (!orders.length) {
+      message.textContent =
+        "Riwayat order tidak ditemukan.";
+      return;
+    }
+
+    message.textContent =
+      `Ditemukan ${orders.length} riwayat pesanan.`;
+
+    renderBuyerHistory(orders);
+
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Cari Riwayat Order";
+  }
+});
+
+// ========================================
+// TAMPILKAN RIWAYAT BUYER
+// ========================================
+
+function renderBuyerHistory(orders) {
+  const root = $("buyerHistoryResults");
+  root.replaceChildren();
+
+  orders.forEach(order => {
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const isNokos = order.product === "NOKOS";
+
+    card.innerHTML = `
+      <h3>${esc(order.order_id)}</h3>
+
+      <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
+      <p><b>Harga:</b> ${money(order.price)}</p>
+      <p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>
+      <p><b>Status pembayaran:</b> ${esc(paymentStatus(order.payment_status))}</p>
+      <p><b>Status pesanan:</b> <span class="status">${esc(order.status)}</span></p>
+      <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
+
+      ${
+        order.payment_paid_at
+          ? `<p><b>Waktu pembayaran:</b> ${esc(formatDate(order.payment_paid_at))}</p>`
+          : ""
+      }
+
+      <hr>
+
+      ${
+        isNokos
+          ? `
+            <h3>Informasi NOKOS</h3>
+            <p><b>Nomor:</b> ${esc(order.nokos_number || "Belum tersedia")}</p>
+            <p><b>Kode:</b> ${esc(order.nokos_code || "Belum tersedia")}</p>
+          `
+          : `
+            <h3>Informasi Akun SYAM</h3>
+            <p><b>Username:</b> ${esc(order.username || "Belum tersedia")}</p>
+            <p><b>Password:</b> ${esc(order.request_password || "Belum tersedia")}</p>
+          `
+      }
+
+      ${
+        order.rejection_reason
+          ? `<p><b>Alasan penolakan:</b> ${esc(order.rejection_reason)}</p>`
+          : ""
+      }
+    `;
+
+    root.appendChild(card);
+  });
+}
+
+// ========================================
+// STATUS YANG DIDUKUNG BACKEND
+// ========================================
+
+const allowedStatuses = [
+  "Menunggu Pembayaran",
+  "Menunggu",
+  "Diproses",
+  "Akun Sedang Dibuat",
+  "Akun Berhasil Dibuat",
+  "Menunggu Stok",
+  "Berhasil",
+  "Ditolak"
+];
+
+// ========================================
+// TAMPILKAN PESANAN ADMIN
+// ========================================
+
+function render(orders) {
+  $("count").textContent =
+    `${orders.length} pesanan`;
+
+  const root = $("orders");
+  root.replaceChildren();
+
+  if (!orders.length) {
+    root.innerHTML =
+      '<p class="muted">Belum ada pesanan.</p>';
+    return;
+  }
+
+  orders.forEach(order => {
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const isNokos = order.product === "NOKOS";
+    const currentStatus = order.status || "Menunggu";
+
+    const statusIsAllowed =
+      allowedStatuses.includes(currentStatus);
+
+    card.innerHTML = `
+      <h3>
+        ${esc(order.order_id)}
+        <span class="status">· ${esc(currentStatus)}</span>
+      </h3>
+
+      <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
+      <p><b>Harga:</b> ${money(order.price)}</p>
+      <p><b>Status pembayaran:</b> ${esc(paymentStatus(order.payment_status))}</p>
+      <p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>
+
+      ${
+        isNokos
+          ? `
+            <hr>
+            <h3>Informasi NOKOS</h3>
+
+            <label>
+              Nomor
+              <input
+                class="nokos-number"
+                type="text"
+                maxlength="100"
+                value="${esc(order.nokos_number || "")}"
+                placeholder="Nomor otomatis atau ubah manual"
+              >
+            </label>
+
+            <label>
+              Kode
+              <input
+                class="nokos-code"
+                type="text"
+                maxlength="200"
+                value="${esc(order.nokos_code || "")}"
+                placeholder="Masukkan kode secara manual"
+              >
+            </label>
+          `
+          : `
+            <p><b>Username:</b> ${esc(order.username || "-")}</p>
+            <p><b>Password request:</b> ${esc(order.request_password || "-")}</p>
+          `
+      }
+
+      <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
+
+      <label>
+        Status pesanan
+        <select class="order-status">
+          ${
+            statusIsAllowed
+              ? ""
+              : `<option value="${esc(currentStatus)}" selected disabled>${esc(currentStatus)} (status saat ini)</option>`
+          }
+
+          ${allowedStatuses.map(status => `
+            <option value="${esc(status)}">${esc(status)}</option>
+          `).join("")}
+        </select>
+      </label>
+
+      <div class="rejection-box hidden">
+        <label>
+          Alasan penolakan
+          <textarea
+            class="rejection-reason"
+            maxlength="500"
+            placeholder="Contoh: Pembayaran tidak sesuai."
+          ></textarea>
+        </label>
+        <small>Maksimal 500 karakter.</small>
+      </div>
+
+      <button class="secondary small save-order" type="button">
+        Simpan perubahan
+      </button>
+    `;
+
+    const select = card.querySelector(".order-status");
+    const rejectionBox = card.querySelector(".rejection-box");
+    const reasonInput = card.querySelector(".rejection-reason");
+    const button = card.querySelector(".save-order");
+
+    const numberInput = card.querySelector(".nokos-number");
+    const codeInput = card.querySelector(".nokos-code");
+
+    if (statusIsAllowed) {
+      select.value = currentStatus;
+    }
+
+    reasonInput.value = order.rejection_reason || "";
+
+    function toggleReason() {
+      rejectionBox.classList.toggle(
+        "hidden",
+        select.value !== "Ditolak"
+      );
+    }
+
+    select.addEventListener("change", toggleReason);
+    toggleReason();
+
+    button.onclick = async () => {
+      const status = select.value;
+      const rejectionReason = reasonInput.value.trim();
+
+      if (!allowedStatuses.includes(status)) {
+        alert("Pilih status pesanan yang valid.");
+        select.focus();
+        return;
+      }
+
+      if (
+        status === "Ditolak" &&
+        !rejectionReason
+      ) {
+        alert("Alasan penolakan wajib diisi.");
+        reasonInput.focus();
+        return;
+      }
+
+      const payload = {
+        id: order.id,
+        status,
+        rejectionReason
+      };
+
+      if (isNokos) {
+        payload.nokosNumber =
+          status === "Ditolak"
+            ? ""
+            : numberInput.value.trim();
+
+        payload.nokosCode =
+          status === "Ditolak"
+            ? ""
+            : codeInput.value.trim();
+      }
+
+      button.disabled = true;
+      button.textContent = "Menyimpan...";
+
+      try {
+        const response = await fetch(
+          "/api/update-order",
+          {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify(payload)
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Gagal menyimpan perubahan."
+          );
+        }
+
+        alert(
+          data.message ||
+          "Perubahan pesanan berhasil disimpan."
+        );
+
+        await loadOrders();
+
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Simpan perubahan";
+      }
+    };
+
+    root.appendChild(card);
+  });
+}
+
+// ========================================
+// PULIHKAN SESI SETELAH REFRESH
+// ========================================
+
+if (adminToken && adminDeviceId) {
+  loadOrders();
+} else {
+  clearAdminToken();
+  showLogin();
+}

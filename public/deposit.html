@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+  <title>Deposit Wallet — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .deposit-wrap {
+      max-width: 600px;
+      margin: 25px auto;
+    }
+
+    .deposit-card {
+      background: #FFFDF5;
+      border: 2px solid #000;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .subtitle {
+      color: #716b5d;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .balance {
+      background: #FFD93D;
+      border: 2px solid #000;
+      border-radius: 12px;
+      padding: 15px;
+      margin: 20px 0;
+    }
+
+    .balance small {
+      display: block;
+      font-weight: bold;
+    }
+
+    .balance strong {
+      display: block;
+      font-size: 25px;
+      margin-top: 6px;
+    }
+
+    #depositForm label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    #amount {
+      width: 100%;
+      padding: 13px;
+      border: 2px solid #000;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      background: white;
+    }
+
+    #depositButton,
+    .pay-button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #000;
+      border-radius: 10px;
+      background: #E63B2E;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    #depositButton:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .payment {
+      display: none;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 2px dashed #aaa;
+    }
+
+    .payment img {
+      display: block;
+      width: 100%;
+      max-width: 270px;
+      margin: 15px auto;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+
+    .pay-total {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 900;
+      margin: 15px 0;
+    }
+
+    .history-link {
+      display: block;
+      margin-top: 20px;
+      text-align: center;
+      color: #000;
+      font-weight: bold;
+    }
+
+    .pay-button {
+      background: #FFD93D;
+      color: #000;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="deposit-wrap">
+    <section class="deposit-card">
+      <h1>Deposit Wallet</h1>
+
+      <p class="subtitle">
+        Isi saldo wallet untuk membeli produk RAKXZ STORE.
+        Saldo akan bertambah otomatis setelah pembayaran
+        diverifikasi oleh Dipayuk.
+      </p>
+
+      <div class="balance">
+        <small>SALDO WALLET</small>
+        <strong id="walletBalance">Memuat...</strong>
+      </div>
+
+      <form id="depositForm">
+        <label for="amount">Nominal Deposit</label>
+
+        <input
+          id="amount"
+          type="number"
+          min="1000"
+          max="10000000"
+          step="1000"
+          placeholder="Minimal Rp1.000"
+          required
+        >
+
+        <button id="depositButton" type="submit">
+          Buat Tagihan Deposit
+        </button>
+      </form>
+
+      <div id="message" class="message"></div>
+
+      <section id="paymentBox" class="payment">
+        <h3>Menunggu Pembayaran</h3>
+
+        <p class="subtitle">
+          Scan QRIS menggunakan aplikasi pembayaran yang mendukung QRIS.
+          Saldo akan masuk setelah pembayaran berhasil diverifikasi.
+        </p>
+
+        <img id="qrisImage" alt="QRIS Deposit">
+
+        <div class="pay-total" id="paymentTotal">-</div>
+
+        <p class="subtitle" id="depositReference"></p>
+
+        <a
+          id="payUrl"
+          class="pay-button"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Lanjutkan Pembayaran
+        </a>
+
+        <p class="message" id="paymentStatus">
+          Menunggu pembayaran. Status diperiksa otomatis.
+        </p>
+      </section>
+
+      <a class="history-link" href="/deposit-history.html">
+        Lihat Riwayat Deposit →
+      </a>
+    </section>
+  </main>
+
+  <script src="/supabase-config.js"></script>
+  <script defer src="/motion.js"></script>
+  <script type="module" src="/buyer-shell.js"></script>
+  <script type="module" src="/deposit.js"></script>
+</body>
+</html>
