@@ -1,5 +1,5 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { listSkeleton } from "/skeleton.js";
 
 const $ = id => document.getElementById(id);
 
@@ -89,11 +89,8 @@ async function loadHistory() {
   button.disabled = true;
   button.textContent = "Memuat...";
 
-  list.innerHTML = `
-    <div class="history-empty">
-      Memuat riwayat order...
-    </div>
-  `;
+  list.className = "";
+  list.innerHTML = listSkeleton(3);
 
   try {
     const session = await getSession();
@@ -130,18 +127,20 @@ async function loadHistory() {
       : [];
 
     if (!orders.length) {
+      list.className = "panel history-empty";
       list.innerHTML = `
-        <div class="panel history-empty">
-          Belum ada pesanan.
-          <br>
-          Pesanan kamu akan muncul di sini setelah melakukan pembelian.
-        </div>
+        Belum ada pesanan.
+        <br>
+        Pesanan kamu akan muncul di sini setelah melakukan pembelian.
       `;
       return;
     }
 
+    list.className = "";
+
     list.innerHTML = orders.map(order => {
       const status = getStatus(order.status);
+
       const isSyam =
         String(order.product).toUpperCase() === "SYAM";
 
@@ -248,11 +247,9 @@ async function loadHistory() {
   } catch (error) {
     console.error("ORDER HISTORY:", error);
 
-    list.innerHTML = `
-      <div class="panel history-empty">
-        ${escapeHTML(error.message)}
-      </div>
-    `;
+    list.className = "panel history-empty";
+    list.innerHTML = escapeHTML(error.message);
+
   } finally {
     button.disabled = false;
     button.textContent = "Muat Ulang";
