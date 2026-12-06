@@ -4,23 +4,236 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FBF3DE">
-  <title>RAKXZ STORE — Apk bug & Nokos</title>
+  <meta name="theme-color" content="#0B1220">
+  <meta name="description" content="RAKXZ STORE - Layanan produk digital SYAM dan NOKOS.">
+  <title>RAKXZ STORE — Digital Store</title>
+
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/digital-theme.css">
 
   <style>
     body.auth-checking {
       visibility: hidden;
     }
 
+    /* HERO */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 22px !important;
+      border: 1px solid #BFDBFE !important;
+      border-radius: 22px !important;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(56,189,248,.2), transparent 45%),
+        linear-gradient(135deg, #FFFFFF, #EAF2FF) !important;
+      box-shadow: 0 12px 30px rgba(37,99,235,.08) !important;
+    }
+
+    .hero .eyebrow {
+      color: #2563EB !important;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .hero h1 {
+      color: #0B1220 !important;
+      font-weight: 950;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 span {
+      color: #2563EB !important;
+    }
+
+    .hero .muted {
+      color: #64748B !important;
+      line-height: 1.7;
+    }
+
+    /* KATALOG */
+    #catalog {
+      border: 1px solid #CBD5E1 !important;
+      background: #FFFFFF !important;
+    }
+
+    .section-head {
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      color: #0B1220 !important;
+    }
+
+    .live {
+      padding: 8px 12px;
+      border-radius: 30px;
+      background: #DBEAFE;
+      color: #1D4ED8 !important;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* KATEGORI */
+    .category-bar {
+      position: relative;
+      overflow: hidden;
+      min-height: 105px;
+      margin-top: 13px;
+      padding: 17px !important;
+      border: 1px solid #BFDBFE !important;
+      border-radius: 18px !important;
+      background: linear-gradient(115deg, #FFFFFF, #EFF6FF) !important;
+      box-shadow: 0 7px 20px rgba(15,23,42,.05) !important;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .category-bar:hover {
+      transform: translateY(-4px);
+      border-color: #2563EB !important;
+      box-shadow: 0 13px 27px rgba(37,99,235,.13) !important;
+    }
+
+    .category-bar:active {
+      transform: scale(.985);
+    }
+
+    .category-icon {
+      display: grid;
+      place-items: center;
+      width: 51px;
+      height: 51px;
+      border-radius: 15px !important;
+      background: linear-gradient(145deg, #2563EB, #1D4ED8) !important;
+      color: #FFFFFF !important;
+      font-size: 20px;
+      font-weight: 950;
+      box-shadow: 0 7px 16px rgba(37,99,235,.2);
+    }
+
+    .category-number {
+      color: #64748B !important;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+    }
+
+    .category-name {
+      color: #0B1220 !important;
+      font-size: 17px;
+      font-weight: 950;
+    }
+
+    .category-description {
+      color: #64748B !important;
+      font-size: 11px;
+    }
+
+    .category-arrow {
+      color: #2563EB !important;
+      font-size: 29px;
+      font-weight: 900;
+      transition: transform .2s;
+    }
+
+    .category-bar:hover .category-arrow {
+      transform: translateX(4px);
+    }
+
+    /* RIWAYAT */
+    .history-home {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 17px;
+      padding: 15px;
+      border: 1px solid #BFDBFE !important;
+      border-radius: 15px !important;
+      background: #EFF6FF !important;
+      color: #0B1220 !important;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .history-home:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 20px rgba(37,99,235,.12);
+    }
+
+    .history-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #2563EB !important;
+      color: #FFFFFF !important;
+    }
+
+    .history-content b {
+      color: #0B1220 !important;
+    }
+
+    .history-content small {
+      color: #64748B !important;
+    }
+
+    .history-arrow {
+      margin-left: auto;
+      color: #2563EB !important;
+      font-size: 24px;
+    }
+
+    /* KARTU PAKET */
+    .plans {
+      gap: 13px !important;
+    }
+
+    .plan {
+      border: 1px solid #CBD5E1 !important;
+      border-radius: 16px !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 6px 17px rgba(15,23,42,.05) !important;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+    .plan:hover {
+      transform: translateY(-4px);
+      border-color: #2563EB !important;
+      box-shadow: 0 12px 24px rgba(37,99,235,.12) !important;
+    }
+
+    .plan:active {
+      transform: scale(.985);
+    }
+
+    .plan b {
+      color: #2563EB !important;
+    }
+
+    .plan span {
+      color: #0B1220 !important;
+    }
+
+    .plan small {
+      color: #64748B !important;
+    }
+
+    .plan.custom {
+      background: linear-gradient(145deg, #FFFFFF, #EFF6FF) !important;
+      border-color: #BFDBFE !important;
+    }
+
+    .range-label {
+      color: #64748B !important;
+    }
+
+    /* STOK NOKOS */
     .nokos-stock-notice {
       display: none;
       margin-top: 12px;
       padding: 12px 15px;
-      border: 1px solid #eadfc5;
+      border: 1px solid #BFDBFE;
       border-radius: 12px;
-      background: #fffaf0;
-      color: #766746;
+      background: #EFF6FF;
+      color: #334155;
       font-size: 13px;
       text-align: center;
     }
@@ -32,7 +245,7 @@
     .nokos-stock-notice b {
       display: block;
       margin-bottom: 3px;
-      color: #8a6931;
+      color: #2563EB;
       font-size: 14px;
     }
 
@@ -41,6 +254,7 @@
       cursor: not-allowed;
     }
 
+    /* TIPS NOKOS */
     .nokos-tips-link {
       display: flex;
       align-items: center;
@@ -49,17 +263,17 @@
       width: 100%;
       margin-top: 16px;
       padding: 13px 15px;
-      border: 1px solid #eadfc5;
+      border: 1px solid #BFDBFE;
       border-radius: 13px;
-      background: #fffaf0;
-      color: #766746;
+      background: #EFF6FF;
+      color: #0B1220;
       text-align: left;
       cursor: pointer;
       transition: .2s;
     }
 
     .nokos-tips-link:hover {
-      background: #fff1ce;
+      background: #DBEAFE;
       transform: translateY(-2px);
     }
 
@@ -70,16 +284,18 @@
     }
 
     .nokos-tips-link b {
+      color: #0B1220;
       font-size: 12px;
       font-weight: 800;
     }
 
     .nokos-tips-link small {
+      color: #64748B;
       font-size: 10px;
-      color: #958363;
     }
 
     .nokos-tips-arrow {
+      color: #2563EB;
       font-size: 24px;
       font-weight: bold;
     }
@@ -88,15 +304,15 @@
       position: relative;
       overflow: hidden;
       padding: 22px;
-      border: 1px solid #eadfc5;
+      border: 1px solid #BFDBFE;
       border-radius: 18px;
-      background: linear-gradient(145deg, #fffdf7, #fff3d8);
-      box-shadow: 0 8px 24px rgba(90, 65, 20, .08);
+      background: linear-gradient(145deg, #FFFFFF, #EFF6FF);
+      box-shadow: 0 8px 24px rgba(37,99,235,.07);
     }
 
     .nokos-tips-heading {
       margin: 0 0 8px;
-      color: #29251d;
+      color: #0B1220;
       font-size: 19px;
       line-height: 1.5;
       font-weight: 900;
@@ -104,7 +320,7 @@
 
     .nokos-tips-subtitle {
       margin: 0 0 20px;
-      color: #8b795b;
+      color: #64748B;
       font-size: 12px;
     }
 
@@ -121,10 +337,10 @@
       align-items: flex-start;
       gap: 11px;
       padding: 13px;
-      border: 1px solid #f0e3c7;
+      border: 1px solid #DBEAFE;
       border-radius: 12px;
-      background: rgba(255,255,255,.8);
-      color: #393329;
+      background: #FFFFFF;
+      color: #334155;
       font-size: 13px;
       font-weight: 700;
       line-height: 1.6;
@@ -137,67 +353,186 @@
       width: 25px;
       height: 25px;
       border-radius: 8px;
-      background: #29251d;
-      color: #ffdf83;
+      background: #2563EB;
+      color: #FFFFFF;
       font-size: 11px;
       font-weight: 900;
     }
-  </style>
 
-<!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
-<script type="module">
-  import {
-    createClient
-  } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    /* NAVIGASI */
+    .page-navigation .icon-button {
+      transition: transform .2s, background .2s;
+    }
 
-  const SUPABASE_URL =
-    "https://ngkfuwkycldpylgdpdis.supabase.co";
+    .page-navigation .icon-button:hover {
+      transform: translateX(-3px);
+    }
 
-  const SUPABASE_KEY =
-    "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
+    .page-navigation .icon-button:active {
+      transform: scale(.95);
+    }
 
-  window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
-  window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
+    /* FORM DAN PEMBAYARAN */
+    #requestPanel,
+    #paymentPanel,
+    #successPanel {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+    }
 
-  const supabaseClient = createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY,
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
+    #requestPanel h2,
+    #paymentPanel h2,
+    #successPanel h2 {
+      color: #0B1220;
+    }
+
+    #requestPanel label {
+      color: #334155;
+    }
+
+    #requestPanel input {
+      border-color: #CBD5E1;
+      background: #FFFFFF;
+      color: #0B1220;
+    }
+
+    #requestPanel input:focus {
+      border-color: #2563EB;
+      outline: 3px solid rgba(37,99,235,.12);
+    }
+
+    .order-summary {
+      border-color: #BFDBFE;
+      background: #EFF6FF;
+      color: #0B1220;
+    }
+
+    .success-mark {
+      background: #DBEAFE;
+      color: #2563EB;
+    }
+
+    .nokos-result-card {
+      border-color: #BFDBFE !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 5px 18px rgba(37,99,235,.07) !important;
+    }
+
+    .nokos-result-title {
+      color: #0B1220 !important;
+    }
+
+    .nokos-field {
+      background: #EFF6FF !important;
+      border-color: #DBEAFE !important;
+    }
+
+    .nokos-field-label {
+      color: #64748B !important;
+    }
+
+    .nokos-field-value {
+      color: #0B1220 !important;
+    }
+
+    .nokos-copy-button {
+      background: #2563EB !important;
+      color: #FFFFFF !important;
+    }
+
+    .nokos-copy-button:hover {
+      background: #1D4ED8 !important;
+    }
+
+    .nokos-result-note {
+      color: #0B1220 !important;
+    }
+
+    footer {
+      color: #64748B;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 23px 17px !important;
+      }
+
+      .category-bar {
+        min-height: 95px;
+        padding: 14px !important;
+      }
+
+      .category-icon {
+        width: 45px;
+        height: 45px;
       }
     }
-  );
 
-  window.rakxzSupabaseClient = supabaseClient;
-
-  try {
-    const {
-      data,
-      error
-    } = await supabaseClient.auth.getSession();
-
-    if (error || !data?.session) {
-      window.location.replace("/login");
-    } else {
-      document.body.classList.remove("auth-checking");
+    @media (prefers-reduced-motion: reduce) {
+      .category-bar,
+      .plan,
+      .history-home,
+      .nokos-tips-link,
+      .page-navigation .icon-button {
+        transition: none !important;
+      }
     }
+  </style>
 
-    supabaseClient.auth.onAuthStateChange(
-      (event, session) => {
-        if (event === "SIGNED_OUT" || !session) {
-          window.location.replace("/login");
+  <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
+  <script type="module">
+    import {
+      createClient
+    } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL =
+      "https://ngkfuwkycldpylgdpdis.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
+
+    window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
+    window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
+
+    const supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
         }
       }
     );
 
-  } catch (error) {
-    console.error("Pemeriksaan login gagal:", error);
-    window.location.replace("/login");
-  }
-</script>
+    window.rakxzSupabaseClient = supabaseClient;
+
+    try {
+      const {
+        data,
+        error
+      } = await supabaseClient.auth.getSession();
+
+      if (error || !data?.session) {
+        window.location.replace("/login");
+      } else {
+        document.body.classList.remove("auth-checking");
+      }
+
+      supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+          if (event === "SIGNED_OUT" || !session) {
+            window.location.replace("/login");
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error("Pemeriksaan login gagal:", error);
+      window.location.replace("/login");
+    }
+  </script>
 </head>
 
 <body class="auth-checking">
@@ -208,9 +543,9 @@
   <section id="homeView">
     <section class="hero">
       <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
-      <h1>APK BUG & <span>NOKOS</span></h1>
+      <h1>DIGITAL STORE <span>RAKXZ</span></h1>
       <p class="muted">
-        Temukan APK BUG & NOKOS yang kamu butuhkan.
+        Temukan produk digital yang kamu butuhkan.
         Pilih kategori untuk melihat produk yang tersedia.
       </p>
     </section>
@@ -244,7 +579,7 @@
           <small class="category-description">
             NOKOS WhatsApp digital
           </small>
-        </span>
+          </span>
         <span class="category-arrow">›</span>
       </button>
 
@@ -376,11 +711,26 @@
         </p>
 
         <ul class="nokos-tips-list">
-          <li><span class="nokos-tips-number">01</span><span>Gunakan nomor sesuai ketentuan layanan.</span></li>
-          <li><span class="nokos-tips-number">02</span><span>Jaga keamanan kode verifikasi akun.</span></li>
-          <li><span class="nokos-tips-number">03</span><span>Aktifkan verifikasi dua langkah jika tersedia.</span></li>
-          <li><span class="nokos-tips-number">04</span><span>Jangan membagikan informasi login kepada orang lain.</span></li>
-          <li><span class="nokos-tips-number">05</span><span>Hubungi admin jika mengalami kendala pesanan.</span></li>
+          <li>
+            <span class="nokos-tips-number">01</span>
+            <span>Gunakan nomor sesuai ketentuan layanan.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">02</span>
+            <span>Jaga keamanan kode verifikasi akun.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">03</span>
+            <span>Aktifkan verifikasi dua langkah jika tersedia.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">04</span>
+            <span>Jangan membagikan informasi login kepada orang lain.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">05</span>
+            <span>Hubungi admin jika mengalami kendala pesanan.</span>
+          </li>
         </ul>
       </div>
     </section>
