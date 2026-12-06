@@ -332,8 +332,8 @@ function installPageBackArrows() {
     const button = $(id);
 
     if (button) {
-      button.hidden = true;
-      button.style.display = "none";
+      button.hidden = false;
+      button.style.removeProperty("display");
     }
   });
 }
@@ -1308,23 +1308,17 @@ function renderOrderResult(order) {
       download
     );
 
-    if (
-      ["Akun Berhasil Dibuat", "Berhasil"].includes(order.status)
-    ) {
-      const username = document.createElement("p");
+      // Tampilkan kredensial setelah pembayaran terverifikasi,
+    // termasuk ketika akun masih dalam proses pembuatan.
+    const username = document.createElement("p");
+    username.textContent =
+      "Username: " + (order.username || "-");
 
-      username.textContent =
-        "Username: " + (order.username || "");
+    const password = document.createElement("p");
+    password.textContent =
+      "Password: " + (order.password || "Belum tersedia");
 
-      const password = document.createElement("p");
-
-      password.textContent =
-        "Password: " + (order.password || "");
-
-      resultBox.append(username, password);
-    }
-
-  } else {
+    resultBox.append(username, password);
     const message = document.createElement("p");
 
     message.textContent =
