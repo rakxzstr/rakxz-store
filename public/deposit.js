@@ -30,7 +30,7 @@ function rupiah(value) {
 
 function showMessage(message, error = false) {
   $("message").textContent = message;
-  $("message").style.color = error ? "#c62828" : "#16803c";
+  $("message").style.color = error ? "#dc2626" : "#15803d";
 }
 
 async function getSession() {
@@ -69,16 +69,14 @@ function showPayment(deposit) {
   activeDepositId = deposit.deposit_id;
 
   $("paymentBox").style.display = "block";
+
   $("qrisImage").src = deposit.qris_image || "";
-  $("qrisImage").style.display = deposit.qris_image ? "block" : "none";
+  $("qrisImage").style.display =
+    deposit.qris_image ? "block" : "none";
 
   $("paymentTotal").textContent = rupiah(
     deposit.payment_total ?? deposit.total
   );
-
-  $("payUrl").href = deposit.payment_url || deposit.payUrl || "#";
-  $("payUrl").style.display =
-    deposit.payment_url || deposit.payUrl ? "block" : "none";
 
   $("depositReference").textContent =
     "ID Deposit: " + deposit.deposit_id;
@@ -90,7 +88,7 @@ function showPayment(deposit) {
   $("paymentStatus").textContent =
     "Menunggu pembayaran. Status diperiksa otomatis.";
 
-  $("paymentStatus").style.color = "#8a6100";
+  $("paymentStatus").style.color = "#1e40af";
 }
 
 function resetDepositForm() {
@@ -233,7 +231,7 @@ async function checkDepositStatus() {
       $("paymentStatus").textContent =
         "Pembayaran berhasil diverifikasi. Saldo wallet telah ditambahkan.";
 
-      $("paymentStatus").style.color = "#16803c";
+      $("paymentStatus").style.color = "#15803d";
 
       stopPolling();
 
@@ -261,7 +259,7 @@ async function checkDepositStatus() {
       $("paymentStatus").textContent =
         "Tagihan deposit sudah tidak berlaku. Silakan buat deposit baru.";
 
-      $("paymentStatus").style.color = "#c62828";
+      $("paymentStatus").style.color = "#dc2626";
 
       stopPolling();
       activeDepositId = "";
@@ -276,7 +274,7 @@ async function checkDepositStatus() {
     $("paymentStatus").textContent =
       "Menunggu pembayaran. Status diperiksa otomatis.";
 
-    $("paymentStatus").style.color = "#8a6100";
+    $("paymentStatus").style.color = "#1e40af";
 
   } catch (error) {
     console.error("Cek deposit:", error);
