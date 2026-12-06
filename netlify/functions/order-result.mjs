@@ -531,18 +531,19 @@ export async function handler(event) {
       "Akun Berhasil Dibuat"
     ].includes(order.status);
 
+       const isRejected = order.status === "Ditolak";
+
     return json(200, {
       order: {
         order_id: order.order_id,
         product: order.product,
         status: order.status,
         payment_status: "paid",
-        rejection_reason:
-          order.status === "Ditolak"
-            ? order.rejection_reason
-            : null,
+        rejection_reason: isRejected
+          ? order.rejection_reason
+          : null,
 
-        ...(completed
+        ...(!isRejected
           ? {
               username: order.username,
               password: order.request_password
