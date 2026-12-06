@@ -1,5 +1,5 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { textSkeleton } from "/skeleton.js";
 
 const $ = id => document.getElementById(id);
 
@@ -36,7 +36,21 @@ function showError(message) {
   $("dashboardMessage").textContent = message;
 }
 
+function showLoading() {
+  $("buyerName").innerHTML = textSkeleton("100px");
+  $("buyerEmail").innerHTML = textSkeleton("65%");
+
+  $("walletBalance").innerHTML = textSkeleton("180px");
+
+  $("orderCount").innerHTML = textSkeleton("55px");
+  $("storeStatus").innerHTML = textSkeleton("65px");
+
+  $("storeDescription").innerHTML = textSkeleton("75%");
+}
+
 async function loadDashboard() {
+  showLoading();
+
   try {
     const { data, error } = await supabase.auth.getSession();
 
