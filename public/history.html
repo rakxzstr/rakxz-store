@@ -1,25 +1,35 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FBF3DE">
+  <meta name="theme-color" content="#0B1220">
   <title>Riwayat Order — RAKXZ STORE</title>
+
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/digital-theme.css">
 
   <style>
     .history-wrap {
-      max-width: 700px;
+      max-width: 760px;
       margin: 25px auto;
+      padding: 0 16px 35px;
     }
 
     .history-card {
-      background: #FFFDF5;
-      border: 2px solid #000;
-      border-radius: 14px;
-      padding: 16px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 17px;
+      padding: 18px;
       margin-bottom: 14px;
+      box-shadow: 0 7px 22px rgba(15,23,42,.06);
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+    .history-card:hover {
+      transform: translateY(-3px);
+      border-color: #93C5FD;
+      box-shadow: 0 13px 28px rgba(37,99,235,.11);
     }
 
     .history-top {
@@ -33,25 +43,26 @@
     .history-product {
       font-size: 17px;
       font-weight: 900;
+      color: #0B1220;
     }
 
     .history-status {
-      padding: 7px 10px;
+      padding: 7px 11px;
       border-radius: 20px;
-      background: #fff0c2;
-      color: #8a6100;
+      background: #DBEAFE;
+      color: #1D4ED8;
       font-size: 11px;
       font-weight: 800;
     }
 
     .history-status.success {
-      background: #d8f5df;
-      color: #16803c;
+      background: #DCFCE7;
+      color: #15803D;
     }
 
     .history-status.failed {
-      background: #ffdada;
-      color: #b00020;
+      background: #FEE2E2;
+      color: #B91C1C;
     }
 
     .history-info {
@@ -59,42 +70,60 @@
       font-size: 12px;
       line-height: 1.9;
       overflow-wrap: anywhere;
-      color: #666;
+      color: #64748B;
     }
 
     .history-info strong {
-      color: #17130a;
+      color: #0B1220;
     }
 
     .history-empty {
       padding: 35px 10px;
       text-align: center;
-      color: #777;
+      color: #64748B;
     }
 
     .credential-box {
-      background: #fff5d9;
-      border: 1px solid #e8d39b;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 13px;
       font-size: 12px;
       line-height: 1.9;
       overflow-wrap: anywhere;
+      color: #334155;
+    }
+
+    .credential-box strong {
+      color: #1D4ED8;
     }
 
     .refresh-button {
       width: 100%;
-      padding: 13px;
-      border: 2px solid #000;
-      border-radius: 10px;
-      background: #FFD93D;
-      font-weight: bold;
+      padding: 14px;
+      border: 1px solid #1D4ED8;
+      border-radius: 12px;
+      background: #2563EB;
+      color: #FFFFFF;
+      font-weight: 800;
       cursor: pointer;
+      transition: .2s;
+    }
+
+    .refresh-button:hover {
+      background: #1D4ED8;
+      transform: translateY(-2px);
+    }
+
+    .refresh-button:active {
+      transform: scale(.98);
     }
 
     .refresh-button:disabled {
       opacity: .6;
+      cursor: wait;
+      transform: none;
     }
   </style>
 </head>
@@ -104,7 +133,7 @@
     <section class="panel">
       <p class="eyebrow">RAKXZ STORE</p>
       <h2>Riwayat Order</h2>
-      <p>Semua pesanan yang dibuat menggunakan akun ini.</p>
+      <p class="muted">Semua pesanan yang dibuat menggunakan akun ini.</p>
     </section>
 
     <section style="margin-top:16px">
