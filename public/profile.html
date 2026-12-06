@@ -4,30 +4,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FBF3DE">
+  <meta name="theme-color" content="#0B1220">
   <title>Profil Saya — RAKXZ STORE</title>
+
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/digital-theme.css">
 
   <style>
     .profile-wrap {
-      max-width: 600px;
+      width: min(600px, 100%);
       margin: 25px auto;
+      padding: 0 15px 35px;
+      box-sizing: border-box;
     }
 
     .profile-card {
-      background: #FFFDF5;
-      border: 2px solid #000;
-      border-radius: 15px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 17px;
       padding: 20px;
       margin-bottom: 16px;
+      box-shadow: 0 7px 22px rgba(15,23,42,.05);
     }
 
     .profile-card h3 {
+      color: #0B1220;
       margin: 0 0 8px;
     }
 
     .profile-card p {
-      color: #82765f;
+      color: #64748B;
       font-size: 13px;
       line-height: 1.5;
     }
@@ -35,7 +41,7 @@
     .profile-card label {
       display: block;
       margin-top: 15px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
     }
 
@@ -45,9 +51,6 @@
       box-sizing: border-box;
       padding: 13px;
       margin-top: 7px;
-      border: 2px solid #000;
-      border-radius: 9px;
-      background: white;
       font-size: 14px;
     }
 
@@ -55,11 +58,22 @@
       width: 100%;
       margin-top: 18px;
       padding: 13px;
-      border: 2px solid #000;
-      border-radius: 10px;
-      background: #FFD93D;
+      background: linear-gradient(135deg,#2563EB,#1D4ED8);
+      color: #FFFFFF;
+      border: 1px solid #1D4ED8;
+      border-radius: 12px;
       font-weight: 900;
       cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .profile-card button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(37,99,235,.2);
+    }
+
+    .profile-card button:active {
+      transform: scale(.98);
     }
 
     .profile-card button:disabled {
@@ -85,7 +99,9 @@
       <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
       <h2>Profil Saya</h2>
       <p>Kelola informasi akun buyer kamu.</p>
-      <p class="account-email" id="accountEmail">Memuat akun...</p>
+      <p class="account-email" id="accountEmail">
+        Memuat informasi akun...
+      </p>
     </section>
 
     <form id="profileForm" class="profile-card">
@@ -93,21 +109,12 @@
       <p>Ubah nama tampilan dan nomor handphone.</p>
 
       <label for="displayName">Nama Tampilan</label>
-      <input
-        id="displayName"
-        type="text"
-        maxlength="60"
-        placeholder="Nama tampilan"
-        required
-      >
+      <input id="displayName" type="text"
+        maxlength="60" placeholder="Nama tampilan" required>
 
       <label for="phoneNumber">Nomor Handphone</label>
-      <input
-        id="phoneNumber"
-        type="tel"
-        maxlength="20"
-        placeholder="Contoh: 081234567890"
-      >
+      <input id="phoneNumber" type="tel"
+        maxlength="20" placeholder="Contoh: 081234567890">
 
       <button id="profileButton" type="submit">
         Simpan Profil
@@ -124,13 +131,8 @@
       </p>
 
       <label for="newEmail">Email Baru</label>
-      <input
-        id="newEmail"
-        type="email"
-        autocomplete="email"
-        placeholder="Masukkan email baru"
-        required
-      >
+      <input id="newEmail" type="email"
+        autocomplete="email" placeholder="Masukkan email baru" required>
 
       <button id="emailButton" type="submit">
         Ubah Email
@@ -144,24 +146,14 @@
       <p>Gunakan password baru yang kuat dan tidak mudah ditebak.</p>
 
       <label for="newPassword">Password Baru</label>
-      <input
-        id="newPassword"
-        type="password"
-        minlength="8"
-        autocomplete="new-password"
-        placeholder="Minimal 8 karakter"
-        required
-      >
+      <input id="newPassword" type="password"
+        minlength="8" autocomplete="new-password"
+        placeholder="Minimal 8 karakter" required>
 
       <label for="confirmPassword">Konfirmasi Password Baru</label>
-      <input
-        id="confirmPassword"
-        type="password"
-        minlength="8"
-        autocomplete="new-password"
-        placeholder="Ulangi password baru"
-        required
-      >
+      <input id="confirmPassword" type="password"
+        minlength="8" autocomplete="new-password"
+        placeholder="Ulangi password baru" required>
 
       <button id="passwordButton" type="submit">
         Ubah Password
