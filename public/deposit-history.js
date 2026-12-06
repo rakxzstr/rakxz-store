@@ -1,5 +1,5 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { listSkeleton } from "/skeleton.js";
 
 const $ = id => document.getElementById(id);
 
@@ -98,8 +98,8 @@ async function loadHistory() {
   const list = $("historyList");
   const button = $("refreshButton");
 
-  list.innerHTML =
-    '<div class="history-empty">Memuat riwayat deposit...</div>';
+  list.className = "";
+  list.innerHTML = listSkeleton(3);
 
   button.disabled = true;
   button.textContent = "Memuat...";
@@ -139,13 +139,14 @@ async function loadHistory() {
       : [];
 
     if (deposits.length === 0) {
+      list.className = "history-empty";
       list.innerHTML = `
-        <div class="history-empty">
-          Belum ada riwayat deposit.
-        </div>
+        Belum ada riwayat deposit.
       `;
       return;
     }
+
+    list.className = "";
 
     list.innerHTML = deposits.map(deposit => {
       const status = statusInfo(deposit.status);
@@ -195,11 +196,9 @@ async function loadHistory() {
   } catch (error) {
     console.error("Riwayat deposit:", error);
 
-    list.innerHTML = `
-      <div class="history-empty">
-        ${escapeHTML(error.message)}
-      </div>
-    `;
+    list.className = "history-empty";
+    list.textContent = error.message;
+
   } finally {
     button.disabled = false;
     button.textContent = "Muat Ulang";
