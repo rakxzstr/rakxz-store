@@ -27,11 +27,11 @@ function showMessage(message, success = false) {
   loginMessage.style.color = success ? "#16803c" : "#d83c2e";
 }
 
-// Jika buyer sudah login, langsung ke dashboard.
+// Jika buyer sudah login, langsung ke URL dashboard tanpa .html.
 const { data: sessionData } = await supabase.auth.getSession();
 
 if (sessionData.session) {
-  window.location.replace("/dashboard.html");
+  window.location.replace("/dashboard");
 }
 
 // Login username/email dan password.
@@ -78,7 +78,7 @@ loginForm?.addEventListener("submit", async event => {
 
     showMessage("Login berhasil. Mengalihkan...", true);
 
-    window.location.replace("/dashboard.html");
+    window.location.replace("/dashboard");
 
   } catch (error) {
     console.error(error);
@@ -97,7 +97,7 @@ googleButton?.addEventListener("click", async () => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: window.location.origin + "/dashboard.html"
+      redirectTo: window.location.origin + "/dashboard"
     }
   });
 
