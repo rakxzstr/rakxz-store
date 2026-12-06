@@ -4,120 +4,222 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#FBF3DE">
+  <meta name="theme-color" content="#0B1220">
   <title>Daftar Akun — RAKXZ STORE</title>
+
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/digital-theme.css">
+
   <style>
     .auth-card {
       max-width: 430px;
       margin: 35px auto;
     }
+
     .auth-description {
-      color: #82765f;
+      color: #64748B;
       font-size: 13px;
       margin-bottom: 22px;
+      line-height: 1.6;
     }
+
+    .auth-card label {
+      display: block;
+      margin-top: 16px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .auth-card input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin-top: 7px;
+    }
+
+    .auth-card .primary {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .auth-card button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .auth-card .primary:active,
+    .google-button:active {
+      transform: scale(.98);
+    }
+
     .auth-message {
       margin-top: 15px;
       font-size: 13px;
       text-align: center;
+      line-height: 1.5;
     }
+
     .auth-links {
       text-align: center;
       margin-top: 20px;
       font-size: 13px;
+      color: #64748B;
     }
+
     .auth-links a {
-      color: #d83c2e;
-      font-weight: 800;
+      color: #2563EB;
+      font-weight: 900;
       text-decoration: none;
     }
+
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+
     .google-button {
       width: 100%;
       margin-top: 12px;
       padding: 13px;
-      border: 1px solid #ddd2bd;
+      border: 1px solid #CBD5E1;
       border-radius: 12px;
-      background: white;
-      color: #29251d;
+      background: #FFFFFF;
+      color: #0B1220;
       font-weight: 800;
       cursor: pointer;
+      transition: .2s;
+    }
+
+    .google-button:hover {
+      background: #EFF6FF;
+      border-color: #2563EB;
+      transform: translateY(-2px);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 19px;
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: #E2E8F0;
     }
   </style>
 </head>
+
 <body>
+  <header class="top">
+    <a class="brand" href="/">
+      RAKXZ <span>STORE</span>
+    </a>
+  </header>
 
-<header class="top">
-  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
-</header>
+  <main class="wrap">
+    <section class="panel auth-card">
+      <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
 
-<main class="wrap">
-  <section class="panel auth-card">
-    <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
-    <h2>Daftar Akun</h2>
-    <p class="auth-description">
-      Buat akun untuk mulai menggunakan layanan RAKXZ STORE.
-    </p>
+      <h2>Daftar Akun</h2>
 
-    <form id="registerForm">
-      <label>
-        Username
-        <input id="regUsername" type="text" required
-          minlength="3" maxlength="24"
+      <p class="auth-description">
+        Buat akun untuk mulai menggunakan layanan RAKXZ STORE.
+      </p>
+
+      <form id="registerForm">
+        <label for="regUsername">Username</label>
+        <input
+          id="regUsername"
+          type="text"
+          required
+          minlength="3"
+          maxlength="24"
           autocomplete="username"
-          placeholder="Buat username">
-      </label>
+          placeholder="Buat username"
+        >
 
-      <label>
-        Nomor Handphone
-        <input id="regPhone" type="tel" required
+        <label for="regPhone">Nomor Handphone</label>
+        <input
+          id="regPhone"
+          type="tel"
+          required
           autocomplete="tel"
-          placeholder="Contoh: 081234567890">
-      </label>
+          placeholder="Contoh: 081234567890"
+        >
 
-      <label>
-        Email
-        <input id="regEmail" type="email" required
+        <label for="regEmail">Email</label>
+        <input
+          id="regEmail"
+          type="email"
+          required
           autocomplete="email"
-          placeholder="Masukkan email">
-      </label>
+          placeholder="Masukkan email"
+        >
 
-      <label>
-        Password
-        <input id="regPassword" type="password" required
-          minlength="8" autocomplete="new-password"
-          placeholder="Minimal 8 karakter">
-      </label>
+        <label for="regPassword">Password</label>
+        <input
+          id="regPassword"
+          type="password"
+          required
+          minlength="8"
+          autocomplete="new-password"
+          placeholder="Minimal 8 karakter"
+        >
 
-      <label>
-        Konfirmasi Password
-        <input id="regConfirmPassword" type="password" required
-          minlength="8" autocomplete="new-password"
-          placeholder="Ulangi password">
-      </label>
+        <label for="regConfirmPassword">
+          Konfirmasi Password
+        </label>
+        <input
+          id="regConfirmPassword"
+          type="password"
+          required
+          minlength="8"
+          autocomplete="new-password"
+          placeholder="Ulangi password"
+        >
 
-      <button class="primary" id="registerButton" type="submit">
-        Daftar Akun
+        <button
+          class="primary"
+          id="registerButton"
+          type="submit"
+        >
+          Daftar Akun
+        </button>
+      </form>
+
+      <div class="auth-divider">ATAU</div>
+
+      <button
+        class="google-button"
+        id="googleRegister"
+        type="button"
+      >
+        Daftar dengan Google
       </button>
-    </form>
 
-    <button class="google-button" id="googleRegister" type="button">
-      Daftar dengan Google
-    </button>
+      <p class="auth-message" id="registerMessage"></p>
 
-    <p class="auth-message" id="registerMessage"></p>
+      <div class="auth-links">
+        Sudah punya akun?
+        <a href="/login.html">Login di sini</a>
+      </div>
+    </section>
 
-    <div class="auth-links">
-      Sudah punya akun?
-      <a href="/login.html">Login di sini</a>
-    </div>
-  </section>
+    <footer>© 2026 RAKXZ STORE</footer>
+  </main>
 
-  <footer>© 2026 RAKXZ STORE</footer>
-</main>
-
-<script src="/supabase-config.js"></script>
-<script type="module" src="/register.js"></script>
-
+  <script src="/supabase-config.js"></script>
+  <script type="module" src="/register.js"></script>
 </body>
 </html>
