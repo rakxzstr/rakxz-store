@@ -1554,21 +1554,6 @@ async function loadOrderHistory() {
 
     // NOMOR DAN KODE NOKOS SENGAJA TIDAK DITAMPILKAN DI RIWAYAT.
 
-    if (order.status === "Ditolak") {
-      const reason = document.createElement("p");
-
-      reason.textContent =
-        "Alasan penolakan: " + (order.rejection_reason || "-");
-
-      resultBox.appendChild(reason);
-    }
-
-  } catch (error) {
-    resultBox.textContent =
-      error.message || "Gagal memuat riwayat pesanan.";
-  }
-}
-
 if ($("historySearch")) {
   $("historySearch").onclick = loadOrderHistory;
 }
