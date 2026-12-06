@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -18,7 +19,7 @@
     }
 
     .dash-welcome {
-      background: #FFFFFF;
+      background: #fff;
       border: 1px solid #CBD5E1;
       border-radius: 19px;
       padding: 22px;
@@ -49,7 +50,7 @@
       position: relative;
       overflow: hidden;
       background: linear-gradient(135deg, #0B1220, #1E40AF);
-      color: #FFFFFF;
+      color: #fff;
       border: 1px solid #1D4ED8;
       border-radius: 19px;
       padding: 24px;
@@ -85,7 +86,7 @@
       font-weight: 950;
       margin: 9px 0 18px;
       overflow-wrap: anywhere;
-      color: #FFFFFF;
+      color: #fff;
     }
 
     .dash-deposit-btn {
@@ -101,7 +102,7 @@
       color: #0B1220;
       font-weight: 900;
       text-decoration: none;
-      transition: transform .18s ease, background .18s ease;
+      transition: .18s ease;
     }
 
     .dash-deposit-btn:hover {
@@ -118,7 +119,7 @@
 
     .dash-stat {
       padding: 17px;
-      background: #FFFFFF;
+      background: #fff;
       border: 1px solid #CBD5E1;
       border-radius: 15px;
       box-shadow: 0 5px 17px rgba(15,23,42,.04);
@@ -148,45 +149,107 @@
     .dash-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 13px;
     }
 
     .dash-link {
+      --icon-color: #2563EB;
+      --icon-bg: #EFF6FF;
+
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 95px;
+      align-items: center;
+      gap: 14px;
+      min-height: 100px;
       padding: 17px;
-      background: #FFFFFF;
+      background: #fff;
       border: 1px solid #CBD5E1;
+      border-left: 4px solid var(--icon-color);
       border-radius: 15px;
       text-decoration: none;
       color: #0B1220;
-      font-weight: 900;
       box-shadow: 0 5px 17px rgba(15,23,42,.04);
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+      transition: transform .18s ease, box-shadow .18s ease;
     }
 
     .dash-link:hover {
       transform: translateY(-3px);
-      border-color: #60A5FA;
-      box-shadow: 0 10px 22px rgba(37,99,235,.1);
+      box-shadow: 0 10px 22px rgba(37,99,235,.11);
     }
 
     .dash-link:active {
       transform: scale(.98);
     }
 
-    .dash-link span {
-      font-size: 15px;
+    .dash-icon {
+      width: 49px;
+      height: 49px;
+      min-width: 49px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--icon-color);
+      background: var(--icon-bg);
+      border-radius: 14px;
+    }
+
+    .dash-icon svg {
+      width: 25px;
+      height: 25px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dash-link-content {
+      min-width: 0;
+    }
+
+    .dash-link-title {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.35;
     }
 
     .dash-link small {
       display: block;
-      margin-top: 7px;
+      margin-top: 6px;
       color: #64748B;
+      font-size: 11px;
       font-weight: 500;
       line-height: 1.4;
+    }
+
+    .menu-store {
+      --icon-color: #2563EB;
+      --icon-bg: #EFF6FF;
+    }
+
+    .menu-profile {
+      --icon-color: #9333EA;
+      --icon-bg: #FAF5FF;
+    }
+
+    .menu-order {
+      --icon-color: #0891B2;
+      --icon-bg: #ECFEFF;
+    }
+
+    .menu-deposit {
+      --icon-color: #16A34A;
+      --icon-bg: #F0FDF4;
+    }
+
+    .menu-deposit-history {
+      --icon-color: #D97706;
+      --icon-bg: #FFFBEB;
+    }
+
+    .menu-chat {
+      --icon-color: #E11D48;
+      --icon-bg: #FFF1F2;
     }
 
     .dash-store {
@@ -195,7 +258,7 @@
       gap: 9px;
       margin-top: 18px;
       padding: 14px 15px;
-      background: #FFFFFF;
+      background: #fff;
       border: 1px solid #CBD5E1;
       border-radius: 13px;
       font-size: 13px;
@@ -228,13 +291,9 @@
       text-align: center;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 520px) {
       .dash-grid {
         grid-template-columns: 1fr;
-      }
-
-      .dash-stats {
-        gap: 9px;
       }
 
       .dash-welcome,
@@ -259,9 +318,7 @@
     </section>
 
     <section class="dash-balance">
-      <div class="dash-balance-label">
-        SALDO WALLET KAMU
-      </div>
+      <div class="dash-balance-label">SALDO WALLET KAMU</div>
 
       <div class="dash-balance-value" id="walletBalance">
         Memuat...
@@ -287,43 +344,104 @@
     <h2 class="dash-section-title">Menu Buyer</h2>
 
     <section class="dash-grid">
-      <a class="dash-link" href="/store">
-        <span>Belanja Produk</span>
-        <small>Pilih produk SYAM dan NOKOS</small>
+
+      <a class="dash-link menu-store" href="/store">
+        <div class="dash-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h18l-1.5-5h-15L3 9Z"/>
+            <path d="M5 9v11h14V9"/>
+            <path d="M9 20v-6h6v6"/>
+            <path d="M3 9a3 3 0 0 0 6 0"/>
+            <path d="M9 9a3 3 0 0 0 6 0"/>
+            <path d="M15 9a3 3 0 0 0 6 0"/>
+          </svg>
+        </div>
+        <div class="dash-link-content">
+          <span class="dash-link-title">Belanja Produk</span>
+          <small>Pilih produk SYAM dan NOKOS</small>
+        </div>
       </a>
 
-      <a class="dash-link" href="/profile">
-        <span>Profil Akun</span>
-        <small>Kelola informasi akunmu</small>
+      <a class="dash-link menu-profile" href="/profile">
+        <div class="dash-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21a8 8 0 0 1 16 0"/>
+          </svg>
+        </div>
+        <div class="dash-link-content">
+          <span class="dash-link-title">Profil Akun</span>
+          <small>Kelola informasi akunmu</small>
+        </div>
       </a>
 
-      <a class="dash-link" href="/history">
-        <span>Riwayat Order</span>
-        <small>Lihat status dan detail pesanan</small>
+      <a class="dash-link menu-order" href="/history">
+        <div class="dash-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 4h14v16H5z"/>
+            <path d="M9 4V2h6v2"/>
+            <path d="M8 9h8"/>
+            <path d="M8 13h8"/>
+            <path d="M8 17h5"/>
+          </svg>
+        </div>
+        <div class="dash-link-content">
+          <span class="dash-link-title">Riwayat Order</span>
+          <small>Lihat status dan detail pesanan</small>
+        </div>
       </a>
 
-      <a class="dash-link" href="/deposit">
-        <span>Deposit Saldo</span>
-        <small>Isi saldo wallet akunmu</small>
+      <a class="dash-link menu-deposit" href="/deposit">
+        <div class="dash-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="15" rx="3"/>
+            <path d="M3 9h18"/>
+            <path d="M16 14h2"/>
+            <path d="M7 5V3h10v2"/>
+          </svg>
+        </div>
+        <div class="dash-link-content">
+          <span class="dash-link-title">Deposit Saldo</span>
+          <small>Isi saldo wallet akunmu</small>
+        </div>
       </a>
 
-      <a class="dash-link" href="/deposit-history">
-        <span>Riwayat Deposit</span>
-        <small>Lihat transaksi deposit</small>
+      <a class="dash-link menu-deposit-history" href="/deposit-history">
+        <div class="dash-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 3h12v18H6z"/>
+            <path d="M9 8h6"/>
+            <path d="M9 12h6"/>
+            <path d="M9 16h4"/>
+            <path d="M9 3V2h6v1"/>
+          </svg>
+        </div>
+        <div class="dash-link-content">
+          <span class="dash-link-title">Riwayat Deposit</span>
+          <small>Lihat transaksi deposit</small>
+        </div>
       </a>
 
-      <a class="dash-link" href="/live-chat">
-        <span>Live Chat</span>
-        <small>Hubungi admin RAKXZ STORE</small>
+      <a class="dash-link menu-chat" href="/live-chat">
+        <div class="dash-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/>
+            <path d="M8 11h.01"/>
+            <path d="M12 11h.01"/>
+            <path d="M16 11h.01"/>
+          </svg>
+        </div>
+        <div class="dash-link-content">
+          <span class="dash-link-title">Live Chat</span>
+          <small>Hubungi admin RAKXZ STORE</small>
+        </div>
       </a>
+
     </section>
 
     <div class="dash-store">
       <span class="dash-store-dot" id="storeDot"></span>
-
-      <span id="storeDescription">
-        Memeriksa status toko...
-      </span>
+      <span id="storeDescription">Memeriksa status toko...</span>
     </div>
 
     <p id="dashboardMessage"></p>
