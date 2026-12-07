@@ -29,7 +29,8 @@ public class MainActivity extends Activity {
     private LinearLayout root, content, header;
     private TextView message;
     private EditText identityInput, passwordInput;
-    private JSONObject dashboard;\n    private String resetIdentity="";
+    private JSONObject dashboard;
+    private String resetIdentity="";
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
@@ -83,7 +84,8 @@ public class MainActivity extends Activity {
             JSONObject body=new JSONObject();try{body.put("identity",id);body.put("password",pw);}catch(Exception ignored){}
             work("Memeriksa akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-login","POST",body,false);}public void done(JSONObject r){saveSession(r.optJSONObject("session"));loadDashboard();}});
         }));
-        gap(4);content.addView(button("LUPA SANDI?",()->showForgotPassword()));\n        gap(10);content.addView(button("LANJUTKAN DENGAN GOOGLE",()->startGoogleLogin()));
+        gap(4);content.addView(button("LUPA SANDI?",()->showForgotPassword()));
+        gap(10);content.addView(button("LANJUTKAN DENGAN GOOGLE",()->startGoogleLogin()));
         gap(12);content.addView(button("DAFTAR AKUN BARU",()->showRegister()));
         gap(12);card(text("Akun dan transaksi terhubung dengan sistem resmi RAKXZ STORE.",13,MUTED,false));
     }
@@ -196,7 +198,8 @@ public class MainActivity extends Activity {
         }));
         gap(10);content.addView(button("KEMBALI KE LOGIN",()->showLogin()));
     }
-\n    private void startGoogleLogin(){
+
+    private void startGoogleLogin(){
         try{
             String redirect=Uri.encode("rakxzstore://auth-callback");
             String key=Uri.encode("sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH");
