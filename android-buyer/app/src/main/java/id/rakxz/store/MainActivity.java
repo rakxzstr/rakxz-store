@@ -45,25 +45,35 @@ public class MainActivity extends Activity {
     }
 
     private void base(String title) {
-        root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(BG);
-        header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(20),dp(18),dp(20),dp(12));
-        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.rakxz_app_icon); logo.setScaleType(ImageView.ScaleType.CENTER_CROP); header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
-        TextView brand=new TextView(this); brand.setText("RAKXZ STORE"); brand.setTextColor(INK); brand.setTextSize(19); brand.setTypeface(null,Typeface.BOLD); brand.setPadding(dp(10),0,0,0);
-        header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
-        TextView tag=new TextView(this); tag.setText(title); tag.setTextColor(RED); tag.setTextSize(12); tag.setTypeface(null,Typeface.BOLD); header.addView(tag);
+        root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+        android.graphics.drawable.GradientDrawable pageBg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFFEAF2FF,0xFFF8FBFF});
+        root.setBackground(pageBg);
+        header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(18),dp(14),dp(18),dp(14)); header.setBackgroundColor(PANEL); header.setElevation(dp(5));
+        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.rakxz_app_icon); logo.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        logo.setBackground(makeShape(INK,INK,15)); logo.setClipToOutline(true);
+        header.addView(logo,new LinearLayout.LayoutParams(dp(46),dp(46)));
+        LinearLayout brandWrap=new LinearLayout(this); brandWrap.setOrientation(LinearLayout.VERTICAL); brandWrap.setPadding(dp(11),0,0,0);
+        TextView brand=text("RAKXZ STORE",17,INK,true); brand.setLetterSpacing(.055f);
+        TextView sub=text("DIGITAL STORE",9,MUTED,true); sub.setLetterSpacing(.16f);
+        brandWrap.addView(brand); brandWrap.addView(sub);
+        header.addView(brandWrap,new LinearLayout.LayoutParams(0,-2,1));
+        TextView tag=text(title,10,RED,true); tag.setGravity(Gravity.CENTER); tag.setPadding(dp(12),dp(8),dp(12),dp(8));
+        tag.setBackground(makeShape(0xFFEFF6FF,0xFFBFDBFE,30)); header.addView(tag);
         root.addView(header);
-        ScrollView scroll=new ScrollView(this); content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(18),dp(10),dp(18),dp(28));
+        ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setClipToPadding(false);
+        content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(18),dp(22),dp(18),dp(30));
         scroll.addView(content); root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        message=new TextView(this); message.setTextColor(RED); message.setTextSize(13); message.setPadding(dp(18),dp(6),dp(18),dp(10)); root.addView(message);
+        message=text("",12,RED,true); message.setPadding(dp(18),dp(8),dp(18),dp(12)); root.addView(message);
         setContentView(root);
     }
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
-    private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(15);e.setHint(hint);e.setPadding(dp(14),dp(10),dp(14),dp(10));e.setTextColor(INK);e.setHintTextColor(MUTED);e.setBackground(makeShape(PANEL,LINE,12));e.setPadding(dp(14),dp(12),dp(14),dp(12));if(secret)e.setInputType(129);return e;}
+    private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(14);e.setHint(hint);e.setTextColor(INK);e.setHintTextColor(0xFF94A3B8);e.setBackground(makeShape(0xFFF8FAFC,LINE,13));e.setPadding(dp(15),dp(13),dp(15),dp(13));e.setElevation(dp(1));if(secret)e.setInputType(129);return e;}
     private void gap(int h){View v=new View(this);content.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
     private android.graphics.drawable.GradientDrawable makeShape(int color,int stroke,int radius){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));d.setStroke(dp(1),stroke);return d;}
-    private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(16),dp(14),dp(16),dp(14));box.setBackground(makeShape(PANEL,LINE,18));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(13);content.addView(box,p);box.addView(v);}
-    private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTextSize(14);b.setBackground(makeShape(RED,RED,13));b.setPadding(dp(12),dp(8),dp(12),dp(8));b.setElevation(dp(2));b.setOnClickListener(v->action.run());return b;}
+    private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(18),dp(17),dp(18),dp(17));box.setBackground(makeShape(PANEL,0xFFDCE6F2,19));box.setElevation(dp(4));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(15);content.addView(box,p);box.addView(v);}
+    private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextSize(13);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFF2563EB,0xFF1D4ED8});bg.setCornerRadius(dp(13));bg.setStroke(dp(1),0xFF1D4ED8);b.setBackground(bg);b.setPadding(dp(14),dp(12),dp(14),dp(12));b.setMinHeight(dp(50));b.setElevation(dp(4));b.setLetterSpacing(.025f);b.setOnClickListener(v->{v.animate().scaleX(.98f).scaleY(.98f).setDuration(80).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()).start();action.run();});return b;}
     private void showMsg(String s){
         runOnUiThread(()->{
             if(message!=null) message.setText(s);
@@ -82,7 +92,7 @@ public class MainActivity extends Activity {
     private void saveSession(JSONObject session){accessToken=session.optString("access_token","");refreshToken=session.optString("refresh_token","");prefs.edit().putString("access",accessToken).putString("refresh",refreshToken).apply();}
     private void showLogin(){
         base("LOGIN"); gap(20);
-        TextView hero=text("Belanja digital jadi lebih mudah.",25,INK,true);card(hero);
+        TextView hero=text("Belanja digital\\njadi lebih mudah.",27,INK,true);hero.setLineSpacing(dp(3),1f);card(hero);card(text("⚡  PRODUK DIGITAL  •  CEPAT  •  PRAKTIS",11,RED,true));
         identityInput=field("Username atau email",false);card(identityInput);
         passwordInput=field("Password",true);card(passwordInput);
         content.addView(button("LOGIN",()->{
@@ -116,7 +126,7 @@ public class MainActivity extends Activity {
         JSONObject user=dashboard.optJSONObject("user"),store=dashboard.optJSONObject("store");
         String name=user==null?"Buyer":user.optString("display_name",user.optString("username","Buyer"));
         base("DASHBOARD");
-        TextView welcome=text("Halo, "+name+"!",24,INK,true);card(welcome);
+        TextView welcome=text("Selamat datang,\\n"+name+" 👋",23,INK,true);welcome.setLineSpacing(dp(3),1f);card(welcome);
         TextView bal=text("SALDO WALLET\n"+rupiah(dashboard.optDouble("balance",0)),21,RED,true);card(bal);
         TextView stats=text("Total pesanan: "+dashboard.optInt("orderCount",0)+"\nStatus toko: "+((store!=null&&store.optBoolean("isOpen"))?"BUKA":"TUTUP"),15,INK,true);card(stats);
         content.addView(button("MULAI BELANJA",()->showStore()));
@@ -133,7 +143,7 @@ public class MainActivity extends Activity {
     }
     private void product(String type,String... choices){
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(14),dp(12),dp(14),dp(12));box.setBackground(makeShape(PANEL,LINE,17));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(13);content.addView(box,p);
-        TextView title=text(type,20,RED,true);box.addView(title);
+        TextView title=text((type.equals("SYAM")?"✦  ":"▣  ")+type,18,INK,true);title.setPadding(0,0,0,dp(8));box.addView(title);
         for(String choice:choices){Button b=new Button(this);b.setText(choice);b.setAllCaps(false);b.setTextColor(INK);b.setOnClickListener(v->checkout(type,choice));box.addView(b);}
     }
     private void checkout(String type,String choice){
