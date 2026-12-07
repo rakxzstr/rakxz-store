@@ -122,6 +122,11 @@ public class MainActivity extends Activity {
     private android.graphics.drawable.GradientDrawable makeShape(int color,int stroke,int radius){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));d.setStroke(dp(1),stroke);return d;}
     private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(18),dp(17),dp(18),dp(17));box.setBackground(makeShape(PANEL,0xFFCBD5E1,18));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(14);content.addView(box,p);box.addView(v);}
     private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextSize(14);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFF2563EB,0xFF1D4ED8});bg.setCornerRadius(dp(12));bg.setStroke(dp(1),0xFF1D4ED8);b.setBackground(bg);b.setPadding(dp(15),dp(11),dp(15),dp(11));b.setMinHeight(dp(48));b.setElevation(dp(3));b.setOnClickListener(v->{v.animate().scaleX(.975f).scaleY(.975f).setDuration(90).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(110).start()).start();action.run();});return b;}
+    private Button secondaryButton(String label,Runnable action){
+        Button b=new Button(this);b.setText(label);b.setTextColor(RED);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextSize(13);
+        b.setBackground(makeShape(Color.WHITE,0xFFBFDBFE,12));b.setPadding(dp(14),dp(10),dp(14),dp(10));b.setMinHeight(dp(46));b.setElevation(dp(2));
+        b.setOnClickListener(v->{v.animate().scaleX(.96f).scaleY(.96f).setDuration(80).withEndAction(()->{v.animate().scaleX(1f).scaleY(1f).setDuration(100).start();action.run();}).start();});return b;
+    }
     private void showMsg(String s){
         runOnUiThread(()->{
             if(message!=null) message.setText(s);
@@ -149,9 +154,9 @@ public class MainActivity extends Activity {
             JSONObject body=new JSONObject();try{body.put("identity",id);body.put("password",pw);}catch(Exception ignored){}
             work("Memeriksa akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-login","POST",body,false);}public void done(JSONObject r){saveSession(r.optJSONObject("session"));loadDashboard();}});
         }));
-        gap(4);content.addView(button("LUPA SANDI?",()->showForgotPassword()));
-        gap(10);content.addView(button("LANJUTKAN DENGAN GOOGLE",()->startGoogleLogin()));
-        gap(12);content.addView(button("DAFTAR AKUN BARU",()->showRegister()));
+        gap(4);content.addView(secondaryButton("Lupa sandi?",()->showForgotPassword()));
+        gap(10);content.addView(secondaryButton("G  Lanjutkan dengan Google",()->startGoogleLogin()));
+        gap(12);content.addView(secondaryButton("Daftar akun",()->showRegister()));
         gap(12);card(text("Akun dan transaksi terhubung dengan sistem resmi RAKXZ STORE.",13,MUTED,false));
     }
     private void showRegister(){
@@ -163,8 +168,8 @@ public class MainActivity extends Activity {
             JSONObject body=new JSONObject();try{body.put("username",u.getText().toString());body.put("phone",ph.getText().toString());body.put("email",em.getText().toString());body.put("password",pw.getText().toString());}catch(Exception ignored){}
             work("Mendaftarkan akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-register","POST",body,false);}public void done(JSONObject r){if(r.optJSONObject("session")!=null){saveSession(r.optJSONObject("session"));loadDashboard();}else showMsg("Pendaftaran berhasil. Silakan login.");}});
         }));
-        gap(10);content.addView(button("DAFTAR DENGAN GOOGLE",()->startGoogleLogin()));
-        gap(10);content.addView(button("KEMBALI KE LOGIN",()->showLogin()));
+        gap(10);content.addView(secondaryButton("G  Daftar dengan Google",()->startGoogleLogin()));
+        gap(10);content.addView(secondaryButton("Kembali ke Login",()->showLogin()));
     }
     private void loadDashboard(){
         work("Memuat akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-dashboard","GET",null,true);}public void done(JSONObject r){dashboard=r;showDashboard();}});
@@ -304,7 +309,10 @@ public class MainActivity extends Activity {
         card(text("RIWAYAT ORDER\\nSemua pesanan yang dibuat menggunakan akun ini.",19,INK,true));
         if(orders==null||orders.length()==0){card(text("Belum ada pesanan.",14,MUTED,false));return;}
         for(int i=0;i<orders.length();i++){JSONObject o=orders.optJSONObject(i);if(o==null)continue;LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(15),dp(14),dp(15),dp(14));box.setBackground(makeShape(Color.WHITE,LINE,15));
-            box.addView(text(o.optString("product"),16,INK,true));box.addView(text(o.optString("license"),12,MUTED,false));box.addView(text(rupiah(o.optDouble("price")),18,RED,true));box.addView(text("Status: "+o.optString("status"),12,RED,true));box.addView(text("ID: "+o.optString("order_id"),10,MUTED,false));
+            box.addView(text(o.optString("product"),16,INK,true));box.addView(text(o.optString("license"),12,MUTED,false));box.addView(text(rupiah(o.optDouble("price")),18,RED,true));box.addView(text("Status: "+o.optString("status"),12,RED,true));box.addView(text("Status Pembayaran: "+o.optString("payment_status","-"),11,MUTED,false));box.addView(text("ID: "+o.optString("order_id"),10,MUTED,false));
+            if("SYAM".equalsIgnoreCase(o.optString("product"))){box.addView(text("Username: "+o.optString("username","-"),11,INK,false));boolean paid="paid".equalsIgnoreCase(o.optString("payment_status"));box.addView(text("Password: "+(paid?o.optString("request_password","Belum tersedia"):"Tidak tersedia"),11,INK,false));}
+            if("NOKOS".equalsIgnoreCase(o.optString("product"))){box.addView(text("Nomor: "+o.optString("nokos_number","Belum tersedia")+"\\nKode: "+o.optString("nokos_code","Belum tersedia"),11,INK,false));}
+            if("Ditolak".equalsIgnoreCase(o.optString("status"))&&!o.optString("rejection_reason").isEmpty())box.addView(text("Alasan penolakan: "+o.optString("rejection_reason"),11,RED,false));
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(box,p);box.setElevation(dp(2));}
     }
     private void showProfile(){
