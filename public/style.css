@@ -1435,3 +1435,29 @@ button:disabled {
 @media(prefers-reduced-motion:reduce) {
   .wa-buy-button { transition:none !important; }
 }
+
+
+/* Notifikasi order berhasil khusus kategori WhatsApp */
+.wa-order-success {
+  margin:18px 0 20px;
+  padding:18px 17px;
+  border:1px solid #86EFAC;
+  border-radius:16px;
+  background:linear-gradient(145deg,#DCFCE7,#BBF7D0);
+  color:#14532D;
+  box-shadow:0 10px 22px rgba(22,163,74,.12);
+}
+.wa-order-success h3 {
+  margin:0 0 13px;
+  color:#166534;
+  font-size:19px;
+  font-weight:950;
+}
+.wa-order-success p {
+  margin:8px 0;
+  color:#14532D;
+  font-size:13px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.wa-order-success p strong { color:#166534; }
