@@ -583,6 +583,16 @@
         <span class="category-arrow">›</span>
       </button>
 
+      <button id="openWaServices" class="category-bar" type="button">
+        <span class="category-icon">WA</span>
+        <span class="category-content">
+          <small class="category-number">KATEGORI 03</small>
+          <b class="category-name">SUNTIK SALURAN WHATSAPP</b>
+          <small class="category-description">Layanan pengikut dan reactions saluran</small>
+        </span>
+        <span class="category-arrow">›</span>
+      </button>
+
       <a href="/history.html" class="history-home">
         <span class="history-icon">⌕</span>
         <span class="history-content">
@@ -688,6 +698,60 @@
         </span>
         <span class="nokos-tips-arrow">›</span>
       </button>
+    </section>
+  </section>
+
+  <!-- HALAMAN LAYANAN SUNTIK SALURAN WHATSAPP -->
+  <section id="whatsappServiceView" class="hidden">
+    <div class="page-navigation">
+      <button id="backWaServices" class="icon-button" type="button"
+        aria-label="Kembali ke halaman utama">←</button>
+    </div>
+
+    <section class="panel wa-service-panel">
+      <p class="eyebrow">LAYANAN WHATSAPP</p>
+      <h2>Suntik Saluran WhatsApp</h2>
+      <p class="muted">Pilih layanan, masukkan tautan saluran, lalu tentukan jumlah sesuai batas pesanan.</p>
+
+      <label class="wa-label" for="waServiceType">Pilih layanan</label>
+      <select id="waServiceType" class="wa-select">
+        <option value="followers">Layanan 1 — Suntik Pengikut Saluran</option>
+        <option value="reactions">Layanan 2 — Suntik Reactions Saluran</option>
+      </select>
+
+      <form id="waServiceForm">
+        <label class="wa-label" for="waChannelLink">Link Saluran</label>
+        <input id="waChannelLink" class="wa-link-input" type="url"
+          placeholder="https://whatsapp.com/channel/..." required maxlength="500"
+          autocomplete="url">
+
+        <div class="wa-fields-row">
+          <label class="wa-label" for="waQuantity">
+            <span id="waQuantityLabel">Jumlah Pengikut</span>
+            <input id="waQuantity" type="number" inputmode="numeric"
+              min="10" max="20000" step="1" placeholder="Masukkan jumlah" required>
+          </label>
+
+          <div class="wa-total-wrap">
+            <span class="wa-label">Total Harga</span>
+            <output id="waTotalPrice" class="wa-total-price">Rp0</output>
+          </div>
+        </div>
+
+        <div class="wa-limits" id="waLimits">MIN: 10 <span>•</span> MAX: 20.000</div>
+
+        <div id="waEmojiWrap" class="wa-emoji-wrap hidden">
+          <label class="wa-label" for="waEmoji">Request Emoji</label>
+          <input id="waEmoji" type="text" maxlength="20"
+            placeholder="Contoh: ❤️ 🔥 👍" autocomplete="off">
+          <small>Boleh pilih emoji sesuai keinginan.</small>
+        </div>
+
+        <p id="waValidationMessage" class="wa-validation" aria-live="polite"></p>
+        <button id="waBuyButton" class="wa-buy-button" type="submit" disabled>
+          Bayar
+        </button>
+      </form>
     </section>
   </section>
 
