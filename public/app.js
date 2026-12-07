@@ -492,7 +492,7 @@ if ($("waServiceForm")) {
       if (window.rakxzRefreshBuyerDashboard) {
         window.rakxzRefreshBuyerDashboard();
       }
-      alert("Pesanan berhasil dibuat! ID: " + data.orderId + "\\nSilakan lihat detailnya di Riwayat Order.");
+      alert("Pesanan berhasil dibuat! ID: " + data.orderId + "\nSilakan lihat detailnya di Riwayat Order.");
     } catch (error) {
       $("waValidationMessage").textContent = error.message;
     } finally {
