@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
 import android.widget.*;
+import android.graphics.drawable.ColorDrawable;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.net.HttpURLConnection;
@@ -27,7 +28,9 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private String accessToken="", refreshToken="";
     private LinearLayout root, content, header;
-    private TextView message;
+    private TextView message, menuButton, balanceChip;
+    private PopupWindow buyerMenu;
+    private String currentPage = "LOGIN";
     private EditText identityInput, passwordInput;
     private JSONObject dashboard;
     private String resetIdentity="";
@@ -45,35 +48,80 @@ public class MainActivity extends Activity {
     }
 
     private void base(String title) {
+        currentPage=title;
         root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         android.graphics.drawable.GradientDrawable pageBg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xFFEAF2FF,0xFFF8FBFF});
         root.setBackground(pageBg);
         header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(18),dp(14),dp(18),dp(14)); header.setBackgroundColor(PANEL); header.setElevation(dp(5));
-        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.rakxz_app_icon); logo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        logo.setBackground(makeShape(INK,INK,15)); logo.setClipToOutline(true);
-        header.addView(logo,new LinearLayout.LayoutParams(dp(46),dp(46)));
-        LinearLayout brandWrap=new LinearLayout(this); brandWrap.setOrientation(LinearLayout.VERTICAL); brandWrap.setPadding(dp(11),0,0,0);
-        TextView brand=text("RAKXZ STORE",17,INK,true); brand.setLetterSpacing(.055f);
-        TextView sub=text("DIGITAL STORE",9,MUTED,true); sub.setLetterSpacing(.16f);
-        brandWrap.addView(brand); brandWrap.addView(sub);
+        header.setPadding(dp(14),dp(9),dp(14),dp(9)); header.setBackgroundColor(PANEL); header.setElevation(dp(4));
+        if(!accessToken.isEmpty()){
+            menuButton=text("☰",24,RED,true);menuButton.setGravity(Gravity.CENTER);menuButton.setBackground(makeShape(0xFFEFF6FF,0xFFBFDBFE,12));
+            header.addView(menuButton,new LinearLayout.LayoutParams(dp(42),dp(42)));
+            menuButton.setOnClickListener(v->openBuyerMenu());
+        } else {
+            ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.rakxz_app_icon);logo.setScaleType(ImageView.ScaleType.CENTER_CROP);header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        }
+        LinearLayout brandWrap=new LinearLayout(this);brandWrap.setOrientation(LinearLayout.VERTICAL);brandWrap.setPadding(dp(10),0,0,0);
+        TextView brand=text("RAKXZ STORE",16,INK,true);brand.setLetterSpacing(.04f);
+        TextView sub=text(accessToken.isEmpty()?"DIGITAL STORE":"BUYER AREA",9,MUTED,true);sub.setLetterSpacing(.12f);
+        brandWrap.addView(brand);brandWrap.addView(sub);
         header.addView(brandWrap,new LinearLayout.LayoutParams(0,-2,1));
-        TextView tag=text(title,10,RED,true); tag.setGravity(Gravity.CENTER); tag.setPadding(dp(12),dp(8),dp(12),dp(8));
-        tag.setBackground(makeShape(0xFFEFF6FF,0xFFBFDBFE,30)); header.addView(tag);
-        root.addView(header);
-        ScrollView scroll=new ScrollView(this); scroll.setFillViewport(true); scroll.setClipToPadding(false);
-        content=new LinearLayout(this); content.setOrientation(LinearLayout.VERTICAL); content.setPadding(dp(18),dp(22),dp(18),dp(30));
-        scroll.addView(content); root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        message=text("",12,RED,true); message.setPadding(dp(18),dp(8),dp(18),dp(12)); root.addView(message);
+        if(!accessToken.isEmpty()){
+            balanceChip=text("Saldo: "+rupiah(dashboard==null?0:dashboard.optDouble("balance",0)),10,Color.WHITE,true);
+            balanceChip.setGravity(Gravity.CENTER);balanceChip.setPadding(dp(10),dp(10),dp(10),dp(10));balanceChip.setBackground(makeShape(INK,RED,11));
+            header.addView(balanceChip);
+            TextView profile=text("♙",21,RED,true);profile.setGravity(Gravity.CENTER);profile.setBackground(makeShape(0xFFEFF6FF,0xFFBFDBFE,11));
+            LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(40),dp(40));pp.leftMargin=dp(8);header.addView(profile,pp);profile.setOnClickListener(v->showProfile());
+        }else{
+            TextView tag=text(title,10,RED,true);tag.setGravity(Gravity.CENTER);tag.setPadding(dp(10),dp(8),dp(10),dp(8));tag.setBackground(makeShape(0xFFEFF6FF,0xFFBFDBFE,30));header.addView(tag);
+        }
+        root.addView(header,new LinearLayout.LayoutParams(-1,dp(62)));
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setClipToPadding(false);
+        content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(16),dp(20),dp(16),dp(30));
+        scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        message=text("",12,RED,true);message.setPadding(dp(16),dp(7),dp(16),dp(10));root.addView(message);
         setContentView(root);
+        content.setAlpha(0f);content.setTranslationY(dp(8));content.animate().alpha(1f).translationY(0).setDuration(230).start();
+    }
+    private void openBuyerMenu(){
+        if(buyerMenu!=null&&buyerMenu.isShowing()){buyerMenu.dismiss();return;}
+        LinearLayout menu=new LinearLayout(this);menu.setOrientation(LinearLayout.VERTICAL);menu.setPadding(dp(12),dp(12),dp(12),dp(12));
+        menu.setBackground(makeShape(Color.WHITE,LINE,18));menu.setElevation(dp(12));
+        TextView heading=text("MENU BUYER",11,MUTED,true);heading.setPadding(dp(10),dp(8),dp(10),dp(12));menu.addView(heading);
+        addMenuItem(menu,"▦","Dashboard",()->loadDashboard());
+        addMenuItem(menu,"▣","Belanja Produk",()->showStore());
+        addMenuItem(menu,"♙","Profil",()->showProfile());
+        addMenuItem(menu,"▤","Riwayat Order",()->loadHistory());
+        addMenuItem(menu,"▱","Deposit Saldo",()->showDeposit());
+        addMenuItem(menu,"▤","Riwayat Deposit",()->showDepositHistory());
+        addMenuItem(menu,"◉","Live Chat",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+"/live-chat"))));
+        addMenuItem(menu,"◉","Saluran WhatsApp",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"))));
+        addMenuItem(menu,"➤","Contact Telegram",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://t.me/rakxzstr"))));
+        View divider=new View(this);divider.setBackgroundColor(LINE);menu.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
+        addMenuItem(menu,"⇥","Keluar Akun",()->{prefs.edit().clear().apply();accessToken="";refreshToken="";showLogin();});
+        buyerMenu=new PopupWindow(menu,dp(286),-2,true);buyerMenu.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));buyerMenu.setOutsideTouchable(true);buyerMenu.setElevation(dp(15));buyerMenu.setAnimationStyle(android.R.style.Animation_Dialog);buyerMenu.showAtLocation(root,Gravity.TOP|Gravity.LEFT,dp(12),dp(68));
+    }
+    private void addMenuItem(LinearLayout menu,String glyph,String label,Runnable action){
+        LinearLayout item=new LinearLayout(this);item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(10),dp(11),dp(10),dp(11));item.setBackground(makeShape(0xFFEFF6FF,0xFFD7E5FA,12));
+        TextView ico=text(glyph,19,RED,true);ico.setGravity(Gravity.CENTER);item.addView(ico,new LinearLayout.LayoutParams(dp(34),dp(34)));
+        TextView title=text(label,13,INK,true);title.setPadding(dp(12),0,0,0);item.addView(title);
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(8);menu.addView(item,p);
+        item.setOnClickListener(v->{if(buyerMenu!=null)buyerMenu.dismiss();action.run();});
+    }
+    private void showDepositHistory(){
+        work("Memuat riwayat deposit...",new Task(){public JSONObject run()throws Exception{return request("/api/deposit-history","GET",null,true);}public void done(JSONObject r){
+            base("RIWAYAT DEPOSIT");JSONArray arr=r.optJSONArray("deposits");
+            if(arr==null||arr.length()==0)card(text("Belum ada riwayat deposit.",14,MUTED,false));
+            else for(int i=0;i<arr.length();i++){JSONObject d=arr.optJSONObject(i);if(d!=null)card(text("Deposit "+rupiah(d.optDouble("amount"))+"\\nStatus: "+d.optString("status")+"\\nTanggal: "+d.optString("created_at"),13,INK,false));}
+        }});
     }
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
     private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(14);e.setHint(hint);e.setTextColor(INK);e.setHintTextColor(0xFF94A3B8);e.setBackground(makeShape(0xFFF8FAFC,LINE,13));e.setPadding(dp(15),dp(13),dp(15),dp(13));e.setElevation(dp(1));if(secret)e.setInputType(129);return e;}
     private void gap(int h){View v=new View(this);content.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
     private android.graphics.drawable.GradientDrawable makeShape(int color,int stroke,int radius){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));d.setStroke(dp(1),stroke);return d;}
-    private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(18),dp(17),dp(18),dp(17));box.setBackground(makeShape(PANEL,0xFFDCE6F2,19));box.setElevation(dp(4));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(15);content.addView(box,p);box.addView(v);}
-    private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextSize(13);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFF2563EB,0xFF1D4ED8});bg.setCornerRadius(dp(13));bg.setStroke(dp(1),0xFF1D4ED8);b.setBackground(bg);b.setPadding(dp(14),dp(12),dp(14),dp(12));b.setMinHeight(dp(50));b.setElevation(dp(4));b.setLetterSpacing(.025f);b.setOnClickListener(v->{v.animate().scaleX(.98f).scaleY(.98f).setDuration(80).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(100).start()).start();action.run();});return b;}
+    private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(18),dp(17),dp(18),dp(17));box.setBackground(makeShape(PANEL,0xFFCBD5E1,18));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(14);content.addView(box,p);box.addView(v);}
+    private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextSize(14);android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xFF2563EB,0xFF1D4ED8});bg.setCornerRadius(dp(12));bg.setStroke(dp(1),0xFF1D4ED8);b.setBackground(bg);b.setPadding(dp(15),dp(11),dp(15),dp(11));b.setMinHeight(dp(48));b.setElevation(dp(3));b.setOnClickListener(v->{v.animate().scaleX(.975f).scaleY(.975f).setDuration(90).withEndAction(()->v.animate().scaleX(1f).scaleY(1f).setDuration(110).start()).start();action.run();});return b;}
     private void showMsg(String s){
         runOnUiThread(()->{
             if(message!=null) message.setText(s);
@@ -126,26 +174,78 @@ public class MainActivity extends Activity {
         JSONObject user=dashboard.optJSONObject("user"),store=dashboard.optJSONObject("store");
         String name=user==null?"Buyer":user.optString("display_name",user.optString("username","Buyer"));
         base("DASHBOARD");
-        TextView welcome=text("Selamat datang,\n"+name+" 👋",23,INK,true);welcome.setLineSpacing(dp(3),1f);card(welcome);
-        TextView bal=text("SALDO WALLET\n"+rupiah(dashboard.optDouble("balance",0)),21,RED,true);card(bal);
-        TextView stats=text("Total pesanan: "+dashboard.optInt("orderCount",0)+"\nStatus toko: "+((store!=null&&store.optBoolean("isOpen"))?"BUKA":"TUTUP"),15,INK,true);card(stats);
-        content.addView(button("MULAI BELANJA",()->showStore()));
-        gap(8);content.addView(button("RIWAYAT PESANAN",()->loadHistory()));
-        gap(8);content.addView(button("PROFIL AKUN",()->showProfile()));
-        gap(8);content.addView(button("DEPOSIT WALLET",()->showDeposit()));
-        gap(8);content.addView(button("BUKA WEBSITE RAKXZ STORE",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE)))));
-        gap(8);content.addView(button("KELUAR",()->{prefs.edit().clear().apply();accessToken="";refreshToken="";showLogin();}));
+        TextView welcome=text("Halo, "+name+"!",25,INK,true);welcome.setPadding(0,0,0,dp(5));card(welcome);
+        card(text("BUYER DASHBOARD\\n"+(user==null?"":user.optString("email","")),12,MUTED,true));
+        LinearLayout balance=new LinearLayout(this);balance.setOrientation(LinearLayout.VERTICAL);balance.setPadding(dp(19),dp(18),dp(19),dp(18));
+        balance.setBackground(makeShape(INK,0xFF2563EB,18));
+        TextView label=text("SALDO KAMU",11,0xFFBFDBFE,true);balance.addView(label);
+        TextView value=text(rupiah(dashboard.optDouble("balance",0)),27,Color.WHITE,true);value.setPadding(0,dp(8),0,dp(12));balance.addView(value);
+        Button dep=button("+ Deposit Saldo",()->showDeposit());dep.setTextColor(INK);dep.setBackground(makeShape(Color.WHITE,Color.WHITE,11));balance.addView(dep);
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.bottomMargin=dp(14);content.addView(balance,bp);
+        LinearLayout stats=new LinearLayout(this);stats.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout stat1=new LinearLayout(this);stat1.setOrientation(LinearLayout.VERTICAL);stat1.setPadding(dp(14),dp(14),dp(14),dp(14));stat1.setBackground(makeShape(Color.WHITE,LINE,15));
+        stat1.addView(text("TOTAL PESANAN",10,MUTED,true));stat1.addView(text(String.valueOf(dashboard.optInt("orderCount",0)),23,INK,true));
+        LinearLayout stat2=new LinearLayout(this);stat2.setOrientation(LinearLayout.VERTICAL);stat2.setPadding(dp(14),dp(14),dp(14),dp(14));stat2.setBackground(makeShape(Color.WHITE,LINE,15));
+        stat2.addView(text("STATUS TOKO",10,MUTED,true));stat2.addView(text(store!=null&&store.optBoolean("isOpen")?"BUKA":"TUTUP",19,RED,true));
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(0,-2,1);sp.rightMargin=dp(7);stats.addView(stat1,sp);LinearLayout.LayoutParams sp2=new LinearLayout.LayoutParams(0,-2,1);sp2.leftMargin=dp(7);stats.addView(stat2,sp2);
+        LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(-1,-2);stp.bottomMargin=dp(20);content.addView(stats,stp);
+        TextView menuTitle=text("Menu Buyer",20,INK,true);menuTitle.setPadding(0,0,0,dp(12));content.addView(menuTitle);
+        addDashboardMenu("▣","Belanja Produk","Pilih produk SYAM dan NOKOS",()->showStore());
+        addDashboardMenu("♙","Profil Akun","Kelola informasi akunmu",()->showProfile());
+        addDashboardMenu("▤","Riwayat Order","Lihat status dan detail pesanan",()->loadHistory());
+        addDashboardMenu("▱","Deposit Saldo","Isi saldo wallet akunmu",()->showDeposit());
+        addDashboardMenu("▤","Riwayat Deposit","Lihat transaksi deposit",()->showDepositHistory());
+        addDashboardMenu("◉","Live Chat","Hubungi admin RAKXZ STORE",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+"/live-chat"))));
+        card(text(store!=null&&store.optBoolean("isOpen")?"● Toko sedang buka. Kamu bisa melakukan pemesanan.":"● Toko sedang tutup. Kamu tetap bisa melihat produk.",12,MUTED,true));
+    }
+    private void addDashboardMenu(String iconText,String title,String desc,Runnable action){
+        LinearLayout item=new LinearLayout(this);item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(13),dp(12),dp(13),dp(12));item.setBackground(makeShape(Color.WHITE,LINE,15));
+        TextView ico=text(iconText,21,Color.WHITE,true);ico.setGravity(Gravity.CENTER);ico.setBackground(makeShape(RED,RED,12));item.addView(ico,new LinearLayout.LayoutParams(dp(43),dp(43)));
+        LinearLayout copy=new LinearLayout(this);copy.setOrientation(LinearLayout.VERTICAL);copy.setPadding(dp(12),0,0,0);copy.addView(text(title,13,INK,true));copy.addView(text(desc,10,MUTED,false));item.addView(copy,new LinearLayout.LayoutParams(0,-2,1));item.addView(text("›",26,RED,true));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);content.addView(item,p);item.setElevation(dp(2));item.setOnClickListener(v->{v.animate().translationY(dp(-2)).setDuration(90).withEndAction(()->{v.setTranslationY(0);action.run();}).start();});
     }
     private void showStore(){
-        base("TOKO");gap(8);card(text("Pilih produk digital",23,INK,true));
-        product("SYAM","Member 1 Hari — Rp3.000","Member 7 Hari — Rp15.000","Member 30 Hari — Rp25.000","FULL UP (PERMANENT) — Rp40.000");
-        product("NOKOS","Nokos Whatsapp Indonesia — Rp5.000");
+        base("TOKO");
+        LinearLayout hero=new LinearLayout(this);hero.setOrientation(LinearLayout.VERTICAL);hero.setPadding(dp(20),dp(22),dp(20),dp(22));hero.setBackground(makeShape(Color.WHITE,0xFFBFDBFE,20));
+        hero.addView(text("WELCOME TO RAKXZ STORE",10,RED,true));TextView h=text("DIGITAL STORE\\nRAKXZ",27,INK,true);h.setPadding(0,dp(8),0,dp(6));hero.addView(h);hero.addView(text("Temukan produk digital yang kamu butuhkan. Pilih kategori untuk melihat produk yang tersedia.",12,MUTED,false));
+        LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=dp(15);content.addView(hero,hp);
+        card(text("KATEGORI PRODUK\\nPilih Kategori     ● Tersedia",18,INK,true));
+        addCategory("S","KATEGORI 01","SYAM","Lisensi dan akses akun SYAM",()->showSyamCatalog());
+        addCategory("N","KATEGORI 02","NOKOS","NOKOS WhatsApp digital",()->showNokosCatalog());
+        addCategory("WA","KATEGORI 03","SUNTIK SALURAN WHATSAPP","Layanan pengikut dan reactions saluran",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+"/store"))));
+        addCategory("⌕","ORDER","RIWAYAT ORDER","Periksa status pesananmu",()->loadHistory());
     }
-    private void product(String type,String... choices){
-        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(14),dp(12),dp(14),dp(12));box.setBackground(makeShape(PANEL,LINE,17));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(13);content.addView(box,p);
-        TextView title=text((type.equals("SYAM")?"✦  ":"▣  ")+type,18,INK,true);title.setPadding(0,0,0,dp(8));box.addView(title);
-        for(String choice:choices){Button b=new Button(this);b.setText(choice);b.setAllCaps(false);b.setTextColor(INK);b.setOnClickListener(v->checkout(type,choice));box.addView(b);}
+    private void addCategory(String iconText,String number,String title,String desc,Runnable action){
+        LinearLayout item=new LinearLayout(this);item.setGravity(Gravity.CENTER_VERTICAL);item.setPadding(dp(15),dp(15),dp(15),dp(15));item.setBackground(makeShape(Color.WHITE,0xFFBFDBFE,18));
+        TextView ico=text(iconText,19,Color.WHITE,true);ico.setGravity(Gravity.CENTER);ico.setBackground(makeShape(RED,RED,14));item.addView(ico,new LinearLayout.LayoutParams(dp(50),dp(50)));
+        LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);words.setPadding(dp(12),0,0,0);words.addView(text(number,9,MUTED,true));words.addView(text(title,14,INK,true));words.addView(text(desc,10,MUTED,false));item.addView(words,new LinearLayout.LayoutParams(0,-2,1));item.addView(text("›",28,RED,true));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(item,p);item.setElevation(dp(3));item.setOnClickListener(v->{v.animate().scaleX(.985f).scaleY(.985f).setDuration(90).withEndAction(()->{v.animate().scaleX(1).scaleY(1).setDuration(110).start();action.run();}).start();});
     }
+    private void showSyamCatalog(){
+        base("SYAM");pageBack("Kembali ke halaman utama",()->showStore());
+        card(text("KATEGORI PRODUK\\nLisensi akses SYAM",22,INK,true));
+        addPlan("MEMBER 1 HARI","Rp3.000","Akses 1 hari",()->checkout("SYAM","Member 1 Hari"));
+        addPlan("MEMBER 7 HARI","Rp15.000","Akses 7 hari",()->checkout("SYAM","Member 7 Hari"));
+        addPlan("MEMBER 30 HARI","Rp25.000","Akses 30 hari",()->checkout("SYAM","Member 30 Hari"));
+        addPlan("FULL UP","Rp40.000","Permanent / selamanya",()->checkout("SYAM","FULL UP (PERMANENT)"));
+        LinearLayout custom=new LinearLayout(this);custom.setOrientation(LinearLayout.VERTICAL);custom.setPadding(dp(16),dp(16),dp(16),dp(16));custom.setBackground(makeShape(0xFFEFF6FF,0xFFBFDBFE,16));
+        custom.addView(text("MEMBER CUSTOM",12,INK,true));TextView price=text("Rp3.000",22,RED,true);custom.addView(price);TextView days=text("1 hari",11,MUTED,false);custom.addView(days);
+        SeekBar seek=new SeekBar(this);seek.setMax(29);seek.setProgress(0);seek.setProgressTintList(android.content.res.ColorStateList.valueOf(RED));custom.addView(seek);
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean u){int d=p+1;price.setText(rupiah(d*3000));days.setText(d+" hari");}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
+        custom.addView(button("PILIH CUSTOM",()->checkout("SYAM","Member Custom "+(seek.getProgress()+1)+" Hari")));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dp(14);content.addView(custom,cp);
+    }
+    private void showNokosCatalog(){
+        base("NOKOS");pageBack("Kembali ke halaman utama",()->showStore());
+        card(text("KATEGORI PRODUK\\nProduk NOKOS",22,INK,true));
+        addPlan("NOKOS WHATSAPP INDONESIA","Rp5.000","NOKOS digital",()->checkout("NOKOS","Nokos Whatsapp Indonesia"));
+        card(text("Tips NOKOS\\nPerhatikan keamanan akun dan ketentuan layanan.\\n01  Gunakan nomor sesuai ketentuan layanan.\\n02  Jaga keamanan kode verifikasi akun.\\n03  Aktifkan verifikasi dua langkah jika tersedia.\\n04  Jangan membagikan informasi login.\\n05  Hubungi admin jika mengalami kendala.",12,MUTED,false));
+    }
+    private void addPlan(String name,String price,String desc,Runnable action){
+        LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setPadding(dp(16),dp(15),dp(16),dp(15));p.setBackground(makeShape(Color.WHITE,LINE,16));
+        p.addView(text(name,11,INK,true));TextView money=text(price,23,RED,true);money.setPadding(0,dp(7),0,dp(4));p.addView(money);p.addView(text(desc,11,MUTED,false));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(12);content.addView(p,lp);p.setElevation(dp(3));p.setOnClickListener(v->{v.animate().scaleX(.985f).scaleY(.985f).setDuration(90).withEndAction(()->{v.animate().scaleX(1).scaleY(1).setDuration(110).start();action.run();}).start();});
+    }
+    private void pageBack(String label,Runnable action){Button back=new Button(this);back.setText("←  "+label);back.setTextColor(RED);back.setAllCaps(false);back.setBackground(makeShape(Color.WHITE,0xFFBFDBFE,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,dp(44));p.bottomMargin=dp(12);content.addView(back,p);back.setOnClickListener(v->action.run());}
     private void checkout(String type,String choice){
         String license=choice.split(" — ")[0];String username="",password="";
         if(type.equals("SYAM")){
@@ -163,9 +263,12 @@ public class MainActivity extends Activity {
         work("Memuat riwayat...",new Task(){public JSONObject run()throws Exception{return request("/api/order-history","GET",null,true);}public void done(JSONObject r){showHistory(r.optJSONArray("orders"));}});
     }
     private void showHistory(JSONArray orders){
-        base("RIWAYAT");if(orders==null||orders.length()==0){card(text("Belum ada pesanan.",15,MUTED,false));return;}
-        for(int i=0;i<orders.length();i++){JSONObject o=orders.optJSONObject(i);if(o==null)continue;String s=o.optString("product")+"\n"+o.optString("license")+"\n"+rupiah(o.optDouble("price"))+"\nStatus: "+o.optString("status")+"\nID: "+o.optString("order_id");card(text(s,14,INK,false));}
-        content.addView(button("KEMBALI",()->loadDashboard()));
+        base("RIWAYAT ORDER");pageBack("Kembali ke dashboard",()->loadDashboard());
+        card(text("RIWAYAT ORDER\\nSemua pesanan yang dibuat menggunakan akun ini.",19,INK,true));
+        if(orders==null||orders.length()==0){card(text("Belum ada pesanan.",14,MUTED,false));return;}
+        for(int i=0;i<orders.length();i++){JSONObject o=orders.optJSONObject(i);if(o==null)continue;LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(15),dp(14),dp(15),dp(14));box.setBackground(makeShape(Color.WHITE,LINE,15));
+            box.addView(text(o.optString("product"),16,INK,true));box.addView(text(o.optString("license"),12,MUTED,false));box.addView(text(rupiah(o.optDouble("price")),18,RED,true));box.addView(text("Status: "+o.optString("status"),12,RED,true));box.addView(text("ID: "+o.optString("order_id"),10,MUTED,false));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(box,p);box.setElevation(dp(2));}
     }
     private void showProfile(){
         work("Memuat profil...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-profile","GET",null,true);}public void done(JSONObject r){JSONObject p=r.optJSONObject("profile");base("PROFIL");if(p!=null){card(text("Username: "+p.optString("username")+"\nNama: "+p.optString("display_name")+"\nEmail: "+p.optString("email")+"\nNomor HP: "+p.optString("phone_number"),15,INK,false));}content.addView(button("KEMBALI",()->loadDashboard()));}});
