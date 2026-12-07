@@ -207,12 +207,13 @@ function stopOrderNotificationPolling() {
   }
 }
 
-function initializeOrderNotifications(orders) {
+function initializeOrderNotifications(orders, whatsappOrders = []) {
   if (notificationInitialized) return;
 
-  knownOrderIds = new Set(
-    orders.map(order => String(order.id))
-  );
+  knownOrderIds = new Set([
+    ...orders.map(order => String(order.id)),
+    ...whatsappOrders.map(order => "wa:" + String(order.id))
+  ]);
 
   notificationInitialized = true;
 
@@ -268,6 +269,7 @@ async function checkNewOrders() {
     }
 
     const orders = data.orders || [];
+    const whatsappOrders = data.whatsappOrders || [];
     const incoming = [];
 
     for (const order of orders) {
@@ -276,6 +278,25 @@ async function checkNewOrders() {
       if (!knownOrderIds.has(id)) {
         knownOrderIds.add(id);
         incoming.push(order);
+      }
+    }
+
+    for (const order of whatsappOrders) {
+      const id = "wa:" + String(order.id);
+
+      if (!knownOrderIds.has(id)) {
+        knownOrderIds.add(id);
+        incoming.push({
+          ...order,
+          product: "SUNTIK SALURAN WHATSAPP",
+          license: order.service_name || (
+            order.service_type === "followers"
+              ? "Suntik Pengikut Saluran"
+              : "Suntik Reactions Saluran"
+          ),
+          price: order.total_price,
+          is_whatsapp_service: true
+        });
       }
     }
 
@@ -288,8 +309,12 @@ async function checkNewOrders() {
         newOrderNotifications.slice(0, 30);
 
       renderOrderNotifications();
-      render(orders);
     }
+
+    // Selalu render kedua kelompok agar polling tidak menghapus
+    // pesanan Suntik Saluran dari panel admin.
+    render(orders);
+    renderWhatsappServiceOrders(whatsappOrders);
 
     $("notificationStatus").textContent =
       "Pemantauan aktif · Pemeriksaan terakhir " +
@@ -320,14 +345,17 @@ function renderOrderNotifications() {
 
   newOrderNotifications.forEach(order => {
     const isNokos = order.product === "NOKOS";
+    const isWhatsapp = order.is_whatsapp_service === true;
 
     const card = document.createElement("article");
     card.className = "order-card";
 
     const heading = document.createElement("h3");
-    heading.textContent = isNokos
-      ? "📱 Pesanan NOKOS Baru"
-      : "🛒 Pesanan SYAM Baru";
+    heading.textContent = isWhatsapp
+      ? "📣 Pesanan Suntik Saluran Baru"
+      : isNokos
+        ? "📱 Pesanan NOKOS Baru"
+        : "🛒 Pesanan SYAM Baru";
 
     const orderId = document.createElement("p");
     orderId.textContent = "Order ID: " + (order.order_id || "-");
@@ -412,7 +440,7 @@ async function loadOrders() {
     render(data.orders || []);
     renderWhatsappServiceOrders(data.whatsappOrders || []);
 
-    initializeOrderNotifications(data.orders || []);
+    initializeOrderNotifications(data.orders || [], data.whatsappOrders || []);
 
     return true;
 
