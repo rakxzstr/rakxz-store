@@ -64,7 +64,7 @@ export async function handler(event) {
 
     const { data: whatsappOrders, error: whatsappError } = await supabase
       .from("whatsapp_service_orders")
-      .select("order_id, service_type, channel_link, quantity, unit_price, total_price, requested_emoji, status, starting_count, delivered_count, created_at")
+      .select("order_id, service_type, channel_link, quantity, unit_price, total_price, emoji, status, starting_count, successful_count, created_at")
       .eq("buyer_id", buyerId)
       .order("created_at", { ascending: false })
       .limit(100);
