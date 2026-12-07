@@ -13,6 +13,7 @@ import * as chatUpload from "../netlify/functions/chat-upload.mjs";
 import * as createOrder from "../netlify/functions/create-order.mjs";
 import * as createSyamInvoice from "../netlify/functions/create-syam-invoice.mjs";
 import * as createWalletDeposit from "../netlify/functions/create-wallet-deposit.mjs";
+import * as createWhatsappServiceOrder from "../netlify/functions/create-whatsapp-service-order.mjs";
 import * as deleteNokosStock from "../netlify/functions/delete-nokos-stock.mjs";
 import * as dipaykuWebhook from "../netlify/functions/dipayku-webhook.mjs";
 import * as getNokosStock from "../netlify/functions/get-nokos-stock.mjs";
@@ -53,6 +54,7 @@ const functions = {
   "create-order": createOrder.handler,
   "create-syam-invoice": createSyamInvoice.handler,
   "create-wallet-deposit": createWalletDeposit.handler,
+  "create-whatsapp-service-order": createWhatsappServiceOrder.handler,
 
   "delete-nokos-stock": deleteNokosStock.handler,
   "dipayku-webhook": dipaykuWebhook.handler,
