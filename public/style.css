@@ -1295,3 +1295,17 @@ button:disabled {
   }
 }
 
+
+
+/* Rapikan panel hasil pembayaran */
+#paymentDetails:empty,
+.order-summary:empty {
+  display: none !important;
+}
+
+/* Hilangkan garis bawah pada seluruh teks dan tautan */
+*,
+*::before,
+*::after {
+  text-decoration: none !important;
+}
