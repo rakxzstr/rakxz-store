@@ -24,6 +24,7 @@ import * as searchBuyerOrders from "../netlify/functions/search-buyer-orders.mjs
 import * as storeStatus from "../netlify/functions/store-status.mjs";
 import * as updateNokosStock from "../netlify/functions/update-nokos-stock.mjs";
 import * as updateOrder from "../netlify/functions/update-order.mjs";
+import * as updateWhatsappServiceOrder from "../netlify/functions/update-whatsapp-service-order.mjs";
 import * as updateStoreStatus from "../netlify/functions/update-store-status.mjs";
 import * as walletDepositHistory from "../netlify/functions/wallet-deposit-history.mjs";
 import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status.mjs";
@@ -68,6 +69,7 @@ const functions = {
   "store-status": storeStatus.handler,
   "update-nokos-stock": updateNokosStock.handler,
   "update-order": updateOrder.handler,
+  "update-whatsapp-service-order": updateWhatsappServiceOrder.handler,
   "update-store-status": updateStoreStatus.handler,
 
   "wallet-deposit-history": walletDepositHistory.handler,
