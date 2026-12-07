@@ -251,6 +251,7 @@ function show(id) {
     "syamView",
     "nokosView",
     "nokosTipsView",
+    "whatsappServiceView",
     "requestPanel",
     "paymentPanel",
     "successPanel"
@@ -353,6 +354,115 @@ function installPageBackArrows() {
 // ==================================================
 // KATEGORI
 // ==================================================
+
+// ==================================================
+// FORM LAYANAN SUNTIK SALURAN WHATSAPP
+// ==================================================
+
+const WA_SERVICE_CONFIG = {
+  followers: { label: "Jumlah Pengikut", min: 10, max: 20000, price: 75 },
+  reactions: { label: "Jumlah Reaction", min: 1, max: 10000, price: 80 }
+};
+
+function updateWaServiceForm() {
+  const type = $("waServiceType")?.value || "followers";
+  const config = WA_SERVICE_CONFIG[type];
+  const quantityInput = $("waQuantity");
+  const quantity = Number(quantityInput?.value || 0);
+  const validQuantity = Number.isInteger(quantity) &&
+    quantity >= config.min && quantity <= config.max;
+
+  if (quantityInput) {
+    quantityInput.min = String(config.min);
+    quantityInput.max = String(config.max);
+  }
+
+  if ($("waQuantityLabel")) {
+    $("waQuantityLabel").textContent = config.label;
+  }
+
+  if ($("waLimits")) {
+    $("waLimits").innerHTML =
+      "MIN: " + config.min.toLocaleString("id-ID") +
+      " <span>•</span> MAX: " + config.max.toLocaleString("id-ID");
+  }
+
+  $("waEmojiWrap")?.classList.toggle("hidden", type !== "reactions");
+
+  if ($("waTotalPrice")) {
+    $("waTotalPrice").textContent =
+      money(validQuantity ? quantity * config.price : 0);
+  }
+
+  const message = $("waValidationMessage");
+  const button = $("waBuyButton");
+  let error = "";
+
+  if (quantityInput?.value && !validQuantity) {
+    error = quantity < config.min
+      ? "Minimal order " + config.min.toLocaleString("id-ID") + " " +
+        (type === "followers" ? "pengikut" : "reaction") + "."
+      : "Maksimal order " + config.max.toLocaleString("id-ID") + ".";
+  }
+
+  if (message) message.textContent = error;
+  if (button) button.disabled = !validQuantity;
+  return { type, config, quantity, validQuantity };
+}
+
+if ($("openWaServices")) {
+  $("openWaServices").addEventListener("click", () => {
+    show("whatsappServiceView");
+    updateWaServiceForm();
+  });
+}
+
+if ($("backWaServices")) {
+  $("backWaServices").addEventListener("click", () => show("homeView"));
+}
+
+["waServiceType", "waQuantity"].forEach(id => {
+  $(id)?.addEventListener("input", updateWaServiceForm);
+  $(id)?.addEventListener("change", updateWaServiceForm);
+});
+
+if ($("waBuyButton")) {
+  $("waBuyButton").addEventListener("click", event => {
+    const result = updateWaServiceForm();
+    if (!result.validQuantity) {
+      event.preventDefault();
+      return;
+    }
+  });
+}
+
+if ($("waServiceForm")) {
+  $("waServiceForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const result = updateWaServiceForm();
+    if (!result.validQuantity) return;
+
+    const link = $("waChannelLink")?.value.trim() || "";
+    const emoji = $("waEmoji")?.value.trim() || "";
+
+    if (!/^https?:\\/\\/(www\\.)?whatsapp\\.com\\/channel\\/[A-Za-z0-9_-]+/i.test(link)) {
+      $("waValidationMessage").textContent =
+        "Masukkan link saluran WhatsApp yang valid.";
+      return;
+    }
+
+    if (result.type === "reactions" && !emoji) {
+      $("waValidationMessage").textContent =
+        "Isi request emoji untuk layanan reactions.";
+      return;
+    }
+
+    $("waValidationMessage").textContent =
+      "Formulir sudah valid. Integrasi pemotongan saldo dan pembuatan order layanan ini belum tersedia di backend, jadi pesanan belum dikirim dan saldo belum dipotong.";
+  });
+}
+
+updateWaServiceForm();
 
 if ($("openSyam")) {
   $("openSyam").onclick = () => {
