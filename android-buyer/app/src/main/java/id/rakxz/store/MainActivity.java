@@ -37,8 +37,10 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         prefs=getSharedPreferences("rakxz_buyer",MODE_PRIVATE);
-        handleOAuthIntent(getIntent());
         accessToken=prefs.getString("access",""); refreshToken=prefs.getString("refresh","");
+        handleOAuthIntent(getIntent());
+        accessToken=prefs.getString("access","");
+        refreshToken=prefs.getString("refresh","");
         if(accessToken.isEmpty()) showLogin(); else loadDashboard();
     }
 
@@ -62,7 +64,12 @@ public class MainActivity extends Activity {
     private android.graphics.drawable.GradientDrawable makeShape(int color,int stroke,int radius){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));d.setStroke(dp(1),stroke);return d;}
     private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(16),dp(14),dp(16),dp(14));box.setBackground(makeShape(PANEL,LINE,18));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(13);content.addView(box,p);box.addView(v);}
     private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTextSize(14);b.setBackground(makeShape(RED,RED,13));b.setPadding(dp(12),dp(8),dp(12),dp(8));b.setElevation(dp(2));b.setOnClickListener(v->action.run());return b;}
-    private void showMsg(String s){runOnUiThread(()->message.setText(s));}
+    private void showMsg(String s){
+        runOnUiThread(()->{
+            if(message!=null) message.setText(s);
+            else Toast.makeText(MainActivity.this,s,Toast.LENGTH_LONG).show();
+        });
+    }
     private JSONObject request(String path,String method,JSONObject body,boolean auth)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(BASE+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(20000);c.setRequestProperty("Accept","application/json");
         if(auth&&!accessToken.isEmpty())c.setRequestProperty("Authorization","Bearer "+accessToken);
@@ -218,10 +225,19 @@ public class MainActivity extends Activity {
         String refresh=tokens.getQueryParameter("refresh_token");
         if(error!=null){showMsg("Login Google gagal: "+error);return;}
         if(access==null||refresh==null){showMsg("Sesi Google tidak lengkap. Silakan coba lagi.");return;}
-        try{JSONObject session=new JSONObject();session.put("access_token",access);session.put("refresh_token",refresh);saveSession(session);base("MEMUAT AKUN");loadDashboard();}
-        catch(Exception e){showMsg("Gagal menyimpan sesi Google.");}
+        try{
+            JSONObject session=new JSONObject();
+            session.put("access_token",access);
+            session.put("refresh_token",refresh);
+            saveSession(session);
+        }catch(Exception e){showMsg("Gagal menyimpan sesi Google.");}
     }
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleOAuthIntent(intent);}
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleOAuthIntent(intent);
+        if(!accessToken.isEmpty()) loadDashboard();
+    }
 
     @Override public void onBackPressed(){if(!accessToken.isEmpty())loadDashboard();else super.onBackPressed();}
     @Override protected void onDestroy(){io.shutdownNow();super.onDestroy();}
