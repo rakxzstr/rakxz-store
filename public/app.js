@@ -445,7 +445,19 @@ if ($("waServiceForm")) {
     const link = $("waChannelLink")?.value.trim() || "";
     const emoji = $("waEmoji")?.value.trim() || "";
 
-    if (!/^https?:\\/\\/(www\\.)?whatsapp\\.com\\/channel\\/[A-Za-z0-9_-]+/i.test(link)) {
+    let validChannelLink = false;
+    try {
+      const parsedLink = new URL(link);
+      validChannelLink =
+        (parsedLink.protocol === "https:" || parsedLink.protocol === "http:") &&
+        (parsedLink.hostname === "whatsapp.com" ||
+          parsedLink.hostname === "www.whatsapp.com") &&
+        parsedLink.pathname.startsWith("/channel/");
+    } catch {
+      validChannelLink = false;
+    }
+
+    if (!validChannelLink) {
       $("waValidationMessage").textContent =
         "Masukkan link saluran WhatsApp yang valid.";
       return;
