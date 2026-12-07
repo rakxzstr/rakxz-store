@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private LinearLayout root, content, header;
     private TextView message;
     private EditText identityInput, passwordInput;
-    private JSONObject dashboard;
+    private JSONObject dashboard;\n    private String resetIdentity="";
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
             JSONObject body=new JSONObject();try{body.put("identity",id);body.put("password",pw);}catch(Exception ignored){}
             work("Memeriksa akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-login","POST",body,false);}public void done(JSONObject r){saveSession(r.optJSONObject("session"));loadDashboard();}});
         }));
-        gap(10);content.addView(button("LANJUTKAN DENGAN GOOGLE",()->startGoogleLogin()));
+        gap(4);content.addView(button("LUPA SANDI?",()->showForgotPassword()));\n        gap(10);content.addView(button("LANJUTKAN DENGAN GOOGLE",()->startGoogleLogin()));
         gap(12);content.addView(button("DAFTAR AKUN BARU",()->showRegister()));
         gap(12);card(text("Akun dan transaksi terhubung dengan sistem resmi RAKXZ STORE.",13,MUTED,false));
     }
@@ -159,7 +159,44 @@ public class MainActivity extends Activity {
         }).show();
     }
 
-    private void startGoogleLogin(){
+
+    private void showForgotPassword(){
+        base("PEMULIHAN AKUN");gap(10);
+        card(text("Lupa Sandi?",23,INK,true));
+        card(text("Masukkan email atau username akun. Kode OTP akan dikirim ke email yang terdaftar.",14,MUTED,false));
+        EditText identity=field("Email atau username",false);card(identity);
+        content.addView(button("KIRIM KODE OTP",()->{
+            String value=identity.getText().toString().trim();
+            if(value.isEmpty()){showMsg("Email atau username wajib diisi.");return;}
+            if(value.length()>254){showMsg("Email atau username terlalu panjang.");return;}
+            resetIdentity=value;
+            JSONObject body=new JSONObject();try{body.put("identity",value);}catch(Exception ignored){}
+            work("Mengirim kode OTP...",new Task(){public JSONObject run()throws Exception{return request("/api/password-reset-start","POST",body,false);}public void done(JSONObject r){showResetVerify();showMsg(r.optString("message","Jika akun ditemukan, kode verifikasi akan dikirim ke email terdaftar."));}});
+        }));
+        gap(10);content.addView(button("KEMBALI KE LOGIN",()->showLogin()));
+    }
+    private void showResetVerify(){
+        base("VERIFIKASI OTP");gap(10);
+        card(text("Verifikasi dan buat password baru",22,INK,true));
+        card(text("Masukkan kode OTP yang dikirim ke email akun.",14,MUTED,false));
+        EditText otp=field("Kode OTP 6–8 angka",false);otp.setInputType(2);card(otp);
+        EditText pass=field("Password baru (8–128 karakter)",true);card(pass);
+        EditText confirm=field("Konfirmasi password baru",true);card(confirm);
+        content.addView(button("VERIFIKASI DAN UBAH PASSWORD",()->{
+            String code=otp.getText().toString().trim(),password=pass.getText().toString(),again=confirm.getText().toString();
+            if(!code.matches("[0-9]{6,8}")){showMsg("Kode OTP harus terdiri dari 6 sampai 8 angka.");return;}
+            if(password.length()<8||password.length()>128){showMsg("Password harus 8 sampai 128 karakter.");return;}
+            if(!password.equals(again)){showMsg("Konfirmasi password tidak sama.");return;}
+            JSONObject body=new JSONObject();try{body.put("identity",resetIdentity);body.put("token",code);body.put("password",password);}catch(Exception ignored){}
+            work("Memverifikasi kode OTP...",new Task(){public JSONObject run()throws Exception{return request("/api/password-reset-verify","POST",body,false);}public void done(JSONObject r){showLogin();showMsg("Password berhasil diubah. Silakan login kembali.");}});
+        }));
+        gap(10);content.addView(button("KIRIM ULANG KODE OTP",()->{
+            JSONObject body=new JSONObject();try{body.put("identity",resetIdentity);}catch(Exception ignored){}
+            work("Mengirim ulang kode OTP...",new Task(){public JSONObject run()throws Exception{return request("/api/password-reset-start","POST",body,false);}public void done(JSONObject r){showMsg(r.optString("message","Permintaan kode OTP diproses."));}});
+        }));
+        gap(10);content.addView(button("KEMBALI KE LOGIN",()->showLogin()));
+    }
+\n    private void startGoogleLogin(){
         try{
             String redirect=Uri.encode("rakxzstore://auth-callback");
             String key=Uri.encode("sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH");
