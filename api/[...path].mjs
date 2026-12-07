@@ -1,4 +1,3 @@
-
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
 import * as adminDeviceLogin from "../netlify/functions/admin-device-login.mjs";
 import * as adminDeviceRevoke from "../netlify/functions/admin-device-revoke.mjs";
@@ -30,44 +29,61 @@ import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status
 import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
 import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
 
+import * as passwordResetStart from "../netlify/functions/password-reset-start.mjs";
+import * as passwordResetVerify from "../netlify/functions/password-reset-verify.mjs";
+
 const functions = {
   "admin-buyer-list": adminBuyerList.handler,
   "admin-wallet-adjust": adminWalletAdjust.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-revoke": adminDeviceRevoke.handler,
+
   "buyer-dashboard": buyerDashboard.handler,
   "buyer-login": buyerLogin.handler,
   "buyer-profile": buyerProfile.handler,
   "buyer-register": buyerRegister.handler,
+
   "chat-admin-list": chatAdminList.handler,
   "chat-file": chatFile.handler,
   "chat-messages": chatMessages.handler,
   "chat-start": chatStart.handler,
   "chat-upload": chatUpload.handler,
+
   "create-order": createOrder.handler,
   "create-syam-invoice": createSyamInvoice.handler,
   "create-wallet-deposit": createWalletDeposit.handler,
+
   "delete-nokos-stock": deleteNokosStock.handler,
   "dipayku-webhook": dipaykuWebhook.handler,
   "get-nokos-stock": getNokosStock.handler,
+
   "list-orders": listOrders.handler,
   "order-history": orderHistory.handler,
   "order-result": orderResult.handler,
   "search-buyer-orders": searchBuyerOrders.handler,
+
   "store-status": storeStatus.handler,
   "update-nokos-stock": updateNokosStock.handler,
   "update-order": updateOrder.handler,
   "update-store-status": updateStoreStatus.handler,
+
   "wallet-deposit-history": walletDepositHistory.handler,
-  "wallet-deposit-status": walletDepositStatus.handler
+  "wallet-deposit-status": walletDepositStatus.handler,
+
+  "password-reset-start": passwordResetStart.handler,
+  "password-reset-verify": passwordResetVerify.handler
 };
 
 async function readRawBody(req) {
   const chunks = [];
 
   for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    chunks.push(
+      Buffer.isBuffer(chunk)
+        ? chunk
+        : Buffer.from(chunk)
+    );
   }
 
   return Buffer.concat(chunks).toString("utf8");
