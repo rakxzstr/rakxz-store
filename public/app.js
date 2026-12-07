@@ -381,6 +381,11 @@ function updateWaServiceForm() {
     $("waQuantityLabel").textContent = config.label;
   }
 
+  if ($("waLinkLabel")) {
+    $("waLinkLabel").textContent =
+      type === "reactions" ? "Link Chat Saluran" : "Link Saluran";
+  }
+
   if ($("waLimits")) {
     $("waLimits").innerHTML =
       "MIN: " + config.min.toLocaleString("id-ID") +
@@ -427,6 +432,20 @@ if ($("backWaServices")) {
   $(id)?.addEventListener("input", updateWaServiceForm);
   $(id)?.addEventListener("change", updateWaServiceForm);
 });
+
+if ($("waShowLinkExample") && $("waLinkExampleDialog")) {
+  $("waShowLinkExample").addEventListener("click", () => {
+    $("waLinkExampleDialog").showModal();
+  });
+  $("waCloseLinkExample")?.addEventListener("click", () => {
+    $("waLinkExampleDialog").close();
+  });
+  $("waLinkExampleDialog").addEventListener("click", event => {
+    if (event.target === $("waLinkExampleDialog")) {
+      $("waLinkExampleDialog").close();
+    }
+  });
+}
 
 if ($("waBuyButton")) {
   $("waBuyButton").addEventListener("click", event => {
