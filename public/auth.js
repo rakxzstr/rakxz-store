@@ -50,6 +50,52 @@ const resendOtpButton = $("resendOtpButton");
 
 let resetIdentity = "";
 
+const RESEND_OTP_DELAY = 180;
+const RESEND_OTP_END_KEY = "rakxz_otp_resend_available_at";
+let resendOtpTimer = null;
+
+function updateResendOtpCountdown() {
+  if (!resendOtpButton) return false;
+
+  const endAt = Number(sessionStorage.getItem(RESEND_OTP_END_KEY) || 0);
+  const remaining = Math.ceil((endAt - Date.now()) / 1000);
+
+  if (remaining > 0) {
+    const minutes = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const seconds = String(remaining % 60).padStart(2, "0");
+    resendOtpButton.disabled = true;
+    resendOtpButton.textContent = `Kirim ulang dalam ${minutes}:${seconds}`;
+    return true;
+  }
+
+  sessionStorage.removeItem(RESEND_OTP_END_KEY);
+  resendOtpButton.disabled = false;
+  resendOtpButton.textContent = "Kirim Ulang Kode OTP";
+  return false;
+}
+
+function startResendOtpCountdown() {
+  sessionStorage.setItem(RESEND_OTP_END_KEY, String(Date.now() + RESEND_OTP_DELAY * 1000));
+  if (resendOtpTimer) clearInterval(resendOtpTimer);
+  updateResendOtpCountdown();
+
+  resendOtpTimer = setInterval(() => {
+    if (!updateResendOtpCountdown()) {
+      clearInterval(resendOtpTimer);
+      resendOtpTimer = null;
+    }
+  }, 1000);
+}
+
+if (updateResendOtpCountdown()) {
+  resendOtpTimer = setInterval(() => {
+    if (!updateResendOtpCountdown()) {
+      clearInterval(resendOtpTimer);
+      resendOtpTimer = null;
+    }
+  }, 1000);
+}
+
 // ========================================
 // PESAN
 // ========================================
@@ -305,6 +351,7 @@ async function requestPasswordOtp() {
       true
     );
 
+    startResendOtpCountdown();
     return true;
 
   } catch (error) {
@@ -322,7 +369,7 @@ async function requestPasswordOtp() {
 
   } finally {
     sendOtpButton.disabled = false;
-    resendOtpButton.disabled = false;
+    updateResendOtpCountdown();
 
     sendOtpButton.textContent = "Kirim Kode OTP";
   }
@@ -465,7 +512,7 @@ resetVerifyForm?.addEventListener(
 
     } finally {
       verifyOtpButton.disabled = false;
-      resendOtpButton.disabled = false;
+      updateResendOtpCountdown();
 
       verifyOtpButton.textContent =
         "Verifikasi dan Ubah Password";
