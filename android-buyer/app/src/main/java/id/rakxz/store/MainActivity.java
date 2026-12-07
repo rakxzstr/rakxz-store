@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
     private void loadDashboard(){
         work("Memuat akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-dashboard","GET",null,true);}public void done(JSONObject r){dashboard=r;showDashboard();}});
     }
-    private String rupiah(double n){return "Rp"+String.format(java.util.Locale("id","ID"),"%,.0f",n).replace(',','.');}
+    private String rupiah(double n){return "Rp"+String.format(new java.util.Locale("id","ID"),"%,.0f",n).replace(',','.');}
     private void showDashboard(){
         JSONObject user=dashboard.optJSONObject("user"),store=dashboard.optJSONObject("store");
         String name=user==null?"Buyer":user.optString("display_name",user.optString("username","Buyer"));
