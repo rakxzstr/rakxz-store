@@ -249,7 +249,7 @@ googleButton?.addEventListener("click", async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: DASHBOARD_URL
+        redirectTo: "rakxzstore://auth-callback"
       }
     });
 
