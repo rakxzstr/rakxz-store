@@ -410,6 +410,7 @@ async function loadOrders() {
     await loadAdminDevices();
 
     render(data.orders || []);
+    renderWhatsappServiceOrders(data.whatsappOrders || []);
 
     initializeOrderNotifications(data.orders || []);
 
@@ -1422,6 +1423,86 @@ function renderBuyerHistory(orders) {
       }
     `;
 
+    root.appendChild(card);
+  });
+}
+
+function renderWhatsappServiceOrders(orders) {
+  const root = $("orders");
+  if (!root) return;
+  const standardCount = Number.parseInt(($("count")?.textContent || "0").replace(/[^0-9]/g, ""), 10) || 0;
+  if (orders.length && root.querySelector(".muted")) root.replaceChildren();
+  if (!orders.length) return;
+
+  $("count").textContent = (standardCount + orders.length) + " pesanan";
+  const heading = document.createElement("h2");
+  heading.textContent = "Pesanan SUNTIK SALURAN WHATSAPP";
+  heading.style.marginTop = "24px";
+  root.appendChild(heading);
+
+  orders.forEach(order => {
+    const isFollowers = order.service_type === "followers";
+    const label = isFollowers ? "Suntik Pengikut Saluran" : "Suntik Reactions Saluran";
+    const card = document.createElement("article");
+    card.className = "order-card";
+    card.innerHTML = `
+      <h3>${esc(order.order_id)} <span class="status">· ${esc(order.status || "Pending")}</span></h3>
+      <p><b>Layanan:</b> ${label}</p>
+      <p><b>Link Saluran:</b> <a href="${esc(order.channel_link)}" target="_blank" rel="noopener noreferrer">${esc(order.channel_link)}</a></p>
+      <p><b>Jumlah pesanan:</b> ${Number(order.quantity).toLocaleString("id-ID")}</p>
+      <p><b>Harga:</b> ${money(order.total_price)}</p>
+      ${order.requested_emoji ? "<p><b>Request Emoji:</b> " + esc(order.requested_emoji) + "</p>" : ""}
+      <label>Status pesanan
+        <select class="wa-admin-status">
+          <option value="Pending">Pending</option>
+          <option value="Processing">Processing</option>
+          <option value="Berhasil">Berhasil</option>
+        </select>
+      </label>
+      <label>${isFollowers ? "Jumlah awal pengikut" : "Jumlah awal reaction"}
+        <input class="wa-start-count" type="number" min="0" step="1" placeholder="Masukkan jumlah awal" value="${order.starting_count ?? ""}">
+      </label>
+      <label>${isFollowers ? "Jumlah pengikut berhasil" : "Jumlah reaction berhasil"}
+        <input class="wa-delivered-count" type="number" min="0" step="1" placeholder="Masukkan jumlah berhasil" value="${order.delivered_count ?? ""}">
+      </label>
+      <p><b>Dibuat:</b> ${esc(formatDate(order.created_at))}</p>
+      <button class="secondary small wa-save-order" type="button">Simpan perubahan</button>
+    `;
+    const status = card.querySelector(".wa-admin-status");
+    const start = card.querySelector(".wa-start-count");
+    const delivered = card.querySelector(".wa-delivered-count");
+    const button = card.querySelector(".wa-save-order");
+    status.value = order.status || "Pending";
+    button.addEventListener("click", async () => {
+      const validCount = input => input.value === "" || (/^\\d+$/.test(input.value) && Number(input.value) <= 1000000000);
+      if (!validCount(start) || !validCount(delivered)) {
+        alert("Jumlah statistik harus berupa bilangan bulat nol atau lebih.");
+        return;
+      }
+      button.disabled = true;
+      button.textContent = "Menyimpan...";
+      try {
+        const response = await fetch("/api/update-whatsapp-service-order", {
+          method: "POST",
+          headers: { ...authHeaders(), "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: order.id,
+            status: status.value,
+            startingCount: start.value,
+            deliveredCount: delivered.value
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Gagal menyimpan perubahan.");
+        alert(data.message || "Berhasil disimpan.");
+        await loadOrders();
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Simpan perubahan";
+      }
+    });
     root.appendChild(card);
   });
 }
