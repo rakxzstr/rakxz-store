@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         item.setOnClickListener(v->{if(buyerMenu!=null)buyerMenu.dismiss();action.run();});
     }
     private void showDepositHistory(){
-        work("Memuat riwayat deposit...",new Task(){public JSONObject run()throws Exception{return request("/api/deposit-history","GET",null,true);}public void done(JSONObject r){
+        work("Memuat riwayat deposit...",new Task(){public JSONObject run()throws Exception{return request("/api/wallet-deposit-history","GET",null,true);}public void done(JSONObject r){
             base("RIWAYAT DEPOSIT");JSONArray arr=r.optJSONArray("deposits");
             if(arr==null||arr.length()==0)card(text("Belum ada riwayat deposit.",14,MUTED,false));
             else for(int i=0;i<arr.length();i++){JSONObject d=arr.optJSONObject(i);if(d!=null)card(text("Deposit "+rupiah(d.optDouble("amount"))+"\\nStatus: "+d.optString("status")+"\\nTanggal: "+d.optString("created_at"),13,INK,false));}
@@ -271,7 +271,20 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(box,p);box.setElevation(dp(2));}
     }
     private void showProfile(){
-        work("Memuat profil...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-profile","GET",null,true);}public void done(JSONObject r){JSONObject p=r.optJSONObject("profile");base("PROFIL");if(p!=null){card(text("Username: "+p.optString("username")+"\nNama: "+p.optString("display_name")+"\nEmail: "+p.optString("email")+"\nNomor HP: "+p.optString("phone_number"),15,INK,false));}content.addView(button("KEMBALI",()->loadDashboard()));}});
+        work("Memuat profil...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-profile","GET",null,true);}public void done(JSONObject r){
+            JSONObject p=r.optJSONObject("profile");base("PROFIL");
+            card(text("PROFIL SAYA\\nKelola informasi akunmu",20,INK,true));
+            String email=p==null?"":p.optString("email","");
+            card(text("Email akun: "+email,12,MUTED,false));
+            EditText name=field("Nama tampilan",false),phone=field("Nomor handphone",false);
+            if(p!=null){name.setText(p.optString("display_name",""));phone.setText(p.optString("phone_number",""));}
+            card(text("INFORMASI PROFIL",13,INK,true));card(name);card(phone);
+            content.addView(button("SIMPAN PROFIL",()->{
+                JSONObject body=new JSONObject();try{body.put("display_name",name.getText().toString().trim());body.put("phone_number",phone.getText().toString().trim());}catch(Exception ignored){}
+                work("Menyimpan profil...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-profile","POST",body,true);}public void done(JSONObject x){showMsg("Profil berhasil diperbarui.");}});
+            }));
+            gap(12);content.addView(button("KEMBALI KE DASHBOARD",()->loadDashboard()));
+        }});
     }
     private void showDeposit(){
         EditText amount=field("Nominal deposit (minimal Rp1.000)",false);amount.setInputType(2);
