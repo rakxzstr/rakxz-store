@@ -428,24 +428,31 @@ if ($("backWaServices")) {
   $("backWaServices").addEventListener("click", () => show("homeView"));
 }
 
-["waServiceType", "waQuantity"].forEach(id => {
-  $(id)?.addEventListener("input", updateWaServiceForm);
-  $(id)?.addEventListener("change", updateWaServiceForm);
+["waServiceType", "waQuantity", "waChannelLink", "waEmoji"].forEach(id => {
+  $(id)?.addEventListener("input", () => {
+    if ($("waOrderSuccess")) $("waOrderSuccess").classList.add("hidden");
+    updateWaServiceForm();
+  });
+  $(id)?.addEventListener("change", () => {
+    if ($("waOrderSuccess")) $("waOrderSuccess").classList.add("hidden");
+    updateWaServiceForm();
+  });
 });
 
-if ($("waShowLinkExample") && $("waLinkExampleDialog")) {
-  $("waShowLinkExample").addEventListener("click", () => {
-    $("waLinkExampleDialog").showModal();
+[
+  ["waShowFollowerExample", "waFollowerExampleDialog"],
+  ["waShowReactionExample", "waReactionExampleDialog"]
+].forEach(([buttonId, dialogId]) => {
+  $(buttonId)?.addEventListener("click", () => $(dialogId)?.showModal());
+  $(dialogId)?.addEventListener("click", event => {
+    if (event.target === $(dialogId)) $(dialogId).close();
   });
-  $("waCloseLinkExample")?.addEventListener("click", () => {
-    $("waLinkExampleDialog").close();
+});
+document.querySelectorAll("[data-close-wa-dialog]").forEach(button => {
+  button.addEventListener("click", () => {
+    $(button.dataset.closeWaDialog)?.close();
   });
-  $("waLinkExampleDialog").addEventListener("click", event => {
-    if (event.target === $("waLinkExampleDialog")) {
-      $("waLinkExampleDialog").close();
-    }
-  });
-}
+});
 
 if ($("waBuyButton")) {
   $("waBuyButton").addEventListener("click", event => {
@@ -515,9 +522,14 @@ if ($("waServiceForm")) {
       $("waSuccessTotal").textContent = money(data.total);
       $("waSuccessLink").textContent = link;
       $("waOrderSuccess")?.classList.remove("hidden");
-      $("waServiceForm").classList.add("hidden");
       $("waValidationMessage").textContent = "";
       $("waServiceForm").reset();
+      $("waServiceType").value = result.type;
+      $("waChannelLink").value = "";
+      if ($("waEmoji")) $("waEmoji").value = "";
+      $("waQuantity").value = "";
+      updateWaServiceForm();
+      $("waOrderSuccess")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       if (window.rakxzRefreshBuyerDashboard) {
         window.rakxzRefreshBuyerDashboard();
       }
