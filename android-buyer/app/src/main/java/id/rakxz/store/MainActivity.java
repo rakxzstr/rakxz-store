@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
         String refresh=tokens.getQueryParameter("refresh_token");
         if(error!=null){showMsg("Login Google gagal: "+error);return;}
         if(access==null||refresh==null){showMsg("Sesi Google tidak lengkap. Silakan coba lagi.");return;}
-        try{JSONObject session=new JSONObject();session.put("access_token",access);session.put("refresh_token",refresh);saveSession(session);loadDashboard();}
+        try{JSONObject session=new JSONObject();session.put("access_token",access);session.put("refresh_token",refresh);saveSession(session);base("MEMUAT AKUN");loadDashboard();}
         catch(Exception e){showMsg("Gagal menyimpan sesi Google.");}
     }
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleOAuthIntent(intent);}
