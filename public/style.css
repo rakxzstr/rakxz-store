@@ -1309,3 +1309,129 @@ button:disabled {
 *::after {
   text-decoration: none !important;
 }
+
+
+/* ========================================
+   FORM SUNTIK SALURAN WHATSAPP
+======================================== */
+.wa-service-panel {
+  border: 1px solid #BFDBFE !important;
+  border-radius: 22px !important;
+  background: linear-gradient(145deg,#FFFFFF,#F1F7FF) !important;
+  box-shadow: 0 14px 30px rgba(37,99,235,.09) !important;
+}
+.wa-service-panel h2 { color:#102A56 !important; }
+.wa-label {
+  display:block;
+  margin:16px 0 7px;
+  color:#1E3A8A !important;
+  font-size:12px;
+  font-weight:900;
+}
+.wa-select {
+  display:block;
+  width:100%;
+  padding:14px;
+  border:1px solid #BFDBFE;
+  border-radius:13px;
+  background:#FFFFFF;
+  color:#102A56;
+  font:inherit;
+  font-size:13px;
+  font-weight:700;
+}
+.wa-link-input {
+  min-height:54px;
+  border:1px solid #BFDBFE !important;
+  border-radius:13px !important;
+  background:#FFFFFF !important;
+}
+.wa-fields-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:13px;
+  align-items:end;
+}
+.wa-fields-row > label { min-width:0; }
+.wa-fields-row input {
+  min-height:54px;
+  border:1px solid #BFDBFE !important;
+  border-radius:13px !important;
+  background:#FFFFFF !important;
+}
+.wa-total-wrap { min-width:0; }
+.wa-total-price {
+  display:flex;
+  align-items:center;
+  min-height:54px;
+  padding:12px;
+  border:1px solid #93C5FD;
+  border-radius:13px;
+  background:linear-gradient(135deg,#DBEAFE,#BFDBFE);
+  color:#1D4ED8;
+  font-size:clamp(16px,3vw,22px);
+  font-weight:1000;
+  overflow-wrap:anywhere;
+  box-shadow:inset 0 2px 5px rgba(37,99,235,.08);
+}
+.wa-limits {
+  margin-top:13px;
+  padding:11px 13px;
+  border:1px dashed #60A5FA;
+  border-radius:11px;
+  background:#EFF6FF;
+  color:#1D4ED8;
+  font-size:12px;
+  font-weight:900;
+  text-align:center;
+}
+.wa-limits span { padding:0 8px; color:#93C5FD; }
+.wa-emoji-wrap {
+  margin-top:13px;
+  padding:13px;
+  border:1px solid #BFDBFE;
+  border-radius:13px;
+  background:#F8FBFF;
+}
+.wa-emoji-wrap small { color:#64748B; font-size:11px; }
+.wa-validation {
+  min-height:20px;
+  margin:12px 0;
+  color:#DC2626;
+  font-size:12px;
+  font-weight:800;
+}
+.wa-buy-button {
+  width:100%;
+  min-height:54px;
+  border:1px solid #1D4ED8;
+  border-radius:14px;
+  background:linear-gradient(180deg,#3B82F6,#1D4ED8);
+  color:#FFFFFF !important;
+  font-size:16px;
+  font-weight:950;
+  cursor:pointer;
+  box-shadow:0 6px 0 #1E40AF,0 12px 20px rgba(37,99,235,.18);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+.wa-buy-button:hover:not(:disabled) {
+  filter:brightness(1.08);
+  transform:translateY(-2px);
+  box-shadow:0 8px 0 #1E40AF,0 15px 22px rgba(37,99,235,.2);
+}
+.wa-buy-button:active:not(:disabled) {
+  transform:translateY(4px);
+  box-shadow:0 2px 0 #1E40AF;
+}
+.wa-buy-button:disabled {
+  cursor:not-allowed;
+  opacity:.48;
+  box-shadow:0 3px 0 #64748B;
+}
+@media(max-width:520px) {
+  .wa-fields-row { gap:9px; }
+  .wa-total-price { padding:10px; font-size:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .wa-buy-button { transition:none !important; }
+}
