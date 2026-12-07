@@ -212,7 +212,7 @@ public class MainActivity extends Activity {
         card(text("KATEGORI PRODUK\\nPilih Kategori     ● Tersedia",18,INK,true));
         addCategory("S","KATEGORI 01","SYAM","Lisensi dan akses akun SYAM",()->showSyamCatalog());
         addCategory("N","KATEGORI 02","NOKOS","NOKOS WhatsApp digital",()->showNokosCatalog());
-        addCategory("WA","KATEGORI 03","SUNTIK SALURAN WHATSAPP","Layanan pengikut dan reactions saluran",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+"/store"))));
+        addCategory("WA","KATEGORI 03","SUNTIK SALURAN WHATSAPP","Layanan pengikut dan reactions saluran",()->showWhatsAppService());
         addCategory("⌕","ORDER","RIWAYAT ORDER","Periksa status pesananmu",()->loadHistory());
     }
     private void addCategory(String iconText,String number,String title,String desc,Runnable action){
@@ -220,6 +220,43 @@ public class MainActivity extends Activity {
         TextView ico=text(iconText,19,Color.WHITE,true);ico.setGravity(Gravity.CENTER);ico.setBackground(makeShape(RED,RED,14));item.addView(ico,new LinearLayout.LayoutParams(dp(50),dp(50)));
         LinearLayout words=new LinearLayout(this);words.setOrientation(LinearLayout.VERTICAL);words.setPadding(dp(12),0,0,0);words.addView(text(number,9,MUTED,true));words.addView(text(title,14,INK,true));words.addView(text(desc,10,MUTED,false));item.addView(words,new LinearLayout.LayoutParams(0,-2,1));item.addView(text("›",28,RED,true));
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(item,p);item.setElevation(dp(3));item.setOnClickListener(v->{v.animate().scaleX(.985f).scaleY(.985f).setDuration(90).withEndAction(()->{v.animate().scaleX(1).scaleY(1).setDuration(110).start();action.run();}).start();});
+    }
+    private void showWhatsAppService(){
+        base("LAYANAN WHATSAPP");pageBack("Kembali ke kategori",()->showStore());
+        card(text("LAYANAN WHATSAPP\\nSuntik Saluran WhatsApp",21,INK,true));
+        card(text("Pilih layanan, masukkan tautan saluran, lalu tentukan jumlah sesuai batas pesanan.",12,MUTED,false));
+        Spinner type=new Spinner(this);String[] types={"Suntik Pengikut Saluran","Suntik Reactions Saluran"};type.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,types));card(type);
+        EditText link=field("https://whatsapp.com/channel/...",false);link.setInputType( android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);card(text("LINK SALURAN",12,INK,true));card(link);
+        EditText quantity=field("Masukkan jumlah",false);quantity.setInputType(2);card(text("JUMLAH",12,INK,true));card(quantity);
+        EditText emoji=field("Request emoji (khusus reactions)",false);card(emoji);
+        TextView limits=text("MIN: 10 • MAX: 20.000",11,MUTED,true);content.addView(limits);
+        TextView total=text("Total Harga: Rp0",20,RED,true);total.setPadding(0,dp(14),0,dp(14));content.addView(total);
+        Runnable calculate=()->{
+            boolean reactions=type.getSelectedItemPosition()==1;int min=reactions?1:10,max=reactions?10000:20000,unit=reactions?80:75;
+            int q=0;try{q=Integer.parseInt(quantity.getText().toString());}catch(Exception ignored){}
+            limits.setText("MIN: "+min+" • MAX: "+String.format(java.util.Locale.US,"%,d",max));
+            total.setText("Total Harga: "+rupiah(q>=min&&q<=max?q*unit:0));
+            emoji.setVisibility(reactions?View.VISIBLE:View.GONE);
+        };
+        type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener(){public void onItemSelected(android.widget.AdapterView<?> p,View v,int pos,long id){calculate.run();}public void onNothingSelected(android.widget.AdapterView<?> p){}});
+        quantity.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence c,int st,int count,int after){}public void onTextChanged(CharSequence c,int st,int before,int count){calculate.run();}public void afterTextChanged(android.text.Editable e){}});
+        content.addView(button("LIHAT CONTOH LINK SALURAN",()->new android.app.AlertDialog.Builder(this).setTitle("Contoh Link Saluran").setMessage("https://whatsapp.com/channel/XXXXXXXXXX\\n\\nUntuk layanan reactions, masukkan link chat saluran dan isi request emoji.").setPositiveButton("Tutup",null).show()));
+        content.addView(button("BAYAR",()->{
+            boolean reactions=type.getSelectedItemPosition()==1;String service=reactions?"reactions":"followers";String channel=link.getText().toString().trim();String em=emoji.getText().toString().trim();int q;
+            try{q=Integer.parseInt(quantity.getText().toString());}catch(Exception ex){showMsg("Jumlah pesanan tidak valid.");return;}
+            int min=reactions?1:10,max=reactions?10000:20000;
+            Uri parsed=Uri.parse(channel);
+            if(!("http".equals(parsed.getScheme())||"https".equals(parsed.getScheme()))||!"whatsapp.com".equals(parsed.getHost())&&! "www.whatsapp.com".equals(parsed.getHost())||parsed.getPath()==null||!parsed.getPath().startsWith("/channel/")){showMsg("Masukkan link saluran WhatsApp yang valid.");return;}
+            if(q<min||q>max){showMsg("Jumlah pesanan di luar batas.");return;}
+            if(reactions&&em.isEmpty()){showMsg("Isi request emoji untuk layanan reactions.");return;}
+            JSONObject body=new JSONObject();try{body.put("serviceType",service);body.put("channelLink",channel);body.put("quantity",q);body.put("emoji",em);}catch(Exception ignored){}
+            work("Memeriksa saldo dan membuat pesanan...",new Task(){public JSONObject run()throws Exception{return request("/api/create-whatsapp-service-order","POST",body,true);}public void done(JSONObject r){
+                String label=reactions?"Suntik Reactions Saluran":"Suntik Pengikut Saluran";
+                base("ORDER BERHASIL");card(text("ORDER BERHASIL !!",22,RED,true));
+                card(text("Kategori: SUNTIK SALURAN WHATSAPP\\nLayanan: "+label+"\\nJumlah Order: "+q+"\\nTotal Harga: "+rupiah(r.optDouble("total"))+"\\nLink Saluran: "+channel,13,INK,false));
+                content.addView(button("KEMBALI KE TOKO",()->showStore()));content.addView(button("DASHBOARD",()->loadDashboard()));
+            }});
+        }));
     }
     private void showSyamCatalog(){
         base("SYAM");pageBack("Kembali ke halaman utama",()->showStore());
