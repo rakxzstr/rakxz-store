@@ -87,6 +87,45 @@ export async function handler(event) {
       uniqueOrders.set(order.id, order);
     }
 
+    const { data: profile, error: profileError } = await supabase
+      .from("buyer_profiles")
+      .select("user_id")
+      .ilike("username", search)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    const whatsappQueries = [
+      supabase.from("whatsapp_service_orders")
+        .select("id,order_id,buyer_id,service_type,service_name,channel_link,quantity,unit_price,total_price,emoji,starting_count,successful_count,status,created_at")
+        .eq("order_id", search)
+        .limit(100)
+    ];
+
+    if (profile?.user_id) {
+      whatsappQueries.push(
+        supabase.from("whatsapp_service_orders")
+          .select("id,order_id,buyer_id,service_type,service_name,channel_link,quantity,unit_price,total_price,emoji,starting_count,successful_count,status,created_at")
+          .eq("buyer_id", profile.user_id)
+          .order("created_at", { ascending: false })
+          .limit(100)
+      );
+    }
+
+    const whatsappResults = await Promise.all(whatsappQueries);
+    for (const result of whatsappResults) {
+      if (result.error) throw result.error;
+      for (const order of result.data || []) {
+        uniqueOrders.set("wa:" + order.id, {
+          ...order,
+          product: "SUNTIK SALURAN WHATSAPP",
+          license: order.service_name,
+          price: order.total_price,
+          is_whatsapp_service: true
+        });
+      }
+    }
+
     const orders = [...uniqueOrders.values()]
       .sort((a, b) =>
         new Date(b.created_at).getTime() -
