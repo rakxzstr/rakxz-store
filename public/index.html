@@ -762,10 +762,12 @@
         <input id="waChannelLink" class="wa-link-input" type="url"
           placeholder="https://whatsapp.com/channel/..." required maxlength="500"
           autocomplete="url">
-        <div class="wa-example-actions">
+        <div id="waFollowerExampleWrap" class="wa-example-actions">
           <button id="waShowFollowerExample" class="wa-example-trigger" type="button">
             <span><b>Lihat Contoh Link Saluran</b><small>Contoh untuk layanan suntik pengikut</small></span><span aria-hidden="true">›</span>
           </button>
+        </div>
+        <div id="waReactionExampleWrap" class="wa-example-actions hidden">
           <button id="waShowReactionExample" class="wa-example-trigger" type="button">
             <span><b>Lihat Contoh Link Chat Saluran</b><small>Contoh untuk layanan reactions</small></span><span aria-hidden="true">›</span>
           </button>
@@ -960,7 +962,7 @@
 </main>
 
 <script type="module" src="/buyer-shell.js"></script>
-<script src="/app.js?v=wa-image-path-20261207"></script>
+<script src="/app.js?v=wa-example-by-service-20261207"></script>
 <script type="module" src="/effects.js"></script>
 <script src="/live-chat-widget.js"></script>
 
