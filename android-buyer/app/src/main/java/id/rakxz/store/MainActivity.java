@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
     private void saveSession(JSONObject session){accessToken=session.optString("access_token","");refreshToken=session.optString("refresh_token","");prefs.edit().putString("access",accessToken).putString("refresh",refreshToken).apply();}
     private void showLogin(){
         base("LOGIN"); gap(20);
-        TextView hero=text("Belanja digital\\njadi lebih mudah.",27,INK,true);hero.setLineSpacing(dp(3),1f);card(hero);card(text("⚡  PRODUK DIGITAL  •  CEPAT  •  PRAKTIS",11,RED,true));
+        TextView hero=text("Belanja digital\njadi lebih mudah.",27,INK,true);hero.setLineSpacing(dp(3),1f);card(hero);card(text("⚡  PRODUK DIGITAL  •  CEPAT  •  PRAKTIS",11,RED,true));
         identityInput=field("Username atau email",false);card(identityInput);
         passwordInput=field("Password",true);card(passwordInput);
         content.addView(button("LOGIN",()->{
@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         JSONObject user=dashboard.optJSONObject("user"),store=dashboard.optJSONObject("store");
         String name=user==null?"Buyer":user.optString("display_name",user.optString("username","Buyer"));
         base("DASHBOARD");
-        TextView welcome=text("Selamat datang,\\n"+name+" 👋",23,INK,true);welcome.setLineSpacing(dp(3),1f);card(welcome);
+        TextView welcome=text("Selamat datang,\n"+name+" 👋",23,INK,true);welcome.setLineSpacing(dp(3),1f);card(welcome);
         TextView bal=text("SALDO WALLET\n"+rupiah(dashboard.optDouble("balance",0)),21,RED,true);card(bal);
         TextView stats=text("Total pesanan: "+dashboard.optInt("orderCount",0)+"\nStatus toko: "+((store!=null&&store.optBoolean("isOpen"))?"BUKA":"TUTUP"),15,INK,true);card(stats);
         content.addView(button("MULAI BELANJA",()->showStore()));
