@@ -50,6 +50,8 @@ export async function handler(event) {
       const message = error.message || "";
       if (message.includes("Saldo wallet tidak mencukupi"))
         return json(400,{ok:false,error:"Saldo wallet tidak mencukupi. Silakan deposit terlebih dahulu."});
+      if (message.includes("Web sedang tutup"))
+        return json(403,{ok:false,error:"Web sedang tutup."});
       if (message.includes("Link Saluran")) return json(400,{ok:false,error:message});
       if (message.includes("Jumlah pesanan")) return json(400,{ok:false,error:message});
       if (message.includes("Request emoji")) return json(400,{ok:false,error:message});
