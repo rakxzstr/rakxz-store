@@ -148,6 +148,32 @@ async function loadHistory() {
       const isNokos =
         String(order.product).toUpperCase() === "NOKOS";
 
+      if (order.is_whatsapp_service) {
+        const isFollowers = order.service_type === "followers";
+        const label = isFollowers ? "Pengikut Saluran" : "Reactions Saluran";
+        const initialLabel = isFollowers ? "Jumlah awal pengikut" : "Jumlah awal reaction";
+        const deliveredLabel = isFollowers ? "Jumlah berhasil" : "Jumlah reaction berhasil";
+        return `
+          <article class="history-card">
+            <div class="history-top">
+              <div class="history-product">SUNTIK SALURAN WHATSAPP</div>
+              <span class="history-status ${order.status === "Berhasil" ? "success" : ""}">${escapeHTML(order.status || "Pending")}</span>
+            </div>
+            <div class="history-info">
+              <strong>ID Order:</strong> ${escapeHTML(order.order_id)}<br>
+              <strong>Layanan:</strong> ${label}<br>
+              <strong>Link Saluran:</strong> <a href="${escapeHTML(order.channel_link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(order.channel_link)}</a><br>
+              <strong>Jumlah pesanan:</strong> ${Number(order.quantity).toLocaleString("id-ID")}<br>
+              <strong>Harga:</strong> ${rupiah(order.total_price)}<br>
+              ${order.requested_emoji ? "<strong>Request Emoji:</strong> " + escapeHTML(order.requested_emoji) + "<br>" : ""}
+              <strong>${initialLabel}:</strong> ${order.starting_count == null ? "Belum diisi admin" : Number(order.starting_count).toLocaleString("id-ID")}<br>
+              <strong>${deliveredLabel}:</strong> ${order.delivered_count == null ? "Belum diisi admin" : Number(order.delivered_count).toLocaleString("id-ID")}<br>
+              <strong>Tanggal:</strong> ${formatDate(order.created_at)}
+            </div>
+          </article>
+        `;
+      }
+
       const isPaid =
         String(order.payment_status || "").toLowerCase() === "paid";
 
