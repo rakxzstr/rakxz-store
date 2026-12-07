@@ -477,6 +477,32 @@
         transition: none !important;
       }
     }
+  
+    .wa-example-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:11px 0 4px;padding:13px 15px;border:1px solid #BFDBFE;border-radius:13px;background:#EFF6FF;color:#1D4ED8;text-align:left;cursor:pointer}
+    .wa-example-trigger span:first-child{display:grid;gap:4px}
+    .wa-example-trigger b{font-size:12px;font-weight:900}
+    .wa-example-trigger small{font-size:10px;color:#64748B}
+    .wa-example-trigger span:last-child{font-size:25px;font-weight:900}
+    .wa-example-dialog{width:min(560px,calc(100% - 28px));max-height:85vh;overflow:auto;padding:20px;border:1px solid #BFDBFE;border-radius:19px;background:#fff;color:#102A56;box-shadow:0 22px 70px rgba(15,23,42,.3)}
+    .wa-example-dialog::backdrop{background:rgba(8,20,42,.68);backdrop-filter:blur(3px)}
+    .wa-example-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:15px}
+    .wa-example-header h3{margin:4px 0;color:#102A56;font-size:18px}
+    .wa-example-close{width:36px;height:36px;border:0;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:25px;cursor:pointer}
+    .wa-example-section{padding:14px;margin-top:12px;border:1px solid #DBEAFE;border-radius:14px;background:#F8FBFF}
+    .wa-example-section h4{margin:0 0 10px;color:#1E3A8A;font-size:13px;line-height:1.5}
+    .wa-example-url{padding:11px;border-radius:9px;background:#DBEAFE;color:#1D4ED8;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+    .wa-example-conclusion{margin:10px 0 0;color:#166534;font-size:12px;line-height:1.6}
+    .wa-example-visual{overflow:hidden;border:1px solid #334155;border-radius:13px;background:#111827;color:#F8FAFC;padding:12px;font-size:11px}
+    .wa-visual-top{display:flex;justify-content:space-between;align-items:center;padding:5px 3px 13px;font-size:12px}
+    .wa-visual-link{display:grid;place-items:center;width:34px;height:34px;border:2px solid #F97316;border-radius:50%;font-size:20px;color:#fff}
+    .wa-visual-notice{padding:10px;border-radius:9px;background:#1F2937;color:#CBD5E1;text-align:center;line-height:1.5}
+    .wa-visual-channel{min-height:145px;margin-top:10px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#17212B;border-radius:10px}
+    .wa-visual-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#94A3B8;color:#334155;font-size:24px}
+    .wa-visual-channel small{color:#94A3B8}
+    .wa-visual-message{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:10px;border-radius:9px;background:#166B56;color:#fff}
+    .wa-visual-caption{margin-top:9px;color:#CBD5E1;font-size:10px;line-height:1.5}
+    @media(max-width:480px){.wa-example-dialog{padding:15px}.wa-example-section{padding:11px}}
+
   </style>
 
   <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
@@ -729,10 +755,14 @@
       </select>
 
       <form id="waServiceForm">
-        <label class="wa-label" for="waChannelLink">Link Saluran</label>
+        <label class="wa-label" id="waLinkLabel" for="waChannelLink">Link Saluran</label>
         <input id="waChannelLink" class="wa-link-input" type="url"
           placeholder="https://whatsapp.com/channel/..." required maxlength="500"
           autocomplete="url">
+        <button id="waShowLinkExample" class="wa-example-trigger" type="button">
+          <span><b>Lihat Contoh Link Saluran</b><small>Pastikan link yang dimasukkan sesuai jenis layanan</small></span>
+          <span aria-hidden="true">›</span>
+        </button>
 
         <div class="wa-fields-row">
           <label class="wa-label" for="waQuantity">
@@ -761,6 +791,34 @@
           Bayar
         </button>
       </form>
+
+      <dialog id="waLinkExampleDialog" class="wa-example-dialog" aria-labelledby="waExampleTitle">
+        <div class="wa-example-header">
+          <div>
+            <p class="eyebrow">PANDUAN LINK</p>
+            <h3 id="waExampleTitle">Contoh Link Saluran WhatsApp</h3>
+          </div>
+          <button id="waCloseLinkExample" class="wa-example-close" type="button" aria-label="Tutup">×</button>
+        </div>
+
+        <section class="wa-example-section">
+          <h4>Contoh Link Saluran Khusus Layanan Suntik Whatsapp</h4>
+          <p class="wa-example-url">https://whatsapp.com/channel/XXXXXXXXXX</p>
+          <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link saluran.</p>
+        </section>
+
+        <section class="wa-example-section">
+          <h4>Contoh Link Saluran Khusus Reaction</h4>
+          <div class="wa-example-visual" role="img" aria-label="Ilustrasi halaman saluran WhatsApp dengan ikon tautan yang ditandai">
+            <div class="wa-visual-top"><span>‹</span><span>Saluran WhatsApp</span><span class="wa-visual-link">↗</span></div>
+            <div class="wa-visual-notice">Saluran ini bersifat publik dan bisa dilihat oleh siapa pun, termasuk WhatsApp.</div>
+            <div class="wa-visual-channel"><div class="wa-visual-avatar">●</div><b>Contoh</b><small>Mulai kembangkan saluran</small></div>
+            <div class="wa-visual-message">Contoh <span>👍 ❤️ 😂 😮 🙏</span></div>
+            <div class="wa-visual-caption">Tekan ikon tautan di bagian atas halaman saluran untuk membagikan link</div>
+          </div>
+          <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link chat saluran.</p>
+        </section>
+      </dialog>
     </section>
   </section>
 
