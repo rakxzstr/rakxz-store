@@ -7,26 +7,31 @@ import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Color;
 import android.view.View;
-import android.view.Window;
 import android.webkit.CookieManager;
-import android.webkit.DownloadListener;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.ValueCallback;
+import android.webkit.SslErrorHandler;
+import android.net.http.SslError;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
-import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
 import android.view.Gravity;
+import android.view.ViewGroup;
 
 public class MainActivity extends Activity {
     private static final String HOME = "https://rakxzstore.web.id/";
     private WebView webView;
     private ProgressBar progress;
+    private FrameLayout root;
+    private TextView errorText;
     private ValueCallback<Uri[]> fileCallback;
     private static final int FILE_CHOOSER_REQUEST = 4107;
+    private boolean showingError = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -39,11 +44,11 @@ public class MainActivity extends Activity {
             );
         }
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackgroundColor(Color.WHITE);
-
         webView = new WebView(this);
         webView.setBackgroundColor(Color.WHITE);
+
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -53,8 +58,8 @@ public class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(false);
         settings.setLoadsImagesAutomatically(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString().replace("; wv", ""));
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -68,10 +73,9 @@ public class MainActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
+        root.addView(progress, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, dp(3), Gravity.TOP
-        );
-        root.addView(progress, progressParams);
+        ));
         setContentView(root);
 
         webView.setWebChromeClient(new WebChromeClient() {
@@ -86,10 +90,8 @@ public class MainActivity extends Activity {
                     FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
-                Intent intent;
                 try {
-                    intent = params.createIntent();
-                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                    startActivityForResult(params.createIntent(), FILE_CHOOSER_REQUEST);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
@@ -110,55 +112,107 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                showingError = false;
+                root.removeView(errorText);
+                progress.setVisibility(View.VISIBLE);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
-                super.onPageFinished(view, url);
                 CookieManager.getInstance().flush();
+                progress.setVisibility(View.GONE);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request,
+                    android.webkit.WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request.isForMainFrame()) {
+                    showError("Halaman gagal dimuat. Periksa koneksi internet, lalu tekan Coba Lagi.\n\nKode: "
+                        + error.getErrorCode() + " — " + error.getDescription());
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                    android.webkit.WebResourceResponse response) {
+                super.onReceivedHttpError(view, request, response);
+                if (request.isForMainFrame() && response.getStatusCode() >= 400) {
+                    showError("Website mengembalikan error HTTP " + response.getStatusCode()
+                        + ". Tekan Coba Lagi beberapa saat lagi.");
+                }
+            }
+
+            @Override
+            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                handler.cancel();
+                showError("Koneksi aman ke website gagal diverifikasi. Periksa tanggal perangkat dan koneksi internet.");
             }
         });
 
-        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
-            openExternal(url);
+        if (state == null) webView.loadUrl(HOME);
+        else if (webView.restoreState(state) == null) webView.loadUrl(HOME);
+    }
+
+    private void showError(String message) {
+        if (showingError) {
+            if (errorText != null) errorText.setText(message);
+            return;
+        }
+        showingError = true;
+        progress.setVisibility(View.GONE);
+        errorText = new TextView(this);
+        errorText.setText(message);
+        errorText.setTextColor(Color.rgb(35, 45, 65));
+        errorText.setTextSize(15);
+        errorText.setGravity(Gravity.CENTER);
+        errorText.setPadding(dp(28), dp(20), dp(28), dp(20));
+
+        Button retry = new Button(this);
+        retry.setText("Coba Lagi");
+        retry.setOnClickListener(v -> {
+            showingError = false;
+            root.removeView(errorText);
+            progress.setVisibility(View.VISIBLE);
+            webView.loadUrl(HOME);
         });
 
-        if (state == null) {
-            webView.loadUrl(HOME);
-        } else {
-            webView.restoreState(state);
-        }
+        android.widget.LinearLayout panel = new android.widget.LinearLayout(this);
+        panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(dp(24), dp(24), dp(24), dp(24));
+        panel.addView(errorText, new android.widget.LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        panel.addView(retry, new android.widget.LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(panel, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     private boolean handleUrl(Uri uri) {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
-
         if ("https".equals(scheme) || "http".equals(scheme)) {
             if (host.equals("rakxzstore.web.id") || host.equals("www.rakxzstore.web.id")
-                    || host.equals("rakxzstore.netlify.app")) {
-                return false;
-            }
+                    || host.equals("rakxzstore.netlify.app")) return false;
             if (host.equals("accounts.google.com") || host.equals("www.google.com")
-                    || host.equals("google.com")) {
-                openExternal(uri.toString());
-                return true;
-            }
-            if (host.equals("wa.me") || host.endsWith("whatsapp.com")
-                    || host.equals("t.me") || host.endsWith("telegram.me")) {
+                    || host.equals("google.com") || host.equals("wa.me")
+                    || host.endsWith("whatsapp.com") || host.equals("t.me")
+                    || host.endsWith("telegram.me")) {
                 openExternal(uri.toString());
                 return true;
             }
             return false;
         }
-
         if ("about".equals(scheme) || "blob".equals(scheme) || "data".equals(scheme)) return false;
         openExternal(uri.toString());
         return true;
     }
 
     private void openExternal(String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            startActivity(intent);
-        } catch (Exception ignored) { }
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+        catch (Exception ignored) { }
     }
 
     @Override
@@ -194,15 +248,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (fileCallback != null) {
-            fileCallback.onReceiveValue(null);
-            fileCallback = null;
-        }
-        if (webView != null) {
-            webView.stopLoading();
-            webView.destroy();
-            webView = null;
-        }
+        if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
+        if (webView != null) { webView.stopLoading(); webView.destroy(); webView = null; }
         super.onDestroy();
     }
 
