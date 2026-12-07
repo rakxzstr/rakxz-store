@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 
 function bearer(event) {
   const value = event.headers?.authorization || event.headers?.Authorization || "";
-  return value.replace(/^Bearer\\s+/i, "").trim();
+  return value.replace(/^Bearer\s+/i, "").trim();
 }
 
 export async function handler(event) {
@@ -55,7 +55,7 @@ export async function handler(event) {
       if (message.includes("Link Saluran")) return json(400,{ok:false,error:message});
       if (message.includes("Jumlah pesanan")) return json(400,{ok:false,error:message});
       if (message.includes("Request emoji")) return json(400,{ok:false,error:message});
-      throw error;
+      return json(500,{ok:false,error:message || "Transaksi database gagal."});
     }
     if (!data?.ok) throw new Error("Transaksi tidak berhasil.");
     return json(200,{ok:true,orderId:data.order_id,total:data.total_price,balance:data.balance,status:data.status,message:"Pesanan berhasil dibuat dan saldo wallet telah dipotong."});
