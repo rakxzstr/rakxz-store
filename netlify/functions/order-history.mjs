@@ -62,6 +62,15 @@ export async function handler(event) {
 
     if (error) throw error;
 
+    const { data: whatsappOrders, error: whatsappError } = await supabase
+      .from("whatsapp_service_orders")
+      .select("order_id, service_type, channel_link, quantity, unit_price, total_price, requested_emoji, status, starting_count, delivered_count, created_at")
+      .eq("buyer_id", buyerId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (whatsappError) throw whatsappError;
+
     const safeOrders = (orders || []).map(order => {
       const product = String(
         order.product || ""
@@ -119,7 +128,13 @@ export async function handler(event) {
 
     return json(200, {
       ok: true,
-      orders: safeOrders
+      orders: [...safeOrders, ...(whatsappOrders || []).map(order => ({
+        ...order,
+        product: "SUNTIK SALURAN WHATSAPP",
+        license: order.service_type === "followers" ? "Pengikut Saluran" : "Reactions Saluran",
+        price: order.total_price,
+        is_whatsapp_service: true
+      }))].sort((a,b) => new Date(b.created_at) - new Date(a.created_at))
     });
 
   } catch (error) {
