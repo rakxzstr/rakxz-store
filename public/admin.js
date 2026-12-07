@@ -1381,48 +1381,39 @@ function renderBuyerHistory(orders) {
   orders.forEach(order => {
     const card = document.createElement("article");
     card.className = "order-card";
-
     const isNokos = order.product === "NOKOS";
+    const isWhatsApp = order.is_whatsapp_service === true;
 
     card.innerHTML = `
       <h3>${esc(order.order_id)}</h3>
-
       <p><b>Produk:</b> ${esc(order.product)} — ${esc(order.license)}</p>
       <p><b>Harga:</b> ${money(order.price)}</p>
-      <p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>
-      <p><b>Status pembayaran:</b> ${esc(paymentStatus(order.payment_status))}</p>
       <p><b>Status pesanan:</b> <span class="status">${esc(order.status)}</span></p>
       <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
-
-      ${
-        order.payment_paid_at
-          ? `<p><b>Waktu pembayaran:</b> ${esc(formatDate(order.payment_paid_at))}</p>`
-          : ""
-      }
-
+      ${!isWhatsApp ? `
+        <p><b>Total pembayaran:</b> ${money(order.payment_total)}</p>
+        <p><b>Status pembayaran:</b> ${esc(paymentStatus(order.payment_status))}</p>
+        ${order.payment_paid_at ? `<p><b>Waktu pembayaran:</b> ${esc(formatDate(order.payment_paid_at))}</p>` : ""}
+      ` : ""}
       <hr>
-
-      ${
-        isNokos
-          ? `
-            <h3>Informasi NOKOS</h3>
-            <p><b>Nomor:</b> ${esc(order.nokos_number || "Belum tersedia")}</p>
-            <p><b>Kode:</b> ${esc(order.nokos_code || "Belum tersedia")}</p>
-          `
-          : `
-            <h3>Informasi Akun SYAM</h3>
-            <p><b>Username:</b> ${esc(order.username || "Belum tersedia")}</p>
-            <p><b>Password:</b> ${esc(order.request_password || "Belum tersedia")}</p>
-          `
-      }
-
-      ${
-        order.rejection_reason
-          ? `<p><b>Alasan penolakan:</b> ${esc(order.rejection_reason)}</p>`
-          : ""
-      }
+      ${isWhatsApp ? `
+        <h3>Detail Layanan WhatsApp</h3>
+        <p><b>Link Saluran:</b> <a href="${esc(order.channel_link)}" target="_blank" rel="noopener noreferrer">${esc(order.channel_link)}</a></p>
+        <p><b>Jumlah pesanan:</b> ${Number(order.quantity || 0).toLocaleString("id-ID")}</p>
+        <p><b>Request Emoji:</b> ${esc(order.emoji || "-")}</p>
+        <p><b>Jumlah awal:</b> ${order.starting_count ?? "Belum diisi"}</p>
+        <p><b>Berhasil:</b> ${order.successful_count ?? 0}</p>
+      ` : isNokos ? `
+        <h3>Informasi NOKOS</h3>
+        <p><b>Nomor:</b> ${esc(order.nokos_number || "Belum tersedia")}</p>
+        <p><b>Kode:</b> ${esc(order.nokos_code || "Belum tersedia")}</p>
+      ` : `
+        <h3>Informasi Akun SYAM</h3>
+        <p><b>Username:</b> ${esc(order.username || "Belum tersedia")}</p>
+        <p><b>Password:</b> ${esc(order.request_password || "Belum tersedia")}</p>
+      `}
+      ${order.rejection_reason ? `<p><b>Alasan penolakan:</b> ${esc(order.rejection_reason)}</p>` : ""}
     `;
-
     root.appendChild(card);
   });
 }
