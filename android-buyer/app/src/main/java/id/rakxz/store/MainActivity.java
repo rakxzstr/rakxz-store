@@ -2,6 +2,8 @@ package id.rakxz.store;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.SharedPreferences;
 import android.content.Intent;
 import android.net.Uri;
@@ -18,6 +20,9 @@ import org.json.JSONArray;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.io.*;
+import android.util.Base64;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -34,6 +39,14 @@ public class MainActivity extends Activity {
     private EditText identityInput, passwordInput;
     private JSONObject dashboard;
     private String resetIdentity="";
+    private final Handler chatHandler = new Handler(Looper.getMainLooper());
+    private final java.util.HashSet<String> chatMessageIds = new java.util.HashSet<>();
+    private String activeChatId = "";
+    private LinearLayout chatMessagesBox;
+    private EditText chatComposer;
+    private TextView chatStatus;
+    private static final int CHAT_FILE_PICKER = 7412;
+    private final Runnable chatPoll = new Runnable() { public void run() { if ("LIVE CHAT".equals(currentPage) && !activeChatId.isEmpty()) { loadChatMessages(); chatHandler.postDelayed(this, 3000); } } };
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
@@ -94,7 +107,7 @@ public class MainActivity extends Activity {
         addMenuItem(menu,"▤","Riwayat Order",()->loadHistory());
         addMenuItem(menu,"▱","Deposit Saldo",()->showDeposit());
         addMenuItem(menu,"▤","Riwayat Deposit",()->showDepositHistory());
-        addMenuItem(menu,"◉","Live Chat",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+"/live-chat"))));
+        addMenuItem(menu,"◉","Live Chat",()->openNativeChat());
         addMenuItem(menu,"◉","Saluran WhatsApp",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"))));
         addMenuItem(menu,"➤","Contact Telegram",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://t.me/rakxzstr"))));
         View divider=new View(this);divider.setBackgroundColor(LINE);menu.addView(divider,new LinearLayout.LayoutParams(-1,dp(1)));
@@ -115,6 +128,180 @@ public class MainActivity extends Activity {
             else for(int i=0;i<arr.length();i++){JSONObject d=arr.optJSONObject(i);if(d!=null)card(text("Deposit "+rupiah(d.optDouble("amount"))+"\\nStatus: "+d.optString("status")+"\\nTanggal: "+d.optString("created_at"),13,INK,false));}
         }});
     }
+
+    // LIVE CHAT NATIF menggunakan endpoint resmi website.
+    private void openNativeChat() {
+        chatHandler.removeCallbacks(chatPoll);
+        activeChatId = "";
+        chatMessageIds.clear();
+        base("LIVE CHAT");
+        pageBack("Kembali ke Dashboard", () -> loadDashboard());
+        card(text("Live Chat", 22, INK, true));
+        card(text("Layanan bantuan RAKXZ STORE", 12, MUTED, false));
+        chatStatus = text("Menghubungkan ke percakapan akun kamu...", 12, MUTED, true);
+        card(chatStatus);
+        chatMessagesBox = new LinearLayout(this);
+        chatMessagesBox.setOrientation(LinearLayout.VERTICAL);
+        chatMessagesBox.setPadding(dp(10), dp(12), dp(10), dp(12));
+        chatMessagesBox.setBackground(makeShape(Color.WHITE, LINE, 16));
+        LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, -2);
+        mp.bottomMargin = dp(12);
+        content.addView(chatMessagesBox, mp);
+        LinearLayout compose = new LinearLayout(this);
+        compose.setGravity(Gravity.CENTER_VERTICAL);
+        compose.setPadding(dp(8), dp(7), dp(8), dp(7));
+        compose.setBackground(makeShape(Color.WHITE, 0xFFaeb8ed, 20));
+        chatComposer = field("Tulis pesan", false);
+        chatComposer.setSingleLine(true);
+        chatComposer.setBackgroundColor(Color.TRANSPARENT);
+        chatComposer.setElevation(0);
+        compose.addView(chatComposer, new LinearLayout.LayoutParams(0, dp(48), 1));
+        Button attach = secondaryButton("＋", () -> chooseChatFile());
+        compose.addView(attach, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        Button send = button("Kirim", () -> sendNativeChatMessage());
+        LinearLayout.LayoutParams sendP = new LinearLayout.LayoutParams(-2, dp(48));
+        sendP.leftMargin = dp(6);
+        compose.addView(send, sendP);
+        content.addView(compose);
+        card(text("Lampiran maksimal 4 MB. Pesan diperbarui otomatis setiap 3 detik.", 10, MUTED, false));
+        work("Menghubungkan Live Chat...", new Task() {
+            public JSONObject run() throws Exception { return request("/api/chat-start", "POST", new JSONObject(), true); }
+            public void done(JSONObject r) {
+                activeChatId = r.optString("chatId", "");
+                if (activeChatId.isEmpty()) { showMsg("ID percakapan tidak ditemukan."); return; }
+                loadChatMessages();
+                chatHandler.removeCallbacks(chatPoll);
+                chatHandler.postDelayed(chatPoll, 3000);
+            }
+        });
+    }
+
+    private void loadChatMessages() {
+        final String chatId = activeChatId;
+        if (chatId.isEmpty() || chatMessagesBox == null) return;
+        io.execute(() -> {
+            try {
+                JSONObject result = request("/api/chat-messages?chatId=" + Uri.encode(chatId), "GET", null, true);
+                JSONArray messages = result.optJSONArray("messages");
+                runOnUiThread(() -> {
+                    if (!"LIVE CHAT".equals(currentPage) || !chatId.equals(activeChatId) || messages == null) return;
+                    for (int i = 0; i < messages.length(); i++) {
+                        JSONObject item = messages.optJSONObject(i);
+                        if (item == null) continue;
+                        String id = item.optString("id", "");
+                        if (id.isEmpty() || chatMessageIds.contains(id)) continue;
+                        chatMessageIds.add(id);
+                        addNativeChatBubble(item);
+                    }
+                    if (chatStatus != null) chatStatus.setText("Terhubung dengan admin");
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> { if (chatStatus != null) chatStatus.setText("Menghubungkan kembali..."); });
+            }
+        });
+    }
+
+    private void addNativeChatBubble(JSONObject item) {
+        boolean admin = "admin".equalsIgnoreCase(item.optString("sender"));
+        LinearLayout bubble = new LinearLayout(this);
+        bubble.setOrientation(LinearLayout.VERTICAL);
+        bubble.setPadding(dp(12), dp(10), dp(12), dp(8));
+        bubble.setBackground(makeShape(admin ? 0xFFF1F5F9 : 0xFFFFE7A3, admin ? LINE : 0xFFFFD36A, 14));
+        bubble.addView(text(admin ? "ADMIN" : "KAMU", 9, MUTED, true));
+        if ("file".equals(item.optString("message_type"))) {
+            TextView file = text("📎 " + item.optString("file_name", "Lampiran"), 13, RED, true);
+            bubble.addView(file);
+            file.setOnClickListener(v -> openNativeChatFile(item.optString("id", "")));
+        } else {
+            bubble.addView(text(item.optString("message", ""), 14, INK, false));
+        }
+        String created = item.optString("created_at", "");
+        bubble.addView(text(created.isEmpty() ? "" : created.replace("T", " ").replace("Z", ""), 9, MUTED, false));
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(admin ? Gravity.LEFT : Gravity.RIGHT);
+        row.addView(bubble, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
+        rp.bottomMargin = dp(9);
+        chatMessagesBox.addView(row, rp);
+    }
+
+    private void sendNativeChatMessage() {
+        if (activeChatId.isEmpty() || chatComposer == null) return;
+        String value = chatComposer.getText().toString().trim();
+        if (value.isEmpty()) return;
+        if (value.length() > 4000) { showMsg("Pesan maksimal 4000 karakter."); return; }
+        JSONObject body = new JSONObject();
+        try { body.put("chatId", activeChatId); body.put("message", value); } catch (Exception ignored) {}
+        chatComposer.setEnabled(false);
+        work("Mengirim pesan...", new Task() {
+            public JSONObject run() throws Exception { return request("/api/chat-messages", "POST", body, true); }
+            public void done(JSONObject r) {
+                if (chatComposer != null) { chatComposer.setText(""); chatComposer.setEnabled(true); }
+                loadChatMessages();
+            }
+        });
+    }
+
+    private void chooseChatFile() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/jpeg","image/png","image/webp","image/gif","application/pdf","text/plain","application/zip","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+        startActivityForResult(Intent.createChooser(intent, "Pilih foto atau file"), CHAT_FILE_PICKER);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != CHAT_FILE_PICKER || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        io.execute(() -> {
+            try {
+                String mime = getContentResolver().getType(uri);
+                if (mime == null) mime = "application/octet-stream";
+                String name = "file";
+                try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                        if (index >= 0) name = cursor.getString(index);
+                    }
+                }
+                byte[] bytes;
+                try (InputStream in = getContentResolver().openInputStream(uri); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                    if (in == null) throw new Exception("File tidak dapat dibaca.");
+                    byte[] buf = new byte[8192]; int n;
+                    while ((n = in.read(buf)) != -1) {
+                        out.write(buf, 0, n);
+                        if (out.size() > 4 * 1024 * 1024) throw new Exception("Ukuran file maksimal 4 MB.");
+                    }
+                    bytes = out.toByteArray();
+                }
+                JSONObject body = new JSONObject();
+                body.put("chatId", activeChatId);
+                body.put("fileName", name);
+                body.put("fileType", mime);
+                body.put("fileData", "data:" + mime + ";base64," + Base64.encodeToString(bytes, Base64.NO_WRAP));
+                request("/api/chat-upload", "POST", body, true);
+                runOnUiThread(() -> { showMsg("File berhasil dikirim."); loadChatMessages(); });
+            } catch (Exception e) {
+                runOnUiThread(() -> showMsg(e.getMessage() == null ? "Gagal mengirim file." : e.getMessage()));
+            }
+        });
+    }
+
+    private void openNativeChatFile(String messageId) {
+        if (activeChatId.isEmpty() || messageId.isEmpty()) return;
+        work("Membuka lampiran...", new Task() {
+            public JSONObject run() throws Exception {
+                return request("/api/chat-file?chatId=" + Uri.encode(activeChatId) + "&messageId=" + Uri.encode(messageId), "GET", null, true);
+            }
+            public void done(JSONObject r) {
+                String url = r.optString("url", "");
+                if (!url.isEmpty()) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                else showMsg("Tautan lampiran tidak tersedia.");
+            }
+        });
+    }
+
+    @Override protected void onDestroy() { chatHandler.removeCallbacks(chatPoll); io.shutdown(); super.onDestroy(); }
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
     private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(14);e.setHint(hint);e.setTextColor(INK);e.setHintTextColor(0xFF94A3B8);e.setBackground(makeShape(0xFFF8FAFC,LINE,13));e.setPadding(dp(15),dp(13),dp(15),dp(13));e.setElevation(dp(1));if(secret)e.setInputType(129);return e;}
@@ -200,7 +387,7 @@ public class MainActivity extends Activity {
         addDashboardMenu("▤","Riwayat Order","Lihat status dan detail pesanan",()->loadHistory());
         addDashboardMenu("▱","Deposit Saldo","Isi saldo wallet akunmu",()->showDeposit());
         addDashboardMenu("▤","Riwayat Deposit","Lihat transaksi deposit",()->showDepositHistory());
-        addDashboardMenu("◉","Live Chat","Hubungi admin RAKXZ STORE",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(BASE+"/live-chat"))));
+        addDashboardMenu("◉","Live Chat","Hubungi admin RAKXZ STORE",()->openNativeChat());
         card(text(store!=null&&store.optBoolean("isOpen")?"● Toko sedang buka. Kamu bisa melakukan pemesanan.":"● Toko sedang tutup. Kamu tetap bisa melihat produk.",12,MUTED,true));
     }
     private void addDashboardMenu(String iconText,String title,String desc,Runnable action){
