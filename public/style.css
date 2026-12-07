@@ -1274,6 +1274,20 @@ button:disabled {
   .success-back-arrow { top: 16px; right: 16px; }
 }
 
+@keyframes rk-message-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.order-summary,
+.auth-message:not(:empty),
+.reset-message:not(:empty),
+#paymentMessage:not(:empty),
+#storeClosedMessage,
+.nokos-stock-notice.show {
+  animation: rk-message-in .24s ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .panel.rk-view-enter { animation: none !important; }
   button, a, .plan, .category-bar, .history-home, .order-card {
