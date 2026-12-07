@@ -141,27 +141,34 @@ BEGIN
   );
 
   UPDATE public.buyer_wallets
-     SET balance = v_new_balance,
-         updated_at = now()
+     SET balance = v_new_balance
    WHERE user_id = p_buyer_id;
 
-  INSERT INTO public.wallet_transactions (
+  -- Catat transaksi memakai tabel wallet yang sudah digunakan RAKXZ STORE.
+  ALTER TABLE public.buyer_wallet_transactions
+    DROP CONSTRAINT IF EXISTS buyer_wallet_transactions_transaction_type_check;
+
+  ALTER TABLE public.buyer_wallet_transactions
+    ADD CONSTRAINT buyer_wallet_transactions_transaction_type_check
+    CHECK (transaction_type IN ('admin_add', 'admin_subtract', 'purchase'));
+
+  INSERT INTO public.buyer_wallet_transactions (
     user_id,
-    type,
+    transaction_type,
     amount,
-    description,
-    reference_id,
-    status
+    balance_before,
+    balance_after,
+    note
   ) VALUES (
     p_buyer_id,
     'purchase',
     v_total,
+    v_balance,
+    v_new_balance,
     CASE
-      WHEN p_service_type = 'followers' THEN 'Pembelian Suntik Pengikut Saluran WhatsApp'
-      ELSE 'Pembelian Suntik Reactions Saluran WhatsApp'
-    END,
-    p_order_id,
-    'success'
+      WHEN p_service_type = 'followers' THEN 'Pembelian Suntik Pengikut Saluran WhatsApp · ' || p_order_id
+      ELSE 'Pembelian Suntik Reactions Saluran WhatsApp · ' || p_order_id
+    END
   );
 
   RETURN jsonb_build_object(
