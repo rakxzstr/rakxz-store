@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
     private void base(String title) {
         root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(BG);
         header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(20),dp(18),dp(20),dp(12));
-        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.rakxz_logo); logo.setScaleType(ImageView.ScaleType.CENTER_CROP); header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.rakxz_app_icon); logo.setScaleType(ImageView.ScaleType.CENTER_CROP); header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
         TextView brand=new TextView(this); brand.setText("RAKXZ STORE"); brand.setTextColor(INK); brand.setTextSize(19); brand.setTypeface(null,Typeface.BOLD); brand.setPadding(dp(10),0,0,0);
         header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextView tag=new TextView(this); tag.setText(title); tag.setTextColor(RED); tag.setTextSize(12); tag.setTypeface(null,Typeface.BOLD); header.addView(tag);
