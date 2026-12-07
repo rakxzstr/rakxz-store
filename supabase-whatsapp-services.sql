@@ -72,6 +72,13 @@ begin
     raise exception 'Request emoji wajib diisi.';
   end if;
 
+  if exists (
+    select 1 from public.store_settings
+    where id = 1 and coalesce(is_open, false) = false
+  ) then
+    raise exception 'Web sedang tutup.';
+  end if;
+
   v_total := p_quantity::bigint * v_unit_price;
 
   if exists (select 1 from public.whatsapp_service_orders where order_id = p_order_id) then
