@@ -412,6 +412,8 @@ function updateWaServiceForm() {
 
 if ($("openWaServices")) {
   $("openWaServices").addEventListener("click", () => {
+    $("waOrderSuccess")?.classList.add("hidden");
+    $("waServiceForm")?.classList.remove("hidden");
     show("whatsappServiceView");
     updateWaServiceForm();
   });
@@ -485,14 +487,21 @@ if ($("waServiceForm")) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Gagal membuat pesanan.");
 
-      $("waValidationMessage").textContent =
-        "Pesanan " + data.orderId + " berhasil dibuat. Sisa saldo: " + money(data.balance) + ".";
+      const serviceLabel = result.type === "followers"
+        ? "Suntik Pengikut Saluran"
+        : "Suntik Reactions Saluran";
+      $("waSuccessCategory").textContent = "SUNTIK SALURAN WHATSAPP";
+      $("waSuccessService").textContent = serviceLabel;
+      $("waSuccessQuantity").textContent = Number(result.quantity).toLocaleString("id-ID");
+      $("waSuccessTotal").textContent = money(data.total);
+      $("waSuccessLink").textContent = link;
+      $("waOrderSuccess")?.classList.remove("hidden");
+      $("waServiceForm").classList.add("hidden");
+      $("waValidationMessage").textContent = "";
       $("waServiceForm").reset();
-      updateWaServiceForm();
       if (window.rakxzRefreshBuyerDashboard) {
         window.rakxzRefreshBuyerDashboard();
       }
-      alert("Pesanan berhasil dibuat! ID: " + data.orderId + "\nSilakan lihat detailnya di Riwayat Order.");
     } catch (error) {
       $("waValidationMessage").textContent = error.message;
     } finally {
