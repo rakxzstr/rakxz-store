@@ -1,5 +1,6 @@
-
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import {
+  createClient
+} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SITE_URL = "https://rakxzstore.web.id";
 const DASHBOARD_URL = SITE_URL + "/dashboard";
@@ -23,6 +24,23 @@ const loginMessage = $("loginMessage");
 const loginButton = $("loginButton");
 const googleButton = $("googleLogin");
 
+const loginSection = $("loginSection");
+const resetPanel = $("resetPanel");
+
+const resetRequestStep = $("resetRequestStep");
+const resetVerifyStep = $("resetVerifyStep");
+
+const resetRequestForm = $("resetRequestForm");
+const resetVerifyForm = $("resetVerifyForm");
+
+const resetMessage = $("resetMessage");
+
+const sendOtpButton = $("sendOtpButton");
+const verifyOtpButton = $("verifyOtpButton");
+const resendOtpButton = $("resendOtpButton");
+
+let resetIdentity = "";
+
 function showMessage(message, success = false) {
   if (!loginMessage) return;
 
@@ -30,14 +48,52 @@ function showMessage(message, success = false) {
   loginMessage.style.color = success ? "#16803c" : "#d83c2e";
 }
 
-// Jika buyer sudah login.
+function showResetMessage(message, success = false) {
+  if (!resetMessage) return;
+
+  resetMessage.textContent = message;
+  resetMessage.style.color = success ? "#16803c" : "#d83c2e";
+}
+
+function showResetPanel() {
+  loginSection.style.display = "none";
+  resetPanel.classList.add("active");
+  showResetMessage("");
+}
+
+function showLoginPanel() {
+  resetPanel.classList.remove("active");
+  loginSection.style.display = "block";
+
+  resetRequestStep.classList.add("active");
+  resetVerifyStep.classList.remove("active");
+
+  resetRequestForm.reset();
+  resetVerifyForm.reset();
+
+  resetIdentity = "";
+  showResetMessage("");
+}
+
+function showVerifyStep() {
+  resetRequestStep.classList.remove("active");
+  resetVerifyStep.classList.add("active");
+}
+
+// ========================================
+// CEK SESI BUYER
+// ========================================
+
 const { data: sessionData } = await supabase.auth.getSession();
 
 if (sessionData.session) {
   window.location.replace(DASHBOARD_URL);
 }
 
-// Login username/email dan password.
+// ========================================
+// LOGIN USERNAME / EMAIL
+// ========================================
+
 loginForm?.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -93,14 +149,21 @@ loginForm?.addEventListener("submit", async event => {
 
   } catch (error) {
     console.error("LOGIN ERROR:", error);
-    showMessage(error.message || "Terjadi kesalahan. Silakan coba lagi.");
+
+    showMessage(
+      error.message || "Terjadi kesalahan. Silakan coba lagi."
+    );
+
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "Login";
   }
 });
 
-// Login menggunakan Google.
+// ========================================
+// LOGIN GOOGLE
+// ========================================
+
 googleButton?.addEventListener("click", async () => {
   googleButton.disabled = true;
   showMessage("Menghubungkan ke Google...", true);
@@ -117,7 +180,206 @@ googleButton?.addEventListener("click", async () => {
 
   } catch (error) {
     console.error("GOOGLE LOGIN ERROR:", error);
+
     showMessage(error.message || "Login Google gagal.");
+
     googleButton.disabled = false;
+  }
+});
+
+// ========================================
+// BUKA FORM LUPA SANDI
+// ========================================
+
+$("forgotLink")?.addEventListener("click", event => {
+  event.preventDefault();
+
+  showResetPanel();
+});
+
+// ========================================
+// KEMBALI KE LOGIN
+// ========================================
+
+$("backToLogin")?.addEventListener("click", event => {
+  event.preventDefault();
+
+  showLoginPanel();
+});
+
+// ========================================
+// KIRIM OTP KE EMAIL
+// ========================================
+
+async function requestPasswordOtp() {
+  const identity = $("resetIdentity").value.trim();
+
+  if (!identity) {
+    showResetMessage("Email atau username wajib diisi.");
+    return false;
+  }
+
+  if (identity.length > 254) {
+    showResetMessage("Email atau username terlalu panjang.");
+    return false;
+  }
+
+  resetIdentity = identity;
+
+  sendOtpButton.disabled = true;
+  resendOtpButton.disabled = true;
+
+  sendOtpButton.textContent = "Mengirim...";
+  showResetMessage("Sedang memproses permintaan OTP...", true);
+
+  try {
+    const response = await fetch("/api/password-reset-start", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        identity: resetIdentity
+      }),
+      cache: "no-store"
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || "Tidak dapat memproses permintaan."
+      );
+    }
+
+    showVerifyStep();
+
+    showResetMessage(
+      result.message ||
+      "Jika akun ditemukan, kode verifikasi akan dikirim ke email terdaftar.",
+      true
+    );
+
+    return true;
+
+  } catch (error) {
+    console.error("PASSWORD RESET START ERROR:", error);
+
+    showResetMessage(
+      error.message || "Gagal mengirim permintaan OTP."
+    );
+
+    return false;
+
+  } finally {
+    sendOtpButton.disabled = false;
+    resendOtpButton.disabled = false;
+
+    sendOtpButton.textContent = "Kirim Kode OTP";
+  }
+}
+
+resetRequestForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  await requestPasswordOtp();
+});
+
+resendOtpButton?.addEventListener("click", async () => {
+  await requestPasswordOtp();
+});
+
+// ========================================
+// VERIFIKASI OTP DAN UBAH PASSWORD
+// ========================================
+
+resetVerifyForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const otp = $("resetOtp").value.trim();
+  const password = $("newPassword").value;
+  const confirmPassword = $("confirmNewPassword").value;
+
+  if (!resetIdentity) {
+    showResetMessage("Silakan mulai kembali proses pemulihan sandi.");
+    showLoginPanel();
+    return;
+  }
+
+  if (!/^[0-9]{6,8}$/.test(otp)) {
+    showResetMessage("Kode OTP harus terdiri dari 6 sampai 8 angka.");
+    return;
+  }
+
+  if (password.length < 8 || password.length > 128) {
+    showResetMessage("Password harus terdiri dari 8 sampai 128 karakter.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showResetMessage("Konfirmasi password tidak sama.");
+    return;
+  }
+
+  verifyOtpButton.disabled = true;
+  resendOtpButton.disabled = true;
+
+  verifyOtpButton.textContent = "Memverifikasi...";
+  showResetMessage("Sedang memverifikasi kode OTP...", true);
+
+  try {
+    const response = await fetch("/api/password-reset-verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        identity: resetIdentity,
+        token: otp,
+        password
+      }),
+      cache: "no-store"
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.error || "Verifikasi OTP gagal."
+      );
+    }
+
+    showResetMessage(
+      "Password berhasil diubah. Silakan login menggunakan password baru.",
+      true
+    );
+
+    resetVerifyForm.reset();
+
+    setTimeout(() => {
+      showLoginPanel();
+
+      $("loginIdentity").value = resetIdentity.includes("@")
+        ? resetIdentity
+        : "";
+
+      showMessage(
+        "Password berhasil diubah. Silakan login kembali.",
+        true
+      );
+    }, 1800);
+
+  } catch (error) {
+    console.error("PASSWORD RESET VERIFY ERROR:", error);
+
+    showResetMessage(
+      error.message || "Gagal memverifikasi OTP."
+    );
+
+  } finally {
+    verifyOtpButton.disabled = false;
+    resendOtpButton.disabled = false;
+
+    verifyOtpButton.textContent = "Verifikasi dan Ubah Password";
   }
 });
