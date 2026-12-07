@@ -1584,6 +1584,20 @@ if ($("historyOrderId")) {
 // ==================================================
 
 document.addEventListener("DOMContentLoaded", () => {
+  const successBackToStore = $("successBackToStore");
+
+  if (successBackToStore) {
+    successBackToStore.addEventListener("click", () => {
+      localStorage.removeItem(LAST_PAGE_KEY);
+      localStorage.removeItem(LAST_ORDER_KEY);
+      localStorage.removeItem(LAST_AWAY_KEY);
+      stopStatusTimer();
+      orderId = null;
+      selected = null;
+      requestData = null;
+    });
+  }
+
   installPageBackArrows();
 
   const sessionExpired = resetSessionIfExpired();
