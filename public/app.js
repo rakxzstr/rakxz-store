@@ -393,6 +393,8 @@ function updateWaServiceForm() {
   }
 
   $("waEmojiWrap")?.classList.toggle("hidden", type !== "reactions");
+  $("waFollowerExampleWrap")?.classList.toggle("hidden", type !== "followers");
+  $("waReactionExampleWrap")?.classList.toggle("hidden", type !== "reactions");
 
   if ($("waTotalPrice")) {
     $("waTotalPrice").textContent =
