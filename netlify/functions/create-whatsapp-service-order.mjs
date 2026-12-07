@@ -44,7 +44,7 @@ export async function handler(event) {
       p_service_type:serviceType,
       p_channel_link:channelLink,
       p_quantity:quantity,
-      p_requested_emoji:serviceType === "reactions" ? emoji : null
+      p_emoji:serviceType === "reactions" ? emoji : null
     });
     if (error) {
       const message = error.message || "";
