@@ -165,9 +165,9 @@ async function loadHistory() {
               <strong>Link Saluran:</strong> <a href="${escapeHTML(order.channel_link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(order.channel_link)}</a><br>
               <strong>Jumlah pesanan:</strong> ${Number(order.quantity).toLocaleString("id-ID")}<br>
               <strong>Harga:</strong> ${rupiah(order.total_price)}<br>
-              ${order.requested_emoji ? "<strong>Request Emoji:</strong> " + escapeHTML(order.requested_emoji) + "<br>" : ""}
+              ${order.emoji ? "<strong>Request Emoji:</strong> " + escapeHTML(order.requested_emoji) + "<br>" : ""}
               <strong>${initialLabel}:</strong> ${order.starting_count == null ? "Belum diisi admin" : Number(order.starting_count).toLocaleString("id-ID")}<br>
-              <strong>${deliveredLabel}:</strong> ${order.delivered_count == null ? "Belum diisi admin" : Number(order.delivered_count).toLocaleString("id-ID")}<br>
+              <strong>${deliveredLabel}:</strong> ${order.successful_count == null ? "Belum diisi admin" : Number(order.delivered_count).toLocaleString("id-ID")}<br>
               <strong>Tanggal:</strong> ${formatDate(order.created_at)}
             </div>
           </article>
