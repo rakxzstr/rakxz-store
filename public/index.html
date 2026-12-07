@@ -478,6 +478,9 @@
       }
     }
   
+
+    .wa-example-actions{display:grid;gap:8px;margin:11px 0 4px}
+    .wa-reaction-reference-image{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;margin:10px auto;border-radius:10px}
     .wa-example-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:11px 0 4px;padding:13px 15px;border:1px solid #BFDBFE;border-radius:13px;background:#EFF6FF;color:#1D4ED8;text-align:left;cursor:pointer}
     .wa-example-trigger span:first-child{display:grid;gap:4px}
     .wa-example-trigger b{font-size:12px;font-weight:900}
@@ -759,10 +762,14 @@
         <input id="waChannelLink" class="wa-link-input" type="url"
           placeholder="https://whatsapp.com/channel/..." required maxlength="500"
           autocomplete="url">
-        <button id="waShowLinkExample" class="wa-example-trigger" type="button">
-          <span><b>Lihat Contoh Link Saluran</b><small>Pastikan link yang dimasukkan sesuai jenis layanan</small></span>
-          <span aria-hidden="true">›</span>
-        </button>
+        <div class="wa-example-actions">
+          <button id="waShowFollowerExample" class="wa-example-trigger" type="button">
+            <span><b>Lihat Contoh Link Saluran</b><small>Contoh untuk layanan suntik pengikut</small></span><span aria-hidden="true">›</span>
+          </button>
+          <button id="waShowReactionExample" class="wa-example-trigger" type="button">
+            <span><b>Lihat Contoh Link Chat Saluran</b><small>Contoh untuk layanan reactions</small></span><span aria-hidden="true">›</span>
+          </button>
+        </div>
 
         <div class="wa-fields-row">
           <label class="wa-label" for="waQuantity">
@@ -792,34 +799,25 @@
         </button>
       </form>
 
-      <dialog id="waLinkExampleDialog" class="wa-example-dialog" aria-labelledby="waExampleTitle">
+      <dialog id="waFollowerExampleDialog" class="wa-example-dialog" aria-labelledby="waFollowerExampleTitle">
         <div class="wa-example-header">
-          <div>
-            <p class="eyebrow">PANDUAN LINK</p>
-            <h3 id="waExampleTitle">Contoh Link Saluran WhatsApp</h3>
-          </div>
-          <button id="waCloseLinkExample" class="wa-example-close" type="button" aria-label="Tutup">×</button>
+          <div><p class="eyebrow">PANDUAN LINK</p><h3 id="waFollowerExampleTitle">Contoh Link Saluran Khusus Layanan Suntik Whatsapp</h3></div>
+          <button class="wa-example-close" type="button" data-close-wa-dialog="waFollowerExampleDialog" aria-label="Tutup">×</button>
         </div>
-
         <section class="wa-example-section">
-          <h4>Contoh Link Saluran Khusus Layanan Suntik Whatsapp</h4>
           <p class="wa-example-url">https://whatsapp.com/channel/XXXXXXXXXX</p>
           <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link saluran.</p>
         </section>
-
-        <section class="wa-example-section">
-          <h4>Contoh Link Saluran Khusus Reaction</h4>
-          <div class="wa-example-visual" role="img" aria-label="Ilustrasi halaman saluran WhatsApp dengan ikon tautan yang ditandai">
-            <div class="wa-visual-top"><span>‹</span><span>Saluran WhatsApp</span><span class="wa-visual-link">↗</span></div>
-            <div class="wa-visual-notice">Saluran ini bersifat publik dan bisa dilihat oleh siapa pun, termasuk WhatsApp.</div>
-            <div class="wa-visual-channel"><div class="wa-visual-avatar">●</div><b>Contoh</b><small>Mulai kembangkan saluran</small></div>
-            <div class="wa-visual-message">Contoh <span>👍 ❤️ 😂 😮 🙏</span></div>
-            <div class="wa-visual-caption">Tekan ikon tautan di bagian atas halaman saluran untuk membagikan link</div>
-          </div>
-          <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link chat saluran.</p>
-        </section>
       </dialog>
-    </section>
+
+      <dialog id="waReactionExampleDialog" class="wa-example-dialog wa-reaction-dialog" aria-labelledby="waReactionExampleTitle">
+        <div class="wa-example-header">
+          <div><p class="eyebrow">PANDUAN LINK</p><h3 id="waReactionExampleTitle">Contoh Link Saluran Khusus Reaction</h3></div>
+          <button class="wa-example-close" type="button" data-close-wa-dialog="waReactionExampleDialog" aria-label="Tutup">×</button>
+        </div>
+        <img class="wa-reaction-reference-image" src="/images/wa-reaction-link-example.webp" alt="Contoh halaman WhatsApp yang dikirim pengguna, dengan ikon tautan dilingkari merah dan panah merah" />
+        <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link chat saluran.</p>
+      </dialog>   </section>
   </section>
 
   <!-- HALAMAN TIPS NOKOS -->
