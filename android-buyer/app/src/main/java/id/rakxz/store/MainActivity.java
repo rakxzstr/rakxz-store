@@ -301,7 +301,6 @@ public class MainActivity extends Activity {
         });
     }
 
-    @Override protected void onDestroy() { chatHandler.removeCallbacks(chatPoll); io.shutdown(); super.onDestroy(); }
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
     private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(14);e.setHint(hint);e.setTextColor(INK);e.setHintTextColor(0xFF94A3B8);e.setBackground(makeShape(0xFFF8FAFC,LINE,13));e.setPadding(dp(15),dp(13),dp(15),dp(13));e.setElevation(dp(1));if(secret)e.setInputType(129);return e;}
