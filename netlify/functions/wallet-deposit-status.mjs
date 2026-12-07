@@ -1,4 +1,3 @@
-
 import { db, json } from "./_shared.mjs";
 
 function getBearerToken(event) {
@@ -53,6 +52,7 @@ export async function handler(event) {
           amount,
           payment_total,
           payment_invoice_id,
+          expires_at,
           status,
           paid_at,
           created_at
@@ -108,12 +108,14 @@ export async function handler(event) {
               Number(deposit.payment_total);
 
           if (validInvoice && invoice.status === "paid") {
+            const verifiedPaidAt =
+              invoice.paid_at || new Date().toISOString();
+
             const { data: applied, error: applyError } =
               await supabase.rpc("apply_wallet_deposit", {
                 p_deposit_id: deposit.deposit_id,
                 p_invoice_id: deposit.payment_invoice_id,
-                p_paid_at:
-                  invoice.paid_at || new Date().toISOString()
+                p_paid_at: verifiedPaidAt
               });
 
             if (applyError) throw applyError;
@@ -126,8 +128,7 @@ export async function handler(event) {
             }
 
             currentStatus = "paid";
-            paidAt =
-              invoice.paid_at || new Date().toISOString();
+            paidAt = verifiedPaidAt;
 
           } else if (
             validInvoice &&
@@ -148,8 +149,6 @@ export async function handler(event) {
             currentStatus = "expired";
           }
         } catch (checkError) {
-          // Jika Dipayuk sedang tidak bisa diakses,
-          // status database tetap digunakan.
           console.error(
             "Fallback status Dipayuk:",
             checkError.message
@@ -158,11 +157,11 @@ export async function handler(event) {
       }
     }
 
-    // Ambil ulang status database setelah pemeriksaan gateway.
+    // Ambil status terbaru dari database.
     const { data: latest, error: latestError } =
       await supabase
         .from("wallet_deposits")
-        .select("status, paid_at")
+        .select("status, paid_at, expires_at")
         .eq("deposit_id", deposit.deposit_id)
         .eq("user_id", authData.user.id)
         .single();
@@ -179,7 +178,8 @@ export async function handler(event) {
       total: deposit.payment_total,
       status: currentStatus,
       paidAt,
-      createdAt: deposit.created_at
+      createdAt: deposit.created_at,
+      expiresAt: latest.expires_at || deposit.expires_at || null
     });
 
   } catch (error) {
