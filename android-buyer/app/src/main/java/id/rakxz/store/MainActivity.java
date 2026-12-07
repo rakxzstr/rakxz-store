@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
         product("NOKOS","Nokos Whatsapp Indonesia — Rp5.000");
     }
     private void product(String type,String... choices){
-        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(14),dp(12),dp(14),dp(12));box.setBackgroundColor(PANEL);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(box,p);
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(14),dp(12),dp(14),dp(12));box.setBackground(makeShape(PANEL,LINE,17));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(13);content.addView(box,p);
         TextView title=text(type,20,RED,true);box.addView(title);
         for(String choice:choices){Button b=new Button(this);b.setText(choice);b.setAllCaps(false);b.setTextColor(INK);b.setOnClickListener(v->checkout(type,choice));box.addView(b);}
     }
