@@ -1,82 +1,189 @@
-import { db, json } from "./_shared.mjs";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-export async function handler(event) {
-  if (event.httpMethod !== "GET") {
-    return json(405, {
-      error: "Metode tidak diizinkan."
-    });
+const $ = id => document.getElementById(id);
+
+const supabase =
+  window.rakxzSupabaseClient ||
+  createClient(
+    window.RAKXZ_SUPABASE_URL,
+    window.RAKXZ_SUPABASE_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
+
+window.rakxzSupabaseClient = supabase;
+
+const historyList = $("historyList");
+const refreshButton = $("refreshButton");
+
+function rupiah(value) {
+  return "Rp" + Number(value || 0).toLocaleString("id-ID");
+}
+
+function formatDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "-";
+  return date.toLocaleString("id-ID", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+}
+
+function statusInfo(status) {
+  const value = String(status || "").toLowerCase();
+
+  if (value === "paid" || value === "success" || value === "berhasil") {
+    return { label: "Berhasil", className: "paid" };
   }
 
+  if (value === "pending" || value === "menunggu") {
+    return { label: "Menunggu Pembayaran", className: "pending" };
+  }
+
+  if (value === "expired" || value === "failed" || value === "cancelled" || value === "ditolak") {
+    const labels = {
+      expired: "Kedaluwarsa",
+      failed: "Gagal",
+      cancelled: "Dibatalkan",
+      ditolak: "Ditolak"
+    };
+    return { label: labels[value] || "Gagal", className: "failed" };
+  }
+
+  return { label: status || "Tidak diketahui", className: "" };
+}
+
+function showState(message, isError = false) {
+  historyList.className = "history-empty";
+  historyList.textContent = message;
+  historyList.style.color = isError ? "#B91C1C" : "";
+}
+
+function renderDeposits(deposits) {
+  if (!Array.isArray(deposits) || deposits.length === 0) {
+    showState("Belum ada riwayat deposit.");
+    return;
+  }
+
+  historyList.className = "";
+  historyList.style.color = "";
+
+  const fragment = document.createDocumentFragment();
+
+  deposits.forEach(deposit => {
+    const item = document.createElement("article");
+    item.className = "deposit-item";
+
+    const top = document.createElement("div");
+    top.className = "deposit-top";
+
+    const amount = document.createElement("div");
+    amount.className = "deposit-amount";
+    amount.textContent = rupiah(deposit.amount);
+
+    const status = statusInfo(deposit.status);
+    const badge = document.createElement("span");
+    badge.className = "deposit-status " + status.className;
+    badge.textContent = status.label;
+
+    top.append(amount, badge);
+
+    const details = document.createElement("div");
+    details.className = "deposit-details";
+
+    const idLine = document.createElement("div");
+    const idLabel = document.createElement("strong");
+    idLabel.textContent = "ID Deposit: ";
+    idLine.append(idLabel, document.createTextNode(deposit.deposit_id || "-"));
+
+    const totalLine = document.createElement("div");
+    const totalLabel = document.createElement("strong");
+    totalLabel.textContent = "Total pembayaran: ";
+    totalLine.append(totalLabel, document.createTextNode(rupiah(deposit.payment_total || deposit.amount)));
+
+    const createdLine = document.createElement("div");
+    const createdLabel = document.createElement("strong");
+    createdLabel.textContent = "Dibuat: ";
+    createdLine.append(createdLabel, document.createTextNode(formatDate(deposit.created_at)));
+
+    details.append(idLine, totalLine, createdLine);
+
+    if (deposit.paid_at) {
+      const paidLine = document.createElement("div");
+      const paidLabel = document.createElement("strong");
+      paidLabel.textContent = "Dibayar: ";
+      paidLine.append(paidLabel, document.createTextNode(formatDate(deposit.paid_at)));
+      details.append(paidLine);
+    }
+
+    item.append(top, details);
+    fragment.append(item);
+  });
+
+  historyList.replaceChildren(fragment);
+}
+
+async function loadHistory() {
+  if (refreshButton.disabled) return;
+
+  refreshButton.disabled = true;
+  refreshButton.textContent = "Memuat...";
+  showState("Memuat riwayat deposit...");
+
   try {
-    const authorization =
-      event.headers?.authorization ||
-      event.headers?.Authorization ||
-      "";
-
-    const token = authorization
-      .replace(/^Bearer\s+/i, "")
-      .trim();
-
-    if (!token) {
-      return json(401, {
-        error: "Silakan login terlebih dahulu."
-      });
-    }
-
-    const supabase = db();
-
-    const { data: authData, error: authError } =
-      await supabase.auth.getUser(token);
-
-    if (authError || !authData?.user) {
-      return json(401, {
-        error: "Sesi login tidak valid."
-      });
-    }
-
-    const { data: deposits, error } = await supabase
-      .from("wallet_deposits")
-      .select(`
-        deposit_id,
-        amount,
-        payment_total,
-        qris_image,
-        payment_url,
-        expires_at,
-        status,
-        paid_at,
-        created_at
-      `)
-      .eq("user_id", authData.user.id)
-      .order("created_at", {
-        ascending: false
-      })
-      .limit(100);
+    const { data, error } = await supabase.auth.getSession();
 
     if (error) throw error;
 
-    const safeDeposits = (deposits || []).map(deposit => ({
-      deposit_id: deposit.deposit_id,
-      amount: Number(deposit.amount || 0),
-      payment_total: Number(deposit.payment_total || 0),
-      qris_image: deposit.qris_image || null,
-      payment_url: deposit.payment_url || null,
-      expires_at: deposit.expires_at || null,
-      status: deposit.status,
-      paid_at: deposit.paid_at,
-      created_at: deposit.created_at
-    }));
+    const token = data?.session?.access_token;
 
-    return json(200, {
-      ok: true,
-      deposits: safeDeposits
+    if (!token) {
+      window.location.replace("/login");
+      return;
+    }
+
+    const response = await fetch("/api/wallet-deposit-history", {
+      method: "GET",
+      headers: {
+        Authorization: "Bearer " + token
+      },
+      cache: "no-store"
     });
 
+    const result = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+      await supabase.auth.signOut();
+      window.location.replace("/login");
+      return;
+    }
+
+    if (!response.ok || result.ok !== true) {
+      throw new Error(result.error || "Gagal memuat riwayat deposit.");
+    }
+
+    renderDeposits(result.deposits || []);
   } catch (error) {
-    console.error("WALLET DEPOSIT HISTORY ERROR:", error);
-
-    return json(500, {
-      error: "Gagal memuat riwayat deposit."
-    });
+    console.error("DEPOSIT HISTORY ERROR:", error);
+    showState(error.message || "Terjadi kesalahan saat memuat riwayat deposit.", true);
+  } finally {
+    refreshButton.disabled = false;
+    refreshButton.textContent = "Muat Ulang";
   }
 }
+
+refreshButton?.addEventListener("click", loadHistory);
+
+supabase.auth.onAuthStateChange(event => {
+  if (event === "SIGNED_OUT") {
+    window.location.replace("/login");
+  }
+});
+
+loadHistory();
