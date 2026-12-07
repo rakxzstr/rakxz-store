@@ -1474,7 +1474,7 @@ function renderWhatsappServiceOrders(orders) {
     const button = card.querySelector(".wa-save-order");
     status.value = order.status || "Pending";
     button.addEventListener("click", async () => {
-      const validCount = input => input.value === "" || (/^\\d+$/.test(input.value) && Number(input.value) <= 1000000000);
+      const validCount = input => input.value === "" || (/^\d+$/.test(input.value) && Number(input.value) <= 1000000000);
       if (!validCount(start) || !validCount(delivered)) {
         alert("Jumlah statistik harus berupa bilangan bulat nol atau lebih.");
         return;
