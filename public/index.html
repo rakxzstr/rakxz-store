@@ -713,6 +713,15 @@
       <h2>Suntik Saluran WhatsApp</h2>
       <p class="muted">Pilih layanan, masukkan tautan saluran, lalu tentukan jumlah sesuai batas pesanan.</p>
 
+      <div id="waOrderSuccess" class="wa-order-success hidden" role="status" aria-live="polite">
+        <h3>Order Berhasil !!</h3>
+        <p><strong>Kategori :</strong> <span id="waSuccessCategory"></span></p>
+        <p><strong>Layanan :</strong> <span id="waSuccessService"></span></p>
+        <p><strong>Jumlah Order :</strong> <span id="waSuccessQuantity"></span></p>
+        <p><strong>Total Harga :</strong> <span id="waSuccessTotal"></span></p>
+        <p><strong>Link Saluran :</strong> <span id="waSuccessLink"></span></p>
+      </div>
+
       <label class="wa-label" for="waServiceType">Pilih layanan</label>
       <select id="waServiceType" class="wa-select">
         <option value="followers">Layanan 1 — Suntik Pengikut Saluran</option>
