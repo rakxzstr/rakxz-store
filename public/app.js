@@ -260,7 +260,19 @@ function show(id) {
     const element = $(view);
 
     if (element) {
-      element.classList.toggle("hidden", view !== id);
+      const shouldShow = view === id;
+      const wasHidden = element.classList.contains("hidden");
+
+      element.classList.toggle("hidden", !shouldShow);
+
+      if (shouldShow && wasHidden) {
+        element.classList.remove("rk-view-enter");
+        void element.offsetWidth;
+        element.classList.add("rk-view-enter");
+        element.addEventListener("animationend", () => {
+          element.classList.remove("rk-view-enter");
+        }, { once: true });
+      }
     }
   });
 
