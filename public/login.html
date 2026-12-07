@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -68,14 +67,23 @@
       color: #64748B;
     }
 
-    .auth-links a {
+    .auth-links a,
+    .forgot-link {
       color: #2563EB;
       font-weight: 900;
       text-decoration: none;
     }
 
-    .auth-links a:hover {
+    .auth-links a:hover,
+    .forgot-link:hover {
       text-decoration: underline;
+    }
+
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+      font-size: 13px;
     }
 
     .auth-message {
@@ -121,6 +129,71 @@
       flex: 1;
       background: #E2E8F0;
     }
+
+    .reset-panel {
+      display: none;
+      margin-top: 25px;
+      padding-top: 22px;
+      border-top: 1px solid #E2E8F0;
+    }
+
+    .reset-panel.active {
+      display: block;
+    }
+
+    .reset-panel h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+
+    .reset-panel .reset-description {
+      color: #64748B;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .reset-panel .secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      background: #FFFFFF;
+      color: #0B1220;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .reset-panel .secondary:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .reset-message {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 13px;
+      text-align: center;
+    }
+
+    .reset-back {
+      display: block;
+      text-align: center;
+      margin-top: 17px;
+      color: #2563EB;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .reset-step {
+      display: none;
+    }
+
+    .reset-step.active {
+      display: block;
+    }
   </style>
 </head>
 
@@ -135,62 +208,171 @@
     <section class="panel auth-card">
       <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
 
-      <h2>Login Buyer</h2>
+      <div id="loginSection">
+        <h2>Login Buyer</h2>
 
-      <p class="auth-description">
-        Masuk ke akun untuk melanjutkan ke dashboard RAKXZ STORE.
-      </p>
+        <p class="auth-description">
+          Masuk ke akun untuk melanjutkan ke dashboard RAKXZ STORE.
+        </p>
 
-      <form id="loginForm">
-        <label for="loginIdentity">
-          Username atau Email
-        </label>
+        <form id="loginForm">
+          <label for="loginIdentity">
+            Username atau Email
+          </label>
 
-        <input
-          id="loginIdentity"
-          type="text"
-          required
-          autocomplete="username"
-          placeholder="Masukkan username atau email"
-        >
+          <input
+            id="loginIdentity"
+            type="text"
+            required
+            autocomplete="username"
+            placeholder="Masukkan username atau email"
+          >
 
-        <label for="loginPassword">
-          Password
-        </label>
+          <label for="loginPassword">
+            Password
+          </label>
 
-        <input
-          id="loginPassword"
-          type="password"
-          required
-          autocomplete="current-password"
-          placeholder="Masukkan password"
-        >
+          <input
+            id="loginPassword"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan password"
+          >
+
+          <div class="forgot-row">
+            <a href="#" class="forgot-link" id="forgotLink">
+              Lupa sandi?
+            </a>
+          </div>
+
+          <button
+            class="primary"
+            type="submit"
+            id="loginButton"
+          >
+            Login
+          </button>
+        </form>
+
+        <div class="auth-divider">ATAU</div>
 
         <button
-          class="primary"
-          type="submit"
-          id="loginButton"
+          class="google-button"
+          id="googleLogin"
+          type="button"
         >
-          Login
+          Lanjutkan dengan Google
         </button>
-      </form>
 
-      <div class="auth-divider">ATAU</div>
+        <p class="auth-message" id="loginMessage"></p>
 
-      <button
-        class="google-button"
-        id="googleLogin"
-        type="button"
-      >
-        Lanjutkan dengan Google
-      </button>
-
-      <p class="auth-message" id="loginMessage"></p>
-
-      <div class="auth-links">
-        Belum punya akun?
-        <a href="/register.html">Daftar akun</a>
+        <div class="auth-links">
+          Belum punya akun?
+          <a href="/register.html">Daftar akun</a>
+        </div>
       </div>
+
+      <section class="reset-panel" id="resetPanel">
+        <h3>Lupa Sandi?</h3>
+
+        <p class="reset-description">
+          Pulihkan akun dengan kode verifikasi yang dikirim ke email terdaftar.
+        </p>
+
+        <div class="reset-step active" id="resetRequestStep">
+          <form id="resetRequestForm">
+            <label for="resetIdentity">
+              Email atau Username
+            </label>
+
+            <input
+              id="resetIdentity"
+              type="text"
+              required
+              maxlength="254"
+              autocomplete="username"
+              placeholder="Masukkan email atau username"
+            >
+
+            <button
+              class="primary"
+              type="submit"
+              id="sendOtpButton"
+            >
+              Kirim Kode OTP
+            </button>
+          </form>
+        </div>
+
+        <div class="reset-step" id="resetVerifyStep">
+          <form id="resetVerifyForm">
+            <label for="resetOtp">
+              Kode OTP dari Email
+            </label>
+
+            <input
+              id="resetOtp"
+              type="text"
+              required
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="8"
+              placeholder="Masukkan kode OTP"
+            >
+
+            <label for="newPassword">
+              Password Baru
+            </label>
+
+            <input
+              id="newPassword"
+              type="password"
+              required
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="Minimal 8 karakter"
+            >
+
+            <label for="confirmNewPassword">
+              Konfirmasi Password Baru
+            </label>
+
+            <input
+              id="confirmNewPassword"
+              type="password"
+              required
+              minlength="8"
+              maxlength="128"
+              autocomplete="new-password"
+              placeholder="Ulangi password baru"
+            >
+
+            <button
+              class="primary"
+              type="submit"
+              id="verifyOtpButton"
+            >
+              Verifikasi dan Ubah Password
+            </button>
+          </form>
+
+          <button
+            class="secondary"
+            type="button"
+            id="resendOtpButton"
+          >
+            Kirim Ulang Kode OTP
+          </button>
+        </div>
+
+        <p class="reset-message" id="resetMessage"></p>
+
+        <a href="#" class="reset-back" id="backToLogin">
+          Kembali ke Login
+        </a>
+      </section>
     </section>
 
     <footer>© 2026 RAKXZ STORE</footer>
