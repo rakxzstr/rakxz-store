@@ -1,4 +1,3 @@
-
 import { db, json } from "./_shared.mjs";
 import { randomUUID } from "node:crypto";
 
@@ -21,9 +20,7 @@ function parseBody(event) {
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, {
-      error: "Metode tidak diizinkan."
-    });
+    return json(405, { error: "Metode tidak diizinkan." });
   }
 
   try {
@@ -100,10 +97,7 @@ export async function handler(event) {
     let callback;
 
     try {
-      callback = new URL(
-        "/api/dipayku-webhook",
-        baseUrl
-      );
+      callback = new URL("/api/dipayku-webhook", baseUrl);
     } catch {
       return json(500, {
         error: "URL callback pembayaran tidak valid."
@@ -187,21 +181,23 @@ export async function handler(event) {
 
     if (!validInvoice) {
       console.error(
-        "Respons invoice Dipayuk tidak cocok dengan permintaan deposit.",
-        {
-          hasId: !!invoice.id,
-          hasRef: !!invoice.ref,
-          amountMatches: invoiceAmount === amount,
-          totalValid:
-            Number.isSafeInteger(invoiceTotal) &&
-            invoiceTotal >= amount
-        }
+        "Respons invoice Dipayuk tidak cocok dengan permintaan deposit."
       );
 
       return json(502, {
         error: "Data tagihan dari Dipayuk tidak cocok. Jangan lakukan pembayaran pada tagihan tersebut."
       });
     }
+
+    const parsedExpiry = invoice.expires_at
+      ? new Date(invoice.expires_at)
+      : null;
+
+    const expiresAt =
+      parsedExpiry &&
+      Number.isFinite(parsedExpiry.getTime())
+        ? parsedExpiry.toISOString()
+        : null;
 
     const { data: created, error: insertError } =
       await supabase
@@ -214,6 +210,7 @@ export async function handler(event) {
           payment_invoice_id: String(invoice.id),
           payment_url: invoice.pay_url,
           qris_image: invoice.qris_image,
+          expires_at: expiresAt,
           status: "pending"
         })
         .select("deposit_id")
@@ -243,7 +240,7 @@ export async function handler(event) {
       invoiceId: String(invoice.id),
       payUrl: invoice.pay_url,
       qrisImage: invoice.qris_image,
-      expiresAt: invoice.expires_at || null
+      expiresAt
     });
 
   } catch (error) {
