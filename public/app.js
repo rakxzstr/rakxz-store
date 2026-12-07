@@ -437,40 +437,68 @@ if ($("waBuyButton")) {
 }
 
 if ($("waServiceForm")) {
-  $("waServiceForm").addEventListener("submit", event => {
+  $("waServiceForm").addEventListener("submit", async event => {
     event.preventDefault();
     const result = updateWaServiceForm();
     if (!result.validQuantity) return;
 
     const link = $("waChannelLink")?.value.trim() || "";
     const emoji = $("waEmoji")?.value.trim() || "";
-
     let validChannelLink = false;
     try {
       const parsedLink = new URL(link);
       validChannelLink =
-        (parsedLink.protocol === "https:" || parsedLink.protocol === "http:") &&
-        (parsedLink.hostname === "whatsapp.com" ||
-          parsedLink.hostname === "www.whatsapp.com") &&
+        ["http:", "https:"].includes(parsedLink.protocol) &&
+        ["whatsapp.com", "www.whatsapp.com"].includes(parsedLink.hostname) &&
         parsedLink.pathname.startsWith("/channel/");
-    } catch {
-      validChannelLink = false;
-    }
+    } catch {}
 
     if (!validChannelLink) {
-      $("waValidationMessage").textContent =
-        "Masukkan link saluran WhatsApp yang valid.";
+      $("waValidationMessage").textContent = "Masukkan link saluran WhatsApp yang valid.";
       return;
     }
-
     if (result.type === "reactions" && !emoji) {
-      $("waValidationMessage").textContent =
-        "Isi request emoji untuk layanan reactions.";
+      $("waValidationMessage").textContent = "Isi request emoji untuk layanan reactions.";
       return;
     }
 
-    $("waValidationMessage").textContent =
-      "Formulir sudah valid. Integrasi pemotongan saldo dan pembuatan order layanan ini belum tersedia di backend, jadi pesanan belum dikirim dan saldo belum dipotong.";
+    const button = $("waBuyButton");
+    button.disabled = true;
+    button.textContent = "Memproses...";
+    $("waValidationMessage").textContent = "Memeriksa saldo dan membuat pesanan...";
+
+    try {
+      const token = await getBuyerAccessToken();
+      const response = await fetch("/api/create-whatsapp-service-order", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token
+        },
+        body: JSON.stringify({
+          serviceType: result.type,
+          channelLink: link,
+          quantity: result.quantity,
+          emoji
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Gagal membuat pesanan.");
+
+      $("waValidationMessage").textContent =
+        "Pesanan " + data.orderId + " berhasil dibuat. Sisa saldo: " + money(data.balance) + ".";
+      $("waServiceForm").reset();
+      updateWaServiceForm();
+      if (window.rakxzRefreshBuyerDashboard) {
+        window.rakxzRefreshBuyerDashboard();
+      }
+      alert("Pesanan berhasil dibuat! ID: " + data.orderId + "\\nSilakan lihat detailnya di Riwayat Order.");
+    } catch (error) {
+      $("waValidationMessage").textContent = error.message;
+    } finally {
+      button.textContent = "Bayar";
+      updateWaServiceForm();
+    }
   });
 }
 
