@@ -4,7 +4,7 @@
     <application android:allowBackup="false" android:usesCleartextTraffic="false"
         android:label="RAKXZ STORE" android:icon="@drawable/rakxz_app_icon"
         android:roundIcon="@drawable/rakxz_app_icon" android:theme="@style/AppTheme">
-        <activity android:name=".MainActivity" android:exported="true"
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
