@@ -1,5 +1,6 @@
-
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import {
+  createClient
+} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const $ = id => document.getElementById(id);
 
@@ -22,7 +23,9 @@ window.rakxzSupabaseClient = supabase;
 let accessToken = "";
 let activeDepositId = "";
 let pollingTimer = null;
+let countdownTimer = null;
 let checkingStatus = false;
+let expiresAtTimestamp = null;
 
 function rupiah(value) {
   return "Rp" + Number(value || 0).toLocaleString("id-ID");
@@ -65,6 +68,76 @@ async function loadBalance() {
   $("walletBalance").textContent = rupiah(result.balance);
 }
 
+function formatCountdown(milliseconds) {
+  const totalSeconds = Math.max(
+    0,
+    Math.floor(milliseconds / 1000)
+  );
+
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return [
+    String(hours).padStart(2, "0"),
+    String(minutes).padStart(2, "0"),
+    String(seconds).padStart(2, "0")
+  ].join(":");
+}
+
+function stopCountdown() {
+  if (countdownTimer) {
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+}
+
+function updateCountdown() {
+  const box = $("countdownBox");
+  const display = $("paymentCountdown");
+  const hint = $("countdownHint");
+
+  if (!expiresAtTimestamp) {
+    display.textContent = "--:--:--";
+    hint.textContent = "Batas waktu tidak tersedia dari server pembayaran.";
+    box.classList.remove("expired");
+    return;
+  }
+
+  const remaining = expiresAtTimestamp - Date.now();
+
+  if (remaining <= 0) {
+    display.textContent = "00:00:00";
+    hint.textContent =
+      "Waktu pembayaran telah habis. Menunggu konfirmasi status dari Dipayuk.";
+
+    box.classList.add("expired");
+    stopCountdown();
+    return;
+  }
+
+  display.textContent = formatCountdown(remaining);
+  hint.textContent = "Selesaikan pembayaran sebelum waktu habis.";
+  box.classList.remove("expired");
+}
+
+function startCountdown(value) {
+  stopCountdown();
+
+  const parsed = value ? new Date(value) : null;
+
+  expiresAtTimestamp =
+    parsed && Number.isFinite(parsed.getTime())
+      ? parsed.getTime()
+      : null;
+
+  updateCountdown();
+
+  if (expiresAtTimestamp && expiresAtTimestamp > Date.now()) {
+    countdownTimer = setInterval(updateCountdown, 1000);
+  }
+}
+
 function showPayment(deposit) {
   activeDepositId = deposit.deposit_id;
 
@@ -89,10 +162,14 @@ function showPayment(deposit) {
     "Menunggu pembayaran. Status diperiksa otomatis.";
 
   $("paymentStatus").style.color = "#1e40af";
+
+  startCountdown(deposit.expires_at || deposit.expiresAt || null);
 }
 
 function resetDepositForm() {
   activeDepositId = "";
+  stopCountdown();
+  expiresAtTimestamp = null;
 
   $("amount").disabled = false;
   $("depositButton").disabled = false;
@@ -147,7 +224,8 @@ async function createDeposit(event) {
       amount: result.amount,
       payment_total: result.total,
       payment_url: result.payUrl,
-      qris_image: result.qrisImage
+      qris_image: result.qrisImage,
+      expires_at: result.expiresAt
     });
 
     showMessage("Tagihan berhasil dibuat.");
@@ -227,6 +305,18 @@ async function checkDepositStatus() {
       );
     }
 
+    // Perbarui batas waktu jika server mengirimkan nilai terbaru.
+    if (result.expiresAt) {
+      const newExpiry = new Date(result.expiresAt).getTime();
+
+      if (
+        Number.isFinite(newExpiry) &&
+        newExpiry !== expiresAtTimestamp
+      ) {
+        startCountdown(result.expiresAt);
+      }
+    }
+
     if (result.status === "paid") {
       $("paymentStatus").textContent =
         "Pembayaran berhasil diverifikasi. Saldo wallet telah ditambahkan.";
@@ -234,6 +324,7 @@ async function checkDepositStatus() {
       $("paymentStatus").style.color = "#15803d";
 
       stopPolling();
+      stopCountdown();
 
       await loadBalance();
 
@@ -262,6 +353,8 @@ async function checkDepositStatus() {
       $("paymentStatus").style.color = "#dc2626";
 
       stopPolling();
+      stopCountdown();
+
       activeDepositId = "";
 
       $("amount").disabled = false;
@@ -327,6 +420,7 @@ async function init() {
 supabase.auth.onAuthStateChange(event => {
   if (event === "SIGNED_OUT") {
     stopPolling();
+    stopCountdown();
     window.location.replace("/login");
   }
 
