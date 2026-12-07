@@ -22,7 +22,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private static final String BASE = "https://rakxzstore.web.id";
-    private static final int BG=0xFFFBF3DE, PANEL=0xFFFFFDF5, RED=0xFFE63B2E, YELLOW=0xFFFFD93D, INK=0xFF171717, MUTED=0xFF77716A;
+    private static final int BG=0xFFEAF2FF, PANEL=0xFFFFFFFF, RED=0xFF2563EB, YELLOW=0xFF38BDF8, INK=0xFF0B1220, MUTED=0xFF64748B, LINE=0xFFCBD5E1;
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private SharedPreferences prefs;
     private String accessToken="", refreshToken="";
@@ -33,9 +33,10 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(BG); getWindow().setNavigationBarColor(BG);
+        getWindow().setStatusBarColor(INK); getWindow().setNavigationBarColor(BG);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         prefs=getSharedPreferences("rakxz_buyer",MODE_PRIVATE);
+        handleOAuthIntent(getIntent());
         accessToken=prefs.getString("access",""); refreshToken=prefs.getString("refresh","");
         if(accessToken.isEmpty()) showLogin(); else loadDashboard();
     }
@@ -43,7 +44,8 @@ public class MainActivity extends Activity {
     private void base(String title) {
         root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(BG);
         header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(dp(20),dp(18),dp(20),dp(12));
-        TextView brand=new TextView(this); brand.setText("RAKXZ STORE"); brand.setTextColor(INK); brand.setTextSize(22); brand.setTypeface(null,Typeface.BOLD);
+        ImageView logo=new ImageView(this); logo.setImageResource(R.drawable.rakxz_logo); logo.setScaleType(ImageView.ScaleType.CENTER_CROP); header.addView(logo,new LinearLayout.LayoutParams(dp(42),dp(42)));
+        TextView brand=new TextView(this); brand.setText("RAKXZ STORE"); brand.setTextColor(INK); brand.setTextSize(19); brand.setTypeface(null,Typeface.BOLD); brand.setPadding(dp(10),0,0,0);
         header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextView tag=new TextView(this); tag.setText(title); tag.setTextColor(RED); tag.setTextSize(12); tag.setTypeface(null,Typeface.BOLD); header.addView(tag);
         root.addView(header);
@@ -54,10 +56,11 @@ public class MainActivity extends Activity {
     }
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);if(bold)t.setTypeface(null,Typeface.BOLD);return t;}
-    private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(15);e.setHint(hint);e.setPadding(dp(14),dp(10),dp(14),dp(10));e.setBackgroundTintList(android.content.res.ColorStateList.valueOf(RED));if(secret)e.setInputType(129);return e;}
+    private EditText field(String hint,boolean secret){EditText e=new EditText(this);e.setSingleLine(true);e.setTextSize(15);e.setHint(hint);e.setPadding(dp(14),dp(10),dp(14),dp(10));e.setTextColor(INK);e.setHintTextColor(MUTED);e.setBackground(makeShape(PANEL,LINE,12));e.setPadding(dp(14),dp(12),dp(14),dp(12));if(secret)e.setInputType(129);return e;}
     private void gap(int h){View v=new View(this);content.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
-    private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(16),dp(14),dp(16),dp(14));box.setBackgroundColor(PANEL);box.setElevation(dp(2));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(box,p);box.addView(v);}
-    private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTextSize(14);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(RED));b.setOnClickListener(v->action.run());return b;}
+    private android.graphics.drawable.GradientDrawable makeShape(int color,int stroke,int radius){android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));d.setStroke(dp(1),stroke);return d;}
+    private void card(View v){LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);box.setPadding(dp(16),dp(14),dp(16),dp(14));box.setBackground(makeShape(PANEL,LINE,18));box.setElevation(dp(3));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(13);content.addView(box,p);box.addView(v);}
+    private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setTextSize(14);b.setBackground(makeShape(RED,RED,13));b.setPadding(dp(12),dp(8),dp(12),dp(8));b.setElevation(dp(2));b.setOnClickListener(v->action.run());return b;}
     private void showMsg(String s){runOnUiThread(()->message.setText(s));}
     private JSONObject request(String path,String method,JSONObject body,boolean auth)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(BASE+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(20000);c.setRequestProperty("Accept","application/json");
@@ -70,7 +73,7 @@ public class MainActivity extends Activity {
     interface Task{JSONObject run()throws Exception;void done(JSONObject r);}
     private void saveSession(JSONObject session){accessToken=session.optString("access_token","");refreshToken=session.optString("refresh_token","");prefs.edit().putString("access",accessToken).putString("refresh",refreshToken).apply();}
     private void showLogin(){
-        base("BUYER APP"); gap(25);
+        base("LOGIN"); gap(20);
         TextView hero=text("Belanja digital jadi lebih mudah.",25,INK,true);card(hero);
         identityInput=field("Username atau email",false);card(identityInput);
         passwordInput=field("Password",true);card(passwordInput);
@@ -80,6 +83,7 @@ public class MainActivity extends Activity {
             JSONObject body=new JSONObject();try{body.put("identity",id);body.put("password",pw);}catch(Exception ignored){}
             work("Memeriksa akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-login","POST",body,false);}public void done(JSONObject r){saveSession(r.optJSONObject("session"));loadDashboard();}});
         }));
+        gap(10);content.addView(button("LANJUTKAN DENGAN GOOGLE",()->startGoogleLogin()));
         gap(12);content.addView(button("DAFTAR AKUN BARU",()->showRegister()));
         gap(12);card(text("Akun dan transaksi terhubung dengan sistem resmi RAKXZ STORE.",13,MUTED,false));
     }
@@ -92,6 +96,7 @@ public class MainActivity extends Activity {
             JSONObject body=new JSONObject();try{body.put("username",u.getText().toString());body.put("phone",ph.getText().toString());body.put("email",em.getText().toString());body.put("password",pw.getText().toString());}catch(Exception ignored){}
             work("Mendaftarkan akun...",new Task(){public JSONObject run()throws Exception{return request("/api/buyer-register","POST",body,false);}public void done(JSONObject r){if(r.optJSONObject("session")!=null){saveSession(r.optJSONObject("session"));loadDashboard();}else showMsg("Pendaftaran berhasil. Silakan login.");}});
         }));
+        gap(10);content.addView(button("DAFTAR DENGAN GOOGLE",()->startGoogleLogin()));
         gap(10);content.addView(button("KEMBALI KE LOGIN",()->showLogin()));
     }
     private void loadDashboard(){
@@ -153,6 +158,31 @@ public class MainActivity extends Activity {
             }catch(Exception e){showMsg("Nominal deposit tidak valid.");}
         }).show();
     }
+
+    private void startGoogleLogin(){
+        try{
+            String redirect=Uri.encode("rakxzstore://auth-callback");
+            String key=Uri.encode("sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH");
+            String url="https://ngkfuwkycldpylgdpdis.supabase.co/auth/v1/authorize?provider=google&redirect_to="+redirect+"&apikey="+key;
+            startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
+        }catch(Exception e){showMsg("Tidak dapat membuka login Google.");}
+    }
+    private void handleOAuthIntent(Intent intent){
+        if(intent==null||intent.getData()==null)return;
+        Uri data=intent.getData();
+        if(!"rakxzstore".equals(data.getScheme())||!"auth-callback".equals(data.getHost()))return;
+        String fragment=data.getFragment();
+        Uri tokens=Uri.parse("https://callback.local/?"+(fragment==null?"":fragment));
+        String error=tokens.getQueryParameter("error_description");
+        String access=tokens.getQueryParameter("access_token");
+        String refresh=tokens.getQueryParameter("refresh_token");
+        if(error!=null){showMsg("Login Google gagal: "+error);return;}
+        if(access==null||refresh==null){showMsg("Sesi Google tidak lengkap. Silakan coba lagi.");return;}
+        try{JSONObject session=new JSONObject();session.put("access_token",access);session.put("refresh_token",refresh);saveSession(session);loadDashboard();}
+        catch(Exception e){showMsg("Gagal menyimpan sesi Google.");}
+    }
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);handleOAuthIntent(intent);}
+
     @Override public void onBackPressed(){if(!accessToken.isEmpty())loadDashboard();else super.onBackPressed();}
     @Override protected void onDestroy(){io.shutdownNow();super.onDestroy();}
 }
