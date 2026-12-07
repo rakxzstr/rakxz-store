@@ -1,216 +1,82 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { listSkeleton } from "/skeleton.js";
+import { db, json } from "./_shared.mjs";
 
-const $ = id => document.getElementById(id);
-
-const supabase =
-  window.rakxzSupabaseClient ||
-  createClient(
-    window.RAKXZ_SUPABASE_URL,
-    window.RAKXZ_SUPABASE_KEY,
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true
-      }
-    }
-  );
-
-window.rakxzSupabaseClient = supabase;
-
-function rupiah(value) {
-  return "Rp" + Number(value || 0).toLocaleString("id-ID");
-}
-
-function formatDate(value) {
-  if (!value) return "-";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "-";
-
-  return date.toLocaleString("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short"
-  });
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-function statusInfo(status) {
-  const value = String(status || "").toLowerCase();
-
-  if (value === "paid") {
-    return {
-      text: "Berhasil",
-      className: "paid"
-    };
+export async function handler(event) {
+  if (event.httpMethod !== "GET") {
+    return json(405, {
+      error: "Metode tidak diizinkan."
+    });
   }
-
-  if (value === "pending") {
-    return {
-      text: "Menunggu Pembayaran",
-      className: "pending"
-    };
-  }
-
-  if (value === "expired") {
-    return {
-      text: "Kedaluwarsa",
-      className: "failed"
-    };
-  }
-
-  if (value === "failed") {
-    return {
-      text: "Gagal",
-      className: "failed"
-    };
-  }
-
-  return {
-    text: status || "Tidak diketahui",
-    className: "failed"
-  };
-}
-
-async function getAccessToken() {
-  const { data, error } = await supabase.auth.getSession();
-
-  if (error || !data?.session) {
-    window.location.replace("/login.html");
-    return null;
-  }
-
-  return data.session.access_token;
-}
-
-async function loadHistory() {
-  const list = $("historyList");
-  const button = $("refreshButton");
-
-  list.className = "";
-  list.innerHTML = listSkeleton(3);
-
-  button.disabled = true;
-  button.textContent = "Memuat...";
 
   try {
-    const accessToken = await getAccessToken();
+    const authorization =
+      event.headers?.authorization ||
+      event.headers?.Authorization ||
+      "";
 
-    if (!accessToken) return;
+    const token = authorization
+      .replace(/^Bearer\s+/i, "")
+      .trim();
 
-    const response = await fetch(
-      "/api/wallet-deposit-history",
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken}`
-        },
-        cache: "no-store"
-      }
-    );
-
-    const result = await response.json();
-
-    if (response.status === 401) {
-      await supabase.auth.signOut();
-      window.location.replace("/login.html");
-      return;
+    if (!token) {
+      return json(401, {
+        error: "Silakan login terlebih dahulu."
+      });
     }
 
-    if (!response.ok) {
-      throw new Error(
-        result.error || "Gagal memuat riwayat deposit."
-      );
+    const supabase = db();
+
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser(token);
+
+    if (authError || !authData?.user) {
+      return json(401, {
+        error: "Sesi login tidak valid."
+      });
     }
 
-    const deposits = Array.isArray(result.deposits)
-      ? result.deposits
-      : [];
+    const { data: deposits, error } = await supabase
+      .from("wallet_deposits")
+      .select(`
+        deposit_id,
+        amount,
+        payment_total,
+        qris_image,
+        payment_url,
+        expires_at,
+        status,
+        paid_at,
+        created_at
+      `)
+      .eq("user_id", authData.user.id)
+      .order("created_at", {
+        ascending: false
+      })
+      .limit(100);
 
-    if (deposits.length === 0) {
-      list.className = "history-empty";
-      list.innerHTML = `
-        Belum ada riwayat deposit.
-      `;
-      return;
-    }
+    if (error) throw error;
 
-    list.className = "";
+    const safeDeposits = (deposits || []).map(deposit => ({
+      deposit_id: deposit.deposit_id,
+      amount: Number(deposit.amount || 0),
+      payment_total: Number(deposit.payment_total || 0),
+      qris_image: deposit.qris_image || null,
+      payment_url: deposit.payment_url || null,
+      expires_at: deposit.expires_at || null,
+      status: deposit.status,
+      paid_at: deposit.paid_at,
+      created_at: deposit.created_at
+    }));
 
-    list.innerHTML = deposits.map(deposit => {
-      const status = statusInfo(deposit.status);
-
-      return `
-        <article class="deposit-item">
-          <div class="deposit-top">
-            <div class="deposit-amount">
-              ${rupiah(deposit.amount)}
-            </div>
-
-            <span class="deposit-status ${status.className}">
-              ${escapeHTML(status.text)}
-            </span>
-          </div>
-
-          <div class="deposit-details">
-            <strong>ID Deposit:</strong>
-            ${escapeHTML(deposit.deposit_id || "-")}
-            <br>
-
-            <strong>Total Pembayaran:</strong>
-            ${rupiah(deposit.payment_total)}
-            <br>
-
-            <strong>Metode Pembayaran:</strong>
-            Dipayuk
-            <br>
-
-            <strong>Tanggal Deposit:</strong>
-            ${formatDate(deposit.created_at)}
-
-            ${
-              deposit.paid_at
-                ? `
-                  <br>
-                  <strong>Waktu Pembayaran:</strong>
-                  ${formatDate(deposit.paid_at)}
-                `
-                : ""
-            }
-          </div>
-        </article>
-      `;
-    }).join("");
+    return json(200, {
+      ok: true,
+      deposits: safeDeposits
+    });
 
   } catch (error) {
-    console.error("Riwayat deposit:", error);
+    console.error("WALLET DEPOSIT HISTORY ERROR:", error);
 
-    list.className = "history-empty";
-    list.textContent = error.message;
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Muat Ulang";
+    return json(500, {
+      error: "Gagal memuat riwayat deposit."
+    });
   }
 }
-
-$("refreshButton").addEventListener("click", loadHistory);
-
-supabase.auth.onAuthStateChange(event => {
-  if (event === "SIGNED_OUT") {
-    window.location.replace("/login.html");
-  }
-});
-
-loadHistory();
