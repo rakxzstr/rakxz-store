@@ -46,6 +46,13 @@ export async function handler(event) {
 
     if (error) throw error;
 
+    const { data: whatsappOrders, error: whatsappError } = await supabase
+      .from("whatsapp_service_orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (whatsappError) throw whatsappError;
+
     // Hitung stok NOKOS yang masih tersedia.
     const { count, error: stockError } = await supabase
       .from("nokos_coupons")
@@ -59,6 +66,7 @@ export async function handler(event) {
 
     return json(200, {
       orders: data || [],
+      whatsappOrders: whatsappOrders || [],
       nokosStock: count || 0
     });
 
