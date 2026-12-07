@@ -33,6 +33,26 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4107;
     private boolean showingError = false;
 
+    private String getAuthCallbackUrl(Uri appLink) {
+        String callback = HOME + "auth-callback.html";
+        String query = appLink.getEncodedQuery();
+        String fragment = appLink.getEncodedFragment();
+        if (query != null && !query.isEmpty()) callback += "?" + query;
+        if (fragment != null && !fragment.isEmpty()) callback += "#" + fragment;
+        return callback;
+    }
+
+    private boolean handleAuthCallback(Intent intent) {
+        if (intent == null || intent.getData() == null) return false;
+        Uri data = intent.getData();
+        if ("rakxzstore".equalsIgnoreCase(data.getScheme())
+                && "auth-callback".equalsIgnoreCase(data.getHost())) {
+            if (webView != null) webView.loadUrl(getAuthCallbackUrl(data));
+            return true;
+        }
+        return false;
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -151,8 +171,10 @@ public class MainActivity extends Activity {
             }
         });
 
-        if (state == null) webView.loadUrl(HOME);
-        else if (webView.restoreState(state) == null) webView.loadUrl(HOME);
+        if (!handleAuthCallback(getIntent())) {
+            if (state == null) webView.loadUrl(HOME);
+            else if (webView.restoreState(state) == null) webView.loadUrl(HOME);
+        }
     }
 
     private void showError(String message) {
@@ -213,6 +235,13 @@ public class MainActivity extends Activity {
     private void openExternal(String url) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
         catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleAuthCallback(intent);
     }
 
     @Override
