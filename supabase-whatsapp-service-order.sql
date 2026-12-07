@@ -23,6 +23,15 @@ $$;
 GRANT SELECT ON public.whatsapp_service_orders TO authenticated;
 GRANT ALL ON public.whatsapp_service_orders TO service_role;
 
+-- Izinkan pencatatan pembelian selain perubahan saldo oleh admin.
+ALTER TABLE public.buyer_wallet_transactions
+  DROP CONSTRAINT IF EXISTS buyer_wallet_transactions_transaction_type_check;
+
+ALTER TABLE public.buyer_wallet_transactions
+  ADD CONSTRAINT buyer_wallet_transactions_transaction_type_check
+  CHECK (transaction_type IN ('admin_add', 'admin_subtract', 'purchase'));
+
+
 CREATE OR REPLACE FUNCTION public.create_whatsapp_service_order(
   p_buyer_id uuid,
   p_order_id text,
@@ -143,14 +152,6 @@ BEGIN
   UPDATE public.buyer_wallets
      SET balance = v_new_balance
    WHERE user_id = p_buyer_id;
-
-  -- Catat transaksi memakai tabel wallet yang sudah digunakan RAKXZ STORE.
-  ALTER TABLE public.buyer_wallet_transactions
-    DROP CONSTRAINT IF EXISTS buyer_wallet_transactions_transaction_type_check;
-
-  ALTER TABLE public.buyer_wallet_transactions
-    ADD CONSTRAINT buyer_wallet_transactions_transaction_type_check
-    CHECK (transaction_type IN ('admin_add', 'admin_subtract', 'purchase'));
 
   INSERT INTO public.buyer_wallet_transactions (
     user_id,
