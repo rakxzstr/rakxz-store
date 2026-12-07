@@ -1451,7 +1451,7 @@ function renderWhatsappServiceOrders(orders) {
       <p><b>Link Saluran:</b> <a href="${esc(order.channel_link)}" target="_blank" rel="noopener noreferrer">${esc(order.channel_link)}</a></p>
       <p><b>Jumlah pesanan:</b> ${Number(order.quantity).toLocaleString("id-ID")}</p>
       <p><b>Harga:</b> ${money(order.total_price)}</p>
-      ${order.requested_emoji ? "<p><b>Request Emoji:</b> " + esc(order.requested_emoji) + "</p>" : ""}
+      ${order.emoji ? "<p><b>Request Emoji:</b> " + esc(order.requested_emoji) + "</p>" : ""}
       <label>Status pesanan
         <select class="wa-admin-status">
           <option value="Pending">Pending</option>
@@ -1463,7 +1463,7 @@ function renderWhatsappServiceOrders(orders) {
         <input class="wa-start-count" type="number" min="0" step="1" placeholder="Masukkan jumlah awal" value="${order.starting_count ?? ""}">
       </label>
       <label>${isFollowers ? "Jumlah pengikut berhasil" : "Jumlah reaction berhasil"}
-        <input class="wa-delivered-count" type="number" min="0" step="1" placeholder="Masukkan jumlah berhasil" value="${order.delivered_count ?? ""}">
+        <input class="wa-delivered-count" type="number" min="0" step="1" placeholder="Masukkan jumlah berhasil" value="${order.successful_count ?? ""}">
       </label>
       <p><b>Dibuat:</b> ${esc(formatDate(order.created_at))}</p>
       <button class="secondary small wa-save-order" type="button">Simpan perubahan</button>
