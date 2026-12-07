@@ -1451,7 +1451,7 @@ function renderWhatsappServiceOrders(orders) {
       <p><b>Link Saluran:</b> <a href="${esc(order.channel_link)}" target="_blank" rel="noopener noreferrer">${esc(order.channel_link)}</a></p>
       <p><b>Jumlah pesanan:</b> ${Number(order.quantity).toLocaleString("id-ID")}</p>
       <p><b>Harga:</b> ${money(order.total_price)}</p>
-      ${order.emoji ? "<p><b>Request Emoji:</b> " + esc(order.requested_emoji) + "</p>" : ""}
+      ${order.emoji ? "<p><b>Request Emoji:</b> " + esc(order.emoji) + "</p>" : ""}
       <label>Status pesanan
         <select class="wa-admin-status">
           <option value="Pending">Pending</option>
