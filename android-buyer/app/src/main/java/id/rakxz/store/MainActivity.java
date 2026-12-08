@@ -11,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.GridLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.content.SharedPreferences;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
     private static final int INK = Color.rgb(15, 23, 42);
     private static final int MUTED = Color.rgb(100, 116, 139);
     private LinearLayout root, content, bottom;
+    private GridLayout dashboardMenuGrid;
     private String currentPage = "Dashboard";
     private boolean dark = false;
     private static final String API_BASE = "https://rakxzstore.web.id/api/";
@@ -188,19 +190,22 @@ public class MainActivity extends Activity {
         content.addView(c,p);
     }
     private void dashboardLink(String symbol,String name,String detail,Runnable click) {
-        LinearLayout item=column();pad(item,10,11);
-        item.setBackground(shape(Color.WHITE,14,Color.rgb(203,213,225)));
+        LinearLayout item=column();pad(item,7,8);
+        item.setBackground(shape(Color.WHITE,12,Color.rgb(203,213,225)));
         LinearLayout iconBox=row();iconBox.setGravity(Gravity.CENTER);
-        TextView ico=text(symbol,20,BLUE,true);ico.setGravity(Gravity.CENTER);
-        ico.setBackground(shape(Color.rgb(239,246,255),11,0));
-        iconBox.addView(ico,new LinearLayout.LayoutParams(dp(35),dp(35)));
+        TextView ico=text(symbol,18,BLUE,true);ico.setGravity(Gravity.CENTER);
+        ico.setBackground(shape(Color.rgb(239,246,255),9,0));
+        iconBox.addView(ico,new LinearLayout.LayoutParams(dp(29),dp(29)));
         item.addView(iconBox);
-        TextView title=text(name,12,INK,true);
-        LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(8);item.addView(title,tp);
-        TextView desc=text(detail,10,MUTED,false);desc.setMaxLines(2);
-        LinearLayout.LayoutParams dpv=new LinearLayout.LayoutParams(-1,-2);dpv.topMargin=dp(4);item.addView(desc,dpv);
+        TextView title=text(name,9,INK,true);title.setMaxLines(2);
+        LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(6);item.addView(title,tp);
+        TextView desc=text(detail,7,MUTED,false);desc.setMaxLines(2);
+        LinearLayout.LayoutParams dpv=new LinearLayout.LayoutParams(-1,-2);dpv.topMargin=dp(3);item.addView(desc,dpv);
         item.setOnClickListener(v->click.run());
-        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(9);content.addView(item,p);
+        GridLayout.LayoutParams p=new GridLayout.LayoutParams();
+        p.width=0;p.height=-2;p.columnSpec=GridLayout.spec(GridLayout.UNDEFINED,1f);
+        p.setMargins(dp(3),dp(3),dp(3),dp(5));
+        dashboardMenuGrid.addView(item,p);
     }
 
     private void actionCard(String name, String desc, String action, Runnable click) {
@@ -235,6 +240,8 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams stp2=new LinearLayout.LayoutParams(0,-2,1);stp2.leftMargin=dp(6);stats.addView(storeStat,stp2);
                 content.addView(stats);
                 section("Menu");
+                dashboardMenuGrid=new GridLayout(this);dashboardMenuGrid.setColumnCount(4);dashboardMenuGrid.setUseDefaultMargins(false);
+                content.addView(dashboardMenuGrid,new LinearLayout.LayoutParams(-1,-2));
                 dashboardLink("▣","Belanja Produk","Pilih produk SYAM dan NOKOS",()->showPage("Katalog"));
                 dashboardLink("☾","TOOLS ISLAMIC","Baca Al-Qur'an dan lihat waktu shalat",()->showPage("TOOLS ISLAMIC"));
                 dashboardLink("◎","Profil Akun","Kelola informasi akunmu",()->showPage("Profil"));
