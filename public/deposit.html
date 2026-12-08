@@ -212,6 +212,32 @@
       line-height: 1.6;
     }
 
+    #cancelDepositButton {
+      display: none;
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    #cancelDepositButton:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    #cancelDepositButton:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .history-link {
       display: block;
       margin-top: 20px;
@@ -302,6 +328,10 @@
         <p class="payment-status" id="paymentStatus">
           Menunggu pembayaran. Status diperiksa otomatis.
         </p>
+
+        <button id="cancelDepositButton" type="button">
+          Batalkan Deposit
+        </button>
       </section>
 
       <a class="history-link" href="/deposit-history.html">
