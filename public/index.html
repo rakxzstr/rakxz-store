@@ -506,21 +506,17 @@
     @media(max-width:480px){.wa-example-dialog{padding:15px}.wa-example-section{padding:11px}}
 
   
-    /* KARTU KATEGORI RINGKAS: 4 KOLOM DALAM SATU BARIS */
-    .category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
-    .category-grid .category-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:0;height:100%;margin:0;padding:12px 6px!important;text-align:center;border-radius:14px!important}
-    .category-grid .category-icon{width:35px;height:35px;min-width:35px;border-radius:11px!important;font-size:0;box-shadow:none}
-    .category-grid .category-icon svg{display:block;width:20px;height:20px;color:#fff}
-    .category-grid .category-content{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:100%}
-    .category-grid .category-number{font-size:8px;letter-spacing:.5px}
-    .category-grid .category-name{font-size:clamp(9px,2.4vw,12px);line-height:1.25;overflow-wrap:anywhere}
-    .category-grid .category-description{font-size:9px;line-height:1.3}
-    .category-grid .category-arrow{display:none}
-    .wa-success-order-id{display:grid;gap:6px;margin-top:13px;padding:13px 15px;border:1px solid #86EFAC;border-radius:12px;background:#DCFCE7;color:#14532D;text-align:left}
-    .wa-success-order-id span{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#15803D}
-    .wa-success-order-id strong{font-size:17px;font-weight:950;letter-spacing:.4px;overflow-wrap:anywhere;color:#14532D}
-    @media(max-width:600px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.category-grid .category-bar{padding:10px 4px!important}.category-grid .category-description{font-size:8px}}
-    @media(max-width:360px){.category-grid{gap:5px}.category-grid .category-bar{padding:9px 2px!important}.category-grid .category-icon{width:31px;height:31px;min-width:31px}.category-grid .category-icon svg{width:18px;height:18px}}
+    /* KATEGORI PRODUK — OVERRIDE FINAL */
+#catalog .category-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;width:100%!important;align-items:stretch!important}
+#catalog .category-grid>button.category-bar{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;margin:0!important;padding:11px 5px!important;gap:7px!important;text-align:center!important;border-radius:12px!important;overflow:hidden!important}
+#catalog .category-grid .category-icon{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;margin:0 auto!important;padding:0!important;border-radius:9px!important;font-size:0!important;box-shadow:none!important}
+#catalog .category-grid .category-icon svg{display:block!important;width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important}
+#catalog .category-grid .category-content{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;gap:3px!important}
+#catalog .category-grid .category-number{font-size:7px!important;line-height:1.2!important;letter-spacing:.35px!important}
+#catalog .category-grid .category-name{display:block!important;font-size:10px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+#catalog .category-grid .category-description{display:block!important;font-size:8px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#catalog .category-grid .category-arrow{display:none!important}
+@media(max-width:600px){#catalog .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}#catalog .category-grid>button.category-bar{padding:9px 3px!important;gap:6px!important}#catalog .category-grid .category-icon{flex-basis:29px!important;width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important}#catalog .category-grid .category-icon svg{width:17px!important;height:17px!important}#catalog .category-grid .category-number{font-size:6px!important}#catalog .category-grid .category-name{font-size:9px!important}#catalog .category-grid .category-description{font-size:7px!important}}
 
   </style>
 
