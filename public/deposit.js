@@ -124,7 +124,7 @@ function updateCountdown() {
   if (remaining <= 0) {
     display.textContent = "00:00:00";
     setExpiredPaymentView(
-      "Waktu pembayaran telah habis. Menunggu konfirmasi status dari QiosPay."
+      "Waktu pembayaran telah habis. Menunggu konfirmasi status dari Dipayuk."
     );
     stopCountdown();
     return;
