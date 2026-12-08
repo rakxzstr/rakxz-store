@@ -372,11 +372,13 @@ async function checkDepositStatus() {
       result.status === "cancelled" ||
       result.status === "failed"
     ) {
-      setExpiredPaymentView(
-        result.status === "cancelled"
-          ? "Deposit telah dibatalkan. Silakan buat deposit baru jika diperlukan."
-          : "Tagihan sudah kedaluwarsa. Silakan buat deposit baru."
-      );
+      if (result.status === "cancelled") {
+        $("paymentBox").style.display = "none";
+      } else {
+        setExpiredPaymentView(
+          "Tagihan sudah kedaluwarsa. Silakan buat deposit baru."
+        );
+      }
 
       stopPolling();
       stopCountdown();
@@ -491,7 +493,7 @@ async function cancelDeposit() {
     stopPolling();
     stopCountdown();
     activeDepositId = "";
-    setExpiredPaymentView("Deposit berhasil dibatalkan.");
+    $("paymentBox").style.display = "none";
     $("amount").disabled = false;
     $("depositButton").disabled = false;
     $("depositButton").textContent = "Buat Tagihan Deposit";
