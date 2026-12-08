@@ -1,10 +1,8 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const Q = "https://api.alquran.cloud/v1";
-const QURAN_COM = "https://api.quran.com/api/v4";
 const P = "https://api.aladhan.com/v1";
-let surahs = [], active = 0, audio = null;
+let surahs = [], active = 0, audio = null, quranData = [];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function json(url) {
   const controller = new AbortController();
@@ -35,25 +33,20 @@ $("surahList").addEventListener("click", e => { const button = e.target.closest(
 $("surahSearch").addEventListener("input", e => renderList(e.target.value));
 async function loadSurahs() {
   const list = $("surahList");
-  list.innerHTML = '<div class="state">Menghubungkan ke sumber data Al-Qur\'an...</div>';
+  list.innerHTML = '<div class="state">Memuat data Al-Qur\'an lokal...</div>';
   try {
-    const chapterResponse = await fetch(QURAN_COM + "/chapters?language=id", {cache:"no-store"});
-    if (!chapterResponse.ok) throw new Error("Sumber data nama surat tidak dapat diakses.");
-    const chapterData = await chapterResponse.json();
-    surahs = (chapterData.chapters || []).map(chapter => ({
-      number: chapter.id,
-      name: chapter.name_arabic,
-      englishName: chapter.name_simple,
-      displayName: chapter.name_complex || chapter.name_simple,
-      englishNameTranslation: chapter.translated_name?.name || "",
-      numberOfAyahs: chapter.verses_count
+    const response = await fetch("./data/quran.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error("File data Al-Qur\'an lokal tidak dapat dimuat.");
+    quranData = await response.json();
+    surahs = quranData.map(s => ({
+      number:s.number, name:s.nameArabic, englishName:s.name,
+      displayName:s.name, englishNameTranslation:s.meaning, numberOfAyahs:s.count
     }));
-    if (!surahs.length) throw new Error("Daftar surat kosong dari sumber data.");
-
+    if (surahs.length !== 114) throw new Error("Data Al-Qur\'an lokal belum lengkap.");
     renderList();
     loadSurah(1);
   } catch (error) {
-    list.innerHTML = '<div class="state error">'+esc(error.name === "AbortError" ? "Koneksi terlalu lama. Periksa internet lalu coba muat ulang." : error.message)+'<br><button type="button" class="audio-btn" id="retrySurahs">Coba lagi</button></div>';
+    list.innerHTML = '<div class="state error">'+esc(error.message)+'<br><button type="button" class="audio-btn" id="retrySurahs">Coba lagi</button></div>';
     $("retrySurahs").addEventListener("click", loadSurahs);
   }
 }
@@ -65,36 +58,14 @@ async function loadSurah(number) {
   if (audio) { audio.pause(); audio = null; }
   try {
     const meta = surahs.find(s => s.number === number);
-    const [verseResponse, audioData] = await Promise.all([
-      fetch(QURAN_COM + "/verses/by_chapter/" + number + "?language=id&translations=33&fields=text_uthmani&per_page=50", {cache:"no-store"}).then(async response => {
-        if (!response.ok) throw new Error("Data ayat dari Quran.com tidak dapat dimuat.");
-        return response.json();
-      }),
-      json(Q + "/surah/" + number + "/ar.alafasy").catch(() => null)
-    ]);
-    let verses = verseResponse.verses || [];
-    const totalPages = verseResponse.pagination?.total_pages || 1;
-    if (!verses.length) throw new Error("Ayat surat ini belum tersedia.");
-    if (totalPages > 1) {
-      const pages = await Promise.all(Array.from({length:totalPages-1}, (_,i) =>
-        fetch(QURAN_COM + "/verses/by_chapter/" + number + "?language=id&translations=33&fields=text_uthmani&per_page=50&page=" + (i+2), {cache:"no-store"})
-          .then(async response => {
-            if (!response.ok) throw new Error("Sebagian ayat gagal dimuat.");
-            return response.json();
-          })
-      ));
-      pages.forEach(page => verses.push(...(page.verses || [])));
-    }
-    const audios = audioData?.ayahs || [];
-    const cleanTranslation = value => {
-      const node = document.createElement("div");
-      node.innerHTML = String(value || "");
-      return node.textContent || node.innerText || "";
-    };
-    $("quranReader").innerHTML = '<div class="reader-heading"><h2>'+esc(meta?.displayName || meta?.englishName)+'</h2><p>'+esc(meta?.englishNameTranslation)+' • '+meta.numberOfAyahs+' ayat</p></div>'+verses.map((ayah, i) => {
-      const url = audios[i]?.audio;
-      const translation = ayah.translations?.find(item => item.resource_id === 33)?.text || "Terjemahan tidak tersedia.";
-      return '<article class="ayah-card"><div class="ayah-top"><span class="ayah-num">'+ayah.verse_number+'</span>'+(url ? '<button type="button" class="audio-btn" data-audio="'+esc(url)+'">▶ Dengarkan</button>' : '')+'</div><p class="ayah-arabic">'+esc(ayah.text_uthmani || "")+'</p><p class="ayah-translation">'+esc(cleanTranslation(translation))+'</p></article>';
+    const localSurah = quranData.find(s => s.number === number);
+    if (!localSurah) throw new Error("Data surat tidak ditemukan di file lokal.");
+    const verses = localSurah.verses || [];
+    const audioUrl = verseNumber => "https://everyayah.com/data/Alafasy_128kbps/" + String(number).padStart(3,"0") + String(verseNumber).padStart(3,"0") + ".mp3";
+    $("quranReader").innerHTML = '<div class="reader-heading"><h2>'+esc(meta?.displayName || meta?.englishName)+'</h2><p>'+esc(meta?.englishNameTranslation)+' • '+meta.numberOfAyahs+' ayat</p></div>'+verses.map(ayah => {
+      const url = audioUrl(ayah.number);
+      const translation = ayah.translation || "Terjemahan tidak tersedia.";
+      return '<article class="ayah-card"><div class="ayah-top"><span class="ayah-num">'+ayah.number+'</span>'+(url ? '<button type="button" class="audio-btn" data-audio="'+esc(url)+'">▶ Dengarkan</button>' : '')+'</div><p class="ayah-arabic">'+esc(ayah.arabic || "")+'</p><p class="ayah-translation">'+esc(translation)+'</p></article>';
     }).join("");
     $("quranReader").querySelectorAll("[data-audio]").forEach(button => button.addEventListener("click", () => {
       if (audio) audio.pause();
@@ -102,7 +73,7 @@ async function loadSurah(number) {
       audio.play().catch(() => alert("Audio belum dapat diputar. Coba lagi."));
     }));
   } catch (error) {
-    $("quranReader").innerHTML = '<div class="state error">'+esc(error.name === "AbortError" ? "Koneksi terlalu lama saat memuat ayat." : error.message)+'<br><button type="button" class="audio-btn" id="retryAyah">Coba lagi</button></div>';
+    $("quranReader").innerHTML = '<div class="state error">'+esc(error.message)+'<br><button type="button" class="audio-btn" id="retryAyah">Coba lagi</button></div>';
     $("retryAyah").addEventListener("click", () => loadSurah(number));
   }
 }
