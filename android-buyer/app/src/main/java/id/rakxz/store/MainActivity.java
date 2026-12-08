@@ -157,8 +157,7 @@ public class MainActivity extends Activity {
                 title("Dashboard","Selamat datang di RAKXZ STORE");
                 LinearLayout hero=card(); hero.setBackground(new GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(11,35,83),BLUE,CYAN}));
-                hero.addView(text("BELANJA DIGITAL
-LEBIH MUDAH",22,Color.WHITE,true));
+                hero.addView(text("BELANJA DIGITAL\nLEBIH MUDAH",22,Color.WHITE,true));
                 TextView ht=text("Produk digital, layanan, dan fitur dalam satu aplikasi.",13,Color.WHITE,false);
                 LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.topMargin=dp(9);hero.addView(ht,hp);
                 LinearLayout.LayoutParams hcp=new LinearLayout.LayoutParams(-1,-2);hcp.bottomMargin=dp(18);content.addView(hero,hcp);
