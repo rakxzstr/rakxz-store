@@ -59,17 +59,13 @@ BEGIN
     RAISE EXCEPTION 'Data pesanan tidak valid.';
   END IF;
 
-  IF p_service_type = 'followers' THEN
-    v_unit_price := 75;
-    v_min := 10;
-    v_max := 20000;
-  ELSIF p_service_type = 'reactions' THEN
-    v_unit_price := 80;
-    v_min := 1;
-    v_max := 10000;
-  ELSE
-    RAISE EXCEPTION 'Jenis layanan tidak valid.';
+  IF p_service_type <> 'followers' THEN
+    RAISE EXCEPTION 'Layanan suntik reactions sudah tidak tersedia.';
   END IF;
+
+  v_unit_price := 75;
+  v_min := 10;
+  v_max := 20000;
 
   IF p_quantity IS NULL OR p_quantity < v_min OR p_quantity > v_max THEN
     RAISE EXCEPTION 'Jumlah pesanan di luar batas.';
@@ -80,13 +76,7 @@ BEGIN
     RAISE EXCEPTION 'Link Saluran WhatsApp tidak valid.';
   END IF;
 
-  v_emoji := nullif(trim(coalesce(p_emoji, '')), '');
-  IF p_service_type = 'reactions' AND (v_emoji IS NULL OR length(v_emoji) > 20) THEN
-    RAISE EXCEPTION 'Request emoji wajib diisi.';
-  END IF;
-  IF p_service_type = 'followers' THEN
-    v_emoji := NULL;
-  END IF;
+  v_emoji := NULL;
 
   SELECT coalesce(is_open, false)
     INTO v_store_open
@@ -137,10 +127,7 @@ BEGIN
     p_order_id,
     p_buyer_id,
     p_service_type,
-    CASE
-      WHEN p_service_type = 'followers' THEN 'Suntik Pengikut Saluran'
-      ELSE 'Suntik Reactions Saluran'
-    END,
+    'Suntik Pengikut Saluran',
     trim(p_channel_link),
     p_quantity,
     v_unit_price,
@@ -166,10 +153,7 @@ BEGIN
     v_total,
     v_balance,
     v_new_balance,
-    CASE
-      WHEN p_service_type = 'followers' THEN 'Pembelian Suntik Pengikut Saluran WhatsApp · ' || p_order_id
-      ELSE 'Pembelian Suntik Reactions Saluran WhatsApp · ' || p_order_id
-    END
+    'Pembelian Suntik Pengikut Saluran WhatsApp · ' || p_order_id
   );
 
   RETURN jsonb_build_object(
