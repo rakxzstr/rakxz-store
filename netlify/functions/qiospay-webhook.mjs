@@ -74,6 +74,9 @@ async function processWalletDeposit(supabase, data) {
 
   if (error) throw error;
   if (!deposit) return null;
+  if (deposit.status === "cancelled" || deposit.status === "expired") {
+    return { response: json(409, { error: "Deposit sudah tidak aktif." }) };
+  }
 
   if (!validAmount(data.amount) || !validAmount(data.total_amount) ||
       Number(data.amount) !== Number(deposit.amount) ||
