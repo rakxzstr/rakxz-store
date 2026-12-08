@@ -73,41 +73,28 @@ async function notifyTelegram(order) {
 }
 
 async function getInvoiceStatus(invoiceId) {
-  const apiKey = process.env.DIPAYKU_API_KEY;
-
+  const apiKey = process.env.QIOSPAY_API_KEY;
   if (!apiKey) return null;
 
-  const params = new URLSearchParams({
-    apikey: apiKey,
-    id: String(invoiceId)
-  });
-
   const response = await fetch(
-    "https://www.dipayuk.com/api/status?" + params,
+    "https://my.qiospay.com/v1/invoices/" + encodeURIComponent(String(invoiceId)),
     {
       method: "GET",
+      headers: { "x-api-key": apiKey },
+      cache: "no-store",
       signal: AbortSignal.timeout(12000)
     }
   );
 
   if (!response.ok) {
-    throw new Error(
-      `Dipayuk status HTTP ${response.status}`
-    );
+    throw new Error(`QiosPay status HTTP ${response.status}`);
   }
 
-  const text = await response.text();
-
-  let invoice;
-
-  try {
-    invoice = JSON.parse(text);
-  } catch {
-    throw new Error("Respons status Dipayuk bukan JSON.");
-  }
+  const payload = await response.json();
+  const invoice = payload?.data;
 
   if (!invoice || typeof invoice !== "object") {
-    throw new Error("Respons invoice Dipayuk tidak valid.");
+    throw new Error("Respons status QiosPay tidak valid.");
   }
 
   return invoice;
@@ -157,10 +144,10 @@ async function refreshPaymentIfNeeded(supabase, order) {
     if (
       String(invoice.id || "") !==
         String(order.payment_invoice_id) ||
-      String(invoice.ref || "") !==
+      String(invoice.ref_id || "") !==
         String(order.order_id)
     ) {
-      console.error("Identitas invoice Dipayuk tidak cocok.");
+      console.error("Identitas invoice QiosPay tidak cocok.");
       return order;
     }
 
@@ -168,9 +155,9 @@ async function refreshPaymentIfNeeded(supabase, order) {
       !Number.isSafeInteger(Number(invoice.amount)) ||
       !Number.isSafeInteger(Number(invoice.total)) ||
       Number(invoice.amount) !== Number(order.price) ||
-      Number(invoice.total) !== Number(order.payment_total)
+      Number(invoice.total_amount) !== Number(order.payment_total)
     ) {
-      console.error("Nominal invoice Dipayuk tidak cocok.");
+      console.error("Nominal invoice QiosPay tidak cocok.");
       return order;
     }
 
@@ -244,7 +231,7 @@ async function refreshPaymentIfNeeded(supabase, order) {
 
   } catch (error) {
     console.error(
-      "Cek status Dipayuk:",
+      "Cek status QiosPay:",
       error.message
     );
   }
