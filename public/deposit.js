@@ -92,6 +92,20 @@ function stopCountdown() {
   }
 }
 
+function setExpiredPaymentView(message = "Waktu pembayaran telah habis.") {
+  const paymentBox = $("paymentBox");
+  paymentBox.classList.add("expired-state");
+
+  $("qrisImage").style.display = "none";
+  $("paymentTotal").style.display = "none";
+  $("depositReference").style.display = "none";
+  $("paymentStatus").style.display = "none";
+
+  $("paymentCountdown").textContent = "00:00:00";
+  $("countdownHint").textContent = message;
+  $("countdownBox").classList.add("expired");
+}
+
 function updateCountdown() {
   const box = $("countdownBox");
   const display = $("paymentCountdown");
@@ -108,10 +122,9 @@ function updateCountdown() {
 
   if (remaining <= 0) {
     display.textContent = "00:00:00";
-    hint.textContent =
-      "Waktu pembayaran telah habis. Menunggu konfirmasi status dari QiosPay.";
-
-    box.classList.add("expired");
+    setExpiredPaymentView(
+      "Waktu pembayaran telah habis. Menunggu konfirmasi status dari QiosPay."
+    );
     stopCountdown();
     return;
   }
@@ -142,6 +155,11 @@ function showPayment(deposit) {
   activeDepositId = deposit.deposit_id;
 
   $("paymentBox").style.display = "block";
+  $("paymentBox").classList.remove("expired-state");
+  $("qrisImage").style.display = "block";
+  $("paymentTotal").style.display = "block";
+  $("depositReference").style.display = "block";
+  $("paymentStatus").style.display = "block";
 
   $("qrisImage").src = deposit.qris_image || "";
   $("qrisImage").style.display =
@@ -347,10 +365,9 @@ async function checkDepositStatus() {
       result.status === "expired" ||
       result.status === "failed"
     ) {
-      $("paymentStatus").textContent =
-        "Tagihan deposit sudah tidak berlaku. Silakan buat deposit baru.";
-
-      $("paymentStatus").style.color = "#dc2626";
+      setExpiredPaymentView(
+        "Tagihan sudah kedaluwarsa. Silakan buat deposit baru."
+      );
 
       stopPolling();
       stopCountdown();
