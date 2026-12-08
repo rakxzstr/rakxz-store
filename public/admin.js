@@ -289,6 +289,7 @@ async function checkNewOrders() {
         incoming.push({
           ...order,
           product: "SUNTIK SALURAN WHATSAPP",
+          payment_status: "paid",
           license: order.service_name || (
             order.service_type === "followers"
               ? "Suntik Pengikut Saluran"
@@ -1428,9 +1429,9 @@ function renderBuyerHistory(orders) {
         <h3>Detail Layanan WhatsApp</h3>
         <p><b>Link Saluran:</b> <a href="${esc(order.channel_link)}" target="_blank" rel="noopener noreferrer">${esc(order.channel_link)}</a></p>
         <p><b>Jumlah pesanan:</b> ${Number(order.quantity || 0).toLocaleString("id-ID")}</p>
-        <p><b>Request Emoji:</b> ${esc(order.emoji || "-")}</p>
+        <p><b>Request Emoji:</b> ${esc(order.requested_emoji || "-")}</p>
         <p><b>Jumlah awal:</b> ${order.starting_count ?? "Belum diisi"}</p>
-        <p><b>Berhasil:</b> ${order.successful_count ?? 0}</p>
+        <p><b>Berhasil:</b> ${order.delivered_count ?? 0}</p>
       ` : isNokos ? `
         <h3>Informasi NOKOS</h3>
         <p><b>Nomor:</b> ${esc(order.nokos_number || "Belum tersedia")}</p>
