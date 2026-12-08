@@ -12,15 +12,11 @@ export async function handler(event) {
     const token = bearer(event);
     if (!token) return json(401,{ok:false,error:"Silakan login terlebih dahulu."});
     const body = JSON.parse(event.body || "{}");
-    const serviceType = String(body.serviceType || "");
+    const serviceType = "followers";
     const channelLink = String(body.channelLink || "").trim();
     const quantity = Number(body.quantity);
-    const emoji = String(body.emoji || "").trim();
 
-    const config = {
-      followers: { min:10, max:20000, price:75 },
-      reactions: { min:1, max:10000, price:80 }
-    }[serviceType];
+    const config = { min:10, max:20000, price:75 };
     if (!config) return json(400,{ok:false,error:"Jenis layanan tidak valid."});
     if (!Number.isInteger(quantity) || quantity < config.min || quantity > config.max)
       return json(400,{ok:false,error:"Jumlah pesanan di luar batas."});
@@ -30,8 +26,6 @@ export async function handler(event) {
         !["whatsapp.com","www.whatsapp.com"].includes(parsed.hostname) ||
         !parsed.pathname.startsWith("/channel/"))
       return json(400,{ok:false,error:"Link Saluran WhatsApp tidak valid."});
-    if (serviceType === "reactions" && (!emoji || emoji.length > 20))
-      return json(400,{ok:false,error:"Request emoji wajib diisi."});
 
     const supabase = db();
     const {data: authData,error:authError} = await supabase.auth.getUser(token);
@@ -44,7 +38,7 @@ export async function handler(event) {
       p_service_type:serviceType,
       p_channel_link:channelLink,
       p_quantity:quantity,
-      p_emoji:serviceType === "reactions" ? emoji : null
+      p_emoji:null
     });
     if (error) {
       const message = error.message || "";
@@ -54,7 +48,6 @@ export async function handler(event) {
         return json(403,{ok:false,error:"Web sedang tutup."});
       if (message.includes("Link Saluran")) return json(400,{ok:false,error:message});
       if (message.includes("Jumlah pesanan")) return json(400,{ok:false,error:message});
-      if (message.includes("Request emoji")) return json(400,{ok:false,error:message});
       return json(500,{ok:false,error:message || "Transaksi database gagal."});
     }
     if (!data?.ok) throw new Error("Transaksi tidak berhasil.");
