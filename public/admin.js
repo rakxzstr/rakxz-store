@@ -1452,7 +1452,7 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
   const standardCount = Number.parseInt(($("count")?.textContent || "0").replace(/[^0-9]/g, ""), 10) || 0;
   if (queryError) {
     const warning = document.createElement("p");
-    warning.className = "muted";
+    warning.className = "wa-query-error";
     warning.style.cssText = "padding:12px;border:1px solid #FCA5A5;border-radius:10px;background:#FEF2F2;color:#991B1B;";
     warning.textContent = "Pesanan Suntik Saluran gagal dimuat dari database: " + queryError;
     root.appendChild(warning);
