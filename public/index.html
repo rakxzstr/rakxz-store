@@ -513,8 +513,36 @@
 
   
     /* KATEGORI PRODUK — OVERRIDE FINAL */
-/* Kartu produk: logo tanpa lingkaran/background, nama dan deskripsi saja */
-#catalog .category-grid .category-icon{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important}
+/* IKON KATEGORI PRODUK — tampil jelas di setiap kartu */
+#catalog .category-grid .category-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 32px!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  min-height:32px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  color:#2563EB!important;
+  background:#DBEAFE!important;
+  background-image:none!important;
+  border:1px solid #BFDBFE!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#catalog .category-grid .category-icon svg{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:19px!important;
+  height:19px!important;
+  max-width:19px!important;
+  max-height:19px!important;
+  color:#2563EB!important;
+  stroke:#2563EB!important;
+}
 #catalog .category-grid .category-number{display:none!important}
 #catalog .section-head>div{display:none!important}
 
