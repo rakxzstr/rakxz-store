@@ -153,7 +153,7 @@ async function refreshPaymentIfNeeded(supabase, order) {
 
     if (
       !Number.isSafeInteger(Number(invoice.amount)) ||
-      !Number.isSafeInteger(Number(invoice.total)) ||
+      !Number.isSafeInteger(Number(invoice.total_amount)) ||
       Number(invoice.amount) !== Number(order.price) ||
       Number(invoice.total_amount) !== Number(order.payment_total)
     ) {
