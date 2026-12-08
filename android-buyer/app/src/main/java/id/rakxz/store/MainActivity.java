@@ -13,6 +13,19 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * RAKXZ STORE native Android buyer app.
@@ -28,6 +41,16 @@ public class MainActivity extends Activity {
     private LinearLayout root, content, bottom;
     private String currentPage = "Dashboard";
     private boolean dark = false;
+    private static final String API_BASE = "https://rakxzstore.web.id/api/";
+    private static final String PREFS = "rakxz_buyer_session";
+    private final ExecutorService network = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private String accessToken = "";
+    private String refreshToken = "";
+    private String buyerName = "";
+    private String buyerEmail = "";
+    private double walletBalance = 0;
+    private TextView dashboardName, dashboardBalance;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -35,7 +58,10 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.WHITE);
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        showPage("Dashboard");
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        accessToken = prefs.getString("access_token", "");
+        refreshToken = prefs.getString("refresh_token", "");
+        showPage(accessToken.isEmpty() ? "Login" : "Dashboard");
     }
 
     private int surface() { return dark ? Color.rgb(17, 29, 51) : Color.WHITE; }
@@ -116,6 +142,7 @@ public class MainActivity extends Activity {
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         render(page);
         buildBottom();
+        if ("Dashboard".equals(page)) loadDashboard();
     }
 
     private void title(String heading, String subtitle) {
@@ -155,6 +182,17 @@ public class MainActivity extends Activity {
         switch(page) {
             case "Dashboard":
                 title("Dashboard","Selamat datang di RAKXZ STORE");
+                LinearLayout accountCard = card();
+                dashboardName = text("Memuat akun...",17,foreground(),true);
+                dashboardBalance = text("Saldo wallet: memuat...",14,BLUE,true);
+                accountCard.addView(dashboardName);
+                gap(accountCard,6);
+                accountCard.addView(text(buyerEmail,12,MUTED,false));
+                gap(accountCard,5);
+                accountCard.addView(dashboardBalance);
+                LinearLayout.LayoutParams accountParams = new LinearLayout.LayoutParams(-1,-2);
+                accountParams.bottomMargin = dp(14);
+                content.addView(accountCard,accountParams);
                 LinearLayout hero=card(); hero.setBackground(new GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(11,35,83),BLUE,CYAN}));
                 hero.addView(text("BELANJA DIGITAL\nLEBIH MUDAH",22,Color.WHITE,true));
@@ -217,7 +255,12 @@ public class MainActivity extends Activity {
                 break;
             case "Profil":
                 title("Profil Saya","Informasi akun RAKXZ STORE");
-                actionCard("Akun Buyer","Detail profil dan pengaturan akun akan dimuat dari server.","Pengaturan akun",()->notice("Integrasi profil sedang dikerjakan."));
+                actionCard("Nama akun",buyerName.isEmpty() ? "Memuat profil..." : buyerName,"Muat ulang",()->loadDashboard());
+                actionCard("Email",buyerEmail.isEmpty() ? "-" : buyerEmail,"",()->{});
+                actionCard("Saldo wallet",rupiah(walletBalance),"Lihat deposit",()->showPage("Deposit"));
+                actionCard("Keluar dari akun","Sesi akan dihapus dari perangkat ini.","Logout",()->{
+                    clearSession(); showPage("Login");
+                });
                 break;
             case "TOOLS ISLAMIC":
                 title("TOOLS ISLAMIC","Fitur Islami dalam aplikasi");
@@ -241,6 +284,7 @@ public class MainActivity extends Activity {
                 title("Menu","Navigasi aplikasi");
                 String[] pages={"Dashboard","Katalog","Deposit","Riwayat","Riwayat Deposit","TOOLS ISLAMIC","Live Chat","Profil","Pengaturan"};
                 for(String p:pages) tile("›",p,"Buka "+p,()->showPage(p));
+                tile("↪","Login / Ganti Akun","Keluar dari sesi buyer",()->{clearSession();showPage("Login");});
                 break;
             case "Pengaturan":
                 title("Pengaturan","Preferensi aplikasi");
@@ -255,28 +299,158 @@ public class MainActivity extends Activity {
     }
 
     private void authScreen(boolean register) {
-        title(register?"Buat Akun":"Masuk ke Akun","Gunakan akun RAKXZ STORE kamu");
-        LinearLayout c=card();
-        addLabel(c,"Email atau username");
-        EditText identity=field("Masukkan email atau username",1);
-        c.addView(identity,new LinearLayout.LayoutParams(-1,dp(52)));
-        gap(c,12);
-        if(register) {
-            addLabel(c,"Nomor handphone");
-            c.addView(field("Masukkan nomor handphone",3),new LinearLayout.LayoutParams(-1,dp(52)));
-            gap(c,12);
+        title(register ? "Buat Akun" : "Masuk ke Akun", "Gunakan akun RAKXZ STORE yang sama dengan website");
+        LinearLayout c = card();
+        addLabel(c, register ? "Username" : "Email atau username");
+        EditText identity = field(register ? "Username (3-24 karakter)" : "Masukkan email atau username", 1);
+        c.addView(identity, new LinearLayout.LayoutParams(-1, dp(52)));
+        EditText phone = null, email = null, confirmation = null;
+        if (register) {
+            gap(c, 10); addLabel(c, "Nomor handphone");
+            phone = field("Masukkan nomor handphone", 3);
+            c.addView(phone, new LinearLayout.LayoutParams(-1, dp(52)));
+            gap(c, 10); addLabel(c, "Email");
+            email = field("Masukkan email aktif", 33);
+            c.addView(email, new LinearLayout.LayoutParams(-1, dp(52)));
         }
-        addLabel(c,"Password");
-        c.addView(field("Masukkan password",129),new LinearLayout.LayoutParams(-1,dp(52)));
-        if(register) {
-            gap(c,12);addLabel(c,"Konfirmasi password");
-            c.addView(field("Ulangi password",129),new LinearLayout.LayoutParams(-1,dp(52)));
+        gap(c, 10); addLabel(c, "Password");
+        EditText password = field("Masukkan password", 129);
+        c.addView(password, new LinearLayout.LayoutParams(-1, dp(52)));
+        if (register) {
+            gap(c, 10); addLabel(c, "Konfirmasi password");
+            confirmation = field("Ulangi password", 129);
+            c.addView(confirmation, new LinearLayout.LayoutParams(-1, dp(52)));
         }
-        gap(c,16);
-        c.addView(button(register?"Daftar":"Login",true,()->notice("Autentikasi native sedang disambungkan ke Supabase.")));
-        gap(c,8);
-        c.addView(button(register?"Sudah punya akun? Login":"Belum punya akun? Daftar",false,()->showPage(register?"Login":"Daftar")));
+        final EditText phoneField = phone, emailField = email, confirmField = confirmation;
+        gap(c, 16);
+        Button submit = button(register ? "Daftar Akun" : "Login", true, () -> {
+            String id = identity.getText().toString().trim();
+            String pass = password.getText().toString();
+            if (id.isEmpty() || pass.isEmpty()) { notice("Username/email dan password wajib diisi."); return; }
+            if (register) {
+                String ph = phoneField.getText().toString().trim();
+                String em = emailField.getText().toString().trim().toLowerCase();
+                if (!id.matches("[a-zA-Z0-9_]{3,24}")) { notice("Username harus 3-24 karakter dan hanya memakai huruf, angka, atau underscore."); return; }
+                if (!ph.matches("[0-9+ \\-]{8,20}")) { notice("Nomor handphone tidak valid."); return; }
+                if (!em.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}")) { notice("Format email tidak valid."); return; }
+                if (pass.length() < 8 || pass.length() > 128) { notice("Password harus 8-128 karakter."); return; }
+                if (!pass.equals(confirmField.getText().toString())) { notice("Konfirmasi password tidak cocok."); return; }
+                JSONObject body = new JSONObject();
+                try { body.put("username", id.toLowerCase()); body.put("phone", ph); body.put("email", em); body.put("password", pass); }
+                catch (Exception ignored) {}
+                submit.setEnabled(false);
+                network.execute(() -> {
+                    try {
+                        JSONObject result = apiRequest("buyer-register", "POST", body, null);
+                        JSONObject session = result.optJSONObject("session");
+                        if (session != null && session.has("access_token")) {
+                            saveSession(session);
+                            mainHandler.post(() -> { submit.setEnabled(true); notice("Pendaftaran berhasil."); showPage("Dashboard"); });
+                        } else {
+                            mainHandler.post(() -> { submit.setEnabled(true); notice("Akun dibuat. Jika konfirmasi email aktif, verifikasi email terlebih dahulu lalu login."); showPage("Login"); });
+                        }
+                    } catch (Exception e) {
+                        mainHandler.post(() -> { submit.setEnabled(true); notice(e.getMessage()); });
+                    }
+                });
+            } else {
+                JSONObject body = new JSONObject();
+                try { body.put("identity", id); body.put("password", pass); } catch (Exception ignored) {}
+                submit.setEnabled(false);
+                network.execute(() -> {
+                    try {
+                        JSONObject result = apiRequest("buyer-login", "POST", body, null);
+                        JSONObject session = result.optJSONObject("session");
+                        if (session == null || !session.has("access_token") || !session.has("refresh_token"))
+                            throw new Exception("Data sesi login tidak lengkap.");
+                        saveSession(session);
+                        mainHandler.post(() -> { submit.setEnabled(true); showPage("Dashboard"); });
+                    } catch (Exception e) {
+                        mainHandler.post(() -> { submit.setEnabled(true); notice(e.getMessage()); });
+                    }
+                });
+            }
+        });
+        c.addView(submit);
+        gap(c, 8);
+        c.addView(button(register ? "Sudah punya akun? Login" : "Belum punya akun? Daftar", false,
+            () -> showPage(register ? "Login" : "Daftar")));
+        if (!register) {
+            gap(c, 8);
+            c.addView(button("Kembali ke Dashboard", false, () -> {
+                if (!accessToken.isEmpty()) showPage("Dashboard");
+                else notice("Silakan login terlebih dahulu.");
+            }));
+        }
         content.addView(c);
+    }
+
+    private JSONObject apiRequest(String path, String method, JSONObject body, String token) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(API_BASE + path).openConnection();
+        connection.setRequestMethod(method);
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(20000);
+        connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("Cache-Control", "no-store");
+        if (body != null) {
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream out = connection.getOutputStream()) { out.write(bytes); }
+        }
+        if (token != null && !token.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + token);
+        int status = connection.getResponseCode();
+        InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
+        StringBuilder response = new StringBuilder();
+        if (stream != null) {
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                String line; while ((line = reader.readLine()) != null) response.append(line);
+            }
+        }
+        connection.disconnect();
+        JSONObject json = response.length() > 0 ? new JSONObject(response.toString()) : new JSONObject();
+        if (status < 200 || status >= 300) throw new Exception(json.optString("error", "Permintaan gagal (" + status + ")."));
+        return json;
+    }
+
+    private void saveSession(JSONObject session) {
+        accessToken = session.optString("access_token", "");
+        refreshToken = session.optString("refresh_token", "");
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString("access_token", accessToken)
+            .putString("refresh_token", refreshToken).apply();
+    }
+
+    private void clearSession() {
+        accessToken = ""; refreshToken = "";
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().clear().apply();
+    }
+
+    private void loadDashboard() {
+        if (accessToken.isEmpty()) return;
+        network.execute(() -> {
+            try {
+                JSONObject result = apiRequest("buyer-dashboard", "GET", null, accessToken);
+                JSONObject user = result.optJSONObject("user");
+                buyerName = user == null ? "" : user.optString("display_name", user.optString("username", ""));
+                buyerEmail = user == null ? "" : user.optString("email", "");
+                walletBalance = result.optDouble("balance", 0);
+                mainHandler.post(() -> {
+                    if (dashboardName != null) dashboardName.setText(buyerName.isEmpty() ? buyerEmail : buyerName);
+                    if (dashboardBalance != null) dashboardBalance.setText("Saldo wallet: " + rupiah(walletBalance));
+                });
+            } catch (Exception e) {
+                mainHandler.post(() -> {
+                    if (e.getMessage() != null && (e.getMessage().contains("Sesi login") || e.getMessage().contains("Silakan login"))) {
+                        clearSession(); showPage("Login");
+                    } else notice("Gagal memuat dashboard: " + e.getMessage());
+                });
+            }
+        });
+    }
+
+    private String rupiah(double amount) {
+        return "Rp" + String.format(java.util.Locale.forLanguageTag("id-ID"), "%,.0f", amount).replace(',', '.');
     }
 
     private void buildBottom() {
