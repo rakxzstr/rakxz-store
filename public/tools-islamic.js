@@ -1,0 +1,23 @@
+(() => {
+"use strict";
+const $=id=>document.getElementById(id), Q="https://api.alquran.cloud/v1", P="https://api.aladhan.com/v1";
+let surahs=[],active=0,audio=null;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function json(url){const r=await fetch(url,{cache:"force-cache"});if(!r.ok)throw Error("Permintaan data gagal ("+r.status+").");const j=await r.json();if(j.code&&j.code!==200)throw Error(j.status||"Data tidak tersedia.");return j.data}
+function tab(n){const q=n==="q";$("quranTab").classList.toggle("active",q);$("prayerTab").classList.toggle("active",!q);$("quranPanel").classList.toggle("active",q);$("prayerPanel").classList.toggle("active",!q)}
+$("quranTab").onclick=()=>tab("q");$("prayerTab").onclick=()=>tab("p");
+function renderList(f=""){const q=f.trim().toLocaleLowerCase("id"),list=surahs.filter(s=>String(s.number).includes(q)||s.name.toLowerCase().includes(q)||s.englishName.toLowerCase().includes(q)||s.englishNameTranslation.toLowerCase().includes(q));$("surahList").innerHTML=list.length?list.map(s=>'<button type="button" class="surah-item '+(s.number===active?"active":"")+'" data-id="'+s.number+'"><span class="surah-num">'+s.number+'</span><span class="surah-meta"><b>'+esc(s.englishName)+'</b><small>'+esc(s.englishNameTranslation)+' • '+s.numberOfAyahs+' ayat</small></span><span class="surah-ar">'+esc(s.name)+'</span></button>').join(""):'<div class="state">Surat tidak ditemukan.</div>'}
+$("surahList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)loadSurah(+b.dataset.id)});
+$("surahSearch").addEventListener("input",e=>renderList(e.target.value));
+async function loadSurahs(){try{surahs=await json(Q+"/surah");renderList();loadSurah(1)}catch(e){$("surahList").innerHTML='<div class="state error">'+esc(e.message)+'</div>'}}
+async function loadSurah(n){active=n;renderList($("surahSearch").value);$("quranReader").innerHTML='<div class="state">Memuat ayat dan terjemahan...</div>';if(audio){audio.pause();audio=null}
+try{const [ed,aud]=await Promise.all([json(Q+"/surah/"+n+"/editions/quran-uthmani,id.indonesian"),json(Q+"/surah/"+n+"/ar.alafasy").catch(()=>null)]);const ar=ed[0],id=ed[1],audios=aud?.ayahs||[];const meta=surahs.find(s=>s.number===n);
+$("quranReader").innerHTML='<div class="reader-heading"><h2>'+esc(meta?.name||ar.name)+'</h2><p>'+esc(ar.englishName)+' • '+esc(ar.englishNameTranslation)+' • '+ar.numberOfAyahs+' ayat</p></div>'+ar.ayahs.map((a,i)=>{const url=audios[i]?.audio;return '<article class="ayah-card"><div class="ayah-top"><span class="ayah-num">'+a.numberInSurah+'</span>'+(url?'<button type="button" class="audio-btn" data-audio="'+esc(url)+'">▶ Dengarkan</button>':'')+'</div><p class="ayah-arabic">'+esc(a.text)+'</p><p class="ayah-translation">'+esc(id.ayahs[i]?.text||"Terjemahan tidak tersedia.")+'</p></article>'}).join("");
+$("quranReader").querySelectorAll("[data-audio]").forEach(b=>b.onclick=()=>{if(audio)audio.pause();audio=new Audio(b.dataset.audio);audio.play().catch(()=>alert("Audio belum dapat diputar. Coba lagi."))});
+}catch(e){$("quranReader").innerHTML='<div class="state error">'+esc(e.message)+'</div>'}}
+function dateJakarta(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric"}).formatToParts(new Date()),v=t=>p.find(x=>x.type===t)?.value;return v("day")+"-"+v("month")+"-"+v("year")}
+async function prayer(){const city=$("cityInput").value.trim()||"Jakarta";$("cityInput").value=city;$("prayerTimes").innerHTML='<div class="state">Memuat jadwal untuk '+esc(city)+'...</div>';$("prayerDate").textContent="Mengambil tanggal...";
+try{const u=new URLSearchParams({city,country:"Indonesia",method:"20"}),d=await json(P+"/timingsByCity/"+dateJakarta()+"?"+u),t=d.timings;$("prayerDate").textContent=city+" • "+(d.date?.readable||"");const rows=[["🌄","Subuh",t.Fajr],["☀️","Zuhur",t.Dhuhr],["🌤️","Asar",t.Asr],["🌇","Magrib",t.Maghrib],["🌙","Isya",t.Isha]];$("prayerTimes").innerHTML=rows.map(r=>'<div class="prayer-row"><span class="prayer-icon">'+r[0]+'</span><span class="prayer-name">'+r[1]+'</span><time class="prayer-time">'+esc(String(r[2]||"--:--").split(" ")[0])+'</time></div>').join("")}
+catch(e){$("prayerTimes").innerHTML='<div class="state error">'+esc(e.message)+'<br>Periksa ejaan nama kota lalu coba lagi.</div>';$("prayerDate").textContent=city+" • Jadwal tidak tersedia"}}
+$("loadPrayer").onclick=prayer;$("cityInput").addEventListener("keydown",e=>{if(e.key==="Enter")prayer()});loadSurahs();prayer();
+})();
