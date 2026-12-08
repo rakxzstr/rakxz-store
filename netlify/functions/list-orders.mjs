@@ -46,12 +46,22 @@ export async function handler(event) {
 
     if (error) throw error;
 
-    const { data: whatsappOrders, error: whatsappError } = await supabase
+    // Pesanan utama tetap ditampilkan meskipun tabel layanan WhatsApp
+    // sedang mengalami masalah skema/izin. Kesalahan WA dikirim ke panel
+    // agar penyebabnya terlihat, bukan membuat seluruh daftar order gagal.
+    let whatsappOrders = [];
+    let whatsappOrdersError = null;
+    const whatsappResult = await supabase
       .from("whatsapp_service_orders")
       .select("*")
       .order("created_at", { ascending: false });
 
-    if (whatsappError) throw whatsappError;
+    if (whatsappResult.error) {
+      whatsappOrdersError = whatsappResult.error.message || "Gagal membaca tabel pesanan WhatsApp.";
+      console.error("WHATSAPP SERVICE ORDERS QUERY ERROR:", whatsappResult.error);
+    } else {
+      whatsappOrders = whatsappResult.data || [];
+    }
 
     // Hitung stok NOKOS yang masih tersedia.
     const { count, error: stockError } = await supabase
@@ -66,7 +76,8 @@ export async function handler(event) {
 
     return json(200, {
       orders: data || [],
-      whatsappOrders: whatsappOrders || [],
+      whatsappOrders,
+      whatsappOrdersError,
       nokosStock: count || 0
     });
 
