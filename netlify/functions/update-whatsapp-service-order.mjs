@@ -17,9 +17,9 @@ export async function handler(event) {
     }
     const supabase = db();
     const {data,error} = await supabase.from("whatsapp_service_orders")
-      .update({status,starting_count:startingCount,successful_count:successfulCount,updated_at:new Date().toISOString()})
+      .update({status,starting_count:startingCount,delivered_count:successfulCount,updated_at:new Date().toISOString()})
       .eq("id",id)
-      .select("id,order_id,status,starting_count,successful_count")
+      .select("id,order_id,status,starting_count,delivered_count")
       .single();
     if (error) throw error;
     return json(200,{ok:true,order:data,message:"Detail pesanan WhatsApp berhasil diperbarui."});
