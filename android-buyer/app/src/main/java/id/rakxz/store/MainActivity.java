@@ -137,6 +137,7 @@ public class MainActivity extends Activity {
     }
 
     private void showPage(String page) {
+        if (!"Login".equals(page) && !"Daftar".equals(page) && accessToken.isEmpty()) page = "Login";
         currentPage = page;
         root = column(); root.setBackgroundColor(background());
         setContentView(root);
@@ -156,7 +157,7 @@ public class MainActivity extends Activity {
         content = column(); pad(content,18,18); scroll.addView(content);
         root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         render(page);
-        buildBottom();
+        if (!"Login".equals(page) && !"Daftar".equals(page)) buildBottom();
         if ("Dashboard".equals(page)) loadDashboard();
     }
 
