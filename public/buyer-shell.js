@@ -340,6 +340,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Belanja Produk</span>
     </a>
 
+    <a href="/tools-islamic.html">
+      ${icon("islamic")}
+      <span>TOOLS ISLAMIC</span>
+    </a>
+
     <a href="/profile">
       ${icon("profile")}
       <span>Profil</span>
