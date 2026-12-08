@@ -51,6 +51,61 @@ export async function handler(event) {
       return json(500,{ok:false,error:message || "Transaksi database gagal."});
     }
     if (!data?.ok) throw new Error("Transaksi tidak berhasil.");
+
+    // Kirim notifikasi Telegram setelah transaksi database benar-benar sukses.
+    // Kegagalan Telegram tidak membatalkan pesanan atau pemotongan saldo.
+    try {
+      const telegramToken = process.env.TELEGRAM_BOT_TOKEN;
+      const telegramChatId = process.env.TELEGRAM_CHAT_ID;
+      if (telegramToken && telegramChatId) {
+        const { data: profile } = await supabase
+          .from("buyer_profiles")
+          .select("username, display_name")
+          .eq("user_id", authData.user.id)
+          .maybeSingle();
+
+        const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[ch]);
+
+        const notification = [
+          "<b>RAKXZ STORE — ORDER SUNTIK SALURAN BARU</b>",
+          "",
+          "<b>ID Order:</b> <code>" + safe(data.order_id) + "</code>",
+          "<b>Buyer:</b> " + safe(profile?.display_name || profile?.username || authData.user.email || "Buyer"),
+          "<b>Layanan:</b> Suntik Pengikut Saluran",
+          "<b>Link Saluran:</b> " + safe(channelLink),
+          "<b>Jumlah:</b> " + quantity.toLocaleString("id-ID"),
+          "<b>Total:</b> Rp" + Number(data.total_price || 0).toLocaleString("id-ID"),
+          "<b>Status:</b> " + safe(data.status || "Pending"),
+          "<b>Waktu:</b> " + new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })
+        ].join("\\n");
+
+        const telegramResponse = await fetch(
+          "https://api.telegram.org/bot" + telegramToken + "/sendMessage",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: telegramChatId,
+              text: notification,
+              parse_mode: "HTML",
+              disable_web_page_preview: true
+            }),
+            signal: AbortSignal.timeout(10000)
+          }
+        );
+        const telegramResult = await telegramResponse.json();
+        if (!telegramResponse.ok || !telegramResult.ok) {
+          console.error("NOTIFIKASI ORDER WHATSAPP TELEGRAM GAGAL:", telegramResult);
+        }
+      } else {
+        console.error("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID belum diatur.");
+      }
+    } catch (telegramError) {
+      console.error("NOTIFIKASI ORDER WHATSAPP TELEGRAM ERROR:", telegramError.message);
+    }
+
     return json(200,{ok:true,orderId:data.order_id,total:data.total_price,balance:data.balance,status:data.status,message:"Pesanan berhasil dibuat dan saldo wallet telah dipotong."});
   } catch(error) {
     console.error("CREATE WHATSAPP SERVICE ORDER:",error);
