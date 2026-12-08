@@ -240,20 +240,30 @@ public class MainActivity extends Activity {
                 renderCheckout(page);
                 break;
             case "Deposit":
-                title("Deposit Saldo","Tambah saldo ke akun RAKXZ STORE");
-                addLabel(content,"Nominal deposit");
-                content.addView(field("Masukkan nominal (Rp)",2),new LinearLayout.LayoutParams(-1,dp(52)));
+                title("Deposit Saldo","Tambah saldo melalui QRIS Dipayuk");
+                LinearLayout balanceCard=card();
+                balanceCard.addView(text("SALDO WALLET",12,MUTED,true));
+                TextView balanceValue=text(rupiah(walletBalance),25,BLUE,true);
+                balanceCard.addView(balanceValue);
+                content.addView(balanceCard);
+                gap(content,14); addLabel(content,"Nominal deposit");
+                EditText depositAmount=field("Minimal Rp1.000",2);
+                content.addView(depositAmount,new LinearLayout.LayoutParams(-1,dp(52)));
                 gap(content,12);
-                content.addView(text("Metode pembayaran dan status deposit akan terhubung ke backend pada tahap integrasi.",13,MUTED,false));
-                gap(content,14);content.addView(button("Lanjutkan",true,()->notice("Fitur deposit native sedang diintegrasikan.")));
+                TextView depositMessage=text("Pembayaran hanya akan menambah saldo setelah diverifikasi Dipayuk.",13,MUTED,false);
+                content.addView(depositMessage);
+                gap(content,12);
+                content.addView(button("Buat Tagihan QRIS",true,()->createWalletDeposit(depositAmount,depositMessage)));
+                gap(content,8);
+                content.addView(button("Riwayat Deposit",false,()->showPage("Riwayat Deposit")));
                 break;
             case "Riwayat":
-                title("Riwayat Pesanan","Daftar transaksi akun kamu");
-                actionCard("Riwayat pesanan","Riwayat akan ditampilkan setelah aplikasi tersambung ke akun.","Muat ulang",()->notice("Integrasi riwayat sedang dikerjakan."));
+                title("Riwayat Pesanan","Transaksi dari akun website dan aplikasi");
+                loadOrderHistory();
                 break;
             case "Riwayat Deposit":
-                title("Riwayat Deposit","Pantau transaksi saldo");
-                actionCard("Riwayat deposit","Data deposit akan disinkronkan dengan server.","Muat ulang",()->notice("Integrasi riwayat deposit sedang dikerjakan."));
+                title("Riwayat Deposit","Riwayat isi saldo wallet");
+                loadDepositHistory();
                 break;
             case "Profil":
                 title("Profil Saya","Informasi akun RAKXZ STORE");
@@ -527,6 +537,109 @@ public class MainActivity extends Activity {
             } catch(Exception e) {
                 mainHandler.post(() -> notice(e.getMessage()));
             }
+        });
+    }
+
+    private void createWalletDeposit(EditText amountField, TextView message) {
+        int amount;
+        try { amount = Integer.parseInt(amountField.getText().toString().trim()); }
+        catch(Exception e) { notice("Masukkan nominal deposit yang valid."); return; }
+        if(amount<1000 || amount>10000000) { notice("Nominal deposit minimal Rp1.000 dan maksimal Rp10.000.000."); return; }
+        JSONObject body=new JSONObject();
+        try { body.put("amount",amount); } catch(Exception ignored) {}
+        message.setText("Sedang membuat tagihan Dipayuk...");
+        network.execute(() -> {
+            try {
+                JSONObject result=apiRequest("create-wallet-deposit","POST",body,accessToken);
+                String depositId=result.optString("depositId","");
+                String payUrl=result.optString("payUrl","");
+                String qris=result.optString("qrisImage","");
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit()
+                    .putString("active_deposit_id",depositId).putString("active_deposit_url",payUrl).apply();
+                mainHandler.post(() -> {
+                    message.setText("Tagihan dibuat. Total: "+rupiah(result.optDouble("total",amount))+"\\nID: "+depositId+"\\nStatus: Menunggu pembayaran.");
+                    if(!payUrl.isEmpty()) content.addView(button("Buka Pembayaran Dipayuk",true,()->openExternal(payUrl)));
+                    else if(!qris.isEmpty()) content.addView(button("Buka QRIS",true,()->openExternal(qris)));
+                    content.addView(button("Periksa Status Pembayaran",false,()->checkWalletDepositStatus(depositId,message)));
+                    mainHandler.postDelayed(() -> checkWalletDepositStatus(depositId,message),15000);
+                });
+            } catch(Exception e) {
+                mainHandler.post(() -> message.setText(e.getMessage()));
+            }
+        });
+    }
+
+    private void openExternal(String url) {
+        try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url))); }
+        catch(Exception e) { notice("Tidak dapat membuka tautan pembayaran."); }
+    }
+
+    private void checkWalletDepositStatus(String depositId, TextView message) {
+        if(depositId==null || depositId.isEmpty()) return;
+        network.execute(() -> {
+            try {
+                JSONObject result=apiRequest("wallet-deposit-status?depositId="+java.net.URLEncoder.encode(depositId,"UTF-8"),"GET",null,accessToken);
+                String status=result.optString("status","pending");
+                mainHandler.post(() -> {
+                    if("paid".equalsIgnoreCase(status)) {
+                        message.setText("Pembayaran berhasil diverifikasi. Saldo wallet telah ditambahkan.");
+                        getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove("active_deposit_id").remove("active_deposit_url").apply();
+                        loadDashboard();
+                    } else {
+                        message.setText("Status pembayaran: "+status+". Pemeriksaan otomatis akan dilakukan kembali.");
+                        mainHandler.postDelayed(() -> checkWalletDepositStatus(depositId,message),15000);
+                    }
+                });
+            } catch(Exception e) {
+                mainHandler.post(() -> message.setText("Gagal memeriksa status: "+e.getMessage()));
+            }
+        });
+    }
+
+    private void loadOrderHistory() {
+        network.execute(() -> {
+            try {
+                JSONObject result=apiRequest("order-history","GET",null,accessToken);
+                org.json.JSONArray orders=result.optJSONArray("orders");
+                mainHandler.post(() -> {
+                    if(orders==null || orders.length()==0) { content.addView(text("Belum ada pesanan.",14,MUTED,false)); return; }
+                    for(int i=0;i<orders.length();i++) {
+                        JSONObject order=orders.optJSONObject(i); if(order==null) continue;
+                        LinearLayout item=card();
+                        item.addView(text(order.optString("product","Produk"),15,foreground(),true));
+                        item.addView(text(order.optString("license","-"),13,MUTED,false));
+                        item.addView(text("ID: "+order.optString("order_id","-"),12,MUTED,false));
+                        item.addView(text("Harga: "+rupiah(order.optDouble("price",0)),13,BLUE,true));
+                        item.addView(text("Status: "+order.optString("status","-")+" · "+order.optString("payment_status","-"),12,MUTED,false));
+                        String nokos=order.optString("nokos_number","");
+                        if(!nokos.isEmpty() && !"null".equals(nokos)) item.addView(text("Nomor NOKOS: "+nokos,13,foreground(),true));
+                        String reason=order.optString("rejection_reason","");
+                        if(!reason.isEmpty() && !"null".equals(reason)) item.addView(text("Alasan: "+reason,12,Color.RED,false));
+                        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);content.addView(item,p);
+                    }
+                });
+            } catch(Exception e) { mainHandler.post(() -> content.addView(text("Gagal memuat riwayat: "+e.getMessage(),13,Color.RED,false))); }
+        });
+    }
+
+    private void loadDepositHistory() {
+        network.execute(() -> {
+            try {
+                JSONObject result=apiRequest("wallet-deposit-history","GET",null,accessToken);
+                org.json.JSONArray deposits=result.optJSONArray("deposits");
+                mainHandler.post(() -> {
+                    if(deposits==null || deposits.length()==0) { content.addView(text("Belum ada riwayat deposit.",14,MUTED,false)); return; }
+                    for(int i=0;i<deposits.length();i++) {
+                        JSONObject deposit=deposits.optJSONObject(i); if(deposit==null) continue;
+                        LinearLayout item=card();
+                        item.addView(text("Deposit "+rupiah(deposit.optDouble("amount",0)),15,foreground(),true));
+                        item.addView(text("ID: "+deposit.optString("deposit_id","-"),12,MUTED,false));
+                        item.addView(text("Total pembayaran: "+rupiah(deposit.optDouble("payment_total",0)),13,BLUE,true));
+                        item.addView(text("Status: "+deposit.optString("status","-"),12,MUTED,false));
+                        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);content.addView(item,p);
+                    }
+                });
+            } catch(Exception e) { mainHandler.post(() -> content.addView(text("Gagal memuat riwayat deposit: "+e.getMessage(),13,Color.RED,false))); }
         });
     }
 
