@@ -115,6 +115,14 @@ async function processWalletDeposit(supabase, data) {
   // Bukan invoice deposit wallet.
   if (!deposit) return null;
 
+  if (deposit.status === "cancelled" || deposit.status === "expired") {
+    return {
+      response: json(409, {
+        error: "Deposit sudah tidak aktif."
+      })
+    };
+  }
+
   if (String(deposit.deposit_id) !== String(data.ref)) {
     return {
       response: json(400, {
