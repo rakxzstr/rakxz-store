@@ -61,6 +61,11 @@ public class MainActivity extends Activity {
     private int selectedPrice = 3000;
     private EditText checkoutUsername, checkoutPassword;
     private EditText waChannelField, waQuantityField;
+    private String activeChatId = "";
+    private LinearLayout chatMessagesContainer;
+    private EditText chatInput;
+    private TextView chatStatus;
+    private final Runnable chatPoll = new Runnable() { @Override public void run() { if ("Live Chat".equals(currentPage)) { loadChatMessages(); mainHandler.postDelayed(this,3000); } } };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -288,8 +293,7 @@ public class MainActivity extends Activity {
                 gap(content,12);content.addView(text("Jadwal salat dan imsak akan dihubungkan ke layanan jadwal salat.",13,MUTED,false));
                 break;
             case "Live Chat":
-                title("Live Chat","Bantuan RAKXZ STORE");
-                content.addView(text("Chat buyer akan diintegrasikan dengan sistem live chat yang sudah tersedia.",14,MUTED,false));
+                renderLiveChat();
                 break;
             case "Menu":
                 title("Menu","Navigasi aplikasi");
@@ -803,6 +807,87 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void renderLiveChat() {
+        title("Live Chat","Percakapan langsung dengan admin RAKXZ STORE");
+        LinearLayout panel=card();
+        chatStatus=text("Menghubungkan...",12,MUTED,false);
+        panel.addView(chatStatus);
+        gap(panel,8);
+        ScrollView chatScroll=new ScrollView(this);
+        chatMessagesContainer=column();
+        chatScroll.addView(chatMessagesContainer);
+        panel.addView(chatScroll,new LinearLayout.LayoutParams(-1,dp(300)));
+        gap(panel,10);
+        chatInput=field("Tulis pesan...",1);
+        panel.addView(chatInput,new LinearLayout.LayoutParams(-1,dp(50)));
+        gap(panel,8);
+        panel.addView(button("Kirim Pesan",true,()->sendChatMessage()));
+        content.addView(panel);
+        activeChatId=getSharedPreferences(PREFS,MODE_PRIVATE).getString("active_chat_id","");
+        mainHandler.removeCallbacks(chatPoll);
+        ensureChatStarted();
+        mainHandler.postDelayed(chatPoll,3000);
+    }
+
+    private void ensureChatStarted() {
+        if(!activeChatId.isEmpty()) { loadChatMessages(); return; }
+        network.execute(()->{
+            try {
+                JSONObject result=apiRequest("chat-start","POST",new JSONObject(),accessToken);
+                activeChatId=result.optString("chatId","");
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString("active_chat_id",activeChatId).apply();
+                mainHandler.post(()->{ if(chatStatus!=null)chatStatus.setText("Terhubung dengan admin"); loadChatMessages(); });
+            } catch(Exception e) { mainHandler.post(()->{ if(chatStatus!=null)chatStatus.setText(e.getMessage()); }); }
+        });
+    }
+
+    private void loadChatMessages() {
+        if(activeChatId.isEmpty()) { ensureChatStarted(); return; }
+        network.execute(()->{
+            try {
+                String query="chat-messages?chatId="+java.net.URLEncoder.encode(activeChatId,"UTF-8");
+                JSONObject result=apiRequest(query,"GET",null,accessToken);
+                org.json.JSONArray messages=result.optJSONArray("messages");
+                mainHandler.post(()->{
+                    if(chatMessagesContainer==null || !"Live Chat".equals(currentPage)) return;
+                    chatMessagesContainer.removeAllViews();
+                    if(messages==null || messages.length()==0) {
+                        chatMessagesContainer.addView(text("Belum ada pesan. Mulai percakapan dengan admin.",12,MUTED,false));
+                    } else {
+                        int start=Math.max(0,messages.length()-60);
+                        for(int i=start;i<messages.length();i++) {
+                            JSONObject m=messages.optJSONObject(i); if(m==null)continue;
+                            boolean admin="admin".equalsIgnoreCase(m.optString("sender",""));
+                            LinearLayout bubble=column();pad(bubble,10,8);
+                            bubble.setBackground(shape(admin?(dark?Color.rgb(25,43,68):Color.rgb(232,241,255)):(dark?Color.rgb(20,75,120):Color.rgb(219,234,254)),12,0));
+                            bubble.addView(text(admin?"ADMIN":"KAMU",10,admin?BLUE:CYAN,true));
+                            bubble.addView(text(m.optString("message",""),13,foreground(),false));
+                            LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.bottomMargin=dp(7);
+                            chatMessagesContainer.addView(bubble,bp);
+                        }
+                    }
+                    if(chatStatus!=null)chatStatus.setText("Terhubung dengan admin");
+                });
+            } catch(Exception e) {
+                mainHandler.post(()->{ if(chatStatus!=null)chatStatus.setText(e.getMessage()); if(e.getMessage()!=null&&e.getMessage().contains("24 jam")) {activeChatId="";ensureChatStarted();} });
+            }
+        });
+    }
+
+    private void sendChatMessage() {
+        String message=chatInput==null?"":chatInput.getText().toString().trim();
+        if(message.isEmpty()||activeChatId.isEmpty())return;
+        if(message.length()>4000){notice("Pesan maksimal 4000 karakter.");return;}
+        JSONObject body=new JSONObject();
+        try{body.put("chatId",activeChatId);body.put("message",message);}catch(Exception ignored){}
+        network.execute(()->{
+            try{
+                apiRequest("chat-messages","POST",body,accessToken);
+                mainHandler.post(()->{if(chatInput!=null)chatInput.setText("");loadChatMessages();});
+            }catch(Exception e){mainHandler.post(()->notice(e.getMessage()));}
+        });
+    }
+
     private void buildBottom() {
         bottom=row(); bottom.setBackgroundColor(surface()); bottom.setGravity(Gravity.CENTER);
         String[][] items={{"⌂","Home","Dashboard"},{"▦","Katalog","Katalog"},{"▤","Order","Riwayat"},{"●","Profil","Profil"}};
@@ -820,6 +905,8 @@ public class MainActivity extends Activity {
         new android.app.AlertDialog.Builder(this).setTitle("RAKXZ STORE").setMessage(message)
             .setPositiveButton("OK",null).show();
     }
+    @Override protected void onDestroy() { mainHandler.removeCallbacks(chatPoll); network.shutdown(); super.onDestroy(); }
+
     @Override public void onBackPressed() {
         if(!"Dashboard".equals(currentPage)) showPage("Dashboard"); else super.onBackPressed();
     }
