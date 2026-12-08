@@ -436,11 +436,34 @@ document.querySelectorAll("[data-close-wa-dialog]").forEach(button => {
 
 if ($("waBuyButton")) {
   $("waBuyButton").addEventListener("click", event => {
+    // Jalankan submit form secara eksplisit agar handler pemesanan selalu terpanggil.
+    event.preventDefault();
+
+    const form = $("waServiceForm");
     const result = updateWaServiceForm();
+
     if (!result.validQuantity) {
-      event.preventDefault();
+      $("waValidationMessage").textContent =
+        "Masukkan jumlah pengikut antara 10 sampai 20.000.";
       return;
     }
+
+    if (!form) {
+      $("waValidationMessage").textContent =
+        "Form pemesanan tidak ditemukan. Muat ulang halaman.";
+      return;
+    }
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      if (!$("waChannelLink")?.value.trim()) {
+        $("waValidationMessage").textContent =
+          "Masukkan link saluran WhatsApp terlebih dahulu.";
+      }
+      return;
+    }
+
+    form.requestSubmit();
   });
 }
 
