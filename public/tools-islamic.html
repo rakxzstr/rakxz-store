@@ -44,6 +44,41 @@ body{background:#F4F8F5!important;color:var(--ink)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes orbitGlow{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Paksa jadwal shalat tampil tiga kolom, termasuk di layar kecil */
+#prayerPanel #prayerTimes.prayer-list{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  gap:9px!important;
+  width:100%!important;
+}
+#prayerPanel #prayerTimes .prayer-row{
+  display:grid!important;
+  grid-template-columns:30px minmax(0,1fr)!important;
+  align-items:center!important;
+  column-gap:7px!important;
+  row-gap:3px!important;
+  min-width:0!important;
+  width:auto!important;
+  margin:0!important;
+  padding:10px!important;
+  box-sizing:border-box!important;
+}
+#prayerPanel #prayerTimes .prayer-icon{
+  grid-column:1!important;grid-row:1 / span 2!important;
+  width:30px!important;height:30px!important;min-width:30px!important;flex:none!important;
+}
+#prayerPanel #prayerTimes .prayer-name{grid-column:2!important;min-width:0!important;font-size:11px!important}
+#prayerPanel #prayerTimes .prayer-time{grid-column:2!important;font-size:16px!important;white-space:nowrap}
+@media(max-width:430px){
+  #prayerPanel #prayerTimes.prayer-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  #prayerPanel #prayerTimes .prayer-row{grid-template-columns:1fr!important;justify-items:start!important;padding:8px 7px!important;gap:4px!important}
+  #prayerPanel #prayerTimes .prayer-icon{grid-column:1!important;grid-row:auto!important;width:27px!important;height:27px!important;min-width:27px!important}
+  #prayerPanel #prayerTimes .prayer-name,#prayerPanel #prayerTimes .prayer-time{grid-column:1!important}
+  #prayerPanel #prayerTimes .prayer-name{font-size:10px!important}
+  #prayerPanel #prayerTimes .prayer-time{font-size:14px!important}
+}
 </style></head><body>
 <main class="islamic-wrap">
 <section class="hero-islamic"><div class="eyebrow">RAKXZ STORE • ISLAMIC TOOLS</div><h1>TOOLS ISLAMIC</h1><p>Temukan bacaan Al-Qur'an dan jadwal waktu shalat harian dalam satu tempat.</p><a class="back" href="/dashboard">← Kembali ke Dashboard</a></section>
