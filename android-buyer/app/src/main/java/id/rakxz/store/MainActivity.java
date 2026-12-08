@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
     private static final int NAVY = Color.rgb(9, 22, 48);
     private static final int BLUE = Color.rgb(37, 99, 235);
     private static final int CYAN = Color.rgb(34, 211, 238);
-    private static final int BG = Color.rgb(242, 247, 255);
+    private static final int BG = Color.rgb(234, 242, 255);
     private static final int INK = Color.rgb(15, 23, 42);
     private static final int MUTED = Color.rgb(100, 116, 139);
     private LinearLayout root, content, bottom;
@@ -144,15 +144,32 @@ public class MainActivity extends Activity {
         root = column(); root.setBackgroundColor(background());
         setContentView(root);
 
-        LinearLayout header = row(); pad(header,18,13);
+        LinearLayout header = row(); pad(header,14,10);
         header.setBackgroundColor(surface());
-        TextView brand = text("RAKXZ ",18,foreground(),true);
-        TextView store = text("STORE",18,BLUE,true);
-        LinearLayout brandRow = row(); brandRow.addView(brand); brandRow.addView(store);
-        header.addView(brandRow, new LinearLayout.LayoutParams(0,-2,1));
-        TextView menu = text("☰",25,BLUE,true); menu.setGravity(Gravity.CENTER);
+        TextView menu = text("☰",22,Color.WHITE,true);
+        menu.setGravity(Gravity.CENTER);
+        menu.setBackground(shape(NAVY,13,0));
         header.addView(menu,new LinearLayout.LayoutParams(dp(42),dp(42)));
         menu.setOnClickListener(v -> showPage("Menu"));
+        LinearLayout brandRow = row();
+        brandRow.setPadding(dp(10),0,0,0);
+        TextView brand = text("RAKXZ ",16,foreground(),true);
+        TextView store = text("STORE",16,BLUE,true);
+        brandRow.addView(brand); brandRow.addView(store);
+        header.addView(brandRow,new LinearLayout.LayoutParams(0,-2,1));
+        TextView balanceChip=text("Saldo: "+rupiah(walletBalance),10,Color.WHITE,true);
+        balanceChip.setGravity(Gravity.CENTER);
+        balanceChip.setPadding(dp(10),dp(11),dp(10),dp(11));
+        balanceChip.setBackground(shape(NAVY,11,BLUE));
+        header.addView(balanceChip);
+        balanceChip.setOnClickListener(v->showPage("Deposit"));
+        TextView profileIcon=text("●",17,BLUE,true);
+        profileIcon.setGravity(Gravity.CENTER);
+        profileIcon.setBackground(shape(Color.rgb(239,246,255),12,Color.rgb(191,219,254)));
+        LinearLayout.LayoutParams profileParams=new LinearLayout.LayoutParams(dp(40),dp(40));
+        profileParams.leftMargin=dp(7);
+        header.addView(profileIcon,profileParams);
+        profileIcon.setOnClickListener(v->showPage("Profil"));
         root.addView(header);
 
         ScrollView scroll = new ScrollView(this);
@@ -218,23 +235,29 @@ public class MainActivity extends Activity {
     private void render(String page) {
         switch(page) {
             case "Dashboard":
+                LinearLayout welcomeCard=card(); pad(welcomeCard,20,18);
                 TextView eyebrow=text("DASHBOARD",11,BLUE,true);
                 eyebrow.setLetterSpacing(.18f);
-                content.addView(eyebrow);
-                TextView welcome=text("Halo, "+(buyerName.isEmpty()?"Buyer":buyerName)+"!",29,INK,true);
-                LinearLayout.LayoutParams wp=new LinearLayout.LayoutParams(-1,-2);wp.topMargin=dp(8);content.addView(welcome,wp);
+                welcomeCard.addView(eyebrow);
+                dashboardName=text("Halo, "+(buyerName.isEmpty()?"Buyer":buyerName)+"!",27,INK,true);
+                LinearLayout.LayoutParams wp=new LinearLayout.LayoutParams(-1,-2);wp.topMargin=dp(8);welcomeCard.addView(dashboardName,wp);
                 TextView emailLine=text(buyerEmail.isEmpty()?"Selamat datang di RAKXZ STORE":buyerEmail,13,MUTED,false);
-                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(4);ep.bottomMargin=dp(17);content.addView(emailLine,ep);
-                LinearLayout balanceCard=column();pad(balanceCard,20,20);
+                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(5);welcomeCard.addView(emailLine,ep);
+                LinearLayout.LayoutParams welcomeParams=new LinearLayout.LayoutParams(-1,-2);welcomeParams.bottomMargin=dp(14);content.addView(welcomeCard,welcomeParams);
+                LinearLayout balanceCard=column();pad(balanceCard,22,22);
                 GradientDrawable balanceBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(125,211,252),Color.rgb(37,99,235),Color.rgb(16,43,99),Color.rgb(5,11,25)});
                 balanceBg.setCornerRadius(dp(22));balanceCard.setBackground(balanceBg);
                 balanceCard.addView(text("SALDO KAMU",12,Color.rgb(219,234,254),true));
-                dashboardBalance=text(rupiah(walletBalance),31,Color.WHITE,true);
+                dashboardBalance=text(rupiah(walletBalance),32,Color.WHITE,true);
                 LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(8);bp.bottomMargin=dp(16);balanceCard.addView(dashboardBalance,bp);
-                balanceCard.addView(button("+ Deposit Saldo",true,()->showPage("Deposit")));
+                Button depositButton=button("+ Deposit Saldo",true,()->showPage("Deposit"));
+                depositButton.setTextColor(NAVY);
+                depositButton.setBackground(shape(CYAN,11,Color.rgb(125,211,252)));
+                balanceCard.addView(depositButton);
                 LinearLayout.LayoutParams bcp=new LinearLayout.LayoutParams(-1,-2);bcp.bottomMargin=dp(15);content.addView(balanceCard,bcp);
                 LinearLayout stats=row();
-                LinearLayout orderStat=card();orderStat.addView(text("TOTAL PESANAN",10,MUTED,true));orderStat.addView(text("Lihat riwayat",16,INK,true));
+                LinearLayout orderStat=card();orderStat.addView(text("TOTAL PESANAN",10,MUTED,true));orderStat.addView(text("Lihat riwayat  ›",16,INK,true));
+                orderStat.setOnClickListener(v->showPage("Riwayat"));
                 LinearLayout storeStat=card();storeStat.addView(text("STATUS TOKO",10,MUTED,true));storeStat.addView(text("Memeriksa...",16,INK,true));
                 LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(0,-2,1);stp.rightMargin=dp(6);stats.addView(orderStat,stp);
                 LinearLayout.LayoutParams stp2=new LinearLayout.LayoutParams(0,-2,1);stp2.leftMargin=dp(6);stats.addView(storeStat,stp2);
@@ -513,8 +536,8 @@ public class MainActivity extends Activity {
                 buyerEmail = user == null ? "" : user.optString("email", "");
                 walletBalance = result.optDouble("balance", 0);
                 mainHandler.post(() -> {
-                    if (dashboardName != null) dashboardName.setText(buyerName.isEmpty() ? buyerEmail : buyerName);
-                    if (dashboardBalance != null) dashboardBalance.setText("Saldo wallet: " + rupiah(walletBalance));
+                    if (dashboardName != null) dashboardName.setText("Halo, "+(buyerName.isEmpty() ? "Buyer" : buyerName)+"!");
+                    if (dashboardBalance != null) dashboardBalance.setText(rupiah(walletBalance));
                 });
             } catch (Exception e) {
                 mainHandler.post(() -> {
