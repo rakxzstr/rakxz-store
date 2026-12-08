@@ -92,7 +92,7 @@ export async function handler(event) {
               parse_mode: "HTML",
               disable_web_page_preview: true
             }),
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(3000)
           }
         );
         const telegramResult = await telegramResponse.json();
