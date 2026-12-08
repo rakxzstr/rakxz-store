@@ -100,6 +100,7 @@ function setExpiredPaymentView(message = "Waktu pembayaran telah habis.") {
   $("paymentTotal").style.display = "none";
   $("depositReference").style.display = "none";
   $("paymentStatus").style.display = "none";
+  $("cancelDepositButton").style.display = "none";
 
   $("paymentCountdown").textContent = "00:00:00";
   $("countdownHint").textContent = message;
@@ -160,6 +161,9 @@ function showPayment(deposit) {
   $("paymentTotal").style.display = "block";
   $("depositReference").style.display = "block";
   $("paymentStatus").style.display = "block";
+  $("cancelDepositButton").style.display = "block";
+  $("cancelDepositButton").disabled = false;
+  $("cancelDepositButton").textContent = "Batalkan Deposit";
 
   $("qrisImage").src = deposit.qris_image || "";
   $("qrisImage").style.display =
@@ -193,6 +197,7 @@ function resetDepositForm() {
   $("depositButton").disabled = false;
   $("depositButton").textContent = "Buat Tagihan Deposit";
   $("paymentBox").style.display = "none";
+  $("cancelDepositButton").style.display = "none";
 }
 
 async function createDeposit(event) {
@@ -340,6 +345,7 @@ async function checkDepositStatus() {
         "Pembayaran berhasil diverifikasi. Saldo telah ditambahkan.";
 
       $("paymentStatus").style.color = "#15803d";
+      $("cancelDepositButton").style.display = "none";
 
       stopPolling();
       stopCountdown();
@@ -363,10 +369,13 @@ async function checkDepositStatus() {
 
     if (
       result.status === "expired" ||
+      result.status === "cancelled" ||
       result.status === "failed"
     ) {
       setExpiredPaymentView(
-        "Tagihan sudah kedaluwarsa. Silakan buat deposit baru."
+        result.status === "cancelled"
+          ? "Deposit telah dibatalkan. Silakan buat deposit baru jika diperlukan."
+          : "Tagihan sudah kedaluwarsa. Silakan buat deposit baru."
       );
 
       stopPolling();
@@ -411,6 +420,65 @@ function stopPolling() {
   }
 }
 
+
+async function cancelDeposit() {
+  if (!activeDepositId || checkingStatus) return;
+
+  const confirmed = window.confirm(
+    "Batalkan deposit ini? Pastikan kamu belum melakukan pembayaran."
+  );
+  if (!confirmed) return;
+
+  const button = $("cancelDepositButton");
+  button.disabled = true;
+  button.textContent = "Membatalkan...";
+
+  try {
+    const response = await fetch("/api/cancel-wallet-deposit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ depositId: activeDepositId })
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "Deposit gagal dibatalkan.");
+    }
+
+    if (result.status === "paid") {
+      $("paymentStatus").textContent =
+        "Pembayaran sudah terdeteksi berhasil. Saldo sedang diperbarui.";
+      $("paymentStatus").style.color = "#15803d";
+      button.style.display = "none";
+      await loadBalance();
+      stopPolling();
+      stopCountdown();
+      activeDepositId = "";
+      $("amount").disabled = false;
+      $("depositButton").disabled = false;
+      $("depositButton").textContent = "Buat Deposit Baru";
+      showMessage("Pembayaran sudah berhasil, deposit tidak dibatalkan.");
+      return;
+    }
+
+    stopPolling();
+    stopCountdown();
+    activeDepositId = "";
+    setExpiredPaymentView("Deposit berhasil dibatalkan.");
+    $("amount").disabled = false;
+    $("depositButton").disabled = false;
+    $("depositButton").textContent = "Buat Tagihan Deposit";
+    showMessage("Deposit berhasil dibatalkan.");
+  } catch (error) {
+    showMessage(error.message, true);
+    button.disabled = false;
+    button.textContent = "Batalkan Deposit";
+  }
+}
+
 async function init() {
   try {
     const session = await getSession();
@@ -422,6 +490,7 @@ async function init() {
       "submit",
       createDeposit
     );
+    $("cancelDepositButton").addEventListener("click", cancelDeposit);
 
     const restored = await restorePendingDeposit();
 
