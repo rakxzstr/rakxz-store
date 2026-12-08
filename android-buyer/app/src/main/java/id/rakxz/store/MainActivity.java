@@ -325,7 +325,8 @@ public class MainActivity extends Activity {
         }
         final EditText phoneField = phone, emailField = email, confirmField = confirmation;
         gap(c, 16);
-        Button submit = button(register ? "Daftar Akun" : "Login", true, () -> {
+        final Button[] submitRef = new Button[1];
+        submitRef[0] = button(register ? "Daftar Akun" : "Login", true, () -> {
             String id = identity.getText().toString().trim();
             String pass = password.getText().toString();
             if (id.isEmpty() || pass.isEmpty()) { notice("Username/email dan password wajib diisi."); return; }
@@ -340,14 +341,14 @@ public class MainActivity extends Activity {
                 JSONObject body = new JSONObject();
                 try { body.put("username", id.toLowerCase()); body.put("phone", ph); body.put("email", em); body.put("password", pass); }
                 catch (Exception ignored) {}
-                submit.setEnabled(false);
+                submitRef[0].setEnabled(false);
                 network.execute(() -> {
                     try {
                         JSONObject result = apiRequest("buyer-register", "POST", body, null);
                         JSONObject session = result.optJSONObject("session");
                         if (session != null && session.has("access_token")) {
                             saveSession(session);
-                            mainHandler.post(() -> { submit.setEnabled(true); notice("Pendaftaran berhasil."); showPage("Dashboard"); });
+                            mainHandler.post(() -> { submitRef[0].setEnabled(true); notice("Pendaftaran berhasil."); showPage("Dashboard"); });
                         } else {
                             mainHandler.post(() -> { submit.setEnabled(true); notice("Akun dibuat. Jika konfirmasi email aktif, verifikasi email terlebih dahulu lalu login."); showPage("Login"); });
                         }
@@ -373,7 +374,7 @@ public class MainActivity extends Activity {
                 });
             }
         });
-        c.addView(submit);
+        c.addView(submitRef[0]);
         gap(c, 8);
         c.addView(button(register ? "Sudah punya akun? Login" : "Belum punya akun? Daftar", false,
             () -> showPage(register ? "Login" : "Daftar")));
