@@ -27,8 +27,9 @@ Buka Vercel → Project → Settings → Environment Variables.
 | `SUPABASE_SERVICE_ROLE_KEY` | Service Role Key Supabase |
 | `ADMIN_PASSWORD` | Password admin |
 | `ADMIN_SESSION_SECRET` | Secret untuk menandatangani dan memvalidasi sesi admin |
-| `DIPAYKU_API_KEY` | API key pembayaran Dipayuk |
-| `DIPAYKU_CALLBACK_URL` | URL dasar website untuk callback Dipayuk, contoh `https://domain-kamu.vercel.app` |
+| `QIOSPAY_API_KEY` | API Key QiosPay untuk membuat dan memeriksa tagihan |
+| `QIOSPAY_CALLBACK_URL` | URL production website untuk callback QiosPay, contoh `https://rakxzstore.web.id` |
+| `QIOSPAY_WEBHOOK_SECRET` | Webhook Secret QiosPay untuk verifikasi tanda tangan callback |
 | `TELEGRAM_BOT_TOKEN` | Token bot Telegram untuk notifikasi |
 | `TELEGRAM_CHAT_ID` | ID chat Telegram penerima notifikasi |
 | `SUPABASE_PUBLISHABLE_KEY` | Opsional; key publik untuk autentikasi buyer |
@@ -40,24 +41,24 @@ Buka Vercel → Project → Settings → Environment Variables.
 - `ADMIN_SESSION_SECRET` wajib tersedia karena digunakan backend untuk sesi admin dan pembatasan login buyer.
 - Gunakan secret acak yang kuat dan jangan samakan dengan password admin.
 - `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` harus diisi agar notifikasi Telegram tetap aktif.
-- `DIPAYKU_CALLBACK_URL` sebaiknya diisi dengan URL production Vercel tanpa garis miring di akhir. Jika dikosongkan, backend mencoba menggunakan `VERCEL_URL`.
+- `QIOSPAY_CALLBACK_URL` sebaiknya diisi dengan URL production Vercel tanpa garis miring di akhir. Jika dikosongkan, backend mencoba menggunakan `VERCEL_URL`.
 - Jangan pernah memasukkan `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, atau `ADMIN_SESSION_SECRET` ke file frontend.
 
 Setelah mengubah environment variables, lakukan redeploy di Vercel.
 
-## Alur Pembayaran Dipayuk
+## Alur Pembayaran QiosPay
 
 - Buyer membuat invoice melalui backend.
-- Buyer diarahkan ke halaman pembayaran Dipayuk.
+- Buyer diarahkan ke halaman pembayaran QiosPay.
 - Status pembayaran hanya dinyatakan berhasil setelah webhook dengan signature HMAC terverifikasi atau pemeriksaan status invoice membuktikan pembayaran lunas.
 - Status `pending` atau `expired` tidak dianggap sebagai pembayaran berhasil.
-- API key Dipayuk hanya digunakan di backend.
-- Webhook menggunakan endpoint `/api/dipayku-webhook`.
+- API key QiosPay hanya digunakan di backend.
+- Webhook menggunakan endpoint `/api/qiospay-webhook`.
 
 ## Wallet Buyer
 
 - Buyer dapat melihat saldo dan riwayat transaksi.
-- Deposit diproses melalui Dipayuk.
+- Deposit diproses melalui QiosPay.
 - Saldo hanya ditambahkan setelah pembayaran terverifikasi.
 - Pemrosesan deposit menggunakan fungsi database `apply_wallet_deposit`.
 - Sistem harus mencegah saldo bertambah lebih dari sekali untuk transaksi yang sama.
@@ -117,6 +118,6 @@ Website menggunakan:
 
 - Supabase: https://supabase.com/docs
 - Vercel: https://vercel.com/docs
-- Dipayuk: https://www.dipayuk.com/docs
+- QiosPay: https://www.QiosPay.com/docs
 
 Jangan mengubah alur pembayaran, wallet, alokasi NOKOS, notifikasi Telegram, maupun mekanisme Live Chat tanpa audit dan pengujian yang sesuai.
