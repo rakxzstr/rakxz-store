@@ -27,6 +27,7 @@ import * as updateOrder from "../netlify/functions/update-order.mjs";
 import * as updateWhatsappServiceOrder from "../netlify/functions/update-whatsapp-service-order.mjs";
 import * as updateStoreStatus from "../netlify/functions/update-store-status.mjs";
 import * as walletDepositHistory from "../netlify/functions/wallet-deposit-history.mjs";
+import * as cancelWalletDeposit from "../netlify/functions/cancel-wallet-deposit.mjs";
 import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status.mjs";
 import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
 import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
@@ -73,6 +74,7 @@ const functions = {
   "update-store-status": updateStoreStatus.handler,
 
   "wallet-deposit-history": walletDepositHistory.handler,
+  "cancel-wallet-deposit": cancelWalletDeposit.handler,
   "wallet-deposit-status": walletDepositStatus.handler,
 
   "password-reset-start": passwordResetStart.handler,
