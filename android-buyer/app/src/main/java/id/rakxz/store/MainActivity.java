@@ -303,11 +303,11 @@ public class MainActivity extends Activity {
                 break;
             case "Deposit":
                 title("Deposit Saldo","Tambah saldo melalui QRIS Dipayuk");
-                LinearLayout balanceCard=card();
-                balanceCard.addView(text("SALDO WALLET",12,MUTED,true));
+                LinearLayout depositBalanceCard=card();
+                depositBalanceCard.addView(text("SALDO WALLET",12,MUTED,true));
                 TextView balanceValue=text(rupiah(walletBalance),25,BLUE,true);
-                balanceCard.addView(balanceValue);
-                content.addView(balanceCard);
+                depositBalanceCard.addView(balanceValue);
+                content.addView(depositBalanceCard);
                 gap(content,14); addLabel(content,"Nominal deposit");
                 EditText depositAmount=field("Minimal Rp1.000",2);
                 content.addView(depositAmount,new LinearLayout.LayoutParams(-1,dp(52)));
