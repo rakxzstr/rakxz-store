@@ -188,7 +188,7 @@ $("logout").onclick = () => {
   $("adminBuyerSearch").value = "";
   $("adminBuyerMessage").textContent = "";
   $("adminBuyerList").innerHTML =
-    '<p class="muted">Daftar akun buyer belum dimuat.</p>';
+    '<p class="muted">Daftar akun belum dimuat.</p>';
 };
 
 // ========================================
@@ -1047,7 +1047,7 @@ async function loadAdminBuyers(search = "") {
   if (!root) return;
 
   root.innerHTML =
-    '<p class="muted">Memuat akun buyer...</p>';
+    '<p class="muted">Memuat akun...</p>';
 
   message.textContent = "";
 
@@ -1075,7 +1075,7 @@ async function loadAdminBuyers(search = "") {
 
     if (!response.ok) {
       throw new Error(
-        data.error || "Gagal mengambil daftar akun buyer."
+        data.error || "Gagal mengambil daftar akun."
       );
     }
 
@@ -1084,7 +1084,7 @@ async function loadAdminBuyers(search = "") {
     renderAdminBuyers(buyers);
 
     message.textContent = search
-      ? `Ditemukan ${buyers.length} akun buyer.`
+      ? `Ditemukan ${buyers.length} akun.`
       : `Total akun yang ditampilkan: ${buyers.length}.`;
 
   } catch (error) {
@@ -1110,7 +1110,7 @@ function renderAdminBuyers(buyers) {
 
   if (!buyers.length) {
     root.innerHTML =
-      '<p class="muted">Akun buyer tidak ditemukan.</p>';
+      '<p class="muted">Akun tidak ditemukan.</p>';
     return;
   }
 
@@ -1233,7 +1233,7 @@ async function adjustBuyerBalance(buyer, direction, button) {
 
   if (direction === "subtract" && amount > oldBalance) {
     alert(
-      "Saldo buyer tidak mencukupi.\n\n" +
+      "Saldo tidak mencukupi.\n\n" +
       "Saldo saat ini: " + money(oldBalance)
     );
     return;
@@ -1241,7 +1241,7 @@ async function adjustBuyerBalance(buyer, direction, button) {
 
   const confirmation = confirm(
     `Konfirmasi perubahan saldo\n\n` +
-    `Buyer: ${username}\n` +
+    `${username}\n` +
     `Aksi: ${direction === "add" ? "Tambah saldo" : "Kurangi saldo"}\n` +
     `Nominal: ${money(amount)}\n` +
     `Saldo sekarang: ${money(oldBalance)}\n` +
@@ -1290,13 +1290,13 @@ async function adjustBuyerBalance(buyer, direction, button) {
 
     if (!response.ok) {
       throw new Error(
-        data.error || "Gagal mengubah saldo buyer."
+        data.error || "Gagal mengubah saldo."
       );
     }
 
     alert(
       (data.message || "Saldo berhasil diperbarui.") +
-      "\n\nBuyer: " + (data.username || username) +
+      "\n\n" + (data.username || username) +
       "\nSaldo sebelumnya: " + money(data.previousBalance) +
       "\nSaldo sekarang: " + money(data.balance)
     );
