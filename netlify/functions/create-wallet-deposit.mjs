@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 function getBearerToken(event) {
   const header = event.headers?.authorization || event.headers?.Authorization || "";
-  return header.replace(/^Bearer\\s+/i, "").trim();
+  return header.replace(/^Bearer\s+/i, "").trim();
 }
 
 function parseBody(event) {
