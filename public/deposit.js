@@ -421,12 +421,36 @@ function stopPolling() {
 }
 
 
+function askCancelConfirmation() {
+  const overlay = $("cancelConfirmOverlay");
+  const keepButton = $("keepDepositButton");
+  const confirmButton = $("confirmCancelDepositButton");
+
+  return new Promise(resolve => {
+    const close = value => {
+      overlay.classList.remove("show");
+      keepButton.removeEventListener("click", onKeep);
+      confirmButton.removeEventListener("click", onConfirm);
+      overlay.removeEventListener("click", onBackdrop);
+      resolve(value);
+    };
+    const onKeep = () => close(false);
+    const onConfirm = () => close(true);
+    const onBackdrop = event => {
+      if (event.target === overlay) close(false);
+    };
+
+    keepButton.addEventListener("click", onKeep);
+    confirmButton.addEventListener("click", onConfirm);
+    overlay.addEventListener("click", onBackdrop);
+    overlay.classList.add("show");
+  });
+}
+
 async function cancelDeposit() {
   if (!activeDepositId || checkingStatus) return;
 
-  const confirmed = window.confirm(
-    "Batalkan deposit ini? Pastikan kamu belum melakukan pembayaran."
-  );
+  const confirmed = await askCancelConfirmation();
   if (!confirmed) return;
 
   const button = $("cancelDepositButton");
