@@ -2,7 +2,7 @@ import { db, json } from "./_shared.mjs";
 
 function getBearerToken(event) {
   const authorization = event.headers?.authorization || event.headers?.Authorization || "";
-  return authorization.replace(/^Bearer\s+/i, "").trim();
+  return authorization.replace(/^Bearer\\s+/i, "").trim();
 }
 
 export async function handler(event) {
@@ -35,39 +35,55 @@ export async function handler(event) {
     if (deposit.status === "paid") return json(200, { ok: true, status: "paid" });
     if (deposit.status !== "pending") return json(409, { error: "Deposit sudah tidak aktif." });
 
-    // Periksa gateway lebih dahulu agar deposit yang sudah dibayar tidak dibatalkan.
-    if (deposit.payment_invoice_id && process.env.QIOSPAY_API_KEY) {
-      try {
-        const gatewayResponse = await fetch(
-          "https://my.qiospay.com/v1/invoices/" + encodeURIComponent(deposit.payment_invoice_id),
-          {
-            headers: { "x-api-key": process.env.QIOSPAY_API_KEY },
-            signal: AbortSignal.timeout(12000),
-            cache: "no-store"
-          }
-        );
-        const payload = await gatewayResponse.json();
-        const invoice = payload?.data;
-        const valid = gatewayResponse.ok && invoice &&
-          String(invoice.id) === String(deposit.payment_invoice_id) &&
-          String(invoice.ref_id) === String(deposit.deposit_id) &&
-          Number(invoice.amount) === Number(deposit.amount) &&
-          Number(invoice.total_amount) === Number(deposit.payment_total);
+    const apiKey = process.env.DIPAYKU_API_KEY;
+    if (!apiKey) return json(500, { error: "Konfigurasi Dipayuk belum lengkap." });
+    if (!deposit.payment_invoice_id) return json(409, { error: "ID tagihan pembayaran tidak tersedia." });
 
-        if (valid && invoice.status === "paid") {
-          const { data: applied, error: applyError } = await supabase.rpc("apply_wallet_deposit", {
-            p_deposit_id: deposit.deposit_id,
-            p_invoice_id: deposit.payment_invoice_id,
-            p_paid_at: invoice.paid_at || new Date().toISOString()
-          });
-          if (applyError) throw applyError;
-          if (!applied?.ok) throw new Error(applied?.message || "Pembayaran terdeteksi, tetapi saldo gagal diperbarui.");
-          return json(200, { ok: true, status: "paid" });
-        }
-      } catch (gatewayError) {
-        console.error("Pemeriksaan sebelum pembatalan deposit:", gatewayError.message);
-        return json(502, { error: "Status pembayaran belum dapat dipastikan. Coba lagi beberapa saat." });
-      }
+    // Pastikan invoice belum dibayar sebelum mengizinkan pembatalan.
+    const params = new URLSearchParams({
+      apikey: apiKey,
+      id: String(deposit.payment_invoice_id)
+    });
+
+    const gatewayResponse = await fetch("https://www.dipayuk.com/api/status?" + params, {
+      method: "GET",
+      signal: AbortSignal.timeout(12000),
+      cache: "no-store"
+    });
+
+    const invoice = await gatewayResponse.json();
+    const valid = gatewayResponse.ok &&
+      String(invoice.id) === String(deposit.payment_invoice_id) &&
+      String(invoice.ref) === String(deposit.deposit_id) &&
+      Number(invoice.amount) === Number(deposit.amount) &&
+      Number(invoice.total) === Number(deposit.payment_total);
+
+    if (!valid) {
+      return json(502, { error: "Status pembayaran belum dapat dipastikan. Coba lagi beberapa saat." });
+    }
+
+    if (invoice.status === "paid") {
+      const { data: applied, error: applyError } = await supabase.rpc("apply_wallet_deposit", {
+        p_deposit_id: deposit.deposit_id,
+        p_invoice_id: deposit.payment_invoice_id,
+        p_paid_at: invoice.paid_at || new Date().toISOString()
+      });
+      if (applyError) throw applyError;
+      if (!applied?.ok) throw new Error(applied?.message || "Pembayaran terdeteksi, tetapi saldo gagal diperbarui.");
+      return json(200, { ok: true, status: "paid" });
+    }
+
+    if (invoice.status === "expired") {
+      await supabase.from("wallet_deposits")
+        .update({ status: "expired" })
+        .eq("deposit_id", deposit.deposit_id)
+        .eq("user_id", authData.user.id)
+        .eq("status", "pending");
+      return json(200, { ok: true, status: "expired" });
+    }
+
+    if (invoice.status !== "pending") {
+      return json(502, { error: "Status tagihan dari Dipayuk tidak dikenali. Deposit belum dibatalkan." });
     }
 
     const { data: updated, error: updateError } = await supabase
