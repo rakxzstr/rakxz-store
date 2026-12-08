@@ -14,7 +14,7 @@ function headerValue(headers, wanted) {
 
 function verifySignature(rawBody, signature, secret) {
   if (typeof signature !== "string" || !secret) return false;
-  const match = signature.match(/(?:^|,)\\s*t=(\\d+)(?:,|$).*?(?:^|,)\\s*v1=([a-f0-9]{64})(?:,|$)/i);
+  const match = signature.match(/(?:^|,)\s*t=(\d+)(?:,|$).*?(?:^|,)\s*v1=([a-f0-9]{64})(?:,|$)/i);
   if (!match) return false;
 
   const timestamp = Number(match[1]);
