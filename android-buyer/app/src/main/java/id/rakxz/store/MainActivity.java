@@ -360,16 +360,16 @@ public class MainActivity extends Activity {
                             saveSession(session);
                             mainHandler.post(() -> { submitRef[0].setEnabled(true); notice("Pendaftaran berhasil."); showPage("Dashboard"); });
                         } else {
-                            mainHandler.post(() -> { submit.setEnabled(true); notice("Akun dibuat. Jika konfirmasi email aktif, verifikasi email terlebih dahulu lalu login."); showPage("Login"); });
+                            mainHandler.post(() -> { submitRef[0].setEnabled(true); notice("Akun dibuat. Jika konfirmasi email aktif, verifikasi email terlebih dahulu lalu login."); showPage("Login"); });
                         }
                     } catch (Exception e) {
-                        mainHandler.post(() -> { submit.setEnabled(true); notice(e.getMessage()); });
+                        mainHandler.post(() -> { submitRef[0].setEnabled(true); notice(e.getMessage()); });
                     }
                 });
             } else {
                 JSONObject body = new JSONObject();
                 try { body.put("identity", id); body.put("password", pass); } catch (Exception ignored) {}
-                submit.setEnabled(false);
+                submitRef[0].setEnabled(false);
                 network.execute(() -> {
                     try {
                         JSONObject result = apiRequest("buyer-login", "POST", body, null);
@@ -377,9 +377,9 @@ public class MainActivity extends Activity {
                         if (session == null || !session.has("access_token") || !session.has("refresh_token"))
                             throw new Exception("Data sesi login tidak lengkap.");
                         saveSession(session);
-                        mainHandler.post(() -> { submit.setEnabled(true); showPage("Dashboard"); });
+                        mainHandler.post(() -> { submitRef[0].setEnabled(true); showPage("Dashboard"); });
                     } catch (Exception e) {
-                        mainHandler.post(() -> { submit.setEnabled(true); notice(e.getMessage()); });
+                        mainHandler.post(() -> { submitRef[0].setEnabled(true); notice(e.getMessage()); });
                     }
                 });
             }
