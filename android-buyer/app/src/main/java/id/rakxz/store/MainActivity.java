@@ -60,6 +60,7 @@ public class MainActivity extends Activity {
     private String selectedLicense = "Member 1 Hari";
     private int selectedPrice = 3000;
     private EditText checkoutUsername, checkoutPassword;
+    private EditText waChannelField, waQuantityField;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -238,8 +239,7 @@ public class MainActivity extends Activity {
                 actionCard("Nokos WhatsApp Indonesia","Rp5.000 · Stok tersedia diperiksa langsung dari server.","Lanjutkan",()->checkNokosAndCheckout());
                 break;
             case "Layanan WhatsApp":
-                title("Layanan WhatsApp","Pilih layanan yang tersedia");
-                actionCard("Layanan WhatsApp","Daftar layanan dan harga akan dimuat setelah integrasi API.","Lihat layanan",()->showPage("Checkout WhatsApp"));
+                renderWhatsappService();
                 break;
             case "Checkout SYAM": case "Checkout NOKOS": case "Checkout WhatsApp":
                 renderCheckout(page);
@@ -758,6 +758,48 @@ public class MainActivity extends Activity {
                     mainHandler.post(()->{display.setText(n);phone.setText(ph);emailView.setText("Email: "+em);});
                 }
             } catch(Exception e) { mainHandler.post(()->emailView.setText("Gagal memuat profil: "+e.getMessage())); }
+        });
+    }
+
+    private void renderWhatsappService() {
+        title("Layanan WhatsApp","Suntik pengikut Saluran WhatsApp");
+        LinearLayout panel=card();
+        panel.addView(text("Rp75 / pengikut",17,BLUE,true));
+        gap(panel,10); addLabel(panel,"Link Saluran WhatsApp");
+        waChannelField=field("https://whatsapp.com/channel/...",1);
+        panel.addView(waChannelField,new LinearLayout.LayoutParams(-1,dp(52)));
+        gap(panel,10); addLabel(panel,"Jumlah pengikut (10-20.000)");
+        waQuantityField=field("Masukkan jumlah",2);
+        panel.addView(waQuantityField,new LinearLayout.LayoutParams(-1,dp(52)));
+        gap(panel,12);
+        panel.addView(button("Buat Pesanan",true,()->submitWhatsappService()));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(12);content.addView(panel,p);
+        content.addView(text("Pesanan menggunakan saldo wallet. Pastikan link yang dimasukkan adalah link undangan Saluran WhatsApp.",12,MUTED,false));
+    }
+
+    private void submitWhatsappService() {
+        String link=waChannelField==null?"":waChannelField.getText().toString().trim();
+        int quantity;
+        try { quantity=Integer.parseInt(waQuantityField.getText().toString().trim()); }
+        catch(Exception e) { notice("Jumlah pengikut harus berupa angka."); return; }
+        Uri uri=Uri.parse(link);
+        String host=uri.getHost()==null?"":uri.getHost().toLowerCase(java.util.Locale.ROOT);
+        if(!("whatsapp.com".equals(host)||"www.whatsapp.com".equals(host)) || !uri.getPath().startsWith("/channel/")) {
+            notice("Masukkan link Saluran WhatsApp yang valid."); return;
+        }
+        if(quantity<10||quantity>20000) { notice("Jumlah minimal 10 dan maksimal 20.000."); return; }
+        JSONObject body=new JSONObject();
+        try { body.put("serviceType","followers"); body.put("channelLink",link); body.put("quantity",quantity); body.put("emoji",JSONObject.NULL); }
+        catch(Exception ignored) {}
+        network.execute(()->{
+            try {
+                JSONObject result=apiRequest("create-whatsapp-service-order","POST",body,accessToken);
+                walletBalance=result.optDouble("balance",walletBalance);
+                mainHandler.post(()->{
+                    notice("Pesanan berhasil dibuat.\\nID: "+result.optString("orderId","-")+"\\nTotal: "+rupiah(result.optDouble("total",quantity*75))+"\\nSaldo: "+rupiah(walletBalance));
+                    showPage("Dashboard");
+                });
+            } catch(Exception e) { mainHandler.post(()->notice(e.getMessage())); }
         });
     }
 
