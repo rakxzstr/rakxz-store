@@ -314,7 +314,7 @@ async function checkNewOrders() {
     // Selalu render kedua kelompok agar polling tidak menghapus
     // pesanan Suntik Saluran dari panel admin.
     render(orders);
-    renderWhatsappServiceOrders(whatsappOrders);
+    renderWhatsappServiceOrders(whatsappOrders, data.whatsappOrdersError || "");
 
     $("notificationStatus").textContent =
       "Pemantauan aktif · Pemeriksaan terakhir " +
@@ -438,7 +438,7 @@ async function loadOrders() {
     await loadAdminDevices();
 
     render(data.orders || []);
-    renderWhatsappServiceOrders(data.whatsappOrders || []);
+    renderWhatsappServiceOrders(data.whatsappOrders || [], data.whatsappOrdersError || "");
 
     initializeOrderNotifications(data.orders || [], data.whatsappOrders || []);
 
@@ -1446,10 +1446,17 @@ function renderBuyerHistory(orders) {
   });
 }
 
-function renderWhatsappServiceOrders(orders) {
+function renderWhatsappServiceOrders(orders, queryError = "") {
   const root = $("orders");
   if (!root) return;
   const standardCount = Number.parseInt(($("count")?.textContent || "0").replace(/[^0-9]/g, ""), 10) || 0;
+  if (queryError) {
+    const warning = document.createElement("p");
+    warning.className = "muted";
+    warning.style.cssText = "padding:12px;border:1px solid #FCA5A5;border-radius:10px;background:#FEF2F2;color:#991B1B;";
+    warning.textContent = "Pesanan Suntik Saluran gagal dimuat dari database: " + queryError;
+    root.appendChild(warning);
+  }
   if (orders.length && root.querySelector(".muted")) root.replaceChildren();
   if (!orders.length) return;
 
