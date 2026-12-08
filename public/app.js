@@ -494,20 +494,40 @@ if ($("waServiceForm")) {
 
     try {
       const token = await getBuyerAccessToken();
-      const response = await fetch("/api/create-whatsapp-service-order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token
-        },
-        body: JSON.stringify({
-          serviceType: "followers",
-          channelLink: link,
-          quantity: result.quantity,
-          emoji: null
-        })
-      });
-      const data = await response.json();
+      const controller = new AbortController();
+      const requestTimeout = setTimeout(() => controller.abort(), 30000);
+      let response;
+      let data;
+      try {
+        response = await fetch("/api/create-whatsapp-service-order", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token
+          },
+          body: JSON.stringify({
+            serviceType: "followers",
+            channelLink: link,
+            quantity: result.quantity,
+            emoji: null
+          }),
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const responseText = await response.text();
+        try {
+          data = JSON.parse(responseText);
+        } catch {
+          throw new Error("Server mengirim respons yang tidak valid. Periksa riwayat pesanan dan saldo sebelum mencoba lagi.");
+        }
+      } catch (requestError) {
+        if (requestError.name === "AbortError") {
+          throw new Error("Server belum memberi respons setelah 30 detik. Pesanan mungkin sedang diproses; periksa riwayat pesanan dan saldo sebelum menekan Bayar lagi.");
+        }
+        throw requestError;
+      } finally {
+        clearTimeout(requestTimeout);
+      }
       if (!response.ok) throw new Error(data.error || "Gagal membuat pesanan.");
 
       const serviceLabel = "Suntik Pengikut Saluran";
@@ -530,7 +550,8 @@ if ($("waServiceForm")) {
         window.rakxzRefreshBuyerDashboard();
       }
     } catch (error) {
-      $("waValidationMessage").textContent = error.message;
+      console.error("WHATSAPP SERVICE ORDER ERROR:", error);
+      $("waValidationMessage").textContent = error.message || "Pesanan gagal diproses. Periksa riwayat pesanan dan saldo.";
     } finally {
       button.textContent = "Bayar";
       updateWaServiceForm();
