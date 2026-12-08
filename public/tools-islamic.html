@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07533F"><title>TOOLS ISLAMIC — RAKXZ STORE</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/digital-theme.css">
+<style>
+:root{--g:#087F5B;--gd:#07533F;--mint:#E9F8F1;--ink:#10231D;--muted:#64756E}
+body{background:#F4F8F5!important;color:var(--ink)}
+.islamic-wrap{width:min(1120px,100%);margin:22px auto;padding:0 15px 40px;box-sizing:border-box}
+.hero-islamic{padding:25px;border-radius:22px;background:radial-gradient(circle at 90% 5%,#ffffff33,transparent 35%),linear-gradient(130deg,#064E3B,#087F5B 55%,#0F766E);color:#fff;box-shadow:0 14px 35px #064e3b2e}
+.hero-islamic h1{margin:7px 0;font-size:clamp(25px,5vw,34px);font-weight:950;color:#fff}.hero-islamic p{margin:0;color:#D1FAE5;line-height:1.6;font-size:13px}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#A7F3D0}.back{display:inline-flex;margin-top:17px;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.tab{min-height:54px;border:1px solid #CDE5D8;border-radius:14px;background:#fff;color:#315247;font-weight:900;cursor:pointer}.tab.active{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 7px 18px #087f5b2e}
+.panel{display:none}.panel.active{display:block}.quran-layout{display:grid;grid-template-columns:minmax(245px,310px) minmax(0,1fr);gap:14px;align-items:start}
+.card{background:#fff;border:1px solid #DCE9E1;border-radius:17px;box-shadow:0 7px 22px #10231d0b;overflow:hidden}.head{padding:16px 17px;border-bottom:1px solid #E7EFEA}.head h2{font-size:16px;margin:0;color:var(--ink)}.head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.search{width:calc(100% - 24px);margin:12px;padding:11px 12px;border:1px solid #D5E4DA;border-radius:10px;font:inherit;font-size:13px;outline:none;box-sizing:border-box}.search:focus,.city-input:focus{border-color:var(--g);box-shadow:0 0 0 3px #087f5b1a}
+.surah-list{max-height:570px;overflow:auto;padding:0 9px 10px}.surah-item{width:100%;display:flex;align-items:center;gap:10px;padding:11px 9px;border:0;border-radius:11px;background:transparent;text-align:left;cursor:pointer;color:var(--ink)}.surah-item:hover,.surah-item.active{background:var(--mint)}
+.surah-num{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#EFF5F0;color:var(--gd);font-size:11px;font-weight:900}.surah-item.active .surah-num{background:var(--g);color:#fff}
+.surah-meta{min-width:0;flex:1}.surah-meta b{display:block;font-size:12px}.surah-meta small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.surah-ar{font-family:serif;font-size:19px;color:var(--gd);direction:rtl}
+.reader{padding:18px}.reader-heading{text-align:center;padding:8px 5px 17px;border-bottom:1px solid #E7EFEA}.reader-heading h2{margin:0;font-size:23px;color:var(--gd)}.reader-heading p{font-size:11px;color:var(--muted);margin:7px 0 0}
+.ayah-card{padding:19px 4px;border-bottom:1px solid #E9F0EB}.ayah-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.ayah-num{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:var(--mint);color:var(--gd);font-size:11px;font-weight:900}
+.audio-btn{border:1px solid #CFE4D6;border-radius:9px;background:#F3FAF5;color:var(--gd);padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}.ayah-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(24px,4vw,31px);line-height:2.05;text-align:right;direction:rtl;color:#142B22;margin:0 0 12px}.ayah-translation{font-size:13px;line-height:1.85;color:#53645B;margin:0}
+.state{padding:25px;text-align:center;color:var(--muted);font-size:13px}.prayer-wrap{max-width:760px;margin:0 auto;padding:18px}.city-row{display:flex;gap:9px;margin:15px 0 7px}.city-input{flex:1;min-width:0;padding:12px;border:1px solid #D5E4DA;border-radius:10px;font:inherit;font-size:13px;outline:none}.city-btn{padding:0 17px;border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:900;cursor:pointer}.hint{font-size:10px;color:var(--muted);margin:0 0 15px}.prayer-date{text-align:center;padding:14px;border-radius:12px;background:var(--mint);color:var(--gd);font-size:12px;font-weight:850}.prayer-list{display:grid;gap:9px;margin-top:14px}.prayer-row{display:flex;align-items:center;gap:13px;padding:14px 15px;border:1px solid #E0ECE4;border-radius:13px;background:#fff}.prayer-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:var(--mint);font-size:20px}.prayer-name{flex:1;font-size:13px;font-weight:850}.prayer-time{font-size:19px;font-weight:950;color:var(--gd);font-variant-numeric:tabular-nums}.footnote{margin:14px 2px 0;color:#718078;font-size:10px;line-height:1.6}.error{color:#B91C1C}
+@media(max-width:760px){.quran-layout{grid-template-columns:1fr}.surah-list{max-height:270px}.reader{padding:14px}}@media(max-width:430px){.hero-islamic{padding:20px}.tab{font-size:12px}.city-row{flex-wrap:wrap}.city-btn{min-height:43px;width:100%}.prayer-time{font-size:17px}}
+</style></head><body>
+<main class="islamic-wrap">
+<section class="hero-islamic"><div class="eyebrow">RAKXZ STORE • ISLAMIC TOOLS</div><h1>TOOLS ISLAMIC</h1><p>Temukan bacaan Al-Qur'an dan jadwal waktu shalat harian dalam satu tempat.</p><a class="back" href="/dashboard">← Kembali ke Dashboard</a></section>
+<nav class="tabs"><button class="tab active" id="quranTab" type="button">📖 Al-Qur'an</button><button class="tab" id="prayerTab" type="button">🕌 Waktu Shalat</button></nav>
+<section class="panel active" id="quranPanel"><div class="quran-layout">
+<aside class="card"><div class="head"><h2>Daftar Surat</h2><p>114 surat • Cari nama atau nomor surat</p></div><input class="search" id="surahSearch" type="search" placeholder="Cari surat..." autocomplete="off"><div class="surah-list" id="surahList"><div class="state">Memuat daftar surat...</div></div></aside>
+<section class="card reader" id="quranReader"><div class="state">Pilih surat untuk mulai membaca Al-Qur'an.</div></section>
+</div></section>
+<section class="panel" id="prayerPanel"><div class="card prayer-wrap">
+<div class="head" style="padding:0 0 14px"><h2>Jadwal Waktu Shalat</h2><p>Pilih kota untuk menampilkan jadwal shalat setempat.</p></div>
+<div class="city-row"><input class="city-input" id="cityInput" list="indonesiaCities" value="Jakarta" placeholder="Cari nama kota..."><datalist id="indonesiaCities">
+<option>Jakarta</option><option>Bandung</option><option>Surabaya</option><option>Semarang</option><option>Yogyakarta</option><option>Medan</option><option>Makassar</option><option>Palembang</option><option>Denpasar</option><option>Balikpapan</option><option>Pontianak</option><option>Banjarmasin</option><option>Pekanbaru</option><option>Padang</option><option>Malang</option><option>Bogor</option><option>Depok</option><option>Bekasi</option><option>Tangerang</option><option>Serang</option><option>Cirebon</option><option>Solo</option><option>Mataram</option><option>Kupang</option><option>Manado</option><option>Jayapura</option><option>Ambon</option><option>Banda Aceh</option><option>Jambi</option><option>Bengkulu</option><option>Samarinda</option><option>Tasikmalaya</option><option>Purwokerto</option><option>Kediri</option><option>Palu</option><option>Kendari</option><option>Gorontalo</option><option>Ternate</option><option>Sukabumi</option>
+</datalist><button class="city-btn" id="loadPrayer" type="button">Tampilkan</button></div>
+<p class="hint">Kota awal: Jakarta. Ketik nama kota lain di Indonesia untuk mengganti lokasi.</p><div class="prayer-date" id="prayerDate">Memuat tanggal...</div><div id="prayerTimes" class="prayer-list"><div class="state">Memuat jadwal waktu shalat...</div></div>
+<p class="footnote">Metode perhitungan: Kementerian Agama Republik Indonesia (KEMENAG). Jadwal dapat memiliki selisih beberapa menit dibandingkan jadwal masjid atau otoritas setempat.</p>
+</div></section></main>
+<script defer src="/motion.js"></script><script type="module" src="/buyer-shell.js"></script><script defer src="/tools-islamic.js"></script>
+</body></html>
