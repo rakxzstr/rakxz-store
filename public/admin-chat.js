@@ -76,8 +76,8 @@
     panel.innerHTML = `
       <div class="section-head">
         <div>
-          <h2>Live Chat Pelanggan</h2>
-          <p class="muted">Layani pesan pelanggan secara langsung.</p>
+          <h2>Live Chat</h2>
+          <p class="muted">Layani pesan secara langsung.</p>
         </div>
         <button type="button" class="secondary small" id="adminChatRefresh">
           Refresh
@@ -94,7 +94,7 @@
 
         <div class="admin-chat-conversation">
           <div class="admin-chat-heading" id="adminChatHeading">
-            Pilih percakapan pelanggan
+            Pilih percakapan
           </div>
 
           <div class="admin-chat-messages" id="adminChatMessages">
@@ -397,7 +397,7 @@
           (selectedChat?.id === chat.id ? " active" : "");
 
         const title = document.createElement("strong");
-        title.textContent = chat.buyer_label || "Pelanggan";
+        title.textContent = chat.buyer_label || "";
 
         const preview = document.createElement("small");
         const latest = chat.latest_message;
@@ -438,7 +438,7 @@
     displayedMessages.clear();
 
    $("adminChatHeading").textContent =
-  "Percakapan: " + (chat.buyer_label || "Pelanggan");
+  "Percakapan: " + (chat.buyer_label || "");
     
     $("adminChatMessages").replaceChildren();
     $("adminChatInput").disabled = false;
@@ -463,7 +463,7 @@
       messageTimer = null;
     }
 
-    $("adminChatHeading").textContent = "Pilih percakapan pelanggan";
+    $("adminChatHeading").textContent = "Pilih percakapan";
     $("adminChatMessages").textContent = "Percakapan tidak lagi aktif.";
     $("adminChatInput").disabled = true;
     $("adminChatSend").disabled = true;
