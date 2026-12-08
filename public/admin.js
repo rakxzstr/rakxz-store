@@ -1457,7 +1457,7 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
     warning.textContent = "Pesanan Suntik Saluran gagal dimuat dari database: " + queryError;
     root.appendChild(warning);
   }
-  if (orders.length && root.querySelector(".muted")) root.replaceChildren();
+  if (orders.length) root.querySelectorAll(".muted").forEach(node => node.remove());
   if (!orders.length) return;
 
   $("count").textContent = (standardCount + orders.length) + " pesanan";
@@ -1468,7 +1468,7 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
 
   orders.forEach(order => {
     const isFollowers = order.service_type === "followers";
-    const label = isFollowers ? "Suntik Pengikut Saluran" : "Suntik Reactions Saluran";
+    const label = isFollowers ? "Suntik Pengikut Saluran" : "Layanan WhatsApp";
     const card = document.createElement("article");
     card.className = "order-card";
     card.innerHTML = `
@@ -1477,7 +1477,7 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
       <p><b>Link Saluran:</b> <a href="${esc(order.channel_link)}" target="_blank" rel="noopener noreferrer">${esc(order.channel_link)}</a></p>
       <p><b>Jumlah pesanan:</b> ${Number(order.quantity).toLocaleString("id-ID")}</p>
       <p><b>Harga:</b> ${money(order.total_price)}</p>
-      ${order.emoji ? "<p><b>Request Emoji:</b> " + esc(order.emoji) + "</p>" : ""}
+      ${order.requested_emoji ? "<p><b>Request Emoji:</b> " + esc(order.requested_emoji) + "</p>" : ""}
       <label>Status pesanan
         <select class="wa-admin-status">
           <option value="Pending">Pending</option>
@@ -1485,11 +1485,11 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
           <option value="Berhasil">Berhasil</option>
         </select>
       </label>
-      <label>${isFollowers ? "Jumlah awal pengikut" : "Jumlah awal reaction"}
+      <label>${isFollowers ? "Jumlah awal pengikut" : "Jumlah awal"}
         <input class="wa-start-count" type="number" min="0" step="1" placeholder="Masukkan jumlah awal" value="${order.starting_count ?? ""}">
       </label>
-      <label>${isFollowers ? "Jumlah pengikut berhasil" : "Jumlah reaction berhasil"}
-        <input class="wa-delivered-count" type="number" min="0" step="1" placeholder="Masukkan jumlah berhasil" value="${order.successful_count ?? ""}">
+      <label>${isFollowers ? "Jumlah pengikut berhasil" : "Jumlah berhasil"}
+        <input class="wa-delivered-count" type="number" min="0" step="1" placeholder="Masukkan jumlah berhasil" value="${order.delivered_count ?? ""}">
       </label>
       <p><b>Dibuat:</b> ${esc(formatDate(order.created_at))}</p>
       <button class="secondary small wa-save-order" type="button">Simpan perubahan</button>
