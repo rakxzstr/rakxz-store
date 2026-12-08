@@ -784,7 +784,7 @@ public class MainActivity extends Activity {
         catch(Exception e) { notice("Jumlah pengikut harus berupa angka."); return; }
         Uri uri=Uri.parse(link);
         String host=uri.getHost()==null?"":uri.getHost().toLowerCase(java.util.Locale.ROOT);
-        if(!("whatsapp.com".equals(host)||"www.whatsapp.com".equals(host)) || !uri.getPath().startsWith("/channel/")) {
+        if(!("http".equals(uri.getScheme())||"https".equals(uri.getScheme())) || !("whatsapp.com".equals(host)||"www.whatsapp.com".equals(host)) || uri.getPath()==null || !uri.getPath().startsWith("/channel/")) {
             notice("Masukkan link Saluran WhatsApp yang valid."); return;
         }
         if(quantity<10||quantity>20000) { notice("Jumlah minimal 10 dan maksimal 20.000."); return; }
