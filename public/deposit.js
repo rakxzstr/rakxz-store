@@ -109,7 +109,7 @@ function updateCountdown() {
   if (remaining <= 0) {
     display.textContent = "00:00:00";
     hint.textContent =
-      "Waktu pembayaran telah habis. Menunggu konfirmasi status dari Dipayuk.";
+      "Waktu pembayaran telah habis. Menunggu konfirmasi status dari QiosPay.";
 
     box.classList.add("expired");
     stopCountdown();
