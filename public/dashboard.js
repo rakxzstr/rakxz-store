@@ -112,7 +112,7 @@ async function loadDashboard() {
     $("buyerName").textContent =
       user.display_name ||
       user.username ||
-      "Buyer";
+      "Pengguna";
 
     $("buyerEmail").textContent =
       user.email || "";
