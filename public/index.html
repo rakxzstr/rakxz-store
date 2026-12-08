@@ -12,6 +12,12 @@
   <link rel="stylesheet" href="/digital-theme.css">
 
   <style>
+    /* Hilangkan ornamen lingkaran di latar kartu kategori */
+    .category-bar::after {
+      content: none !important;
+      display: none !important;
+    }
+
     body.auth-checking {
       visibility: hidden;
     }
@@ -590,10 +596,7 @@
     <section class="hero">
       <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
       <h1>DIGITAL STORE <span>RAKXZ</span></h1>
-      <p class="muted">
-        Temukan produk digital yang kamu butuhkan.
-        Pilih kategori untuk melihat produk yang tersedia.
-      </p>
+
     </section>
 
     <section class="panel" id="catalog">
