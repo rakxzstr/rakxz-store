@@ -187,6 +187,22 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2); p.bottomMargin=dp(10);
         content.addView(c,p);
     }
+    private void dashboardLink(String symbol,String name,String detail,Runnable click) {
+        LinearLayout item=column();pad(item,10,11);
+        item.setBackground(shape(Color.WHITE,14,Color.rgb(203,213,225)));
+        LinearLayout iconBox=row();iconBox.setGravity(Gravity.CENTER);
+        TextView ico=text(symbol,20,BLUE,true);ico.setGravity(Gravity.CENTER);
+        ico.setBackground(shape(Color.rgb(239,246,255),11,0));
+        iconBox.addView(ico,new LinearLayout.LayoutParams(dp(35),dp(35)));
+        item.addView(iconBox);
+        TextView title=text(name,12,INK,true);
+        LinearLayout.LayoutParams tp=new LinearLayout.LayoutParams(-1,-2);tp.topMargin=dp(8);item.addView(title,tp);
+        TextView desc=text(detail,10,MUTED,false);desc.setMaxLines(2);
+        LinearLayout.LayoutParams dpv=new LinearLayout.LayoutParams(-1,-2);dpv.topMargin=dp(4);item.addView(desc,dpv);
+        item.setOnClickListener(v->click.run());
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(9);content.addView(item,p);
+    }
+
     private void actionCard(String name, String desc, String action, Runnable click) {
         LinearLayout c=card(); c.addView(text(name,16,foreground(),true));
         TextView d=text(desc,13,MUTED,false); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(6);p.bottomMargin=dp(12);c.addView(d,p);
@@ -197,32 +213,37 @@ public class MainActivity extends Activity {
     private void render(String page) {
         switch(page) {
             case "Dashboard":
-                title("Dashboard","Selamat datang di RAKXZ STORE");
-                LinearLayout accountCard = card();
-                dashboardName = text("Memuat akun...",17,foreground(),true);
-                dashboardBalance = text("Saldo wallet: memuat...",14,BLUE,true);
-                accountCard.addView(dashboardName);
-                gap(accountCard,6);
-                accountCard.addView(text(buyerEmail,12,MUTED,false));
-                gap(accountCard,5);
-                accountCard.addView(dashboardBalance);
-                LinearLayout.LayoutParams accountParams = new LinearLayout.LayoutParams(-1,-2);
-                accountParams.bottomMargin = dp(14);
-                content.addView(accountCard,accountParams);
-                LinearLayout hero=card(); hero.setBackground(new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(11,35,83),BLUE,CYAN}));
-                hero.addView(text("BELANJA DIGITAL\nLEBIH MUDAH",22,Color.WHITE,true));
-                TextView ht=text("Produk digital, layanan, dan fitur dalam satu aplikasi.",13,Color.WHITE,false);
-                LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.topMargin=dp(9);hero.addView(ht,hp);
-                LinearLayout.LayoutParams hcp=new LinearLayout.LayoutParams(-1,-2);hcp.bottomMargin=dp(18);content.addView(hero,hcp);
-                section("Katalog Produk");
-                tile("S","Produk SYAM","Pilih paket dan masa aktif",()->showPage("SYAM"));
-                tile("N","NOKOS WhatsApp","Nomor WhatsApp tersedia",()->showPage("NOKOS"));
-                tile("W","Layanan WhatsApp","Lihat layanan WhatsApp",()->showPage("Layanan WhatsApp"));
-                section("Menu Lainnya");
-                tile("＋","Deposit Saldo","Isi saldo akun",()->showPage("Deposit"));
-                tile("▤","Riwayat Pesanan","Pantau pesanan kamu",()->showPage("Riwayat"));
-                tile("☾","TOOLS ISLAMIC","Al-Qur'an dan jadwal salat",()->showPage("TOOLS ISLAMIC"));
+                TextView eyebrow=text("DASHBOARD",11,BLUE,true);
+                eyebrow.setLetterSpacing(.18f);
+                content.addView(eyebrow);
+                TextView welcome=text("Halo, "+(buyerName.isEmpty()?"Buyer":buyerName)+"!",29,INK,true);
+                LinearLayout.LayoutParams wp=new LinearLayout.LayoutParams(-1,-2);wp.topMargin=dp(8);content.addView(welcome,wp);
+                TextView emailLine=text(buyerEmail.isEmpty()?"Selamat datang di RAKXZ STORE":buyerEmail,13,MUTED,false);
+                LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.topMargin=dp(4);ep.bottomMargin=dp(17);content.addView(emailLine,ep);
+                LinearLayout balanceCard=column();pad(balanceCard,20,20);
+                GradientDrawable balanceBg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(125,211,252),Color.rgb(37,99,235),Color.rgb(16,43,99),Color.rgb(5,11,25)});
+                balanceBg.setCornerRadius(dp(22));balanceCard.setBackground(balanceBg);
+                balanceCard.addView(text("SALDO KAMU",12,Color.rgb(219,234,254),true));
+                dashboardBalance=text(rupiah(walletBalance),31,Color.WHITE,true);
+                LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(8);bp.bottomMargin=dp(16);balanceCard.addView(dashboardBalance,bp);
+                balanceCard.addView(button("+ Deposit Saldo",true,()->showPage("Deposit")));
+                LinearLayout.LayoutParams bcp=new LinearLayout.LayoutParams(-1,-2);bcp.bottomMargin=dp(15);content.addView(balanceCard,bcp);
+                LinearLayout stats=row();
+                LinearLayout orderStat=card();orderStat.addView(text("TOTAL PESANAN",10,MUTED,true));orderStat.addView(text("Lihat riwayat",16,INK,true));
+                LinearLayout storeStat=card();storeStat.addView(text("STATUS TOKO",10,MUTED,true));storeStat.addView(text("Memeriksa...",16,INK,true));
+                LinearLayout.LayoutParams stp=new LinearLayout.LayoutParams(0,-2,1);stp.rightMargin=dp(6);stats.addView(orderStat,stp);
+                LinearLayout.LayoutParams stp2=new LinearLayout.LayoutParams(0,-2,1);stp2.leftMargin=dp(6);stats.addView(storeStat,stp2);
+                content.addView(stats);
+                section("Menu");
+                dashboardLink("▣","Belanja Produk","Pilih produk SYAM dan NOKOS",()->showPage("Katalog"));
+                dashboardLink("☾","TOOLS ISLAMIC","Baca Al-Qur'an dan lihat waktu shalat",()->showPage("TOOLS ISLAMIC"));
+                dashboardLink("◎","Profil Akun","Kelola informasi akunmu",()->showPage("Profil"));
+                dashboardLink("▤","Riwayat Order","Lihat status dan detail pesanan",()->showPage("Riwayat"));
+                dashboardLink("▰","Deposit Saldo","Isi saldo akunmu",()->showPage("Deposit"));
+                dashboardLink("▤","Riwayat Deposit","Lihat transaksi deposit",()->showPage("Riwayat Deposit"));
+                dashboardLink("◉","Live Chat","Hubungi admin RAKXZ STORE",()->showPage("Live Chat"));
+                TextView footer=text("© 2026 RAKXZ STORE",11,MUTED,false);footer.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2);fp.topMargin=dp(18);content.addView(footer,fp);
                 break;
             case "Login": authScreen(false); break;
             case "Daftar": authScreen(true); break;
