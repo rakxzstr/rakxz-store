@@ -26,6 +26,9 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import android.util.Base64;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -645,29 +648,47 @@ public class MainActivity extends Activity {
 
     private void startGoogleLogin() {
         try {
+            byte[] random=new byte[32]; new SecureRandom().nextBytes(random);
+            String verifier=Base64.encodeToString(random,Base64.URL_SAFE|Base64.NO_PADDING|Base64.NO_WRAP);
+            byte[] digest=MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII));
+            String challenge=Base64.encodeToString(digest,Base64.URL_SAFE|Base64.NO_PADDING|Base64.NO_WRAP);
+            getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString("oauth_pkce_verifier",verifier).apply();
             String redirect=java.net.URLEncoder.encode("rakxzstore://auth-callback","UTF-8");
-            String url="https://ngkfuwkycldpylgdpdis.supabase.co/auth/v1/authorize?provider=google&redirect_to="+redirect;
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch(Exception e) { notice("Tidak dapat membuka login Google."); }
+            String url="https://ngkfuwkycldpylgdpdis.supabase.co/auth/v1/authorize?provider=google&redirect_to="+redirect+"&code_challenge="+challenge+"&code_challenge_method=s256";
+            startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
+        } catch(Exception e) { notice("Tidak dapat memulai login Google."); }
     }
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         Uri uri=intent.getData();
-        if(uri==null || !"rakxzstore".equals(uri.getScheme())) return;
-        try {
-            String fragment=uri.getFragment();
-            Uri params=Uri.parse("https://callback.invalid/?"+(fragment==null?"":fragment));
-            String access=params.getQueryParameter("access_token");
-            String refresh=params.getQueryParameter("refresh_token");
-            if(access!=null && refresh!=null) {
-                JSONObject session=new JSONObject();
-                session.put("access_token",access); session.put("refresh_token",refresh);
-                saveSession(session);
-                showPage("Dashboard");
-            } else notice("Login Google belum berhasil. Silakan coba kembali.");
-        } catch(Exception e) { notice("Gagal memproses sesi Google."); }
+        if(uri==null || !"rakxzstore".equals(uri.getScheme()) || !"auth-callback".equals(uri.getHost())) return;
+        String code=uri.getQueryParameter("code");
+        if(code==null || code.isEmpty()) { notice("Login Google tidak berhasil diselesaikan."); return; }
+        String verifier=getSharedPreferences(PREFS,MODE_PRIVATE).getString("oauth_pkce_verifier","");
+        if(verifier.isEmpty()) { notice("Sesi verifikasi Google tidak ditemukan. Ulangi login."); return; }
+        network.execute(() -> {
+            try {
+                HttpURLConnection connection=(HttpURLConnection)new URL("https://ngkfuwkycldpylgdpdis.supabase.co/auth/v1/token?grant_type=pkce").openConnection();
+                connection.setRequestMethod("POST"); connection.setConnectTimeout(15000); connection.setReadTimeout(20000);
+                connection.setRequestProperty("Content-Type","application/json"); connection.setRequestProperty("apikey","sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH");
+                connection.setDoOutput(true);
+                JSONObject body=new JSONObject(); body.put("auth_code",code); body.put("code_verifier",verifier);
+                try(OutputStream out=connection.getOutputStream()){out.write(body.toString().getBytes(StandardCharsets.UTF_8));}
+                int status=connection.getResponseCode();
+                InputStream stream=status>=400?connection.getErrorStream():connection.getInputStream();
+                StringBuilder response=new StringBuilder();
+                if(stream!=null)try(BufferedReader reader=new BufferedReader(new InputStreamReader(stream,StandardCharsets.UTF_8))){String line;while((line=reader.readLine())!=null)response.append(line);}
+                connection.disconnect();
+                JSONObject result=new JSONObject(response.toString());
+                if(status<200||status>=300||!result.has("access_token")||!result.has("refresh_token"))
+                    throw new Exception(result.optString("msg",result.optString("message","Verifikasi Google gagal.")));
+                saveSession(result);
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove("oauth_pkce_verifier").apply();
+                mainHandler.post(()->showPage("Dashboard"));
+            } catch(Exception e) { mainHandler.post(()->notice(e.getMessage()==null?"Login Google gagal.":e.getMessage())); }
+        });
     }
 
     private void renderProfile() {
