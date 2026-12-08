@@ -118,6 +118,6 @@ Website menggunakan:
 
 - Supabase: https://supabase.com/docs
 - Vercel: https://vercel.com/docs
-- QiosPay: https://www.QiosPay.com/docs
+- QiosPay: https://my.qiospay.com/dokumentasi
 
 Jangan mengubah alur pembayaran, wallet, alokasi NOKOS, notifikasi Telegram, maupun mekanisme Live Chat tanpa audit dan pengujian yang sesuai.
