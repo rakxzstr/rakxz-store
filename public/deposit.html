@@ -238,6 +238,100 @@
       transform: none;
     }
 
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, .58);
+      backdrop-filter: blur(5px);
+    }
+
+    .confirm-overlay.show {
+      display: flex;
+      animation: confirmFade .18s ease;
+    }
+
+    .confirm-modal {
+      width: 100%;
+      max-width: 360px;
+      padding: 25px;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 24px 70px rgba(15, 23, 42, .25);
+      text-align: center;
+      animation: confirmPop .2s ease;
+    }
+
+    .confirm-icon {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 27px;
+      font-weight: 900;
+    }
+
+    .confirm-modal h3 {
+      margin: 0 0 9px;
+      color: #0f172a;
+      font-size: 20px;
+    }
+
+    .confirm-modal p {
+      margin: 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .confirm-actions button {
+      flex: 1;
+      padding: 12px 10px;
+      border: 0;
+      border-radius: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    #keepDepositButton {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    #confirmCancelDepositButton {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    #confirmCancelDepositButton:hover {
+      background: #b91c1c;
+    }
+
+    @keyframes confirmFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes confirmPop {
+      from { opacity: 0; transform: translateY(8px) scale(.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .history-link {
       display: block;
       margin-top: 20px;
@@ -333,6 +427,18 @@
           Batalkan Deposit
         </button>
       </section>
+
+      <div id="cancelConfirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="cancelConfirmTitle">
+        <div class="confirm-modal">
+          <div class="confirm-icon">!</div>
+          <h3 id="cancelConfirmTitle">Batalkan Deposit?</h3>
+          <p>Apakah kamu yakin ingin membatalkan deposit ini? Pastikan kamu belum melakukan pembayaran.</p>
+          <div class="confirm-actions">
+            <button id="keepDepositButton" type="button">Tidak</button>
+            <button id="confirmCancelDepositButton" type="button">Ya, Batalkan</button>
+          </div>
+        </div>
+      </div>
 
       <a class="history-link" href="/deposit-history.html">
         Lihat Riwayat Deposit →
