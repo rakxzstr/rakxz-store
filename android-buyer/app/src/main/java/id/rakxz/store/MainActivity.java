@@ -425,8 +425,36 @@ public class MainActivity extends Activity {
         }
         connection.disconnect();
         JSONObject json = response.length() > 0 ? new JSONObject(response.toString()) : new JSONObject();
+        if (status == 401 && token != null && !token.isEmpty() && !refreshToken.isEmpty()) {
+            try {
+                refreshAccessToken();
+                return apiRequest(path, method, body, accessToken);
+            } catch (Exception refreshError) {
+                clearSession();
+                throw new Exception("Sesi login telah berakhir. Silakan login kembali.");
+            }
+        }
         if (status < 200 || status >= 300) throw new Exception(json.optString("error", "Permintaan gagal (" + status + ")."));
         return json;
+    }
+
+    private void refreshAccessToken() throws Exception {
+        HttpURLConnection connection=(HttpURLConnection)new URL("https://ngkfuwkycldpylgdpdis.supabase.co/auth/v1/token?grant_type=refresh_token").openConnection();
+        connection.setRequestMethod("POST"); connection.setConnectTimeout(15000); connection.setReadTimeout(20000);
+        connection.setRequestProperty("Content-Type","application/json");
+        connection.setRequestProperty("apikey","sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH");
+        connection.setDoOutput(true);
+        JSONObject body=new JSONObject(); body.put("refresh_token",refreshToken);
+        try(OutputStream out=connection.getOutputStream()){out.write(body.toString().getBytes(StandardCharsets.UTF_8));}
+        int status=connection.getResponseCode();
+        InputStream stream=status>=400?connection.getErrorStream():connection.getInputStream();
+        StringBuilder response=new StringBuilder();
+        if(stream!=null)try(BufferedReader reader=new BufferedReader(new InputStreamReader(stream,StandardCharsets.UTF_8))){String line;while((line=reader.readLine())!=null)response.append(line);}
+        connection.disconnect();
+        JSONObject result=new JSONObject(response.toString());
+        if(status<200||status>=300||!result.has("access_token")||!result.has("refresh_token"))
+            throw new Exception("Sesi tidak dapat diperbarui.");
+        saveSession(result);
     }
 
     private void saveSession(JSONObject session) {
