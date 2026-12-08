@@ -493,6 +493,9 @@ if ($("waServiceForm")) {
       $("waSuccessQuantity").textContent = Number(result.quantity).toLocaleString("id-ID");
       $("waSuccessTotal").textContent = money(data.total);
       $("waSuccessLink").textContent = link;
+      if ($("waSuccessOrderId")) {
+        $("waSuccessOrderId").textContent = data.orderId || "-";
+      }
       $("waOrderSuccess")?.classList.remove("hidden");
       $("waValidationMessage").textContent = "";
       $("waServiceForm").reset();
