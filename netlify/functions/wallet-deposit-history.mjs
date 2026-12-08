@@ -41,6 +41,8 @@ export async function handler(event) {
         deposit_id,
         amount,
         payment_total,
+        qris_image,
+        expires_at,
         status,
         paid_at,
         created_at
@@ -57,6 +59,8 @@ export async function handler(event) {
       deposit_id: deposit.deposit_id,
       amount: Number(deposit.amount || 0),
       payment_total: Number(deposit.payment_total || 0),
+      qris_image: deposit.qris_image || "",
+      expires_at: deposit.expires_at || null,
       status: deposit.status,
       paid_at: deposit.paid_at,
       created_at: deposit.created_at
