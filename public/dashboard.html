@@ -329,20 +329,20 @@
 
     @media(max-width:520px){.dash-welcome,.dash-balance{padding:18px}}
 
-    /* Katalog ringkas: minimal tiga kartu dalam satu baris */
-    .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-    .dash-link{min-height:76px;padding:10px;gap:8px;border-radius:12px;border-left-width:3px}
-    .dash-icon{width:34px;height:34px;min-width:34px;border-radius:10px}
-    .dash-icon svg{width:18px;height:18px}
+    /* Katalog: minimal empat kartu per baris pada semua ukuran layar */
+    .dash-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+    .dash-link{min-height:92px;padding:10px 8px;gap:7px;flex-direction:column;align-items:flex-start;border-radius:12px;border-left-width:3px}
+    .dash-icon{width:32px;height:32px;min-width:32px;border-radius:9px}
+    .dash-icon svg{width:17px;height:17px}
     .dash-link-title{font-size:11px;line-height:1.25}
     .dash-link small{font-size:9px;margin-top:3px;line-height:1.25}
     @media(max-width:520px){
-      .dash-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-      .dash-link{min-height:70px;padding:8px;gap:6px;flex-direction:column;align-items:flex-start}
-      .dash-icon{width:30px;height:30px;min-width:30px}
-      .dash-icon svg{width:16px;height:16px}
-      .dash-link-title{font-size:10px}
-      .dash-link small{font-size:8px;line-height:1.2}
+      .dash-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+      .dash-link{min-height:78px;padding:7px 6px;gap:5px}
+      .dash-icon{width:27px;height:27px;min-width:27px}
+      .dash-icon svg{width:15px;height:15px}
+      .dash-link-title{font-size:9px}
+      .dash-link small{font-size:7px;line-height:1.15}
     }
   </style>
 </head>
