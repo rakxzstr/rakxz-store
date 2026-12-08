@@ -366,7 +366,7 @@
       font-weight: 800;
     }
 
-    /* PELANGGAN */
+    /* */
 
     .buyer-card {
       background: #FFFFFF !important;
@@ -496,7 +496,7 @@
   <section class="hero">
     <p class="eyebrow">PRIVATE AREA</p>
     <h1>Dashboard <span>Admin</span></h1>
-    <p class="muted">Kelola pesanan SYAM, NOKOS, dan akun pelanggan.</p>
+    <p class="muted">Kelola pesanan SYAM, NOKOS, dan akun.</p>
   </section>
 
   <!-- LOGIN -->
@@ -560,7 +560,7 @@
         type="button"
         data-admin-view="buyersView"
       >
-        👥 Akun Pelanggan
+        👥 Akun
       </button>
 
       <button
@@ -574,7 +574,7 @@
         type="button"
         data-admin-view="historyView"
       >
-        🔎 Riwayat Order Pelanggan
+        🔎 Riwayat Order
       </button>
 
       <button
@@ -588,7 +588,7 @@
         type="button"
         data-admin-view="adminChatView"
       >
-        💬 Live Chat Pelanggan
+        💬 Live Chat
       </button>
 
     </nav>
@@ -659,7 +659,7 @@
 
     </div>
 
-    <!-- MENU AKUN PELANGGAN -->
+    <!-- MENU AKUN -->
     <div class="admin-view" id="buyersView">
 
       <button
@@ -671,18 +671,18 @@
       </button>
 
       <section class="panel">
-        <h2>Manajemen Akun Pelanggan</h2>
+        <h2>Manajemen Akun</h2>
 
         <p class="hint">
-          Lihat akun pelanggan dan kelola saldo masing-masing akun.
+          Lihat akun dan kelola saldo masing-masing akun.
         </p>
 
-        <form id="adminPelangganSearchForm">
+        <form id="adminBuyerSearchForm">
           <label>
-            Cari Pelanggan
+            Cari
             <div class="buyer-search-row">
               <input
-                id="adminPelangganSearch"
+                id="adminBuyerSearch"
                 type="search"
                 placeholder="Username, nama, email, atau nomor HP..."
                 autocomplete="off"
@@ -690,7 +690,7 @@
 
               <button
                 class="primary"
-                id="adminPelangganSearchButton"
+                id="adminBuyerSearchButton"
                 type="submit"
               >
                 Cari
@@ -699,10 +699,10 @@
           </label>
         </form>
 
-        <p class="hint buyer-message" id="adminPelangganMessage"></p>
+        <p class="hint buyer-message" id="adminBuyerMessage"></p>
 
-        <div id="adminPelangganList" class="orders">
-          <p class="muted">Daftar akun pelanggan belum dimuat.</p>
+        <div id="adminBuyerList" class="orders">
+          <p class="muted">Daftar akun belum dimuat.</p>
         </div>
       </section>
 
@@ -724,7 +724,7 @@
 
         <p class="hint">
           Masukkan nomor NOKOS, satu nomor pada setiap baris.
-          Stok berkurang otomatis setelah nomor diberikan kepada buyer.
+          Stok berkurang otomatis setelah nomor diberikan kepada.
         </p>
 
         <p class="hint">
@@ -788,7 +788,7 @@
 
     </div>
 
-    <!-- MENU RIWAYAT PELANGGAN -->
+    <!-- MENU RIWAYAT -->
     <div class="admin-view" id="historyView">
 
       <button
@@ -800,7 +800,7 @@
       </button>
 
       <section class="panel" id="buyerHistoryPanel">
-        <h2>Riwayat Order Pelanggan</h2>
+        <h2>Riwayat Order</h2>
 
         <p class="hint">
           Cari seluruh riwayat pesanan berdasarkan Order ID
@@ -809,7 +809,7 @@
 
         <form id="buyerHistoryForm">
           <label>
-            Order ID / Username Pelanggan
+            Order ID / Username
             <input
               id="buyerHistorySearch"
               type="text"
