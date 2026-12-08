@@ -905,7 +905,7 @@ public class MainActivity extends Activity {
         new android.app.AlertDialog.Builder(this).setTitle("RAKXZ STORE").setMessage(message)
             .setPositiveButton("OK",null).show();
     }
-    @Override protected void onDestroy() { mainHandler.removeCallbacks(chatPoll); network.shutdown(); super.onDestroy(); }
+    @Override protected void onDestroy() { mainHandler.removeCallbacks(chatPoll); super.onDestroy(); }
 
     @Override public void onBackPressed() {
         if(!"Dashboard".equals(currentPage)) showPage("Dashboard"); else super.onBackPressed();
