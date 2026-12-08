@@ -505,6 +505,23 @@
     .wa-visual-caption{margin-top:9px;color:#CBD5E1;font-size:10px;line-height:1.5}
     @media(max-width:480px){.wa-example-dialog{padding:15px}.wa-example-section{padding:11px}}
 
+  
+    /* KARTU KATEGORI RINGKAS: 4 KOLOM DALAM SATU BARIS */
+    .category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:10px}
+    .category-grid .category-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;min-height:0;height:100%;margin:0;padding:12px 6px!important;text-align:center;border-radius:14px!important}
+    .category-grid .category-icon{width:35px;height:35px;min-width:35px;border-radius:11px!important;font-size:0;box-shadow:none}
+    .category-grid .category-icon svg{display:block;width:20px;height:20px;color:#fff}
+    .category-grid .category-content{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:100%}
+    .category-grid .category-number{font-size:8px;letter-spacing:.5px}
+    .category-grid .category-name{font-size:clamp(9px,2.4vw,12px);line-height:1.25;overflow-wrap:anywhere}
+    .category-grid .category-description{font-size:9px;line-height:1.3}
+    .category-grid .category-arrow{display:none}
+    .wa-success-order-id{display:grid;gap:6px;margin-top:13px;padding:13px 15px;border:1px solid #86EFAC;border-radius:12px;background:#DCFCE7;color:#14532D;text-align:left}
+    .wa-success-order-id span{font-size:10px;font-weight:900;letter-spacing:1.2px;color:#15803D}
+    .wa-success-order-id strong{font-size:17px;font-weight:950;letter-spacing:.4px;overflow-wrap:anywhere;color:#14532D}
+    @media(max-width:600px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.category-grid .category-bar{padding:10px 4px!important}.category-grid .category-description{font-size:8px}}
+    @media(max-width:360px){.category-grid{gap:5px}.category-grid .category-bar{padding:9px 2px!important}.category-grid .category-icon{width:31px;height:31px;min-width:31px}.category-grid .category-icon svg{width:18px;height:18px}}
+
   </style>
 
   <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
@@ -587,39 +604,40 @@
         <span class="live">● Tersedia</span>
       </div>
 
-      <button id="openSyam" class="category-bar" type="button">
-        <span class="category-icon">S</span>
-        <span class="category-content">
-          <small class="category-number">KATEGORI 01</small>
-          <b class="category-name">SYAM</b>
-          <small class="category-description">
-            Lisensi dan akses akun SYAM
-          </small>
-        </span>
-        <span class="category-arrow">›</span>
-      </button>
-
-      <button id="openNokos" class="category-bar" type="button">
-        <span class="category-icon">N</span>
-        <span class="category-content">
-          <small class="category-number">KATEGORI 02</small>
-          <b class="category-name">NOKOS</b>
-          <small class="category-description">
-            NOKOS WhatsApp digital
-          </small>
+      <div class="category-grid">
+        <button id="openSyam" class="category-bar" type="button" aria-label="Buka kategori SYAM">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
-        <span class="category-arrow">›</span>
-      </button>
+          <span class="category-content">
+            <small class="category-number">KATEGORI 01</small>
+            <b class="category-name">SYAM</b>
+            <small class="category-description">Lisensi & akses akun</small>
+          </span>
+        </button>
 
-      <button id="openWaServices" class="category-bar" type="button">
-        <span class="category-icon">WA</span>
-        <span class="category-content">
-          <small class="category-number">KATEGORI 03</small>
-          <b class="category-name">SUNTIK SALURAN WHATSAPP</b>
-          <small class="category-description">Suntik pengikut saluran WhatsApp</small>
-        </span>
-        <span class="category-arrow">›</span>
-      </button>
+        <button id="openNokos" class="category-bar" type="button" aria-label="Buka kategori NOKOS">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2.8" width="12" height="18.4" rx="2.3" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.8h4M10.5 18.2h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="category-content">
+            <small class="category-number">KATEGORI 02</small>
+            <b class="category-name">NOKOS</b>
+            <small class="category-description">Nomor WhatsApp</small>
+          </span>
+        </button>
+
+        <button id="openWaServices" class="category-bar" type="button" aria-label="Buka kategori Suntik Saluran WhatsApp">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-3.8a8.2 8.2 0 1 1 15-4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8.2c.3-.5.6-.5 1-.5h.4c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.5.4-1.1.6-1.8.4-1.1-.3-2.4-1-3.7-2.2-1-.9-1.8-2.1-2-3.1-.2-.7 0-1.3.3-1.8Z" fill="currentColor"/></svg>
+          </span>
+          <span class="category-content">
+            <small class="category-number">KATEGORI 03</small>
+            <b class="category-name">SUNTIK SALURAN</b>
+            <small class="category-description">Pengikut WhatsApp</small>
+          </span>
+        </button>
+      </div>
 
       <a href="/history.html" class="history-home">
         <span class="history-icon">⌕</span>
@@ -748,6 +766,10 @@
         <p><strong>Jumlah Order :</strong> <span id="waSuccessQuantity"></span></p>
         <p><strong>Total Harga :</strong> <span id="waSuccessTotal"></span></p>
         <p><strong>Link Saluran :</strong> <span id="waSuccessLink"></span></p>
+        <div class="wa-success-order-id">
+          <span>ID ORDER</span>
+          <strong id="waSuccessOrderId">-</strong>
+        </div>
       </div>
 
 <form id="waServiceForm">
