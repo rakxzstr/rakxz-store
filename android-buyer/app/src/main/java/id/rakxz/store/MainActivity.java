@@ -16,6 +16,8 @@ import android.widget.TextView;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
+import android.content.Intent;
+import android.net.Uri;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -266,13 +268,7 @@ public class MainActivity extends Activity {
                 loadDepositHistory();
                 break;
             case "Profil":
-                title("Profil Saya","Informasi akun RAKXZ STORE");
-                actionCard("Nama akun",buyerName.isEmpty() ? "Memuat profil..." : buyerName,"Muat ulang",()->loadDashboard());
-                actionCard("Email",buyerEmail.isEmpty() ? "-" : buyerEmail,"",()->{});
-                actionCard("Saldo wallet",rupiah(walletBalance),"Lihat deposit",()->showPage("Deposit"));
-                actionCard("Keluar dari akun","Sesi akan dihapus dari perangkat ini.","Logout",()->{
-                    clearSession(); showPage("Login");
-                });
+                renderProfile();
                 break;
             case "TOOLS ISLAMIC":
                 title("TOOLS ISLAMIC","Fitur Islami dalam aplikasi");
@@ -386,6 +382,10 @@ public class MainActivity extends Activity {
         });
         c.addView(submitRef[0]);
         gap(c, 8);
+        if (!register) {
+            c.addView(button("Masuk dengan Google",false,()->startGoogleLogin()));
+            gap(c,8);
+        }
         c.addView(button(register ? "Sudah punya akun? Login" : "Belum punya akun? Daftar", false,
             () -> showPage(register ? "Login" : "Daftar")));
         if (!register) {
@@ -640,6 +640,75 @@ public class MainActivity extends Activity {
                     }
                 });
             } catch(Exception e) { mainHandler.post(() -> content.addView(text("Gagal memuat riwayat deposit: "+e.getMessage(),13,Color.RED,false))); }
+        });
+    }
+
+    private void startGoogleLogin() {
+        try {
+            String redirect=java.net.URLEncoder.encode("rakxzstore://auth-callback","UTF-8");
+            String url="https://ngkfuwkycldpylgdpdis.supabase.co/auth/v1/authorize?provider=google&redirect_to="+redirect;
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch(Exception e) { notice("Tidak dapat membuka login Google."); }
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        Uri uri=intent.getData();
+        if(uri==null || !"rakxzstore".equals(uri.getScheme())) return;
+        try {
+            String fragment=uri.getFragment();
+            Uri params=Uri.parse("https://callback.invalid/?"+(fragment==null?"":fragment));
+            String access=params.getQueryParameter("access_token");
+            String refresh=params.getQueryParameter("refresh_token");
+            if(access!=null && refresh!=null) {
+                JSONObject session=new JSONObject();
+                session.put("access_token",access); session.put("refresh_token",refresh);
+                saveSession(session);
+                showPage("Dashboard");
+            } else notice("Login Google belum berhasil. Silakan coba kembali.");
+        } catch(Exception e) { notice("Gagal memproses sesi Google."); }
+    }
+
+    private void renderProfile() {
+        title("Profil Saya","Data akun buyer yang sama dengan website");
+        LinearLayout panel=card();
+        addLabel(panel,"Nama tampilan");
+        EditText display=field("Nama tampilan",1);
+        panel.addView(display,new LinearLayout.LayoutParams(-1,dp(52)));
+        gap(panel,10); addLabel(panel,"Nomor handphone");
+        EditText phone=field("Nomor handphone",3);
+        panel.addView(phone,new LinearLayout.LayoutParams(-1,dp(52)));
+        gap(panel,10);
+        TextView emailView=text("Memuat email...",12,MUTED,false);
+        panel.addView(emailView);
+        gap(panel,12);
+        panel.addView(button("Simpan Profil",true,()->{
+            JSONObject body=new JSONObject();
+            try { body.put("display_name",display.getText().toString().trim()); body.put("phone_number",phone.getText().toString().trim()); }
+            catch(Exception ignored) {}
+            network.execute(()->{
+                try {
+                    JSONObject result=apiRequest("buyer-profile","POST",body,accessToken);
+                    JSONObject profile=result.optJSONObject("profile");
+                    buyerName=profile==null?display.getText().toString():profile.optString("display_name","");
+                    buyerEmail=profile==null?buyerEmail:profile.optString("email",buyerEmail);
+                    mainHandler.post(()->notice("Profil berhasil diperbarui."));
+                } catch(Exception e) { mainHandler.post(()->notice(e.getMessage())); }
+            });
+        }));
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,-2);pp.bottomMargin=dp(12);content.addView(panel,pp);
+        actionCard("Saldo wallet",rupiah(walletBalance),"Lihat deposit",()->showPage("Deposit"));
+        actionCard("Keluar dari akun","Sesi login akan dihapus dari perangkat ini.","Logout",()->{clearSession();showPage("Login");});
+        network.execute(()->{
+            try {
+                JSONObject result=apiRequest("buyer-profile","GET",null,accessToken);
+                JSONObject p=result.optJSONObject("profile");
+                if(p!=null) {
+                    String n=p.optString("display_name",""), ph=p.optString("phone_number",""), em=p.optString("email","");
+                    mainHandler.post(()->{display.setText(n);phone.setText(ph);emailView.setText("Email: "+em);});
+                }
+            } catch(Exception e) { mainHandler.post(()->emailView.setText("Gagal memuat profil: "+e.getMessage())); }
         });
     }
 
