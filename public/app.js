@@ -360,13 +360,11 @@ function installPageBackArrows() {
 // ==================================================
 
 const WA_SERVICE_CONFIG = {
-  followers: { label: "Jumlah Pengikut", min: 10, max: 20000, price: 75 },
-  reactions: { label: "Jumlah Reaction", min: 1, max: 10000, price: 80 }
+  followers: { label: "Jumlah Pengikut", min: 10, max: 20000, price: 75 }
 };
 
 function updateWaServiceForm() {
-  const type = $("waServiceType")?.value || "followers";
-  const config = WA_SERVICE_CONFIG[type];
+  const config = WA_SERVICE_CONFIG.followers;
   const quantityInput = $("waQuantity");
   const quantity = Number(quantityInput?.value || 0);
   const validQuantity = Number.isInteger(quantity) &&
@@ -376,45 +374,28 @@ function updateWaServiceForm() {
     quantityInput.min = String(config.min);
     quantityInput.max = String(config.max);
   }
-
-  if ($("waQuantityLabel")) {
-    $("waQuantityLabel").textContent = config.label;
-  }
-
-  if ($("waLinkLabel")) {
-    $("waLinkLabel").textContent =
-      type === "reactions" ? "Link Chat Saluran" : "Link Saluran";
-  }
-
+  if ($("waQuantityLabel")) $("waQuantityLabel").textContent = config.label;
+  if ($("waLinkLabel")) $("waLinkLabel").textContent = "Link Saluran";
   if ($("waLimits")) {
     $("waLimits").innerHTML =
       "MIN: " + config.min.toLocaleString("id-ID") +
       " <span>•</span> MAX: " + config.max.toLocaleString("id-ID");
   }
-
-  $("waEmojiWrap")?.classList.toggle("hidden", type !== "reactions");
-  $("waFollowerExampleWrap")?.classList.toggle("hidden", type !== "followers");
-  $("waReactionExampleWrap")?.classList.toggle("hidden", type !== "reactions");
-
+  $("waFollowerExampleWrap")?.classList.remove("hidden");
   if ($("waTotalPrice")) {
-    $("waTotalPrice").textContent =
-      money(validQuantity ? quantity * config.price : 0);
+    $("waTotalPrice").textContent = money(validQuantity ? quantity * config.price : 0);
   }
-
   const message = $("waValidationMessage");
   const button = $("waBuyButton");
   let error = "";
-
   if (quantityInput?.value && !validQuantity) {
     error = quantity < config.min
-      ? "Minimal order " + config.min.toLocaleString("id-ID") + " " +
-        (type === "followers" ? "pengikut" : "reaction") + "."
+      ? "Minimal order " + config.min.toLocaleString("id-ID") + " pengikut."
       : "Maksimal order " + config.max.toLocaleString("id-ID") + ".";
   }
-
   if (message) message.textContent = error;
   if (button) button.disabled = !validQuantity;
-  return { type, config, quantity, validQuantity };
+  return { type: "followers", config, quantity, validQuantity };
 }
 
 if ($("openWaServices")) {
@@ -430,7 +411,7 @@ if ($("backWaServices")) {
   $("backWaServices").addEventListener("click", () => show("homeView"));
 }
 
-["waServiceType", "waQuantity", "waChannelLink", "waEmoji"].forEach(id => {
+["waQuantity", "waChannelLink"].forEach(id => {
   $(id)?.addEventListener("input", () => {
     if ($("waOrderSuccess")) $("waOrderSuccess").classList.add("hidden");
     updateWaServiceForm();
@@ -441,10 +422,7 @@ if ($("backWaServices")) {
   });
 });
 
-[
-  ["waShowFollowerExample", "waFollowerExampleDialog"],
-  ["waShowReactionExample", "waReactionExampleDialog"]
-].forEach(([buttonId, dialogId]) => {
+[["waShowFollowerExample", "waFollowerExampleDialog"]].forEach(([buttonId, dialogId]) => {
   $(buttonId)?.addEventListener("click", () => $(dialogId)?.showModal());
   $(dialogId)?.addEventListener("click", event => {
     if (event.target === $(dialogId)) $(dialogId).close();
@@ -473,7 +451,6 @@ if ($("waServiceForm")) {
     if (!result.validQuantity) return;
 
     const link = $("waChannelLink")?.value.trim() || "";
-    const emoji = $("waEmoji")?.value.trim() || "";
     let validChannelLink = false;
     try {
       const parsedLink = new URL(link);
@@ -487,11 +464,6 @@ if ($("waServiceForm")) {
       $("waValidationMessage").textContent = "Masukkan link saluran WhatsApp yang valid.";
       return;
     }
-    if (result.type === "reactions" && !emoji) {
-      $("waValidationMessage").textContent = "Isi request emoji untuk layanan reactions.";
-      return;
-    }
-
     const button = $("waBuyButton");
     button.disabled = true;
     button.textContent = "Memproses...";
@@ -506,18 +478,16 @@ if ($("waServiceForm")) {
           Authorization: "Bearer " + token
         },
         body: JSON.stringify({
-          serviceType: result.type,
+          serviceType: "followers",
           channelLink: link,
           quantity: result.quantity,
-          emoji
+          emoji: null
         })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Gagal membuat pesanan.");
 
-      const serviceLabel = result.type === "followers"
-        ? "Suntik Pengikut Saluran"
-        : "Suntik Reactions Saluran";
+      const serviceLabel = "Suntik Pengikut Saluran";
       $("waSuccessCategory").textContent = "SUNTIK SALURAN WHATSAPP";
       $("waSuccessService").textContent = serviceLabel;
       $("waSuccessQuantity").textContent = Number(result.quantity).toLocaleString("id-ID");
@@ -526,9 +496,7 @@ if ($("waServiceForm")) {
       $("waOrderSuccess")?.classList.remove("hidden");
       $("waValidationMessage").textContent = "";
       $("waServiceForm").reset();
-      $("waServiceType").value = result.type;
       $("waChannelLink").value = "";
-      if ($("waEmoji")) $("waEmoji").value = "";
       $("waQuantity").value = "";
       updateWaServiceForm();
       $("waOrderSuccess")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
