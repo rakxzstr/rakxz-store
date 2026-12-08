@@ -507,6 +507,11 @@
 
   
     /* KATEGORI PRODUK — OVERRIDE FINAL */
+/* Kartu produk: hanya logo, nama, dan deskripsi */
+#catalog .category-icon{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#catalog .category-grid .category-number{display:none!important}
+#catalog .section-head>div{display:none!important}
+
 #catalog .category-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;width:100%!important;align-items:stretch!important}
 #catalog .category-grid>button.category-bar{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;margin:0!important;padding:11px 5px!important;gap:7px!important;text-align:center!important;border-radius:12px!important;overflow:hidden!important}
 #catalog .category-grid .category-icon{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;margin:0 auto!important;padding:0!important;border-radius:9px!important;font-size:0!important;box-shadow:none!important}
@@ -594,8 +599,6 @@
     <section class="panel" id="catalog">
       <div class="section-head">
         <div>
-          <p class="eyebrow">KATEGORI PRODUK</p>
-          <h2>Pilih Kategori</h2>
         </div>
         <span class="live">● Tersedia</span>
       </div>
@@ -606,7 +609,6 @@
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
           <span class="category-content">
-            <small class="category-number">KATEGORI 01</small>
             <b class="category-name">SYAM</b>
             <small class="category-description">Lisensi & akses akun</small>
           </span>
@@ -617,7 +619,6 @@
             <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2.8" width="12" height="18.4" rx="2.3" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.8h4M10.5 18.2h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </span>
           <span class="category-content">
-            <small class="category-number">KATEGORI 02</small>
             <b class="category-name">NOKOS</b>
             <small class="category-description">Nomor WhatsApp</small>
           </span>
@@ -628,7 +629,6 @@
             <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-3.8a8.2 8.2 0 1 1 15-4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8.2c.3-.5.6-.5 1-.5h.4c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.5.4-1.1.6-1.8.4-1.1-.3-2.4-1-3.7-2.2-1-.9-1.8-2.1-2-3.1-.2-.7 0-1.3.3-1.8Z" fill="currentColor"/></svg>
           </span>
           <span class="category-content">
-            <small class="category-number">KATEGORI 03</small>
             <b class="category-name">SUNTIK SALURAN</b>
             <small class="category-description">Pengikut WhatsApp</small>
           </span>
