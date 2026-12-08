@@ -493,7 +493,12 @@ if ($("waServiceForm")) {
     $("waValidationMessage").textContent = "Memeriksa saldo dan membuat pesanan...";
 
     try {
-      const token = await getBuyerAccessToken();
+      const token = await Promise.race([
+        getBuyerAccessToken(),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Pemeriksaan sesi login terlalu lama. Muat ulang halaman lalu login kembali.")), 10000)
+        )
+      ]);
       const controller = new AbortController();
       const requestTimeout = setTimeout(() => controller.abort(), 30000);
       let response;
@@ -553,8 +558,15 @@ if ($("waServiceForm")) {
       console.error("WHATSAPP SERVICE ORDER ERROR:", error);
       $("waValidationMessage").textContent = error.message || "Pesanan gagal diproses. Periksa riwayat pesanan dan saldo.";
     } finally {
+      const finalMessage = $("waValidationMessage")?.textContent || "";
+      const orderSucceeded = !$("waOrderSuccess")?.classList.contains("hidden");
       button.textContent = "Bayar";
       updateWaServiceForm();
+      // updateWaServiceForm biasanya mengosongkan pesan validasi;
+      // pertahankan pesan error agar penyebab kegagalan terlihat oleh buyer.
+      if (!orderSucceeded && finalMessage) {
+        $("waValidationMessage").textContent = finalMessage;
+      }
     }
   });
 }
