@@ -319,7 +319,7 @@ async function checkDepositStatus() {
 
     if (result.status === "paid") {
       $("paymentStatus").textContent =
-        "Pembayaran berhasil diverifikasi. Saldo wallet telah ditambahkan.";
+        "Pembayaran berhasil diverifikasi. Saldo telah ditambahkan.";
 
       $("paymentStatus").style.color = "#15803d";
 
