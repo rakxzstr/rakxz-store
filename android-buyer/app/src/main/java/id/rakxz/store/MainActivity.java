@@ -51,6 +51,10 @@ public class MainActivity extends Activity {
     private String buyerEmail = "";
     private double walletBalance = 0;
     private TextView dashboardName, dashboardBalance;
+    private String selectedProduct = "SYAM";
+    private String selectedLicense = "Member 1 Hari";
+    private int selectedPrice = 3000;
+    private EditText checkoutUsername, checkoutPassword;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -218,24 +222,22 @@ public class MainActivity extends Activity {
                 break;
             case "SYAM":
                 title("Produk SYAM","Pilih paket yang tersedia");
-                tile("1","Member 1 Hari","Rp3.000",()->showPage("Checkout SYAM"));
-                tile("7","Member 7 Hari","Rp15.000",()->showPage("Checkout SYAM"));
-                tile("30","Member 30 Hari","Rp25.000",()->showPage("Checkout SYAM"));
-                tile("∞","FULL UP PERMANENT","Rp40.000",()->showPage("Checkout SYAM"));
+                tile("1","Member 1 Hari","Rp3.000",()->openCheckout("SYAM","Member 1 Hari",3000));
+                tile("7","Member 7 Hari","Rp15.000",()->openCheckout("SYAM","Member 7 Hari",15000));
+                tile("30","Member 30 Hari","Rp25.000",()->openCheckout("SYAM","Member 30 Hari",25000));
+                tile("∞","FULL UP (PERMANENT)","Rp40.000",()->openCheckout("SYAM","FULL UP (PERMANENT)",40000));
+                tile("C","Member Custom 1-30 Hari","Rp3.000 per hari",()->openCheckout("SYAM","Member Custom 1 Hari",3000));
                 break;
             case "NOKOS":
                 title("NOKOS WhatsApp","Nomor Indonesia");
-                actionCard("Nokos WhatsApp Indonesia","Rp5.000 · Ketersediaan stok akan disinkronkan dengan server.","Lanjutkan",()->showPage("Checkout NOKOS"));
+                actionCard("Nokos WhatsApp Indonesia","Rp5.000 · Stok tersedia diperiksa langsung dari server.","Lanjutkan",()->checkNokosAndCheckout());
                 break;
             case "Layanan WhatsApp":
                 title("Layanan WhatsApp","Pilih layanan yang tersedia");
                 actionCard("Layanan WhatsApp","Daftar layanan dan harga akan dimuat setelah integrasi API.","Lihat layanan",()->showPage("Checkout WhatsApp"));
                 break;
             case "Checkout SYAM": case "Checkout NOKOS": case "Checkout WhatsApp":
-                title("Checkout",page.replace("Checkout ","")+" · Pesanan");
-                addLabel(content,"Informasi pesanan");
-                content.addView(text("Koneksi checkout native ke backend sedang dalam tahap integrasi.",14,MUTED,false));
-                gap(content,14); content.addView(button("Kembali ke katalog",false,()->showPage("Katalog")));
+                renderCheckout(page);
                 break;
             case "Deposit":
                 title("Deposit Saldo","Tambah saldo ke akun RAKXZ STORE");
@@ -451,6 +453,80 @@ public class MainActivity extends Activity {
 
     private String rupiah(double amount) {
         return "Rp" + String.format(java.util.Locale.forLanguageTag("id-ID"), "%,.0f", amount).replace(',', '.');
+    }
+
+    private void openCheckout(String product, String license, int price) {
+        selectedProduct = product; selectedLicense = license; selectedPrice = price;
+        showPage(product.equals("SYAM") ? "Checkout SYAM" : "Checkout NOKOS");
+    }
+
+    private void checkNokosAndCheckout() {
+        network.execute(() -> {
+            try {
+                JSONObject stock = apiRequest("get-nokos-stock", "GET", null, null);
+                int count = stock.optInt("stock", 0);
+                mainHandler.post(() -> {
+                    if (count <= 0) notice("Stok NOKOS habis, tunggu admin mengisi stok kembali");
+                    else openCheckout("NOKOS", "Nokos Whatsapp Indonesia", 5000);
+                });
+            } catch (Exception e) {
+                mainHandler.post(() -> notice("Gagal memeriksa stok NOKOS: " + e.getMessage()));
+            }
+        });
+    }
+
+    private void renderCheckout(String page) {
+        String product = page.equals("Checkout NOKOS") ? "NOKOS" : selectedProduct;
+        title("Checkout " + product, "Periksa pesanan sebelum menggunakan saldo wallet");
+        LinearLayout summary = card();
+        summary.addView(text(selectedLicense,17,foreground(),true));
+        gap(summary,5);
+        summary.addView(text("Harga: " + rupiah(selectedPrice),15,BLUE,true));
+        gap(summary,5);
+        summary.addView(text("Metode pembayaran: Saldo wallet",13,MUTED,false));
+        content.addView(summary);
+        if (product.equals("SYAM")) {
+            gap(content,12); addLabel(content,"Username SYAM");
+            checkoutUsername = field("Username tanpa spasi",1);
+            content.addView(checkoutUsername,new LinearLayout.LayoutParams(-1,dp(52)));
+            gap(content,10); addLabel(content,"Password SYAM");
+            checkoutPassword = field("Minimal 4 karakter, tanpa spasi",129);
+            content.addView(checkoutPassword,new LinearLayout.LayoutParams(-1,dp(52)));
+        }
+        gap(content,16);
+        content.addView(button("Beli dengan saldo wallet",true,()->submitWalletOrder(product)));
+        gap(content,8);
+        content.addView(button("Kembali",false,()->showPage(product.equals("NOKOS")?"NOKOS":"SYAM")));
+    }
+
+    private void submitWalletOrder(String product) {
+        if (accessToken.isEmpty()) { notice("Silakan login terlebih dahulu."); showPage("Login"); return; }
+        String username = product.equals("SYAM") && checkoutUsername != null ? checkoutUsername.getText().toString().trim() : "";
+        String password = product.equals("SYAM") && checkoutPassword != null ? checkoutPassword.getText().toString() : "";
+        if (product.equals("SYAM")) {
+            if (username.isEmpty() || username.length()>80 || username.matches(".*\\\\s+.*")) { notice("Username SYAM wajib diisi dan tidak boleh mengandung spasi."); return; }
+            if (!password.matches("\\\\S{4,120}")) { notice("Password SYAM minimal 4 karakter dan tidak boleh mengandung spasi."); return; }
+        }
+        String orderId = "RKZ-" + java.util.UUID.randomUUID().toString().replace("-","").substring(0,10).toUpperCase(java.util.Locale.ROOT);
+        JSONObject body = new JSONObject();
+        try {
+            body.put("orderId",orderId); body.put("product",product);
+            body.put("license",selectedLicense);
+            body.put("username",product.equals("SYAM")?username:JSONObject.NULL);
+            body.put("password",product.equals("SYAM")?password:JSONObject.NULL);
+        } catch(Exception ignored) {}
+        network.execute(() -> {
+            try {
+                JSONObject result = apiRequest("create-syam-invoice","POST",body,accessToken);
+                mainHandler.post(() -> {
+                    walletBalance = result.optDouble("balance",walletBalance);
+                    notice("Pembelian berhasil!\\nID Order: "+result.optString("orderId",orderId)+"\\nStatus: "+result.optString("status","Diproses")+"\\nSaldo wallet: "+rupiah(walletBalance));
+                    showPage("Dashboard");
+                });
+            } catch(Exception e) {
+                mainHandler.post(() -> notice(e.getMessage()));
+            }
+        });
     }
 
     private void buildBottom() {
