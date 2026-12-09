@@ -635,6 +635,7 @@ if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
   renderGameCatalog();
   show("gameCatalogView");
 });
+if($("homeToolsShortcut")) $("homeToolsShortcut").addEventListener("click",()=>show("toolsView"));
 if($("openTools")) $("openTools").addEventListener("click",()=>show("toolsView"));
 if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>show("homeView"));
 if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView"));
@@ -1943,12 +1944,16 @@ document.addEventListener("DOMContentLoaded", () => {
   renderGameCatalog();
 
   const sessionExpired = resetSessionIfExpired();
+  const storeLandingRoute = location.pathname === "/store" || location.pathname === "/store/";
 
-  if (sessionExpired) {
+  if (sessionExpired || storeLandingRoute) {
+    localStorage.removeItem(LAST_PAGE_KEY);
     show("homeView");
   } else {
     restoreLastPage();
   }
+
+  if (location.hash === "#tools") show("toolsView");
 
   loadNokosStock();
 
