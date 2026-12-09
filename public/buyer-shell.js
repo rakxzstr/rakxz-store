@@ -31,6 +31,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     whatsapp: '<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5Z"/>',
     telegram: '<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>',
     islamic: '<path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"/><path d="m17.5 3 .55 1.55L19.6 5.1l-1.55.55L17.5 7.2l-.55-1.55L15.4 5.1l1.55-.55L17.5 3Z"/>',
+    tools: '<path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L3.5 17.5a2.1 2.1 0 0 0 3 3l5.3-5.3a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-3-3 2.5-2.5Z"/>',
     logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>'
   };
 
@@ -343,6 +344,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     <a href="/tools-islamic">
       ${icon("islamic")}
       <span>TOOLS ISLAMIC</span>
+    </a>
+
+    <a href="/store#tools" id="rakxzOpenStoreTools">
+      ${icon("tools")}
+      <span>TOOLS</span>
     </a>
 
     <a href="/profile">
