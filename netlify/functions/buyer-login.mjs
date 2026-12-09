@@ -206,6 +206,16 @@ export async function handler(event) {
       });
     }
 
+    // Catat aktivitas terakhir buyer untuk aturan akun tidak aktif.
+    const { error: activityError } = await supabase
+      .from("buyer_profiles")
+      .update({ last_active_at: new Date().toISOString() })
+      .eq("user_id", result.user.id);
+
+    if (activityError) {
+      console.error("Gagal memperbarui aktivitas buyer:", activityError);
+    }
+
     // Login berhasil: reset hitungan percobaan IP.
     await updateRateLimit(
       supabase,
