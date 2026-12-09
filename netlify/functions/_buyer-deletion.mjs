@@ -51,14 +51,30 @@ async function collectLiveChatFiles(supabase, userId) {
   return paths;
 }
 
-async function removeLiveChatFiles(supabase, paths) {
-  for (let i = 0; i < paths.length; i += 100) {
+async function removeStorageFiles(supabase, bucket, paths) {
+  const uniquePaths = [...new Set((paths || []).filter(Boolean))];
+
+  for (let i = 0; i < uniquePaths.length; i += 100) {
     const { error } = await supabase.storage
-      .from("live-chat-files")
-      .remove(paths.slice(i, i + 100));
+      .from(bucket)
+      .remove(uniquePaths.slice(i, i + 100));
 
     if (error) throw error;
   }
+}
+
+async function collectPaymentProofFiles(supabase, userId) {
+  const { data: orders, error } = await supabase
+    .from("orders")
+    .select("proof_path")
+    .eq("buyer_id", userId)
+    .not("proof_path", "is", null);
+
+  if (error) throw error;
+
+  return (orders || [])
+    .map(order => order.proof_path)
+    .filter(Boolean);
 }
 
 async function checkDeletionBlockers(supabase, userId) {
@@ -167,12 +183,36 @@ export async function deleteBuyerAccount(userId, autoMode = false) {
     };
   }
 
-  // Simpan lokasi file sebelum fungsi SQL menghapus baris Live Chat.
-  const filePaths = await collectLiveChatFiles(supabase, userId);
+  // Simpan semua lokasi file sebelum baris database dihapus.
+  const [chatFilePaths, paymentProofPaths] = await Promise.all([
+    collectLiveChatFiles(supabase, userId),
+    collectPaymentProofFiles(supabase, userId)
+  ]);
 
-  // Hapus lampiran Live Chat dari Storage.
-  if (filePaths.length) {
-    await removeLiveChatFiles(supabase, filePaths);
+  // Hapus lampiran Live Chat dan bukti pembayaran dari Storage.
+  // Jika penghapusan file gagal, hentikan proses agar tidak ada data yatim.
+  await removeStorageFiles(supabase, "live-chat-files", chatFilePaths);
+  await removeStorageFiles(supabase, "payment-proofs", paymentProofPaths);
+
+  // Hapus akun Auth terlebih dahulu. Jika RPC database gagal,
+  // profil masih ada sehingga proses bisa dicoba ulang oleh admin/cron.
+  const { error: authError } = await supabase.auth.admin.deleteUser(userId);
+
+  if (authError) {
+    const message = String(authError.message || "").toLowerCase();
+    const alreadyMissing =
+      authError.status === 404 ||
+      authError.code === "user_not_found" ||
+      message.includes("user not found");
+
+    if (!alreadyMissing) {
+      console.error("Buyer Auth deletion failed:", userId, authError);
+      return {
+        success: false,
+        partial: false,
+        message: "Akun login Supabase Auth belum berhasil dihapus. Data buyer belum dihapus."
+      };
+    }
   }
 
   // Fungsi SQL mengunci profil dan mengulangi semua pemeriksaan penting.
@@ -190,19 +230,8 @@ export async function deleteBuyerAccount(userId, autoMode = false) {
     return {
       success: false,
       blocked: true,
-      message: deletion?.message || "Penghapusan data database ditolak."
-    };
-  }
-
-  // Hapus akun login Supabase Auth setelah data database berhasil dihapus.
-  const { error: authError } = await supabase.auth.admin.deleteUser(userId);
-
-  if (authError) {
-    console.error("Buyer Auth deletion failed:", userId, authError);
-    return {
-      success: false,
       partial: true,
-      message: "Data database sudah dihapus, tetapi akun login Auth belum berhasil dihapus. Hubungi admin untuk pemeriksaan."
+      message: deletion?.message || "Akun Auth sudah dihapus, tetapi penghapusan data database ditolak. Minta admin mencoba kembali."
     };
   }
 
