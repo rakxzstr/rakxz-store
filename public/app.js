@@ -48,6 +48,8 @@ const SESSION_TIMEOUT = 30 * 60 * 1000;
 
 const LAST_PAGE_ALLOWED = [
   "homeView",
+  "toolsView",
+  "musicView",
   "gameCatalogView",
   "gameTopupView",
   "syamView",
@@ -250,6 +252,8 @@ function hideStoreClosedMessage() {
 function show(id) {
   const views = [
     "homeView",
+    "toolsView",
+    "musicView",
     "gameCatalogView",
     "gameTopupView",
     "syamView",
@@ -631,6 +635,26 @@ if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
   renderGameCatalog();
   show("gameCatalogView");
 });
+if($("openTools")) $("openTools").addEventListener("click",()=>show("toolsView"));
+if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>show("homeView"));
+if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView"));
+if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("toolsView"));
+
+if($("musicSearchForm")) $("musicSearchForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const query=$("musicSearchInput").value.trim();
+  const status=$("musicSearchStatus");
+  const link=$("musicOpenResults");
+  if(!query){
+    status.textContent="Masukkan judul lagu atau nama penyanyi terlebih dahulu.";
+    link.classList.add("hidden");
+    return;
+  }
+  link.href="https://music.youtube.com/search?q="+encodeURIComponent(query);
+  link.classList.remove("hidden");
+  status.textContent="Pencarian siap. Tekan tautan di bawah untuk melihat hasil dan mendengarkan lagu.";
+});
+
 if($("backGameHome")) $("backGameHome").addEventListener("click",()=>show("homeView"));
 if($("backGameCatalog")) $("backGameCatalog").addEventListener("click",()=>show("gameCatalogView"));
 
