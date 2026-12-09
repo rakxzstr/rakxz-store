@@ -786,6 +786,42 @@
         <span class="tool-choice-copy"><b>MUSIK</b><small>Cari lagu dan dengarkan secara gratis</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
+      <button id="openTikTokDownloader" class="tool-choice" type="button">
+        <span class="tool-choice-icon">♪</span>
+        <span class="tool-choice-copy"><b>TIKTOK DOWNLOADER</b><small>Buka video TikTok dan opsi penyimpanan</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+    </section>
+  </section>
+
+  <!-- TIKTOK DOWNLOADER -->
+  <section id="tiktokDownloaderView" class="hidden">
+    <div class="page-navigation">
+      <button id="backTikTokTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button>
+    </div>
+    <section class="panel music-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p>
+      <h2>TikTok Downloader</h2>
+      <p class="game-subtitle">Masukkan tautan video TikTok untuk membuka video dan menyimpannya melalui fitur resmi TikTok.</p>
+      <form id="tiktokDownloaderForm" class="music-search-form">
+        <input id="tiktokVideoUrl" type="url" maxlength="1000" autocomplete="url" placeholder="Tempel link video TikTok di sini" aria-label="Link video TikTok" required>
+        <button class="primary" type="submit">Lanjutkan</button>
+      </form>
+      <div style="display:grid;gap:9px;margin-top:17px">
+        <label for="tiktokFormat" style="font-weight:800;color:#1E3A8A">Format yang diinginkan</label>
+        <select id="tiktokFormat" class="game-account-input">
+          <option value="mp4">MP4 — Video</option>
+          <option value="mp3">MP3 — Audio</option>
+        </select>
+        <label for="tiktokWatermark" style="font-weight:800;color:#1E3A8A;margin-top:5px">Watermark</label>
+        <select id="tiktokWatermark" class="game-account-input">
+          <option value="with">Dengan watermark</option>
+          <option value="without">Tanpa watermark (konten milik sendiri / ada izin)</option>
+        </select>
+      </div>
+      <div id="tiktokDownloaderStatus" class="music-search-status" role="status" aria-live="polite">Pastikan kamu memiliki hak atau izin untuk menyimpan dan menggunakan video tersebut.</div>
+      <p class="music-note">RAKXZ STORE tidak menghapus watermark atau mengekstrak audio dari video kreator lain. Opsi format dan watermark di atas adalah preferensi; penyimpanan tersedia sesuai izin dan fitur yang disediakan TikTok.</p>
+      <a id="openTikTokOfficial" class="secondary menu-link" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" hidden>Buka TikTok</a>
     </section>
   </section>
 
@@ -1158,9 +1194,9 @@
   <footer>© 2026 RAKXZ STORE</footer>
 </main>
 
-<script type="module" src="/buyer-shell.js?v=soundfreely-restore-20261209"></script>
+<script type="module" src="/buyer-shell.js?v=soundfreely-tiktok-20261209"></script>
 <script src="/game-logos.js"></script>
-<script src="/app.js?v=soundfreely-restore-20261209"></script>
+<script src="/app.js?v=soundfreely-tiktok-20261209"></script>
 <script type="module" src="/effects.js"></script>
 <script src="/live-chat-widget.js"></script>
 
