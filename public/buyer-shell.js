@@ -275,9 +275,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     /* Pemutar musik global buyer */
+    body.rks-has-global-player{
+      padding-top:148px !important;
+    }
     #rakxzGlobalMusicPlayer{
-      position:fixed;z-index:100001;left:16px;right:16px;bottom:16px;
-      width:min(430px,calc(100% - 32px));margin-left:auto;
+      position:fixed;z-index:100001;top:74px;left:16px;right:16px;bottom:auto;
+      width:min(430px,calc(100% - 32px));margin-left:auto;margin-right:auto;
       display:none;align-items:center;gap:11px;padding:10px 12px;
       border:1px solid #BFDBFE;border-radius:16px;background:rgba(255,255,255,.97);
       box-shadow:0 12px 35px rgba(15,23,42,.2);backdrop-filter:blur(14px);
@@ -297,7 +300,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
     #rakxzGlobalMusicPlayer .rks-music-close{width:28px;height:28px;flex-basis:28px;background:#EFF6FF;color:#2563EB;font-size:18px}
     @media(max-width:420px){
-      #rakxzGlobalMusicPlayer{left:10px;right:10px;bottom:10px;width:auto;padding:8px}
+      #rakxzGlobalMusicPlayer{top:74px;left:10px;right:10px;bottom:auto;width:auto;padding:8px}
       #rakxzGlobalMusicPlayer .rks-music-cover{width:40px;height:40px;flex-basis:40px}
     }
     @media(prefers-reduced-motion:reduce) {
@@ -476,6 +479,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   function renderGlobalMusic(playing) {
     musicPlayer.classList.add("visible");
+    document.body.classList.add("rks-has-global-player");
     musicTitle.textContent = musicTrack?.title || "Lagu diputar";
     musicArtist.textContent = musicTrack?.artist || "RAKXZ MUSIC";
     musicCover.src = musicTrack?.artwork || "";
@@ -540,6 +544,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     musicTrack = null;
     localStorage.removeItem(MUSIC_STORAGE_KEY);
     musicPlayer.classList.remove("visible");
+    document.body.classList.remove("rks-has-global-player");
   });
 
   globalMusicAudio.addEventListener("play", () => renderGlobalMusic(true));
