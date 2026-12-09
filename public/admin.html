@@ -481,6 +481,240 @@
         transition-duration: .01ms !important;
       }
     }
+
+  
+    /* ===== PREMIUM ADMIN EXPERIENCE ===== */
+    body {
+      background:
+        radial-gradient(ellipse at 8% 0%, rgba(59,130,246,.12), transparent 34%),
+        radial-gradient(ellipse at 95% 18%, rgba(14,165,233,.10), transparent 30%),
+        #F4F7FC !important;
+      background-attachment: fixed !important;
+    }
+    .top {
+      min-height: 66px;
+      padding: 0 22px !important;
+      box-shadow: 0 8px 28px rgba(2,8,23,.18);
+    }
+    .top .brand { letter-spacing: -.7px; font-weight: 950 !important; }
+    .top .tag {
+      padding: 7px 11px;
+      border: 1px solid rgba(125,211,252,.25);
+      border-radius: 999px;
+      background: rgba(56,189,248,.10);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: 1.5px;
+    }
+    .admin-wrap { max-width: 1180px !important; padding-top: 24px !important; }
+    .admin-wrap > .hero {
+      position: relative;
+      overflow: hidden;
+      min-height: 178px;
+      padding: 30px !important;
+      border-radius: 25px !important;
+      border: 1px solid rgba(96,165,250,.35) !important;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(56,189,248,.30), transparent 25%),
+        radial-gradient(circle at 10% 110%, rgba(37,99,235,.32), transparent 40%),
+        linear-gradient(125deg,#071326 0%,#102B58 58%,#123C72 100%) !important;
+      box-shadow: 0 22px 48px rgba(15,38,82,.20) !important;
+    }
+    .admin-wrap > .hero:after {
+      content: "RKZ";
+      position: absolute;
+      right: 28px;
+      bottom: -37px;
+      color: rgba(255,255,255,.055);
+      font-size: clamp(90px,18vw,170px);
+      line-height: 1;
+      font-weight: 1000;
+      letter-spacing: -12px;
+      pointer-events: none;
+    }
+    .admin-wrap > .hero .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid rgba(125,211,252,.24);
+      border-radius: 999px;
+      background: rgba(14,165,233,.12);
+      letter-spacing: 2px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .admin-wrap > .hero .eyebrow:before {
+      content: "";
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #38BDF8; box-shadow: 0 0 12px #38BDF8;
+    }
+    .admin-wrap > .hero h1 { font-size: clamp(28px,5vw,42px) !important; letter-spacing: -1.5px; }
+    #dashboard {
+      padding: 22px !important;
+      border: 1px solid rgba(203,213,225,.75) !important;
+      border-radius: 25px !important;
+      box-shadow: 0 18px 55px rgba(15,23,42,.07) !important;
+      background: rgba(255,255,255,.88) !important;
+      backdrop-filter: blur(14px);
+    }
+    .admin-toolbar {
+      padding: 4px 2px 18px;
+      border-bottom: 1px solid #E8EEF7;
+    }
+    .admin-toolbar h2 { font-size: 21px; letter-spacing: -.5px; }
+    .admin-menu-button {
+      width: 48px; height: 46px;
+      border-radius: 15px;
+      border: 1px solid #BFDBFE;
+      background: linear-gradient(145deg,#EFF6FF,#DBEAFE);
+      box-shadow: 0 5px 14px rgba(37,99,235,.10);
+      font-size: 22px;
+    }
+    .admin-menu {
+      grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+      gap: 12px !important;
+      padding: 14px !important;
+      border: 1px solid #DCE8F8 !important;
+      border-radius: 20px !important;
+      background: linear-gradient(145deg,#F8FBFF,#EEF5FF) !important;
+    }
+    .admin-menu button {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-height: 62px !important;
+      padding: 11px 13px !important;
+      border: 1px solid #E4EBF5 !important;
+      border-radius: 15px !important;
+      background: rgba(255,255,255,.94) !important;
+      color: #334155 !important;
+      box-shadow: 0 4px 12px rgba(15,23,42,.035);
+      font-size: 13px;
+      font-weight: 850;
+      text-align: left;
+    }
+    .admin-nav-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 38px;
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: #EAF2FF;
+      color: #2563EB;
+    }
+    .admin-nav-icon svg {
+      width: 20px; height: 20px;
+      fill: none; stroke: currentColor; stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .admin-menu button:hover,
+    .admin-menu button.active {
+      border-color: #93C5FD !important;
+      background: linear-gradient(135deg,#EFF6FF,#FFFFFF) !important;
+      color: #1D4ED8 !important;
+      box-shadow: 0 9px 20px rgba(37,99,235,.10);
+      transform: translateY(-2px);
+    }
+    .admin-menu button.active .admin-nav-icon {
+      color: #fff; background: linear-gradient(145deg,#2563EB,#0EA5E9);
+      box-shadow: 0 5px 12px rgba(37,99,235,.25);
+    }
+    .panel {
+      border: 1px solid #E1E8F2 !important;
+      border-radius: 20px !important;
+      box-shadow: 0 8px 25px rgba(15,23,42,.045) !important;
+      padding: 20px !important;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    .admin-view > .panel:hover {
+      border-color: #C5D9F5 !important;
+      box-shadow: 0 13px 30px rgba(37,99,235,.075) !important;
+    }
+    .admin-view h2, #dashboardView h2 {
+      letter-spacing: -.45px;
+      font-weight: 900;
+    }
+    .admin-view h2:before, #dashboardView > .panel h2:before {
+      content: "";
+      display: inline-block;
+      width: 5px; height: 20px;
+      margin: 0 10px -4px 0;
+      border-radius: 8px;
+      background: linear-gradient(#38BDF8,#2563EB);
+    }
+    .section-head { gap: 12px; align-items: center; }
+    .section-head h2 { font-size: 20px; letter-spacing: -.5px; }
+    .primary, .secondary {
+      min-height: 43px;
+      border-radius: 12px !important;
+      font-weight: 850 !important;
+      letter-spacing: -.1px;
+    }
+    .primary {
+      background: linear-gradient(135deg,#2563EB,#0EA5E9) !important;
+      border: 0 !important;
+      box-shadow: 0 7px 16px rgba(37,99,235,.18);
+    }
+    .primary:hover {
+      background: linear-gradient(135deg,#1D4ED8,#0284C7) !important;
+      box-shadow: 0 10px 22px rgba(37,99,235,.24);
+    }
+    .secondary {
+      background: #F0F6FF !important;
+      border: 1px solid #D3E3FA !important;
+      color: #1D4ED8 !important;
+    }
+    input, textarea, select {
+      border-radius: 12px !important;
+      border-color: #D7E1EE !important;
+      padding: 12px 13px !important;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #60A5FA !important;
+      box-shadow: 0 0 0 4px rgba(59,130,246,.10);
+      outline: none !important;
+    }
+    .order-card, .device-card, .buyer-card {
+      border-radius: 17px !important;
+      border-color: #E2EAF4 !important;
+      box-shadow: 0 6px 18px rgba(15,23,42,.04) !important;
+    }
+    .order-card:hover, .device-card:hover, .buyer-card:hover {
+      border-color: #A8CCFA !important;
+      box-shadow: 0 12px 24px rgba(37,99,235,.09) !important;
+    }
+    #orderNotificationPanel {
+      background: linear-gradient(135deg,#F8FBFF,#EAF4FF) !important;
+      border-color: #CFE2FC !important;
+    }
+    #newOrderCount {
+      border: 1px solid #BFDBFE;
+      background: #DBEAFE;
+    }
+    #loginPanel {
+      border-radius: 22px !important;
+      box-shadow: 0 18px 45px rgba(15,23,42,.08) !important;
+      padding: 25px !important;
+    }
+    #loginPanel h2 { font-size: 23px; letter-spacing: -.6px; }
+    footer { color: #64748B; padding: 25px 0 35px; }
+    @media(max-width:700px) {
+      .admin-wrap { padding-left: 12px !important; padding-right: 12px !important; }
+      .admin-wrap > .hero { min-height: 150px; padding: 23px 19px !important; border-radius: 20px !important; }
+      #dashboard { padding: 13px !important; border-radius: 20px !important; }
+      .admin-menu { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px !important; padding: 10px !important; }
+      .admin-menu button { min-height: 58px !important; padding: 9px !important; gap: 8px; font-size: 12px; }
+      .admin-nav-icon { flex-basis: 33px; width: 33px; height: 33px; border-radius: 10px; }
+      .admin-nav-icon svg { width: 18px; height: 18px; }
+      .panel { padding: 15px !important; border-radius: 17px !important; }
+      .section-head { align-items: flex-start; }
+    }
+    @media(max-width:370px) {
+      .admin-menu { grid-template-columns: 1fr !important; }
+    }
+
   </style>
 </head>
 
@@ -553,42 +787,42 @@
         class="active"
         data-admin-view="dashboardView"
       >
-        🏠 Dashboard
+        <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Dashboard</span>
       </button>
 
       <button
         type="button"
         data-admin-view="buyersView"
       >
-        👥 Akun
+        <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"/></svg></span><span>Akun</span>
       </button>
 
       <button
         type="button"
         data-admin-view="stockView"
       >
-        📦 Stok NOKOS
+        <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9"/></svg></span><span>Stok NOKOS</span>
       </button>
 
       <button
         type="button"
         data-admin-view="historyView"
       >
-        🔎 Riwayat Order
+        <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M8 10h5m-5 3h3"/></svg></span><span>Riwayat Order</span>
       </button>
 
       <button
         type="button"
         data-admin-view="devicesView"
       >
-        📱 Perangkat Admin
+        <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg></span><span>Perangkat Admin</span>
       </button>
 
       <button
         type="button"
         data-admin-view="adminChatView"
       >
-        💬 Live Chat
+        <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z"/><path d="M8 12h8m-8-3h5"/></svg></span><span>Live Chat</span>
       </button>
 
     </nav>
