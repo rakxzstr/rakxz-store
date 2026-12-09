@@ -1155,6 +1155,14 @@ function renderAdminBuyers(buyers) {
         >
           − Kurangi Saldo
         </button>
+
+        <button
+          type="button"
+          class="secondary small buyer-delete-account"
+          style="background:#b42318;color:#fff;border-color:#b42318"
+        >
+          Hapus Akun Permanen
+        </button>
       </div>
     `;
 
@@ -1166,6 +1174,10 @@ function renderAdminBuyers(buyers) {
       ".buyer-subtract-balance"
     );
 
+    const deleteButton = card.querySelector(
+      ".buyer-delete-account"
+    );
+
     addButton.addEventListener("click", () => {
       adjustBuyerBalance(buyer, "add", addButton);
     });
@@ -1174,8 +1186,82 @@ function renderAdminBuyers(buyers) {
       adjustBuyerBalance(buyer, "subtract", subtractButton);
     });
 
+    deleteButton.addEventListener("click", () => {
+      deleteBuyerAccount(buyer, deleteButton);
+    });
+
     root.appendChild(card);
   });
+}
+
+// ========================================
+// HAPUS AKUN BUYER SECARA PERMANEN
+// ========================================
+
+async function deleteBuyerAccount(buyer, button) {
+  const username = String(buyer.username || "Tanpa username");
+
+  const confirmation = confirm(
+    "PERINGATAN: HAPUS AKUN PERMANEN\n\n" +
+    "Akun: " + username + "\n\n" +
+    "Data profil, akun login, wallet, transaksi, riwayat pesanan, " +
+    "deposit, layanan WhatsApp, Live Chat, dan file terkait akan dihapus permanen.\n\n" +
+    "Data yang sudah dihapus tidak dapat dipulihkan.\n\n" +
+    "Penghapusan hanya bisa dilakukan jika tidak ada transaksi atau layanan yang masih berjalan.\n\n" +
+    "Yakin ingin menghapus akun ini?"
+  );
+
+  if (!confirmation) return;
+
+  const typedUsername = prompt(
+    "Ketik username berikut untuk konfirmasi penghapusan permanen:\n\n" +
+    username
+  );
+
+  if (typedUsername === null) return;
+
+  if (typedUsername.trim() !== username) {
+    alert("Username tidak cocok. Penghapusan dibatalkan.");
+    return;
+  }
+
+  button.disabled = true;
+  const originalText = button.textContent;
+  button.textContent = "Menghapus...";
+
+  try {
+    const response = await fetch("/api/admin-delete-buyer", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        userId: buyer.user_id,
+        username
+      })
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      clearAdminToken();
+      stopOrderNotificationPolling();
+      showLogin(data.error || "Sesi admin tidak valid. Silakan login kembali.");
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "Gagal menghapus akun buyer.");
+    }
+
+    alert(data.message || "Akun buyer berhasil dihapus permanen.");
+
+    await loadAdminBuyers($("adminBuyerSearch").value.trim());
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
 }
 
 // ========================================
