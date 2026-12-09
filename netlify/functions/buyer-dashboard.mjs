@@ -37,6 +37,16 @@ export async function handler(event) {
     const user = authData.user;
     const userId = user.id;
 
+    // Setiap dashboard dibuka, perbarui waktu aktivitas buyer.
+    const { error: activityError } = await supabase
+      .from("buyer_profiles")
+      .update({ last_active_at: new Date().toISOString() })
+      .eq("user_id", userId);
+
+    if (activityError) {
+      console.error("Gagal memperbarui aktivitas buyer:", activityError);
+    }
+
     // Ambil profil, saldo, jumlah order, dan status toko.
     const [
       profileResult,
