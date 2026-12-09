@@ -30,6 +30,7 @@ import * as walletDepositHistory from "../netlify/functions/wallet-deposit-histo
 import * as cancelWalletDeposit from "../netlify/functions/cancel-wallet-deposit.mjs";
 import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status.mjs";
 import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
+import * as adminDeleteBuyer from "../netlify/functions/admin-delete-buyer.mjs";
 import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
 
 import * as passwordResetStart from "../netlify/functions/password-reset-start.mjs";
@@ -37,6 +38,7 @@ import * as passwordResetVerify from "../netlify/functions/password-reset-verify
 
 const functions = {
   "admin-buyer-list": adminBuyerList.handler,
+  "admin-delete-buyer": adminDeleteBuyer.handler,
   "admin-wallet-adjust": adminWalletAdjust.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
