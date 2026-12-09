@@ -802,7 +802,7 @@
     <section class="panel music-panel">
       <p class="eyebrow">RAKXZ TOOLS</p>
       <h2>TikTok Downloader</h2>
-      <p class="game-subtitle">Masukkan tautan video TikTok untuk membuka video dan menyimpannya melalui fitur resmi TikTok.</p>
+      <p class="game-subtitle">Unduh video MP4 atau audio MP3 dari tautan TikTok. Gunakan hanya konten milik sendiri atau yang sudah diizinkan pemiliknya.</p>
       <form id="tiktokDownloaderForm" class="music-search-form">
         <input id="tiktokVideoUrl" type="url" maxlength="1000" autocomplete="url" placeholder="Tempel link video TikTok di sini" aria-label="Link video TikTok" required>
         <button class="primary" type="submit">Lanjutkan</button>
@@ -813,17 +813,17 @@
           <option value="mp4">MP4 — Video</option>
           <option value="mp3">MP3 — Audio</option>
         </select>
-        <label for="tiktokWatermark" style="font-weight:800;color:#1E3A8A;margin-top:5px">Watermark</label>
-        <select id="tiktokWatermark" class="game-account-input">
-          <option value="with">Dengan watermark</option>
-          <option value="without">Tanpa watermark (konten milik sendiri / ada izin)</option>
+        <label for="tiktokQuality" style="font-weight:800;color:#1E3A8A;margin-top:5px">Kualitas video</label>
+        <select id="tiktokQuality" class="game-account-input">
+          <option value="standard">MP4 Standar</option>
+          <option value="hd">MP4 HD</option>
         </select>
       </div>
       <div id="tiktokDownloaderStatus" class="music-search-status" role="status" aria-live="polite">Pastikan kamu memiliki hak atau izin untuk menyimpan dan menggunakan video tersebut.</div>
       <div id="tiktokDownloadLoader" class="tiktok-download-loader" hidden aria-hidden="true"><span></span><b>Menyiapkan tautan...</b></div>
       <button id="tiktokDownloadButton" class="primary" type="button" disabled style="width:100%;margin-top:12px">↓ Download</button>
-      <p class="music-note">Tombol Download akan membuka video sumber di TikTok. Simpan video melalui fitur resmi jika kreator mengizinkan. MP3 dan penghapusan watermark tidak diproses oleh RAKXZ saat ini. Jangan menghapus atribusi kreator tanpa izin.</p>
-      <a id="openTikTokOfficial" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" hidden></a>
+      <p class="music-note">Pastikan kamu memiliki hak atau izin dari pemilik video sebelum mengunduh. Hasil download berupa tautan file sementara yang dapat kedaluwarsa.</p>
+      <a id="openTikTokOfficial" class="primary" href="#" target="_blank" rel="noopener noreferrer" hidden style="display:block;text-align:center;margin-top:12px">Buka file hasil download</a>
       <style>
         .tiktok-download-loader{display:flex;align-items:center;gap:10px;padding:14px;margin-top:12px;border-radius:12px;background:#fff4d6;color:#222;font-size:13px}
         .tiktok-download-loader[hidden]{display:none}
