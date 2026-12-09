@@ -558,14 +558,20 @@ if ($("waServiceForm")) {
       console.error("WHATSAPP SERVICE ORDER ERROR:", error);
       $("waValidationMessage").textContent = error.message || "Pesanan gagal diproses. Periksa riwayat pesanan dan saldo.";
     } finally {
-      const finalMessage = $("waValidationMessage")?.textContent || "";
+      const messageElement = $("waValidationMessage");
       const orderSucceeded = !$("waOrderSuccess")?.classList.contains("hidden");
+      const finalMessage = messageElement?.textContent?.trim() || "";
+
       button.textContent = "Bayar";
-      updateWaServiceForm();
-      // updateWaServiceForm biasanya mengosongkan pesan validasi;
-      // pertahankan pesan error agar penyebab kegagalan terlihat oleh buyer.
-      if (!orderSucceeded && finalMessage) {
-        $("waValidationMessage").textContent = finalMessage;
+      const formState = updateWaServiceForm();
+
+      if (!orderSucceeded) {
+        // Jangan biarkan updateWaServiceForm menghapus pesan kegagalan.
+        if (messageElement) {
+          messageElement.textContent = finalMessage ||
+            "Pesanan belum dapat dipastikan. Periksa riwayat pesanan dan saldo wallet sebelum mencoba lagi.";
+        }
+        button.disabled = !formState.validQuantity;
       }
     }
   });
