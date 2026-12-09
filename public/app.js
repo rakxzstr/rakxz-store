@@ -127,6 +127,12 @@ function saveLastPage(id) {
 }
 
 function restoreLastPage() {
+  const requestedView = new URLSearchParams(window.location.search).get("open");
+  if (requestedView === "tools") {
+    show("toolsView");
+    return;
+  }
+
   const savedPage = localStorage.getItem(LAST_PAGE_KEY);
   const savedOrder = localStorage.getItem(LAST_ORDER_KEY);
 
@@ -635,8 +641,6 @@ if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
   renderGameCatalog();
   show("gameCatalogView");
 });
-if($("homeToolsShortcut")) $("homeToolsShortcut").addEventListener("click",()=>show("toolsView"));
-if($("openTools")) $("openTools").addEventListener("click",()=>show("toolsView"));
 if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>show("homeView"));
 if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView"));
 if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("toolsView"));
