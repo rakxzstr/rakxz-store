@@ -274,6 +274,32 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }
     }
 
+    /* Pemutar musik global buyer */
+    #rakxzGlobalMusicPlayer{
+      position:fixed;z-index:100001;left:16px;right:16px;bottom:16px;
+      width:min(430px,calc(100% - 32px));margin-left:auto;
+      display:none;align-items:center;gap:11px;padding:10px 12px;
+      border:1px solid #BFDBFE;border-radius:16px;background:rgba(255,255,255,.97);
+      box-shadow:0 12px 35px rgba(15,23,42,.2);backdrop-filter:blur(14px);
+      box-sizing:border-box;color:#0B1220;
+    }
+    #rakxzGlobalMusicPlayer.visible{display:flex}
+    #rakxzGlobalMusicPlayer .rks-music-cover{
+      width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:10px;background:#DBEAFE;
+    }
+    #rakxzGlobalMusicPlayer .rks-music-info{min-width:0;flex:1;display:grid;gap:4px}
+    #rakxzGlobalMusicPlayer .rks-music-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900}
+    #rakxzGlobalMusicPlayer .rks-music-artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748B;font-size:10px}
+    #rakxzGlobalMusicPlayer .rks-music-status{color:#2563EB;font-size:9px;font-weight:800}
+    #rakxzGlobalMusicPlayer button{
+      width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
+      border:0;border-radius:10px;background:#2563EB;color:#fff;font-size:15px;font-weight:900;cursor:pointer;
+    }
+    #rakxzGlobalMusicPlayer .rks-music-close{width:28px;height:28px;flex-basis:28px;background:#EFF6FF;color:#2563EB;font-size:18px}
+    @media(max-width:420px){
+      #rakxzGlobalMusicPlayer{left:10px;right:10px;bottom:10px;width:auto;padding:8px}
+      #rakxzGlobalMusicPlayer .rks-music-cover{width:40px;height:40px;flex-basis:40px}
+    }
     @media(prefers-reduced-motion:reduce) {
       #rakxzBuyerDrawer,
       #rakxzBuyerDrawer a,
@@ -405,6 +431,171 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   document.body.prepend(overlay);
   document.body.prepend(drawer);
   document.body.prepend(shell);
+
+  // Pemutar audio tetap tersedia pada seluruh halaman buyer.
+  const musicPlayer = document.createElement("section");
+  musicPlayer.id = "rakxzGlobalMusicPlayer";
+  musicPlayer.setAttribute("aria-label", "Pemutar musik");
+  musicPlayer.innerHTML = `
+    <img class="rks-music-cover" alt="Sampul lagu">
+    <div class="rks-music-info">
+      <div class="rks-music-title">Tidak ada lagu diputar</div>
+      <div class="rks-music-artist">RAKXZ MUSIC</div>
+      <div class="rks-music-status" aria-live="polite">Pemutar musik global</div>
+    </div>
+    <button class="rks-music-toggle" type="button" aria-label="Putar atau jeda">▶</button>
+    <button class="rks-music-close" type="button" aria-label="Hentikan musik">×</button>
+  `;
+  const globalMusicAudio = document.createElement("audio");
+  globalMusicAudio.preload = "metadata";
+  globalMusicAudio.hidden = true;
+  musicPlayer.appendChild(globalMusicAudio);
+  document.body.appendChild(musicPlayer);
+
+  const musicToggle = musicPlayer.querySelector(".rks-music-toggle");
+  const musicCover = musicPlayer.querySelector(".rks-music-cover");
+  const musicTitle = musicPlayer.querySelector(".rks-music-title");
+  const musicArtist = musicPlayer.querySelector(".rks-music-artist");
+  const musicStatus = musicPlayer.querySelector(".rks-music-status");
+  const MUSIC_STORAGE_KEY = "rakxz_global_music_state";
+  let musicTrack = null;
+  let lastMusicSave = 0;
+
+  function saveGlobalMusicState(shouldPlay = !globalMusicAudio.paused) {
+    if (!musicTrack) return;
+    try {
+      localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify({
+        ...musicTrack,
+        currentTime: Number(globalMusicAudio.currentTime || 0),
+        shouldPlay: Boolean(shouldPlay)
+      }));
+    } catch (error) {
+      console.warn("Tidak dapat menyimpan status musik:", error);
+    }
+  }
+
+  function renderGlobalMusic(playing) {
+    musicPlayer.classList.add("visible");
+    musicTitle.textContent = musicTrack?.title || "Lagu diputar";
+    musicArtist.textContent = musicTrack?.artist || "RAKXZ MUSIC";
+    musicCover.src = musicTrack?.artwork || "";
+    musicCover.style.visibility = musicTrack?.artwork ? "visible" : "hidden";
+    musicToggle.textContent = playing ? "Ⅱ" : "▶";
+    musicToggle.setAttribute("aria-label", playing ? "Jeda musik" : "Lanjutkan musik");
+    musicStatus.textContent = playing ? "Sedang diputar" : "Dijeda · tekan putar untuk melanjutkan";
+  }
+
+  async function startGlobalMusic() {
+    try {
+      await globalMusicAudio.play();
+      renderGlobalMusic(true);
+      saveGlobalMusicState(true);
+      return true;
+    } catch (error) {
+      renderGlobalMusic(false);
+      musicStatus.textContent = "Tekan ▶ untuk melanjutkan musik";
+      saveGlobalMusicState(false);
+      return false;
+    }
+  }
+
+  async function playGlobalTrack(track) {
+    if (!track?.url) return false;
+    const sameTrack = musicTrack?.url === track.url;
+    if (sameTrack && !globalMusicAudio.paused) {
+      globalMusicAudio.pause();
+      return false;
+    }
+    if (sameTrack && globalMusicAudio.paused) {
+      return await startGlobalMusic();
+    }
+
+    musicTrack = {
+      url: track.url,
+      title: track.title || "Tanpa judul",
+      artist: track.artist || "Artis tidak diketahui",
+      artwork: track.artwork || ""
+    };
+    globalMusicAudio.pause();
+    globalMusicAudio.src = musicTrack.url;
+    globalMusicAudio.currentTime = 0;
+    renderGlobalMusic(false);
+    musicStatus.textContent = "Memuat lagu...";
+    saveGlobalMusicState(true);
+    return await startGlobalMusic();
+  }
+
+  musicToggle.addEventListener("click", async () => {
+    if (globalMusicAudio.paused) {
+      await startGlobalMusic();
+    } else {
+      globalMusicAudio.pause();
+    }
+  });
+
+  musicPlayer.querySelector(".rks-music-close").addEventListener("click", () => {
+    globalMusicAudio.pause();
+    globalMusicAudio.removeAttribute("src");
+    globalMusicAudio.load();
+    musicTrack = null;
+    localStorage.removeItem(MUSIC_STORAGE_KEY);
+    musicPlayer.classList.remove("visible");
+  });
+
+  globalMusicAudio.addEventListener("play", () => renderGlobalMusic(true));
+  globalMusicAudio.addEventListener("pause", () => {
+    if (musicTrack) {
+      renderGlobalMusic(false);
+      saveGlobalMusicState(false);
+    }
+  });
+  globalMusicAudio.addEventListener("ended", () => {
+    if (musicTrack) {
+      renderGlobalMusic(false);
+      musicStatus.textContent = "Cuplikan selesai";
+      saveGlobalMusicState(false);
+    }
+  });
+  globalMusicAudio.addEventListener("timeupdate", () => {
+    const now = Date.now();
+    if (now - lastMusicSave > 2000) {
+      lastMusicSave = now;
+      saveGlobalMusicState(!globalMusicAudio.paused);
+    }
+  });
+
+  window.rakxzMusicPlayer = {
+    audio: globalMusicAudio,
+    playTrack: playGlobalTrack,
+    pause: () => globalMusicAudio.pause(),
+    resume: startGlobalMusic
+  };
+
+  try {
+    const savedMusic = JSON.parse(localStorage.getItem(MUSIC_STORAGE_KEY) || "null");
+    if (savedMusic?.url) {
+      musicTrack = {
+        url: savedMusic.url,
+        title: savedMusic.title || "Lagu tersimpan",
+        artist: savedMusic.artist || "RAKXZ MUSIC",
+        artwork: savedMusic.artwork || ""
+      };
+      globalMusicAudio.src = musicTrack.url;
+      renderGlobalMusic(false);
+      const restorePosition = () => {
+        if (Number.isFinite(Number(savedMusic.currentTime))) {
+          try { globalMusicAudio.currentTime = Math.max(0, Number(savedMusic.currentTime)); } catch (_) {}
+        }
+        if (savedMusic.shouldPlay) startGlobalMusic();
+      };
+      globalMusicAudio.addEventListener("loadedmetadata", restorePosition, { once: true });
+      if (globalMusicAudio.readyState >= 1) restorePosition();
+    }
+  } catch (error) {
+    console.warn("Status musik tersimpan tidak dapat dipulihkan:", error);
+  }
+
+  window.addEventListener("pagehide", () => saveGlobalMusicState(!globalMusicAudio.paused));
 
   const toggle = shell.querySelector("#rakxzGlobalMenuToggle");
   const logoutButton = drawer.querySelector("#rakxzBuyerLogout");
