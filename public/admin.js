@@ -438,10 +438,18 @@ async function loadOrders() {
     await loadStoreStatus();
     await loadAdminDevices();
 
+    const whatsappOrders = Array.isArray(data.whatsappOrders) ? data.whatsappOrders : [];
     render(data.orders || []);
-    renderWhatsappServiceOrders(data.whatsappOrders || [], data.whatsappOrdersError || "");
+    renderWhatsappServiceOrders(whatsappOrders, data.whatsappOrdersError || "");
 
-    initializeOrderNotifications(data.orders || [], data.whatsappOrders || []);
+    const waStatus = $("notificationStatus");
+    if (waStatus) {
+      waStatus.textContent = data.whatsappOrdersError
+        ? "Data Suntik Saluran gagal dimuat: " + data.whatsappOrdersError
+        : "Pesanan Suntik Saluran terbaca dari server: " + whatsappOrders.length + " pesanan.";
+    }
+
+    initializeOrderNotifications(data.orders || [], whatsappOrders);
 
     return true;
 
@@ -1545,13 +1553,22 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
     root.appendChild(warning);
   }
   if (orders.length) root.querySelectorAll(".muted").forEach(node => node.remove());
-  if (!orders.length) return;
-
-  $("count").textContent = (standardCount + orders.length) + " pesanan";
   const heading = document.createElement("h2");
-  heading.textContent = "Pesanan SUNTIK SALURAN WHATSAPP";
+  heading.textContent = "Pesanan SUNTIK SALURAN WHATSAPP (" + orders.length + ")";
   heading.style.marginTop = "24px";
   root.appendChild(heading);
+
+  if (!orders.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = queryError
+      ? "Daftar pesanan WhatsApp belum dapat ditampilkan karena terjadi kesalahan database."
+      : "Belum ada pesanan Suntik Saluran yang diterima oleh API.";
+    root.appendChild(empty);
+    return;
+  }
+
+  $("count").textContent = (standardCount + orders.length) + " pesanan";
 
   orders.forEach(order => {
     const isFollowers = order.service_type === "followers";
