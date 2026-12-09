@@ -32,6 +32,7 @@ import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status
 import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
 import * as adminDeleteBuyer from "../netlify/functions/admin-delete-buyer.mjs";
 import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
+import * as tiktokDownload from "../netlify/functions/tiktok-download.mjs";
 
 import * as passwordResetStart from "../netlify/functions/password-reset-start.mjs";
 import * as passwordResetVerify from "../netlify/functions/password-reset-verify.mjs";
@@ -40,6 +41,7 @@ const functions = {
   "admin-buyer-list": adminBuyerList.handler,
   "admin-delete-buyer": adminDeleteBuyer.handler,
   "admin-wallet-adjust": adminWalletAdjust.handler,
+  "tiktok-download": tiktokDownload.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-revoke": adminDeviceRevoke.handler,
