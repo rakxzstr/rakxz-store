@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const $=id=>document.getElementById(id), API="https://equran.id/api/v2";
+const $=id=>document.getElementById(id), API="https://equran.id/api/v2", PRAYER_CITY_KEY="rakxz_prayer_city";
 let surahs=[],active=0,audio=null;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function get(url){
@@ -43,7 +43,7 @@ function prayerIcon(type){
 function dateJakarta(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",day:"2-digit",month:"2-digit",year:"numeric"}).formatToParts(new Date()),v=t=>p.find(x=>x.type===t)?.value;return v("day")+"-"+v("month")+"-"+v("year");}
 function minus(v,n){const m=String(v||"").match(/(\d{1,2}):(\d{2})/);if(!m)return"--:--";const t=(+m[1]*60 + +m[2]-n+1440)%1440;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0");}
 async function prayer(){
- const city=$("cityInput").value.trim()||"Jakarta";$("cityInput").value=city;$("loadPrayer").disabled=true;$("loadPrayer").textContent="Memuat...";$("prayerTimes").dataset.loaded="";$("prayerTimes").innerHTML='<div class="state">Memuat jadwal untuk '+esc(city)+'...</div>';$("prayerDate").textContent="Mengambil tanggal...";
+ const city=$("cityInput").value.trim()||"Jakarta";$("cityInput").value=city;try{localStorage.setItem(PRAYER_CITY_KEY,city);}catch(e){}$("loadPrayer").disabled=true;$("loadPrayer").textContent="Memuat...";$("prayerTimes").dataset.loaded="";$("prayerTimes").innerHTML='<div class="state">Memuat jadwal untuk '+esc(city)+'...</div>';$("prayerDate").textContent="Mengambil tanggal...";
  try{
   const p=new URLSearchParams({city,country:"Indonesia",method:"20"}),d=await get("https://api.aladhan.com/v1/timingsByCity/"+dateJakarta()+"?"+p),t=d.timings||{};
   if(!t.Fajr)throw Error("Jadwal kota tidak ditemukan. Periksa ejaan nama kota.");
