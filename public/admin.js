@@ -1,6 +1,134 @@
 
 const $ = id => document.getElementById(id);
 
+/* ========================================
+   MODAL KHUSUS ADMIN — PENGGANTI POPUP BROWSER
+======================================== */
+function showAdminDialog({ title = "RAKXZ STORE", message = "", mode = "alert", defaultValue = "" } = {}) {
+  return new Promise(resolve => {
+    document.getElementById("rkzAdminDialog")?.remove();
+
+    const overlay = document.createElement("div");
+    overlay.id = "rkzAdminDialog";
+    overlay.style.cssText = [
+      "position:fixed","inset:0","z-index:99999","display:grid",
+      "place-items:center","padding:18px","background:rgba(7,18,38,.62)",
+      "backdrop-filter:blur(7px)","animation:rkzFadeIn .18s ease"
+    ].join(";");
+
+    const panel = document.createElement("section");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.style.cssText = [
+      "width:min(100%,440px)","padding:25px","border-radius:22px",
+      "background:#fff","border:1px solid #dbeafe",
+      "box-shadow:0 28px 90px rgba(2,8,23,.30)",
+      "font-family:inherit","animation:rkzDialogIn .22s ease"
+    ].join(";");
+
+    const heading = document.createElement("div");
+    heading.style.cssText = "display:flex;align-items:center;gap:12px;margin-bottom:14px;";
+    const icon = document.createElement("div");
+    icon.textContent = mode === "confirm" ? "?" : mode === "prompt" ? "✎" : "✓";
+    icon.style.cssText = "width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:14px;background:#eaf2ff;color:#2563eb;font-size:22px;font-weight:900;";
+    const titleBox = document.createElement("div");
+    const brand = document.createElement("div");
+    brand.textContent = "RAKXZ STORE";
+    brand.style.cssText = "font-size:10px;font-weight:900;letter-spacing:1.8px;color:#2563eb;margin-bottom:3px;";
+    const titleText = document.createElement("div");
+    titleText.textContent = title;
+    titleText.style.cssText = "font-size:18px;font-weight:900;color:#0f172a;line-height:1.25;";
+    titleBox.append(brand, titleText);
+    heading.append(icon, titleBox);
+
+    const body = document.createElement("div");
+    body.textContent = String(message ?? "");
+    body.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;color:#475569;font-size:14px;line-height:1.7;margin:12px 0 18px;";
+
+    panel.append(heading, body);
+
+    let field = null;
+    if (mode === "prompt") {
+      field = document.createElement("input");
+      field.type = "text";
+      field.value = String(defaultValue ?? "");
+      field.autocomplete = "off";
+      field.style.cssText = "box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;font-size:14px;outline:none;margin:0 0 18px;color:#0f172a;background:#fff;";
+      field.addEventListener("focus", () => { field.style.borderColor = "#3b82f6"; });
+      field.addEventListener("blur", () => { field.style.borderColor = "#cbd5e1"; });
+      panel.appendChild(field);
+    }
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;";
+    const makeButton = (label, primary, callback) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.style.cssText = [
+        "min-width:105px","padding:11px 16px","border-radius:12px",
+        "font:inherit","font-size:13px","font-weight:850","cursor:pointer",
+        "border:1px solid " + (primary ? "#2563eb" : "#dbe3ef"),
+        "background:" + (primary ? "linear-gradient(135deg,#2563eb,#0ea5e9)" : "#f8fafc"),
+        "color:" + (primary ? "#fff" : "#334155"),
+        "box-shadow:" + (primary ? "0 6px 15px rgba(37,99,235,.2)" : "none")
+      ].join(";");
+      button.addEventListener("click", callback);
+      return button;
+    };
+
+    const finish = value => {
+      document.removeEventListener("keydown", onKeydown);
+      overlay.remove();
+      resolve(value);
+    };
+    const onKeydown = event => {
+      if (event.key === "Escape") finish(mode === "alert" ? true : null);
+      if (event.key === "Enter" && mode === "prompt" && field) finish(field.value);
+    };
+
+    if (mode !== "alert") {
+      actions.appendChild(makeButton("Batal", false, () => finish(null)));
+    }
+    actions.appendChild(makeButton(
+      mode === "alert" ? "Mengerti" : mode === "confirm" ? "Ya, lanjutkan" : "Kirim",
+      true,
+      () => finish(mode === "prompt" ? field.value : true)
+    ));
+    panel.appendChild(actions);
+    overlay.appendChild(panel);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay && mode !== "alert") finish(null);
+    });
+    document.addEventListener("keydown", onKeydown);
+    document.body.appendChild(overlay);
+    if (field) {
+      field.focus();
+      field.select();
+    } else {
+      actions.querySelector("button:last-child")?.focus();
+    }
+  });
+}
+
+const adminAlert = message => showAdminDialog({
+  title: "Informasi",
+  message,
+  mode: "alert"
+});
+const adminConfirm = message => showAdminDialog({
+  title: "Konfirmasi tindakan",
+  message,
+  mode: "confirm"
+});
+const adminPrompt = (message, defaultValue = "") => showAdminDialog({
+  title: "Masukkan data",
+  message,
+  mode: "prompt",
+  defaultValue
+});
+
+
 // ========================================
 // SESI ADMIN BERBASIS TOKEN PERANGKAT
 // ========================================
@@ -454,7 +582,7 @@ async function loadOrders() {
     return true;
 
   } catch (error) {
-    alert(error.message);
+    await adminAlert(error.message);
     return false;
   }
 }
@@ -663,7 +791,7 @@ async function loadNokosStockList() {
         "width:auto;margin:0;flex-shrink:0;";
 
       button.addEventListener("click", async () => {
-        const confirmed = confirm(
+        const confirmed = await adminConfirm(
           "Yakin ingin menghapus nomor " +
           (item.coupon_code || "") +
           " dari stok?"
@@ -911,7 +1039,7 @@ async function loadAdminDevices() {
         revokeButton.textContent = "Cabut Akses Perangkat";
 
         revokeButton.addEventListener("click", async () => {
-          const confirmed = confirm(
+          const confirmed = await adminConfirm(
             "Cabut akses perangkat " +
             (device.device_name || "ini") +
             "?"
@@ -1209,7 +1337,7 @@ function renderAdminBuyers(buyers) {
 async function deleteBuyerAccount(buyer, button) {
   const username = String(buyer.username || "Tanpa username");
 
-  const confirmation = confirm(
+  const confirmation = await adminConfirm(
     "PERINGATAN: HAPUS AKUN PERMANEN\n\n" +
     "Akun: " + username + "\n\n" +
     "Data profil, akun login, wallet, transaksi, riwayat pesanan, " +
@@ -1221,7 +1349,7 @@ async function deleteBuyerAccount(buyer, button) {
 
   if (!confirmation) return;
 
-  const typedUsername = prompt(
+  const typedUsername = await adminPrompt(
     "Ketik username berikut untuk konfirmasi penghapusan permanen:\n\n" +
     username
   );
@@ -1229,7 +1357,7 @@ async function deleteBuyerAccount(buyer, button) {
   if (typedUsername === null) return;
 
   if (typedUsername.trim() !== username) {
-    alert("Username tidak cocok. Penghapusan dibatalkan.");
+    await adminAlert("Username tidak cocok. Penghapusan dibatalkan.");
     return;
   }
 
@@ -1260,12 +1388,12 @@ async function deleteBuyerAccount(buyer, button) {
       throw new Error(data.error || "Gagal menghapus akun buyer.");
     }
 
-    alert(data.message || "Akun buyer berhasil dihapus permanen.");
+    await adminAlert(data.message || "Akun buyer berhasil dihapus permanen.");
 
     await loadAdminBuyers($("adminBuyerSearch").value.trim());
 
   } catch (error) {
-    alert(error.message);
+    await adminAlert(error.message);
   } finally {
     button.disabled = false;
     button.textContent = originalText;
@@ -1283,7 +1411,7 @@ async function adjustBuyerBalance(buyer, direction, button) {
     ? "menambahkan"
     : "mengurangi";
 
-  const amountInput = prompt(
+  const amountInput = await adminPrompt(
     `Masukkan nominal untuk ${actionText} saldo ${username}.\n\n` +
     "Masukkan angka saja, tanpa Rp atau titik."
   );
@@ -1293,7 +1421,7 @@ async function adjustBuyerBalance(buyer, direction, button) {
   const amountText = amountInput.trim();
 
   if (!/^\d+$/.test(amountText)) {
-    alert("Nominal harus berupa angka bulat.");
+    await adminAlert("Nominal harus berupa angka bulat.");
     return;
   }
 
@@ -1304,11 +1432,11 @@ async function adjustBuyerBalance(buyer, direction, button) {
     amount < 1 ||
     amount > 100000000
   ) {
-    alert("Nominal harus Rp1 sampai Rp100.000.000.");
+    await adminAlert("Nominal harus Rp1 sampai Rp100.000.000.");
     return;
   }
 
-  const noteInput = prompt(
+  const noteInput = await adminPrompt(
     "Catatan perubahan saldo (opsional):",
     direction === "add"
       ? "Penambahan saldo oleh admin"
@@ -1320,21 +1448,21 @@ async function adjustBuyerBalance(buyer, direction, button) {
   const note = noteInput.trim();
 
   if (note.length > 250) {
-    alert("Catatan maksimal 250 karakter.");
+    await adminAlert("Catatan maksimal 250 karakter.");
     return;
   }
 
   const oldBalance = Number(buyer.balance || 0);
 
   if (direction === "subtract" && amount > oldBalance) {
-    alert(
+    await adminAlert(
       "Saldo tidak mencukupi.\n\n" +
       "Saldo saat ini: " + money(oldBalance)
     );
     return;
   }
 
-  const confirmation = confirm(
+  const confirmation = await adminConfirm(
     `Konfirmasi perubahan saldo\n\n` +
     `${username}\n` +
     `Aksi: ${direction === "add" ? "Tambah saldo" : "Kurangi saldo"}\n` +
@@ -1389,7 +1517,7 @@ async function adjustBuyerBalance(buyer, direction, button) {
       );
     }
 
-    alert(
+    await adminAlert(
       (data.message || "Saldo berhasil diperbarui.") +
       "\n\n" + (data.username || username) +
       "\nSaldo sebelumnya: " + money(data.previousBalance) +
@@ -1401,7 +1529,7 @@ async function adjustBuyerBalance(buyer, direction, button) {
     );
 
   } catch (error) {
-    alert(error.message);
+    await adminAlert(error.message);
   } finally {
     button.disabled = false;
     button.textContent = originalText;
@@ -1606,7 +1734,7 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
     button.addEventListener("click", async () => {
       const validCount = input => input.value === "" || (/^\d+$/.test(input.value) && Number(input.value) <= 1000000000);
       if (!validCount(start) || !validCount(delivered)) {
-        alert("Jumlah statistik harus berupa bilangan bulat nol atau lebih.");
+        await adminAlert("Jumlah statistik harus berupa bilangan bulat nol atau lebih.");
         return;
       }
       button.disabled = true;
@@ -1624,10 +1752,10 @@ function renderWhatsappServiceOrders(orders, queryError = "") {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Gagal menyimpan perubahan.");
-        alert(data.message || "Berhasil disimpan.");
+        await adminAlert(data.message || "Berhasil disimpan.");
         await loadOrders();
       } catch (error) {
-        alert(error.message);
+        await adminAlert(error.message);
       } finally {
         button.disabled = false;
         button.textContent = "Simpan perubahan";
@@ -1787,7 +1915,7 @@ function render(orders) {
       const rejectionReason = reasonInput.value.trim();
 
       if (!allowedStatuses.includes(status)) {
-        alert("Pilih status pesanan yang valid.");
+        await adminAlert("Pilih status pesanan yang valid.");
         select.focus();
         return;
       }
@@ -1796,7 +1924,7 @@ function render(orders) {
         status === "Ditolak" &&
         !rejectionReason
       ) {
-        alert("Alasan penolakan wajib diisi.");
+        await adminAlert("Alasan penolakan wajib diisi.");
         reasonInput.focus();
         return;
       }
@@ -1840,7 +1968,7 @@ function render(orders) {
           );
         }
 
-        alert(
+        await adminAlert(
           data.message ||
           "Perubahan pesanan berhasil disimpan."
         );
@@ -1848,7 +1976,7 @@ function render(orders) {
         await loadOrders();
 
       } catch (error) {
-        alert(error.message);
+        await adminAlert(error.message);
       } finally {
         button.disabled = false;
         button.textContent = "Simpan perubahan";
