@@ -642,6 +642,24 @@ if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView")
 if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("toolsView"));
 
 let activeMusicButton = null;
+
+const AUDIUS_API_BASE = "https://api.audius.co/v1";
+const AUDIUS_APP_NAME = "RAKXZSTORE";
+
+function getAudiusArtwork(track) {
+  const artwork = track?.artwork;
+  if (typeof artwork === "string") return artwork;
+  return artwork?.["480x480"] || artwork?.["150x150"] ||
+    artwork?.["1000x1000"] || "";
+}
+
+function formatMusicDuration(seconds) {
+  const total = Math.max(0, Number(seconds) || 0);
+  const minutes = Math.floor(total / 60);
+  const remainder = Math.floor(total % 60);
+  return minutes + ":" + String(remainder).padStart(2, "0");
+}
+
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -650,17 +668,24 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
   const results = $("musicResults");
 
   if (!query) {
-    status.textContent = "Masukkan judul atau kata kunci musik terlebih dahulu.";
+    status.textContent = "Masukkan judul lagu atau nama penyanyi terlebih dahulu.";
     results.replaceChildren();
     return;
   }
 
-  status.textContent = "Sedang mencari musik SoundFreely...";
+  status.textContent = "Sedang mencari lagu di Audius...";
   results.replaceChildren();
 
   try {
-    const endpoint = "https://soundfreely.com/api/v1/tracks?" +
-      new URLSearchParams({ q: query, limit: "20", sort: "relevance" });
+    const endpoint = AUDIUS_API_BASE + "/tracks/search?" +
+      new URLSearchParams({
+        query,
+        limit: "25",
+        sort_method: "relevant",
+        filter_tracks: "public",
+        gate_condition: "ungated",
+        app_name: AUDIUS_APP_NAME
+      });
 
     const response = await fetch(endpoint, {
       method: "GET",
@@ -672,57 +697,70 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
     try {
       payload = await response.json();
     } catch {
-      throw new Error("Respons layanan musik tidak dapat dibaca.");
+      throw new Error("Respons katalog Audius tidak dapat dibaca.");
     }
 
     if (!response.ok) {
-      throw new Error(payload?.error?.message || "Layanan musik sedang tidak tersedia.");
+      throw new Error(payload?.message || "Katalog musik sedang tidak tersedia.");
     }
 
-    const tracks = Array.isArray(payload?.data)
-      ? payload.data
-      : [];
+    const tracks = Array.isArray(payload?.data) ? payload.data : [];
 
+    // Hanya tampilkan track publik yang tidak terkunci dan tidak memiliki
+    // penanda atribusi AI dari metadata Audius.
     const playableTracks = tracks.filter(track =>
-      track && typeof track.streamUrl === "string" && track.streamUrl
+      track &&
+      track.id &&
+      track.is_available !== false &&
+      track.is_stream_gated !== true &&
+      !track.is_unlisted &&
+      !track.is_delete &&
+      !track.ai_attribution_user_id
     );
 
     if (!playableTracks.length) {
-      status.textContent = "Musik tidak ditemukan. Coba kata kunci lain.";
+      status.textContent = tracks.length
+        ? "Tidak ada lagu publik yang bisa diputar dan lolos filter penanda AI. Coba kata kunci lain."
+        : "Lagu tidak ditemukan. Coba judul atau nama penyanyi lain.";
       return;
     }
 
     status.textContent = "Ditemukan " + playableTracks.length +
-      " musik. Pilih Putar untuk mendengarkan langsung di RAKXZ STORE.";
+      " lagu. Pilih Putar untuk mendengarkan langsung di RAKXZ STORE.";
 
     playableTracks.forEach(track => {
       const titleText = track.title || "Tanpa judul";
-      const categoryText = track.category?.name || "Musik";
-      const typeText = track.type === "vocal" ? "Vokal" : "Instrumental";
-      const creditText = track.credit || "Music: “" + titleText + "” by SoundFreely — soundfreely.com";
+      const artistText = track.user?.name || track.user?.handle ||
+        track.artist_name || "Artis tidak diketahui";
+      const artworkUrl = getAudiusArtwork(track);
+      const durationText = formatMusicDuration(track.duration);
+      const sourceUrl = track.permalink
+        ? "https://audius.co" + track.permalink
+        : "https://audius.co";
+      const creditText = "Musik oleh " + artistText + " · Audius";
+      const streamUrl = AUDIUS_API_BASE + "/tracks/" +
+        encodeURIComponent(track.id) + "/stream?" +
+        new URLSearchParams({ app_name: AUDIUS_APP_NAME });
 
       const card = document.createElement("article");
       card.className = "music-track";
 
-      const cover = document.createElement("div");
-      cover.className = "music-track-cover-placeholder";
-      cover.textContent = "♫";
-      cover.setAttribute("aria-label", "Sampul musik");
-      const coverColors = {
-        "sleeve/mustard": "#E9B949",
-        "sleeve/tomato": "#E66B55",
-        "sleeve/forest": "#477A61",
-        "sleeve/lilac": "#A99ACB",
-        "sleeve/pink": "#E7A1B3",
-        "sleeve/sky": "#78A9D6",
-        "sleeve/night": "#34445F",
-        "sleeve/clay": "#B9785D",
-        "sleeve/berry": "#A84C72",
-        "cobalt": "#2563EB"
-      };
-      cover.style.cssText = "width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:10px;color:#fff;font-size:25px;font-weight:900;background:" +
-        (coverColors[track.coverColor] || "#2563EB") + ";";
-      card.appendChild(cover);
+      if (artworkUrl) {
+        const cover = document.createElement("img");
+        cover.className = "music-track-cover-placeholder";
+        cover.src = artworkUrl;
+        cover.alt = "Sampul " + titleText;
+        cover.loading = "lazy";
+        cover.style.cssText = "width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:10px;";
+        card.appendChild(cover);
+      } else {
+        const cover = document.createElement("div");
+        cover.className = "music-track-cover-placeholder";
+        cover.textContent = "♫";
+        cover.setAttribute("aria-label", "Sampul musik");
+        cover.style.cssText = "width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:10px;color:#fff;font-size:25px;font-weight:900;background:#2563EB;";
+        card.appendChild(cover);
+      }
 
       const info = document.createElement("div");
       info.className = "music-track-info";
@@ -731,13 +769,20 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       title.textContent = titleText;
 
       const artist = document.createElement("small");
-      artist.textContent = categoryText + " · " + typeText;
+      artist.textContent = artistText + (durationText !== "0:00" ? " · " + durationText : "");
 
       const credit = document.createElement("small");
       credit.textContent = creditText;
       credit.className = "music-track-credit";
 
-      info.append(title, artist, credit);
+      const source = document.createElement("a");
+      source.href = sourceUrl;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+      source.textContent = "Lihat di Audius";
+      source.className = "music-track-credit";
+
+      info.append(title, artist, credit, source);
 
       const play = document.createElement("button");
       play.type = "button";
@@ -757,16 +802,16 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
         play.textContent = "Memuat...";
 
         const ok = await window.rakxzMusicPlayer.playTrack({
-          url: track.streamUrl,
+          url: streamUrl,
           title: titleText,
-          artist: categoryText + " · " + typeText,
-          artwork: "",
+          artist: artistText,
+          artwork: artworkUrl,
           credit: creditText
         });
 
         play.textContent = ok ? "Ⅱ Jeda" : "▶ Putar";
         if (!ok) {
-          status.textContent = "Musik belum dapat diputar. Periksa koneksi lalu tekan Putar lagi.";
+          status.textContent = "Lagu belum dapat diputar. Coba lagu lain atau periksa koneksi internet.";
         }
       });
 
@@ -774,8 +819,9 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       results.appendChild(card);
     });
   } catch (error) {
-    console.error("SoundFreely music search:", error);
-    status.textContent = error.message || "Gagal mencari musik. Periksa koneksi internet lalu coba lagi.";
+    console.error("Audius music search:", error);
+    status.textContent = error.message ||
+      "Gagal mencari lagu. Periksa koneksi internet lalu coba lagi.";
   }
 });
 
