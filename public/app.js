@@ -645,12 +645,12 @@ let activeMusicButton = null;
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const query = $("musicSearchInput").value.trim();
+  const query = $("musicSearchInput").value.trim().slice(0, 80);
   const status = $("musicSearchStatus");
   const results = $("musicResults");
 
   if (!query) {
-    status.textContent = "Masukkan judul lagu atau kata kunci musik terlebih dahulu.";
+    status.textContent = "Masukkan judul atau kata kunci musik terlebih dahulu.";
     results.replaceChildren();
     return;
   }
@@ -679,43 +679,50 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       throw new Error(payload?.error?.message || "Layanan musik sedang tidak tersedia.");
     }
 
-    const rawTracks = Array.isArray(payload?.data)
+    const tracks = Array.isArray(payload?.data)
       ? payload.data
-      : Array.isArray(payload?.data?.tracks)
-        ? payload.data.tracks
-        : Array.isArray(payload?.tracks)
-          ? payload.tracks
-          : [];
+      : [];
 
-    const tracks = rawTracks
-      .map(item => item?.track || item)
-      .filter(track => track && (track.streamUrl || track.stream_url));
+    const playableTracks = tracks.filter(track =>
+      track && typeof track.streamUrl === "string" && track.streamUrl
+    );
 
-    if (!tracks.length) {
+    if (!playableTracks.length) {
       status.textContent = "Musik tidak ditemukan. Coba kata kunci lain.";
       return;
     }
 
-    status.textContent = "Ditemukan " + tracks.length + " musik. Pilih Putar untuk mendengarkan langsung di RAKXZ STORE.";
+    status.textContent = "Ditemukan " + playableTracks.length +
+      " musik. Pilih Putar untuk mendengarkan langsung di RAKXZ STORE.";
 
-    tracks.forEach(track => {
-      const titleText = track.title || track.name || "Tanpa judul";
-      const artistText = track.artistName || track.artist || track.creator || "SoundFreely";
-      const artworkUrl = track.artworkUrl || track.coverUrl || track.imageUrl ||
-        track.artwork || track.cover || track.thumbnailUrl || "";
-      const streamUrl = track.streamUrl || track.stream_url;
-      const creditText = track.credit || "Music by SoundFreely — soundfreely.com";
+    playableTracks.forEach(track => {
+      const titleText = track.title || "Tanpa judul";
+      const categoryText = track.category?.name || "Musik";
+      const typeText = track.type === "vocal" ? "Vokal" : "Instrumental";
+      const creditText = track.credit || "Music: “" + titleText + "” by SoundFreely — soundfreely.com";
 
       const card = document.createElement("article");
       card.className = "music-track";
 
-      if (artworkUrl) {
-        const cover = document.createElement("img");
-        cover.src = artworkUrl;
-        cover.alt = "Sampul " + titleText;
-        cover.loading = "lazy";
-        card.appendChild(cover);
-      }
+      const cover = document.createElement("div");
+      cover.className = "music-track-cover-placeholder";
+      cover.textContent = "♫";
+      cover.setAttribute("aria-label", "Sampul musik");
+      const coverColors = {
+        "sleeve/mustard": "#E9B949",
+        "sleeve/tomato": "#E66B55",
+        "sleeve/forest": "#477A61",
+        "sleeve/lilac": "#A99ACB",
+        "sleeve/pink": "#E7A1B3",
+        "sleeve/sky": "#78A9D6",
+        "sleeve/night": "#34445F",
+        "sleeve/clay": "#B9785D",
+        "sleeve/berry": "#A84C72",
+        "cobalt": "#2563EB"
+      };
+      cover.style.cssText = "width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:10px;color:#fff;font-size:25px;font-weight:900;background:" +
+        (coverColors[track.coverColor] || "#2563EB") + ";";
+      card.appendChild(cover);
 
       const info = document.createElement("div");
       info.className = "music-track-info";
@@ -724,7 +731,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       title.textContent = titleText;
 
       const artist = document.createElement("small");
-      artist.textContent = artistText + (track.category ? " · " + track.category : "");
+      artist.textContent = categoryText + " · " + typeText;
 
       const credit = document.createElement("small");
       credit.textContent = creditText;
@@ -750,10 +757,10 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
         play.textContent = "Memuat...";
 
         const ok = await window.rakxzMusicPlayer.playTrack({
-          url: streamUrl,
+          url: track.streamUrl,
           title: titleText,
-          artist: artistText,
-          artwork: artworkUrl,
+          artist: categoryText + " · " + typeText,
+          artwork: "",
           credit: creditText
         });
 
