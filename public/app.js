@@ -720,7 +720,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
         "sleeve/berry": "#A84C72",
         "cobalt": "#2563EB"
       };
-      cover.style.cssText = "width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:10px;color:#fff;font-size:25px;font-weight:900;background:" +
+      cover.style.cssText = "width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:10px;color:#fff;font-size:25px;font-weight:900;background:" +
         (coverColors[track.coverColor] || "#2563EB") + ";";
       card.appendChild(cover);
 
