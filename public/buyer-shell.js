@@ -276,7 +276,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
     /* Pemutar musik global buyer */
     body.rks-has-global-player{
-      padding-top:148px !important;
+      padding-top:160px !important;
     }
     #rakxzGlobalMusicPlayer{
       position:fixed;z-index:100001;top:74px;left:16px;right:16px;bottom:auto;
@@ -294,6 +294,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     #rakxzGlobalMusicPlayer .rks-music-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900}
     #rakxzGlobalMusicPlayer .rks-music-artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748B;font-size:10px}
     #rakxzGlobalMusicPlayer .rks-music-status{color:#2563EB;font-size:9px;font-weight:800}
+    #rakxzGlobalMusicPlayer .rks-music-credit{color:#64748B;font-size:8px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #rakxzGlobalMusicPlayer button{
       width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
       border:0;border-radius:10px;background:#2563EB;color:#fff;font-size:15px;font-weight:900;cursor:pointer;
@@ -445,6 +446,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <div class="rks-music-title">Tidak ada lagu diputar</div>
       <div class="rks-music-artist">RAKXZ MUSIC</div>
       <div class="rks-music-status" aria-live="polite">Pemutar musik global</div>
+      <div class="rks-music-credit">Music by SoundFreely — soundfreely.com</div>
     </div>
     <button class="rks-music-toggle" type="button" aria-label="Putar atau jeda">▶</button>
     <button class="rks-music-close" type="button" aria-label="Hentikan musik">×</button>
@@ -460,6 +462,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   const musicTitle = musicPlayer.querySelector(".rks-music-title");
   const musicArtist = musicPlayer.querySelector(".rks-music-artist");
   const musicStatus = musicPlayer.querySelector(".rks-music-status");
+  const musicCredit = musicPlayer.querySelector(".rks-music-credit");
   const MUSIC_STORAGE_KEY = "rakxz_global_music_state";
   let musicTrack = null;
   let lastMusicSave = 0;
@@ -482,6 +485,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     document.body.classList.add("rks-has-global-player");
     musicTitle.textContent = musicTrack?.title || "Lagu diputar";
     musicArtist.textContent = musicTrack?.artist || "RAKXZ MUSIC";
+    musicCredit.textContent = musicTrack?.credit || "Music by SoundFreely — soundfreely.com";
     musicCover.src = musicTrack?.artwork || "";
     musicCover.style.visibility = musicTrack?.artwork ? "visible" : "hidden";
     musicToggle.textContent = playing ? "Ⅱ" : "▶";
@@ -518,7 +522,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       url: track.url,
       title: track.title || "Tanpa judul",
       artist: track.artist || "Artis tidak diketahui",
-      artwork: track.artwork || ""
+      artwork: track.artwork || "",
+      credit: track.credit || "Music by SoundFreely — soundfreely.com"
     };
     globalMusicAudio.pause();
     globalMusicAudio.src = musicTrack.url;
@@ -557,7 +562,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   globalMusicAudio.addEventListener("ended", () => {
     if (musicTrack) {
       renderGlobalMusic(false);
-      musicStatus.textContent = "Cuplikan selesai";
+      musicStatus.textContent = "Lagu selesai";
       saveGlobalMusicState(false);
     }
   });
@@ -583,7 +588,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         url: savedMusic.url,
         title: savedMusic.title || "Lagu tersimpan",
         artist: savedMusic.artist || "RAKXZ MUSIC",
-        artwork: savedMusic.artwork || ""
+        artwork: savedMusic.artwork || "",
+        credit: savedMusic.credit || "Music by SoundFreely — soundfreely.com"
       };
       globalMusicAudio.src = musicTrack.url;
       renderGlobalMusic(false);
