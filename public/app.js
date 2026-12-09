@@ -640,19 +640,56 @@ if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>show("hom
 if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView"));
 if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("toolsView"));
 
-if($("musicSearchForm")) $("musicSearchForm").addEventListener("submit",event=>{
+let activeMusicButton=null;
+if($("musicSearchForm")) $("musicSearchForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const query=$("musicSearchInput").value.trim();
   const status=$("musicSearchStatus");
-  const link=$("musicOpenResults");
+  const results=$("musicResults");
+  const audio=$("musicAudio");
   if(!query){
     status.textContent="Masukkan judul lagu atau nama penyanyi terlebih dahulu.";
-    link.classList.add("hidden");
+    results.replaceChildren();
+    audio.pause();audio.removeAttribute("src");audio.classList.remove("active");
     return;
   }
-  link.href="https://music.youtube.com/search?q="+encodeURIComponent(query);
-  link.classList.remove("hidden");
-  status.textContent="Pencarian siap. Tekan tautan di bawah untuk melihat hasil dan mendengarkan lagu.";
+  status.textContent="Sedang mencari lagu...";
+  results.replaceChildren();
+  audio.pause();audio.removeAttribute("src");audio.classList.remove("active");
+  try{
+    const endpoint="https://itunes.apple.com/search?"+new URLSearchParams({term:query,entity:"song",limit:"20",country:"ID"});
+    const response=await fetch(endpoint,{cache:"no-store"});
+    if(!response.ok) throw new Error("Layanan pencarian musik sedang tidak tersedia.");
+    const data=await response.json();
+    const tracks=(data.results||[]).filter(track=>track.previewUrl);
+    if(!tracks.length){
+      status.textContent="Lagu tidak ditemukan atau belum menyediakan cuplikan audio. Coba kata kunci lain.";
+      return;
+    }
+    status.textContent="Ditemukan "+tracks.length+" lagu. Tekan Putar untuk mendengarkan cuplikan gratis.";
+    tracks.forEach(track=>{
+      const card=document.createElement("article");card.className="music-track";
+      const cover=document.createElement("img");cover.src=(track.artworkUrl100||"");cover.alt="Sampul "+(track.trackName||"lagu");cover.loading="lazy";
+      const info=document.createElement("div");info.className="music-track-info";
+      const title=document.createElement("b");title.textContent=track.trackName||"Tanpa judul";
+      const artist=document.createElement("small");artist.textContent=(track.artistName||"Artis tidak diketahui")+" · "+(track.collectionName||"");
+      info.append(title,artist);
+      const play=document.createElement("button");play.type="button";play.textContent="▶ Putar";
+      play.addEventListener("click",async()=>{
+        if(activeMusicButton===play&&!audio.paused){audio.pause();play.textContent="▶ Putar";return;}
+        if(activeMusicButton)activeMusicButton.textContent="▶ Putar";
+        audio.src=track.previewUrl;audio.classList.add("active");activeMusicButton=play;
+        play.textContent="Memuat...";
+        try{await audio.play();play.textContent="Ⅱ Jeda";}
+        catch(error){play.textContent="▶ Putar";status.textContent="Preview tidak dapat diputar. Coba lagu lain.";}
+      });
+      card.append(cover,info,play);results.appendChild(card);
+    });
+    audio.onended=()=>{if(activeMusicButton)activeMusicButton.textContent="▶ Putar";};
+    audio.onpause=()=>{if(activeMusicButton&&audio.currentTime<audio.duration)activeMusicButton.textContent="▶ Putar";};
+  }catch(error){
+    status.textContent=error.message||"Gagal mencari lagu. Periksa koneksi internet lalu coba lagi.";
+  }
 });
 
 if($("backGameHome")) $("backGameHome").addEventListener("click",()=>show("homeView"));
