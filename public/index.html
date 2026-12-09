@@ -583,6 +583,30 @@
     .game-price-placeholder p{margin:0;color:#64748B;font-size:10px;line-height:1.45}
     @media(max-width:380px){.game-catalog-grid{grid-template-columns:repeat(3,minmax(0,88px));gap:7px}.game-card img{width:62px;height:62px}.game-card span{font-size:9px}}
 
+
+    /* KATEGORI STORE BERBENTUK KOTAK PERSEGI */
+    #catalog .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+    #catalog .category-grid>button.category-bar{aspect-ratio:1/1!important;height:auto!important;min-height:0!important;padding:9px 5px!important;justify-content:center!important;gap:8px!important;border-radius:13px!important}
+    #catalog .category-grid .category-icon{width:37px!important;height:37px!important;min-width:37px!important;min-height:37px!important;flex:0 0 37px!important;border-radius:10px!important}
+    #catalog .category-grid .category-icon svg{width:21px!important;height:21px!important}
+    #catalog .category-grid .category-content{justify-content:center!important;gap:4px!important}
+    #catalog .category-grid .category-name{font-size:10px!important;line-height:1.2!important}
+    #catalog .category-grid .category-description{font-size:8px!important;line-height:1.25!important}
+    .tools-panel,.music-panel{border:1px solid #BFDBFE!important;background:#fff!important}
+    .tool-choice,.music-open-results{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #DBEAFE;border-radius:13px;background:#F8FBFF;color:#0B1220;text-align:left;text-decoration:none;cursor:pointer}
+    .tool-choice-icon,.music-result-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:11px;background:#DBEAFE;color:#2563EB;font-size:25px;font-weight:900}
+    .tool-choice-copy,.music-open-results>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+    .tool-choice-copy b,.music-open-results b{font-size:12px;font-weight:900}
+    .tool-choice-copy small,.music-open-results small{color:#64748B;font-size:10px;line-height:1.4}
+    .tool-choice-arrow{margin-left:auto;color:#2563EB;font-size:24px;font-weight:900}
+    .music-search-form{display:grid;gap:10px}
+    .music-search-form input{width:100%;min-width:0;padding:13px;border:1px solid #CBD5E1;border-radius:11px;background:#fff;color:#0B1220;font:inherit;font-size:13px}
+    .music-search-form .primary{width:100%;padding:12px}
+    .music-search-status{margin-top:14px;padding:12px;border-radius:10px;background:#F8FAFC;color:#64748B;font-size:11px;line-height:1.5}
+    .music-open-results{margin-top:12px}
+    .music-note{margin:14px 0 0;color:#64748B;font-size:10px;line-height:1.6}
+    @media(max-width:600px){#catalog .category-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}}
+
   </style>
 
   <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
@@ -700,6 +724,16 @@
             <small class="category-description">Isi ulang game favorit</small>
           </span>
         </button>
+
+        <button id="openTools" class="category-bar" type="button" aria-label="Buka menu Tools">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L3.5 17.5a2.1 2.1 0 0 0 3 3l5.3-5.3a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-3-3 2.5-2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="category-content">
+            <b class="category-name">TOOLS</b>
+            <small class="category-description">Musik dan fitur lainnya</small>
+          </span>
+        </button>
       </div>
 
       <a href="/history.html" class="history-home">
@@ -710,6 +744,46 @@
         </span>
         <span class="history-arrow">›</span>
       </a>
+    </section>
+  </section>
+
+  <!-- MENU TOOLS -->
+  <section id="toolsView" class="hidden">
+    <div class="page-navigation">
+      <button id="backToolsHome" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button>
+    </div>
+    <section class="panel tools-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p>
+      <h2>TOOLS</h2>
+      <p class="game-subtitle">Pilih tools yang ingin kamu gunakan.</p>
+      <button id="openMusic" class="tool-choice" type="button">
+        <span class="tool-choice-icon">♫</span>
+        <span class="tool-choice-copy"><b>MUSIK</b><small>Cari lagu dan dengarkan secara gratis</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+    </section>
+  </section>
+
+  <!-- TOOLS MUSIK -->
+  <section id="musicView" class="hidden">
+    <div class="page-navigation">
+      <button id="backMusicTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button>
+    </div>
+    <section class="panel music-panel">
+      <p class="eyebrow">RAKXZ MUSIC</p>
+      <h2>Cari Musik</h2>
+      <p class="game-subtitle">Cari judul lagu atau nama penyanyi, lalu buka hasilnya untuk mendengarkan melalui layanan musik resmi.</p>
+      <form id="musicSearchForm" class="music-search-form">
+        <input id="musicSearchInput" type="search" maxlength="100" autocomplete="off" placeholder="Contoh: judul lagu atau penyanyi" aria-label="Cari lagu">
+        <button class="primary" type="submit">Cari Lagu</button>
+      </form>
+      <div id="musicSearchStatus" class="music-search-status" aria-live="polite">Masukkan judul lagu atau nama penyanyi.</div>
+      <a id="musicOpenResults" class="music-open-results hidden" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">
+        <span class="music-result-icon">♫</span>
+        <span><b>Buka hasil pencarian musik</b><small>YouTube Music · pemutaran mengikuti ketersediaan layanan</small></span>
+        <span class="tool-choice-arrow">↗</span>
+      </a>
+      <p class="music-note">Musik diputar di layanan resmi. Ketersediaan pemutaran gratis, iklan, dan fitur dapat mengikuti ketentuan layanan tersebut.</p>
     </section>
   </section>
 
