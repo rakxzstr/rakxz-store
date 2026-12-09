@@ -50,6 +50,7 @@ const LAST_PAGE_ALLOWED = [
   "homeView",
   "toolsView",
   "musicView",
+  "tiktokDownloaderView",
   "gameCatalogView",
   "gameTopupView",
   "syamView",
@@ -260,6 +261,7 @@ function show(id) {
     "homeView",
     "toolsView",
     "musicView",
+    "tiktokDownloaderView",
     "gameCatalogView",
     "gameTopupView",
     "syamView",
@@ -644,6 +646,50 @@ if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
 if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>show("homeView"));
 if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView"));
 if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("toolsView"));
+
+if ($("openTikTokDownloader")) {
+  $("openTikTokDownloader").addEventListener("click", () => {
+    if ($("tiktokDownloaderStatus")) {
+      $("tiktokDownloaderStatus").textContent =
+        "Tempel link video TikTok. Pastikan kamu memiliki hak atau izin untuk menyimpan kontennya.";
+    }
+    show("tiktokDownloaderView");
+  });
+}
+if ($("backTikTokTools")) {
+  $("backTikTokTools").addEventListener("click", () => show("toolsView"));
+}
+if ($("tiktokDownloaderForm")) {
+  $("tiktokDownloaderForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = $("tiktokVideoUrl");
+    const status = $("tiktokDownloaderStatus");
+    const officialLink = $("openTikTokOfficial");
+    let parsed;
+    try {
+      parsed = new URL(input.value.trim());
+    } catch {
+      status.textContent = "Link tidak valid. Masukkan URL video TikTok yang benar.";
+      officialLink.hidden = true;
+      return;
+    }
+    const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+    if (host !== "tiktok.com" && !host.endsWith(".tiktok.com")) {
+      status.textContent = "Link harus berasal dari tiktok.com.";
+      officialLink.hidden = true;
+      return;
+    }
+    if (!/^https?:$/.test(parsed.protocol)) {
+      status.textContent = "Protokol link tidak didukung.";
+      officialLink.hidden = true;
+      return;
+    }
+    officialLink.href = parsed.href;
+    officialLink.hidden = false;
+    status.textContent =
+      "Link valid. Video akan dibuka di TikTok. Gunakan Bagikan atau Simpan video jika tersedia. RAKXZ tidak menghapus atribusi kreator; opsi tanpa watermark hanya boleh digunakan pada konten milik sendiri atau dengan izin pemilik.";
+  });
+}
 
 let activeMusicButton = null;
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
