@@ -557,6 +557,32 @@
 #catalog .category-grid .category-arrow{display:none!important}
 @media(max-width:600px){#catalog .category-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}#catalog .category-grid>button.category-bar{padding:9px 3px!important;gap:6px!important}#catalog .category-grid .category-icon{flex-basis:29px!important;width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important}#catalog .category-grid .category-icon svg{width:17px!important;height:17px!important}#catalog .category-grid .category-number{font-size:6px!important}#catalog .category-grid .category-name{font-size:9px!important}#catalog .category-grid .category-description{font-size:7px!important}}
 
+
+    /* KATALOG TOP UP GAME */
+    .game-catalog-panel,.game-topup-panel{border:1px solid #BFDBFE!important;background:linear-gradient(145deg,#fff,#F3F7FF)!important}
+    .game-subtitle{margin:7px 0 18px;color:#64748B;font-size:12px;line-height:1.6}
+    .game-catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+    .game-card{display:flex;min-width:0;flex-direction:column;align-items:center;gap:8px;padding:9px 7px 11px;border:1px solid #DBEAFE;border-radius:16px;background:#fff;color:#0B1220;cursor:pointer;box-shadow:0 5px 15px rgba(37,99,235,.06);transition:transform .2s,border-color .2s,box-shadow .2s}
+    .game-card:hover{transform:translateY(-3px);border-color:#60A5FA;box-shadow:0 10px 20px rgba(37,99,235,.12)}
+    .game-card:active{transform:scale(.97)}
+    .game-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:13px;background:#EAF1FB}
+    .game-card span{width:100%;font-size:clamp(9px,2.4vw,12px);font-weight:900;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+    .game-selected-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+    .game-selected-logo{width:82px;height:82px;flex:0 0 82px;object-fit:cover;border-radius:19px;border:1px solid #DBEAFE;box-shadow:0 7px 18px rgba(37,99,235,.12)}
+    .game-selected-head h2{margin:3px 0;color:#0B1220}
+    .game-id-label{display:block;margin:15px 0 8px;color:#1E3A8A;font-size:13px;font-weight:900}
+    .game-account-input{display:block;width:100%;min-height:52px;box-sizing:border-box;padding:13px 14px;border:1px solid #BFDBFE;border-radius:13px;background:#fff;color:#0B1220;font:inherit;font-size:14px;outline:none}
+    .game-account-input:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    .game-price-section{margin-top:24px;padding-top:19px;border-top:1px solid #DBEAFE}
+    .game-price-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .game-price-heading h3{margin:0;color:#0B1220;font-size:17px}
+    .game-coming-soon{padding:6px 9px;border-radius:20px;background:#DBEAFE;color:#1D4ED8;font-size:10px;font-weight:900;white-space:nowrap}
+    .game-price-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:13px;padding:23px 14px;border:1px dashed #93C5FD;border-radius:15px;background:#F8FBFF;text-align:center}
+    .game-price-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:#DBEAFE;color:#2563EB;font-size:23px}
+    .game-price-placeholder b{color:#1E3A8A;font-size:13px}
+    .game-price-placeholder p{margin:0;color:#64748B;font-size:11px;line-height:1.5}
+    @media(max-width:600px){.game-catalog-grid{gap:8px}.game-card{padding:7px 5px 9px;border-radius:13px}.game-card img{border-radius:11px}.game-selected-logo{width:70px;height:70px;flex-basis:70px}}
+
   </style>
 
   <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
@@ -664,6 +690,16 @@
             <small class="category-description">Pengikut WhatsApp</small>
           </span>
         </button>
+
+        <button id="openGameTopup" class="category-bar" type="button" aria-label="Buka katalog TOP UP GAME">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 8.5h11a4 4 0 0 1 3.8 5.2l-1 3.2a2.5 2.5 0 0 1-4.2 1l-2.1-2.1h-4l-2.1 2.1a2.5 2.5 0 0 1-4.2-1l-1-3.2a4 4 0 0 1 3.8-5.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11v4M6 13h4m5-1h.01M17 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="category-content">
+            <b class="category-name">TOP UP GAME</b>
+            <small class="category-description">Isi ulang game favorit</small>
+          </span>
+        </button>
       </div>
 
       <a href="/history.html" class="history-home">
@@ -674,6 +710,50 @@
         </span>
         <span class="history-arrow">›</span>
       </a>
+    </section>
+  </section>
+
+  <!-- KATALOG TOP UP GAME -->
+  <section id="gameCatalogView" class="hidden">
+    <div class="page-navigation">
+      <button id="backGameHome" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button>
+    </div>
+    <section class="panel game-catalog-panel">
+      <p class="eyebrow">GAME CENTER</p>
+      <h2>Katalog TOP UP GAME</h2>
+      <p class="game-subtitle">Pilih game yang ingin kamu isi ulang.</p>
+      <div id="gameCatalogGrid" class="game-catalog-grid"></div>
+    </section>
+  </section>
+
+  <!-- HALAMAN TOP UP GAME -->
+  <section id="gameTopupView" class="hidden">
+    <div class="page-navigation">
+      <button id="backGameCatalog" class="icon-button" type="button" aria-label="Kembali ke katalog game">←</button>
+    </div>
+    <section class="panel game-topup-panel">
+      <div class="game-selected-head">
+        <img id="selectedGameLogo" src="" alt="" class="game-selected-logo">
+        <div>
+          <p class="eyebrow">TOP UP GAME</p>
+          <h2 id="selectedGameName">Nama Game</h2>
+          <p class="game-subtitle">Masukkan informasi akun game kamu.</p>
+        </div>
+      </div>
+      <label class="game-id-label" for="gameAccountId">ID Akun Game</label>
+      <input id="gameAccountId" type="text" maxlength="80" autocomplete="off"
+        placeholder="Masukkan ID akun game" class="game-account-input">
+      <div class="game-price-section">
+        <div class="game-price-heading">
+          <h3>Daftar Harga</h3>
+          <span class="game-coming-soon">Segera hadir</span>
+        </div>
+        <div class="game-price-placeholder">
+          <span class="game-price-icon">✦</span>
+          <b>Daftar harga sedang disiapkan</b>
+          <p>Pilihan nominal dan harga top up akan ditambahkan nanti.</p>
+        </div>
+      </div>
     </section>
   </section>
 
@@ -984,7 +1064,8 @@
 </main>
 
 <script type="module" src="/buyer-shell.js"></script>
-<script src="/app.js?v=wa-example-by-service-20261207"></script>
+<script src="/game-logos.js"></script>
+<script src="/app.js?v=game-topup-catalog-20261209"></script>
 <script type="module" src="/effects.js"></script>
 <script src="/live-chat-widget.js"></script>
 
