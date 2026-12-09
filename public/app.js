@@ -686,8 +686,40 @@ if ($("tiktokDownloaderForm")) {
     }
     officialLink.href = parsed.href;
     officialLink.hidden = false;
+    $("tiktokDownloadButton").disabled = false;
     status.textContent =
-      "Link valid. Video akan dibuka di TikTok. Gunakan Bagikan atau Simpan video jika tersedia. RAKXZ tidak menghapus atribusi kreator; opsi tanpa watermark hanya boleh digunakan pada konten milik sendiri atau dengan izin pemilik.";
+      "Link TikTok valid. Pilih Download untuk membuka video sumber dan gunakan fitur Simpan video jika tersedia.";
+  });
+}
+if ($("tiktokDownloadButton")) {
+  $("tiktokDownloadButton").addEventListener("click", () => {
+    const officialLink = $("openTikTokOfficial");
+    const loader = $("tiktokDownloadLoader");
+    const status = $("tiktokDownloaderStatus");
+    if (!officialLink || officialLink.hidden || !officialLink.href) {
+      status.textContent = "Masukkan dan validasi link TikTok terlebih dahulu.";
+      return;
+    }
+    const format = $("tiktokFormat").value;
+    const watermark = $("tiktokWatermark").value;
+    if (format === "mp3") {
+      status.textContent = "Format MP3 belum didukung. Saat ini tombol akan membuka video sumber TikTok; gunakan fitur resmi yang tersedia.";
+    } else if (watermark === "without") {
+      status.textContent = "Pastikan video ini milikmu atau kamu sudah mendapat izin. RAKXZ tidak menghapus watermark dari video kreator lain.";
+    } else {
+      status.textContent = "Membuka video sumber TikTok...";
+    }
+    loader.hidden = false;
+    $("tiktokDownloadButton").disabled = true;
+    const opened = window.open(officialLink.href, "_blank", "noopener,noreferrer");
+    if (!opened) {
+      status.textContent += " Jika tab baru diblokir, izinkan pop-up atau tekan tautan TikTok yang tersedia.";
+    }
+    window.setTimeout(() => {
+      loader.hidden = true;
+      $("tiktokDownloadButton").disabled = false;
+      status.textContent += " Simpan video melalui menu Bagikan/Simpan di TikTok jika opsi tersebut tersedia.";
+    }, 850);
   });
 }
 
