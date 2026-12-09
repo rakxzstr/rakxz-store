@@ -820,8 +820,17 @@
         </select>
       </div>
       <div id="tiktokDownloaderStatus" class="music-search-status" role="status" aria-live="polite">Pastikan kamu memiliki hak atau izin untuk menyimpan dan menggunakan video tersebut.</div>
-      <p class="music-note">RAKXZ STORE tidak menghapus watermark atau mengekstrak audio dari video kreator lain. Opsi format dan watermark di atas adalah preferensi; penyimpanan tersedia sesuai izin dan fitur yang disediakan TikTok.</p>
-      <a id="openTikTokOfficial" class="secondary menu-link" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" hidden>Buka TikTok</a>
+      <div id="tiktokDownloadLoader" class="tiktok-download-loader" hidden aria-hidden="true"><span></span><b>Menyiapkan tautan...</b></div>
+      <button id="tiktokDownloadButton" class="primary" type="button" disabled style="width:100%;margin-top:12px">↓ Download</button>
+      <p class="music-note">Tombol Download akan membuka video sumber di TikTok. Simpan video melalui fitur resmi jika kreator mengizinkan. MP3 dan penghapusan watermark tidak diproses oleh RAKXZ saat ini. Jangan menghapus atribusi kreator tanpa izin.</p>
+      <a id="openTikTokOfficial" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" hidden></a>
+      <style>
+        .tiktok-download-loader{display:flex;align-items:center;gap:10px;padding:14px;margin-top:12px;border-radius:12px;background:#fff4d6;color:#222;font-size:13px}
+        .tiktok-download-loader[hidden]{display:none}
+        .tiktok-download-loader span{width:18px;height:18px;border:3px solid #e7c978;border-top-color:#e63b2e;border-radius:50%;animation:rkTikTokSpin .75s linear infinite}
+        @keyframes rkTikTokSpin{to{transform:rotate(360deg)}}
+        #tiktokDownloadButton:disabled{opacity:.5;cursor:not-allowed}
+      </style>
     </section>
   </section>
 
