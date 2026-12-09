@@ -48,6 +48,8 @@ const SESSION_TIMEOUT = 30 * 60 * 1000;
 
 const LAST_PAGE_ALLOWED = [
   "homeView",
+  "gameCatalogView",
+  "gameTopupView",
   "syamView",
   "nokosView",
   "nokosTipsView",
@@ -248,6 +250,8 @@ function hideStoreClosedMessage() {
 function show(id) {
   const views = [
     "homeView",
+    "gameCatalogView",
+    "gameTopupView",
     "syamView",
     "nokosView",
     "nokosTipsView",
@@ -578,6 +582,57 @@ if ($("waServiceForm")) {
 }
 
 updateWaServiceForm();
+
+// ==================================================
+// KATALOG DAN FORM TOP UP GAME
+// ==================================================
+const GAME_CATALOG = [
+  {name:"Arena of Valor",logo:"arena of valor"},
+  {name:"Blood Strike",logo:"blood strike"},
+  {name:"Call of Duty",logo:"call of duty"},
+  {name:"Delta Force",logo:"delta force"},
+  {name:"FC Mobile",logo:"fc mobile"},
+  {name:"Free Fire",logo:"free fire"},
+  {name:"Honor of Kings",logo:"honor of kings"},
+  {name:"Mobile Legend",logo:"mobile legend"},
+  {name:"PUBG",logo:"pubg"}
+];
+let selectedTopupGame = null;
+
+function renderGameCatalog(){
+  const grid=$("gameCatalogGrid");
+  if(!grid || grid.dataset.ready==="1") return;
+  grid.replaceChildren();
+  GAME_CATALOG.forEach(game=>{
+    const card=document.createElement("button");
+    card.type="button";
+    card.className="game-card";
+    card.setAttribute("aria-label","Top up "+game.name);
+    const logo=document.createElement("img");
+    logo.src=window.RAKXZ_GAME_LOGOS?.[game.logo]||"";
+    logo.alt="Logo "+game.name;
+    logo.loading="lazy";
+    const title=document.createElement("span");
+    title.textContent=game.name;
+    card.append(logo,title);
+    card.addEventListener("click",()=>{
+      selectedTopupGame=game;
+      $("selectedGameName").textContent=game.name;
+      $("selectedGameLogo").src=logo.src;
+      $("selectedGameLogo").alt="Logo "+game.name;
+      $("gameAccountId").value="";
+      show("gameTopupView");
+    });
+    grid.appendChild(card);
+  });
+  grid.dataset.ready="1";
+}
+if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
+  renderGameCatalog();
+  show("gameCatalogView");
+});
+if($("backGameHome")) $("backGameHome").addEventListener("click",()=>show("homeView"));
+if($("backGameCatalog")) $("backGameCatalog").addEventListener("click",()=>show("gameCatalogView"));
 
 if ($("openSyam")) {
   $("openSyam").onclick = () => {
@@ -1824,6 +1879,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   installPageBackArrows();
+  renderGameCatalog();
 
   const sessionExpired = resetSessionIfExpired();
 
