@@ -647,16 +647,13 @@ if($("musicSearchForm")) $("musicSearchForm").addEventListener("submit",async ev
   const query=$("musicSearchInput").value.trim();
   const status=$("musicSearchStatus");
   const results=$("musicResults");
-  const audio=$("musicAudio");
   if(!query){
     status.textContent="Masukkan judul lagu atau nama penyanyi terlebih dahulu.";
     results.replaceChildren();
-    audio.pause();audio.removeAttribute("src");audio.classList.remove("active");
     return;
   }
   status.textContent="Sedang mencari lagu...";
   results.replaceChildren();
-  audio.pause();audio.removeAttribute("src");audio.classList.remove("active");
   try{
     const endpoint="https://itunes.apple.com/search?"+new URLSearchParams({term:query,entity:"song",limit:"20",country:"ID"});
     const response=await fetch(endpoint,{cache:"no-store"});
@@ -677,17 +674,24 @@ if($("musicSearchForm")) $("musicSearchForm").addEventListener("submit",async ev
       info.append(title,artist);
       const play=document.createElement("button");play.type="button";play.textContent="▶ Putar";
       play.addEventListener("click",async()=>{
-        if(activeMusicButton===play&&!audio.paused){audio.pause();play.textContent="▶ Putar";return;}
-        if(activeMusicButton)activeMusicButton.textContent="▶ Putar";
-        audio.src=track.previewUrl;audio.classList.add("active");activeMusicButton=play;
+        if(!window.rakxzMusicPlayer){
+          status.textContent="Pemutar musik belum siap. Muat ulang halaman lalu coba lagi.";
+          return;
+        }
+        if(activeMusicButton&&activeMusicButton!==play) activeMusicButton.textContent="▶ Putar";
+        activeMusicButton=play;
         play.textContent="Memuat...";
-        try{await audio.play();play.textContent="Ⅱ Jeda";}
-        catch(error){play.textContent="▶ Putar";status.textContent="Preview tidak dapat diputar. Coba lagu lain.";}
+        const ok=await window.rakxzMusicPlayer.playTrack({
+          url:track.previewUrl,
+          title:track.trackName||"Tanpa judul",
+          artist:track.artistName||"Artis tidak diketahui",
+          artwork:track.artworkUrl100||""
+        });
+        play.textContent=ok?"Ⅱ Jeda":"▶ Lanjutkan";
+        if(!ok) status.textContent="Tekan Lanjutkan pada pemutar musik jika browser memblokir pemutaran otomatis.";
       });
       card.append(cover,info,play);results.appendChild(card);
     });
-    audio.onended=()=>{if(activeMusicButton)activeMusicButton.textContent="▶ Putar";};
-    audio.onpause=()=>{if(activeMusicButton&&audio.currentTime<audio.duration)activeMusicButton.textContent="▶ Putar";};
   }catch(error){
     status.textContent=error.message||"Gagal mencari lagu. Periksa koneksi internet lalu coba lagi.";
   }
