@@ -797,27 +797,41 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       throw new Error(payload?.error?.message || "Layanan musik sedang tidak tersedia.");
     }
 
-    const tracks = Array.isArray(payload?.data)
+    const rawTracks = Array.isArray(payload?.data)
       ? payload.data
-      : [];
+      : Array.isArray(payload?.data?.tracks)
+        ? payload.data.tracks
+        : Array.isArray(payload?.tracks)
+          ? payload.tracks
+          : Array.isArray(payload?.results)
+            ? payload.results
+            : [];
 
-    const playableTracks = tracks.filter(track =>
-      track && typeof track.streamUrl === "string" && track.streamUrl
-    );
+    const tracks = rawTracks.map(item =>
+      item?.track && typeof item.track === "object"
+        ? { ...item.track, ...item }
+        : item
+    ).filter(Boolean);
 
-    if (!playableTracks.length) {
-      status.textContent = "Musik tidak ditemukan. Coba kata kunci lain.";
+    if (!tracks.length) {
+      const apiMessage = payload?.error?.message || payload?.message;
+      status.textContent = apiMessage
+        ? "Layanan musik: " + apiMessage
+        : "Belum ada hasil dari layanan musik. Coba kata kunci sederhana seperti lofi, piano, atau relaxing.";
       return;
     }
 
-    status.textContent = "Ditemukan " + playableTracks.length +
-      " musik. Pilih Putar untuk mendengarkan langsung di RAKXZ STORE.";
+    status.textContent = "Ditemukan " + tracks.length +
+      " hasil musik. Pilih Putar untuk mendengarkan.";
 
-    playableTracks.forEach(track => {
-      const titleText = track.title || "Tanpa judul";
-      const categoryText = track.category?.name || "Musik";
+    tracks.forEach(track => {
+      const titleText = track.title || track.name || "Tanpa judul";
+      const categoryText = track.category?.name || track.artist || track.artistName || "SoundFreely";
       const typeText = track.type === "vocal" ? "Vokal" : "Instrumental";
       const creditText = track.credit || "Music: “" + titleText + "” by SoundFreely — soundfreely.com";
+      const streamUrl = track.streamUrl || track.stream_url || track.audioUrl ||
+        track.audio_url || track.previewUrl || track.preview_url ||
+        track.versions?.full?.streamUrl || "";
 
       const card = document.createElement("article");
       card.className = "music-track";
@@ -859,9 +873,13 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
 
       const play = document.createElement("button");
       play.type = "button";
-      play.textContent = "▶ Putar";
-
-      play.addEventListener("click", async () => {
+      play.textContent = streamUrl ? "▶ Putar" : "Buka Musik";
+      if (!streamUrl) {
+        play.addEventListener("click", () => {
+          const trackUrl = track.url || (track.slug ? "https://soundfreely.com/music/" + encodeURIComponent(track.slug) : "https://soundfreely.com");
+          window.open(trackUrl, "_blank", "noopener,noreferrer");
+        });
+      } else play.addEventListener("click", async () => {
         if (!window.rakxzMusicPlayer) {
           status.textContent = "Pemutar musik belum siap. Muat ulang halaman lalu coba lagi.";
           return;
@@ -878,7 +896,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
         play.textContent = "Memuat...";
 
         const ok = await window.rakxzMusicPlayer.playTrack({
-          url: track.streamUrl,
+          url: streamUrl,
           title: titleText,
           artist: categoryText + " · " + typeText,
           artwork: "",
