@@ -1,16 +1,31 @@
 import { db, json } from "./_shared.mjs";
 
-const TIKTOK_HOST = /(^|\\.)tiktok\\.com$/i;
+const TIKTOK_HOST = /(^|\.)tiktok\.com$/i;
+const RAPIDAPI_DEFAULT_HOST = "ssstktok-tiktok-downloader.p.rapidapi.com";
 
 function validTikTokUrl(value) {
   try {
     const parsed = new URL(String(value || "").trim());
-    return /^https?:$/.test(parsed.protocol) &&
-      TIKTOK_HOST.test(parsed.hostname) &&
-      parsed.username === "" &&
-      parsed.password === ""
-      ? parsed.href
-      : null;
+    if (
+      !/^https?:$/.test(parsed.protocol) ||
+      !TIKTOK_HOST.test(parsed.hostname) ||
+      parsed.username ||
+      parsed.password
+    ) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+function safeMediaUrl(value) {
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = new URL(value);
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol !== "https:") return null;
+    if (host !== "ssstktok.com" && !host.endsWith(".ssstktok.com")) return null;
+    return parsed.href;
   } catch {
     return null;
   }
@@ -26,7 +41,7 @@ export async function handler(event) {
       event.headers?.authorization ||
       event.headers?.Authorization ||
       "";
-    const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
 
     if (!token) {
       return json(401, { error: "Silakan login terlebih dahulu." });
@@ -48,91 +63,100 @@ export async function handler(event) {
     }
 
     const videoUrl = validTikTokUrl(body.url);
-    const format = String(body.format || "").toLowerCase();
-    const quality = String(body.quality || "standard").toLowerCase();
+    const format = String(body.format || "mp4").toLowerCase();
 
     if (!videoUrl) {
-      return json(400, { error: "Masukkan tautan video TikTok yang valid." });
+      return json(400, { error: "Masukkan tautan TikTok publik yang valid." });
     }
-
     if (!["mp4", "mp3"].includes(format)) {
-      return json(400, { error: "Format download tidak didukung." });
+      return json(400, { error: "Format unduhan tidak didukung." });
     }
 
-    if (!["standard", "hd"].includes(quality)) {
-      return json(400, { error: "Kualitas video tidak valid." });
-    }
+    const apiKey = process.env.RAPIDAPI_KEY;
+    const apiHost = String(process.env.RAPIDAPI_HOST || RAPIDAPI_DEFAULT_HOST)
+      .trim()
+      .toLowerCase();
 
-    const apiKey = process.env.TIKLIVE_API_KEY;
     if (!apiKey) {
-      console.error("TIKLIVE_API_KEY belum diatur.");
-      return json(503, { error: "Layanan downloader belum dikonfigurasi admin." });
+      return json(503, {
+        error: "API downloader belum dikonfigurasi. Admin perlu mengatur RAPIDAPI_KEY di Vercel."
+      });
     }
 
-    const endpoint = format === "mp3"
-      ? "https://api.tikliveapi.com/download-music/"
-      : "https://api.tikliveapi.com/download-video/";
+    if (!/^[a-z0-9.-]+$/.test(apiHost)) {
+      return json(503, { error: "Konfigurasi host RapidAPI tidak valid." });
+    }
 
-    const apiUrl = new URL(endpoint);
-    apiUrl.searchParams.set("url", videoUrl);
-
-    const upstream = await fetch(apiUrl, {
-      method: "GET",
-      headers: {
-        "X-Api-Key": apiKey,
-        "Accept": "application/json"
-      },
-      cache: "no-store"
-    });
-
-    let payload;
+    let upstream;
     try {
-      payload = await upstream.json();
+      upstream = await fetch("https://" + apiHost + "/processTikTok", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "X-RapidAPI-Key": apiKey,
+          "X-RapidAPI-Host": apiHost
+        },
+        body: JSON.stringify({ url: videoUrl }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(30000)
+      });
+    } catch (error) {
+      console.error("RapidAPI request failed:", error);
+      return json(502, { error: "Tidak dapat menghubungi layanan downloader. Coba lagi nanti." });
+    }
+
+    let raw;
+    try {
+      raw = await upstream.json();
     } catch {
-      return json(502, { error: "Respons layanan TikLiveAPI tidak dapat dibaca." });
+      return json(502, { error: "Respons API downloader tidak dapat dibaca." });
     }
 
     if (!upstream.ok) {
-      console.error("TikLiveAPI error:", upstream.status, payload);
-      return json(
-        upstream.status === 429 ? 429 : 502,
-        { error: upstream.status === 429
-          ? "Batas permintaan API tercapai. Coba beberapa saat lagi."
-          : "TikLiveAPI gagal memproses video. Periksa link atau saldo kredit API." }
-      );
+      console.error("RapidAPI TikTok error:", upstream.status, raw);
+      if (upstream.status === 429) {
+        return json(429, { error: "Kuota atau batas permintaan API tercapai. Coba lagi nanti." });
+      }
+      if (upstream.status === 401 || upstream.status === 403) {
+        return json(503, { error: "API key atau langganan RapidAPI belum aktif atau tidak valid." });
+      }
+      return json(502, { error: raw?.message || raw?.error || "API gagal memproses tautan TikTok." });
     }
 
-    const downloadUrl = format === "mp3"
-      ? payload?.music
-      : quality === "hd"
-        ? (payload?.video_hd || payload?.video)
-        : (payload?.video || payload?.video_hd);
+    const payload = raw?.data && typeof raw.data === "object" ? raw.data : raw;
+    const links = payload?.download_link || {};
+    const selectedUrl = format === "mp3"
+      ? safeMediaUrl(links.mp3 || payload.audio)
+      : safeMediaUrl(links.no_watermark_hd || links.no_watermark || links.watermark_hd || links.watermark);
 
-    if (
-      typeof downloadUrl !== "string" ||
-      !/^https:\/\//i.test(downloadUrl)
-    ) {
-      return json(502, { error: "Link file download tidak tersedia dari TikLiveAPI." });
+    if (!selectedUrl) {
+      return json(422, {
+        error: payload?.message || payload?.error || "Tautan media tidak tersedia. Pastikan video bersifat publik dan dapat diproses."
+      });
     }
 
-    const downloadHost = new URL(downloadUrl).hostname.toLowerCase();
-    if (
-      !downloadHost.endsWith("tiktokcdn.com") &&
-      !downloadHost.endsWith("tiktokcdn-us.com") &&
-      !downloadHost.endsWith("tokcdn.com")
-    ) {
-      return json(502, { error: "Host file hasil API tidak dikenali." });
-    }
+    const cover = safeMediaUrl(payload.cover);
+    const title = String(payload.title || payload.description || "Video TikTok").slice(0, 240);
+    const artist = String(
+      payload.author?.nickname ||
+      payload.artist ||
+      payload.author?.unique_id ||
+      ""
+    ).slice(0, 100);
 
     return json(200, {
       ok: true,
       format,
-      quality: format === "mp4" ? quality : null,
-      downloadUrl,
+      title,
+      artist,
+      cover,
+      duration: Number(payload.duration) || 0,
+      downloadUrl: selectedUrl,
       expiresQuickly: true
     });
   } catch (error) {
     console.error("TIKTOK DOWNLOAD ERROR:", error);
-    return json(500, { error: "Terjadi kesalahan saat memproses download." });
+    return json(500, { error: "Terjadi kesalahan saat memproses unduhan." });
   }
 }
