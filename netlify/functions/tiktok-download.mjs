@@ -1,7 +1,6 @@
 import { db, json } from "./_shared.mjs";
 
-const TIKTOK_HOST = /(^|\.)tiktok\.com$/i;
-const RAPIDAPI_DEFAULT_HOST = "ssstktok-tiktok-downloader.p.rapidapi.com";
+const TIKTOK_HOST = /(^|\\.)tiktok\\.com$/i;
 
 function validTikTokUrl(value) {
   try {
@@ -22,13 +21,35 @@ function safeMediaUrl(value) {
   if (typeof value !== "string") return null;
   try {
     const parsed = new URL(value);
-    const host = parsed.hostname.toLowerCase();
-    if (parsed.protocol !== "https:") return null;
-    if (host !== "ssstktok.com" && !host.endsWith(".ssstktok.com")) return null;
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
     return parsed.href;
   } catch {
     return null;
   }
+}
+
+function collectFields(value, output = [], depth = 0) {
+  if (!value || typeof value !== "object" || depth > 6) return output;
+  if (Array.isArray(value)) {
+    for (const item of value) collectFields(item, output, depth + 1);
+    return output;
+  }
+  output.push(value);
+  for (const item of Object.values(value)) {
+    if (item && typeof item === "object") collectFields(item, output, depth + 1);
+  }
+  return output;
+}
+
+function findUrl(objects, keys) {
+  for (const object of objects) {
+    for (const key of keys) {
+      const value = object?.[key];
+      const url = safeMediaUrl(typeof value === "object" && value ? (value.url || value.href) : value);
+      if (url) return url;
+    }
+  }
+  return null;
 }
 
 export async function handler(event) {
@@ -41,16 +62,12 @@ export async function handler(event) {
       event.headers?.authorization ||
       event.headers?.Authorization ||
       "";
-    const token = authorization.replace(/^Bearer\s+/i, "").trim();
+    const token = authorization.replace(/^Bearer\\s+/i, "").trim();
 
-    if (!token) {
-      return json(401, { error: "Silakan login terlebih dahulu." });
-    }
+    if (!token) return json(401, { error: "Silakan login terlebih dahulu." });
 
     const supabase = db();
-    const { data: authData, error: authError } =
-      await supabase.auth.getUser(token);
-
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
     if (authError || !authData?.user) {
       return json(401, { error: "Sesi login tidak valid." });
     }
@@ -72,89 +89,77 @@ export async function handler(event) {
       return json(400, { error: "Format unduhan tidak didukung." });
     }
 
-    const apiKey = process.env.RAPIDAPI_KEY;
-    const apiHost = String(process.env.RAPIDAPI_HOST || RAPIDAPI_DEFAULT_HOST)
-      .trim()
-      .toLowerCase();
-
-    if (!apiKey) {
-      return json(503, {
-        error: "API downloader belum dikonfigurasi. Admin perlu mengatur RAPIDAPI_KEY di Vercel."
-      });
-    }
-
-    if (!/^[a-z0-9.-]+$/.test(apiHost)) {
-      return json(503, { error: "Konfigurasi host RapidAPI tidak valid." });
-    }
+    const apiUrl = new URL("https://api.nexadev.my.id/api/snaptik/");
+    apiUrl.searchParams.set("url", videoUrl);
 
     let upstream;
     try {
-      upstream = await fetch("https://" + apiHost + "/processTikTok", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "X-RapidAPI-Key": apiKey,
-          "X-RapidAPI-Host": apiHost
-        },
-        body: JSON.stringify({ url: videoUrl }),
+      upstream = await fetch(apiUrl.toString(), {
+        method: "GET",
+        headers: { Accept: "application/json" },
         cache: "no-store",
         signal: AbortSignal.timeout(30000)
       });
     } catch (error) {
-      console.error("RapidAPI request failed:", error);
-      return json(502, { error: "Tidak dapat menghubungi layanan downloader. Coba lagi nanti." });
+      console.error("Nexa API request failed:", error);
+      return json(502, { error: "Tidak dapat menghubungi Nexa API. Coba lagi nanti." });
     }
 
     let raw;
     try {
       raw = await upstream.json();
     } catch {
-      return json(502, { error: "Respons API downloader tidak dapat dibaca." });
+      return json(502, { error: "Respons Nexa API bukan JSON yang valid." });
     }
 
     if (!upstream.ok) {
-      console.error("RapidAPI TikTok error:", upstream.status, raw);
+      console.error("Nexa TikTok API error:", upstream.status, raw);
       if (upstream.status === 429) {
-        return json(429, { error: "Kuota atau batas permintaan API tercapai. Coba lagi nanti." });
+        return json(429, { error: "Batas permintaan Nexa API tercapai. Coba lagi nanti." });
       }
-      if (upstream.status === 401) {
-        return json(503, { error: "RapidAPI menolak API key (401). Pastikan RAPIDAPI_KEY berasal dari Developer Dashboard > Apps > Authorization dan tidak ada spasi." });
-      }
-      if (upstream.status === 403) {
-        return json(503, { error: "RapidAPI menolak akses (403). Periksa apakah sudah Subscribe ke API yang sama dan RAPIDAPI_HOST cocok persis dengan host pada Code Snippets." });
-      }
-      return json(502, { error: raw?.message || raw?.error || "API gagal memproses tautan TikTok." });
-    }
-
-    const payload = raw?.data && typeof raw.data === "object" ? raw.data : raw;
-    const links = payload?.download_link || {};
-    const selectedUrl = format === "mp3"
-      ? safeMediaUrl(links.mp3 || payload.audio)
-      : safeMediaUrl(links.no_watermark_hd || links.no_watermark || links.watermark_hd || links.watermark);
-
-    if (!selectedUrl) {
-      return json(422, {
-        error: payload?.message || payload?.error || "Tautan media tidak tersedia. Pastikan video bersifat publik dan dapat diproses."
+      return json(502, {
+        error: raw?.message || raw?.error || "Nexa API gagal memproses tautan TikTok."
       });
     }
 
-    const cover = safeMediaUrl(payload.cover);
-    const title = String(payload.title || payload.description || "Video TikTok").slice(0, 240);
-    const artist = String(
-      payload.author?.nickname ||
-      payload.artist ||
-      payload.author?.unique_id ||
-      ""
-    ).slice(0, 100);
+    const objects = collectFields(raw);
+    const audioUrl = findUrl(objects, [
+      "audio", "audio_url", "audioUrl", "mp3", "mp3_url", "music", "music_url", "sound"
+    ]);
+    const videoUrlResult = findUrl(objects, [
+      "no_watermark", "noWatermark", "nowm", "video_no_watermark",
+      "video_url", "videoUrl", "video", "download_url", "downloadUrl",
+      "url", "play"
+    ]);
+
+    const selectedUrl = format === "mp3" ? audioUrl : videoUrlResult;
+    if (!selectedUrl) {
+      const message = objects.map(item => item.message || item.msg || item.error)
+        .find(value => typeof value === "string" && value.trim());
+      console.error("Nexa API response format not recognized:", raw);
+      return json(422, {
+        error: message || (format === "mp3"
+          ? "Link audio tidak ditemukan pada respons Nexa API."
+          : "Link video tidak ditemukan pada respons Nexa API.")
+      });
+    }
+
+    const cover = findUrl(objects, ["cover", "cover_url", "coverUrl", "thumbnail", "origin_cover"]);
+    const titleValue = objects.map(item => item.title || item.desc || item.description)
+      .find(value => typeof value === "string" && value.trim());
+    const artistValue = objects.map(item =>
+      item.author?.nickname || item.author?.name || item.nickname || item.username
+    ).find(value => typeof value === "string" && value.trim());
+    const durationValue = objects.map(item => item.duration)
+      .find(value => Number.isFinite(Number(value)));
 
     return json(200, {
       ok: true,
       format,
-      title,
-      artist,
+      title: String(titleValue || "Video TikTok").slice(0, 240),
+      artist: String(artistValue || "").slice(0, 100),
       cover,
-      duration: Number(payload.duration) || 0,
+      duration: Number(durationValue) || 0,
       downloadUrl: selectedUrl,
       expiresQuickly: true
     });
