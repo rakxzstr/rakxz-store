@@ -763,17 +763,17 @@ let activeMusicButton = null;
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const query = $("musicSearchInput").value.trim().slice(0, 80);
+  const query = $("musicSearchInput")?.value.trim().slice(0, 80) || "";
   const status = $("musicSearchStatus");
   const results = $("musicResults");
 
   if (!query) {
-    status.textContent = "Masukkan judul atau kata kunci musik terlebih dahulu.";
+    status.textContent = "Masukkan judul lagu yang ingin dicari.";
     results.replaceChildren();
     return;
   }
 
-  status.textContent = "Sedang mencari musik SoundFreely...";
+  status.textContent = "Mencari judul lagu: " + query + "...";
   results.replaceChildren();
 
   try {
@@ -781,140 +781,118 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       new URLSearchParams({ q: query, limit: "20", sort: "relevance" });
 
     const response = await fetch(endpoint, {
-      method: "GET",
       headers: { Accept: "application/json" },
       cache: "no-store"
     });
-
-    let payload;
-    try {
-      payload = await response.json();
-    } catch {
-      throw new Error("Respons layanan musik tidak dapat dibaca.");
-    }
+    const payload = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(payload?.error?.message || "Layanan musik sedang tidak tersedia.");
+      throw new Error(payload?.error?.message || "Layanan musik tidak dapat dihubungi.");
     }
 
-    const rawTracks = Array.isArray(payload?.data)
-      ? payload.data
-      : Array.isArray(payload?.data?.tracks)
-        ? payload.data.tracks
-        : Array.isArray(payload?.tracks)
-          ? payload.tracks
-          : Array.isArray(payload?.results)
-            ? payload.results
-            : [];
-
-    const tracks = rawTracks.map(item =>
-      item?.track && typeof item.track === "object"
-        ? { ...item.track, ...item }
-        : item
-    ).filter(Boolean);
-
+    // Kontrak resmi SoundFreely mengembalikan daftar TrackSummary di payload.data.
+    const tracks = Array.isArray(payload?.data) ? payload.data : [];
     if (!tracks.length) {
-      const apiMessage = payload?.error?.message || payload?.message;
-      status.textContent = apiMessage
-        ? "Layanan musik: " + apiMessage
-        : "Belum ada hasil dari layanan musik. Coba kata kunci sederhana seperti lofi, piano, atau relaxing.";
+      const searchInfo = payload?.meta?.search;
+      status.textContent = searchInfo?.didYouMean
+        ? 'Tidak ditemukan. Mungkin maksudmu "' + searchInfo.didYouMean + '".'
+        : "Judul lagu tidak ditemukan. Coba ejaan judul yang lebih singkat.";
       return;
     }
 
-    status.textContent = "Ditemukan " + tracks.length +
-      " hasil musik. Pilih Putar untuk mendengarkan.";
-
+    status.textContent = "Ditemukan " + tracks.length + " lagu untuk: " + query;
     tracks.forEach(track => {
-      const titleText = track.title || track.name || "Tanpa judul";
-      const categoryText = track.category?.name || track.artist || track.artistName || "SoundFreely";
+      const titleText = track.title || "Tanpa judul";
+      const categoryText = track.category?.name || (Array.isArray(track.genres) ? track.genres.join(", ") : "") || "SoundFreely";
       const typeText = track.type === "vocal" ? "Vokal" : "Instrumental";
       const creditText = track.credit || "Music: “" + titleText + "” by SoundFreely — soundfreely.com";
-      const streamUrl = track.streamUrl || track.stream_url || track.audioUrl ||
-        track.audio_url || track.previewUrl || track.preview_url ||
-        track.versions?.full?.streamUrl || "";
-
+      const streamUrl = track.streamUrl || "";
       const card = document.createElement("article");
       card.className = "music-track";
 
       const cover = document.createElement("div");
       cover.className = "music-track-cover-placeholder";
       cover.textContent = "♫";
-      cover.setAttribute("aria-label", "Sampul musik");
+      cover.setAttribute("aria-label", "Sampul lagu");
       const coverColors = {
-        "sleeve/mustard": "#E9B949",
-        "sleeve/tomato": "#E66B55",
-        "sleeve/forest": "#477A61",
-        "sleeve/lilac": "#A99ACB",
-        "sleeve/pink": "#E7A1B3",
-        "sleeve/sky": "#78A9D6",
-        "sleeve/night": "#34445F",
-        "sleeve/clay": "#B9785D",
-        "sleeve/berry": "#A84C72",
-        "cobalt": "#2563EB"
+        "sleeve/mustard":"#E9B949","sleeve/tomato":"#E66B55",
+        "sleeve/forest":"#477A61","sleeve/lilac":"#A99ACB",
+        "sleeve/pink":"#E7A1B3","sleeve/sky":"#78A9D6",
+        "sleeve/night":"#34445F","sleeve/clay":"#B9785D",
+        "sleeve/berry":"#A84C72","cobalt":"#2563EB"
       };
-      cover.style.cssText = "width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:10px;color:#fff;font-size:25px;font-weight:900;background:" +
-        (coverColors[track.coverColor] || "#2563EB") + ";";
+      cover.style.background = coverColors[track.coverColor] || "#2563EB";
       card.appendChild(cover);
 
       const info = document.createElement("div");
       info.className = "music-track-info";
-
       const title = document.createElement("b");
       title.textContent = titleText;
-
       const artist = document.createElement("small");
       artist.textContent = categoryText + " · " + typeText;
-
       const credit = document.createElement("small");
-      credit.textContent = creditText;
       credit.className = "music-track-credit";
-
+      credit.textContent = creditText;
       info.append(title, artist, credit);
 
       const play = document.createElement("button");
       play.type = "button";
-      play.textContent = streamUrl ? "▶ Putar" : "Buka Musik";
-      if (!streamUrl) {
-        play.addEventListener("click", () => {
-          const trackUrl = track.url || (track.slug ? "https://soundfreely.com/music/" + encodeURIComponent(track.slug) : "https://soundfreely.com");
-          window.open(trackUrl, "_blank", "noopener,noreferrer");
+      play.textContent = streamUrl ? "▶ Putar" : "Buka Lagu";
+      if (streamUrl) {
+        play.addEventListener("click", async () => {
+          if (!window.rakxzMusicPlayer) {
+            status.textContent = "Pemutar belum siap. Muat ulang halaman.";
+            return;
+          }
+          if (activeMusicButton === play && !window.rakxzMusicPlayer.paused) {
+            window.rakxzMusicPlayer.pause();
+            play.textContent = "▶ Putar";
+            return;
+          }
+          if (activeMusicButton && activeMusicButton !== play) activeMusicButton.textContent = "▶ Putar";
+          activeMusicButton = play;
+          play.textContent = "Memuat...";
+          const ok = await window.rakxzMusicPlayer.playTrack({
+            url: streamUrl, title: titleText, artist: categoryText,
+            artwork: "", credit: creditText
+          });
+          play.textContent = ok ? "Ⅱ Jeda" : "▶ Putar";
+          if (!ok) status.textContent = "Audio gagal diputar. Coba tekan Putar sekali lagi.";
         });
-      } else play.addEventListener("click", async () => {
-        if (!window.rakxzMusicPlayer) {
-          status.textContent = "Pemutar musik belum siap. Muat ulang halaman lalu coba lagi.";
-          return;
-        }
-
-        if (activeMusicButton === play && !window.rakxzMusicPlayer.paused) {
-          window.rakxzMusicPlayer.pause();
-          play.textContent = "▶ Putar";
-          return;
-        }
-        if (activeMusicButton && activeMusicButton !== play) activeMusicButton.textContent = "▶ Putar";
-
-        activeMusicButton = play;
-        play.textContent = "Memuat...";
-
-        const ok = await window.rakxzMusicPlayer.playTrack({
-          url: streamUrl,
-          title: titleText,
-          artist: categoryText + " · " + typeText,
-          artwork: "",
-          credit: creditText
-        });
-
-        play.textContent = ok ? "Ⅱ Jeda" : "▶ Putar";
-        if (!ok) {
-          status.textContent = "Musik belum dapat diputar. Periksa koneksi lalu tekan Putar lagi.";
-        }
-      });
+      } else {
+        play.disabled = true;
+        play.textContent = "Audio tidak tersedia";
+      }
 
       card.append(info, play);
       results.appendChild(card);
+
+      // TrackSummary tidak menyediakan field gambar. Ambil thumbnail resmi dari oEmbed.
+      if (track.url) {
+        const embedUrl = "https://soundfreely.com/api/v1/oembed?" +
+          new URLSearchParams({ url: track.url, format: "json", maxwidth: "300", maxheight: "300" });
+        fetch(embedUrl, { headers: { Accept: "application/json" }, cache: "force-cache" })
+          .then(r => r.ok ? r.json() : null)
+          .then(meta => {
+            const imageUrl = meta?.thumbnail_url;
+            if (!imageUrl || !/^https:\/\//i.test(imageUrl)) return;
+            const img = document.createElement("img");
+            img.className = "music-track-cover";
+            img.alt = "Sampul " + titleText;
+            img.loading = "lazy";
+            img.src = imageUrl;
+            img.onerror = () => img.replaceWith(cover);
+            cover.replaceWith(img);
+          })
+          .catch(() => {});
+      }
     });
+    if (payload?.meta?.search?.didYouMean) {
+      status.textContent += ' · Ejaan disesuaikan: "' + payload.meta.search.didYouMean + '".';
+    }
   } catch (error) {
     console.error("SoundFreely music search:", error);
-    status.textContent = error.message || "Gagal mencari musik. Periksa koneksi internet lalu coba lagi.";
+    status.textContent = error.message || "Gagal mencari lagu. Periksa koneksi internet.";
   }
 });
 
