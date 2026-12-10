@@ -10,10 +10,10 @@
   --line: #CBD5E1;
   --text: #0B1220;
   --muted: #64748B;
-  --accent: #60A5FA;
-  --accent2: #93C5FD;
+  --accent: #1D4ED8;
+  --accent2: #2563EB;
   --ice: #EAF2FF;
-  --midnight: #60A5FA;
+  --midnight: #1E3A8A;
   --shadow: 0 8px 24px rgba(15, 23, 42, .07);
   --shadow-hover: 0 14px 30px rgba(37, 99, 235, .14);
 }
@@ -54,8 +54,8 @@ h1, h2, h3 {
 /* HAMBURGER */
 
 .menu-toggle {
-  background: #60A5FA !important;
-  border: 1px solid #60A5FA !important;
+  background: #1D4ED8 !important;
+  border: 1px solid #1D4ED8 !important;
   border-radius: 13px !important;
   box-shadow: 0 5px 12px rgba(11,18,32,.16) !important;
   transition: transform .2s ease, background .2s ease;
@@ -198,7 +198,7 @@ h1, h2, h3 {
 }
 
 .category-icon {
-  background: #60A5FA;
+  background: #1D4ED8;
   color: #FFFFFF !important;
   border: 0 !important;
   border-radius: 16px !important;
@@ -241,7 +241,7 @@ h1, h2, h3 {
 
 .primary,
 .choose {
-  background: #60A5FA !important;
+  background: #1D4ED8 !important;
   color: #0B1220 !important;
   border: 1px solid #3B82F6 !important;
   border-radius: 12px !important;
@@ -250,9 +250,9 @@ h1, h2, h3 {
 
 .primary:hover,
 .choose:hover {
-  background: #93C5FD !important;
+  background: #3B82F6 !important;
   color: #0B1220 !important;
-  border-color: #60A5FA !important;
+  border-color: #1D4ED8 !important;
   transform: translateY(-2px);
   box-shadow: 0 9px 18px rgba(37,99,235,.23) !important;
 }
@@ -319,7 +319,7 @@ textarea:focus {
 input[type=file] {
   background: var(--ice) !important;
   color: var(--midnight) !important;
-  border: 1px dashed #93C5FD !important;
+  border: 1px dashed #3B82F6 !important;
   border-radius: 12px !important;
 }
 
@@ -507,7 +507,7 @@ textarea:focus-visible {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: #60A5FA;
+  background: #1D4ED8;
   animation: rk-shimmer 1.35s infinite;
 }
 
@@ -603,6 +603,23 @@ textarea:focus-visible {
 .nokos-result-card,
 .game-catalog-panel,
 .game-topup-panel {
+  background: #FFFFFF !important;
+  color: #0B1220 !important;
+}
+
+
+/* KARTU BESAR HARUS TETAP TERANG */
+.panel,
+.order-card,
+.plan,
+.plan.custom,
+.nokos-tips-card,
+#requestPanel,
+#paymentPanel,
+#successPanel,
+.nokos-result-card,
+#catalog,
+.hero {
   background: #FFFFFF !important;
   color: #0B1220 !important;
 }
