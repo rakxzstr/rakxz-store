@@ -2071,17 +2071,20 @@ if ($("tiktokDownloaderForm")) {
   });
 }
 
-let activeMusicButton = null;
+// ==================================================
+// RAKXZ MUSIC — PENCARIAN NEXA + SPOTIFY EMBED
+// ==================================================
 
-const AUDIUS_API_BASE = "https://api.audius.co/v1";
-
-function normalizeMusicText(value) {
-  return String(value || "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+function getSpotifyTrackId(value) {
+  try {
+    const url = new URL(value);
+    if (url.hostname !== "open.spotify.com") return "";
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (parts[0] !== "track" || !/^[A-Za-z0-9]{22}$/.test(parts[1] || "")) return "";
+    return parts[1];
+  } catch {
+    return "";
+  }
 }
 
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
@@ -2092,65 +2095,42 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
   const results = $("musicResults");
 
   if (!query) {
-    status.textContent = "Masukkan judul musik atau nama artis.";
+    status.textContent = "Masukkan judul lagu atau nama penyanyi.";
     results.replaceChildren();
     return;
   }
 
-  status.textContent = 'Mencari audio yang cocok untuk "' + query + '" di Audius...';
+  const button = $("musicSearchForm").querySelector('button[type="submit"]');
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Mencari...";
+  }
+  status.textContent = 'Mencari "' + query + '"...';
   results.replaceChildren();
 
   try {
-    // Gunakan frasa lengkap saja. Jangan mencari setiap kata secara terpisah,
-    // karena itu dapat mencampur lagu dan artis yang tidak berhubungan.
-    const endpoint = AUDIUS_API_BASE + "/tracks/search?query=" +
-      encodeURIComponent(query) + "&limit=50&sort_method=relevant";
-    const response = await fetch(endpoint, {
+    const response = await fetch("/api/spotify-search?q=" + encodeURIComponent(query), {
       headers: { Accept: "application/json" },
       cache: "no-store"
     });
     const payload = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
-      throw new Error(payload?.message || payload?.error || "Pencarian Audius gagal (" + response.status + ").");
+    if (!response.ok || payload?.ok !== true) {
+      throw new Error(payload?.error || "Pencarian musik gagal (" + response.status + ").");
     }
 
-    const queryWords = normalizeMusicText(query).split(/\s+/).filter(Boolean);
-    const tracks = (Array.isArray(payload?.data) ? payload.data : [])
-      .filter(track => {
-        const title = normalizeMusicText(track?.title);
-        const artist = normalizeMusicText(
-          track?.user?.name || track?.artist_name || track?.artist || ""
-        );
-        const combined = title + " " + artist;
-
-        // Tampilkan hanya hasil yang memuat seluruh kata pencarian pada
-        // judul atau nama artis. Hasil yang tidak cocok tidak dijadikan pengganti.
-        return queryWords.length > 0 && queryWords.every(word => combined.includes(word));
-      })
-      .filter((track, index, list) =>
-        track?.id && list.findIndex(item => String(item.id) === String(track.id)) === index
-      )
-      .slice(0, 30);
-
+    const tracks = Array.isArray(payload.tracks) ? payload.tracks : [];
     if (!tracks.length) {
-      status.textContent =
-        'Tidak ditemukan audio yang cocok persis dengan kata kunci "' + query +
-        '". Coba tulis judul dan nama artis lengkap. Lagu lain tidak akan ditampilkan sebagai pengganti.';
+      status.textContent = 'Tidak ditemukan lagu untuk "' + query + '". Coba kata kunci lain.';
       return;
     }
 
-    status.textContent = "Ditemukan " + tracks.length + " audio yang cocok dari Audius.";
-
+    status.textContent = "Ditemukan " + tracks.length + " hasil musik.";
     tracks.forEach(track => {
-      const artistName = track.user?.name || track.artist_name || track.artist || "Artis tidak diketahui";
-      const artwork = track.artwork?.["480x480"] ||
-        track.artwork?.["150x150"] ||
-        track.artwork?.["1000x1000"] ||
-        (typeof track.artwork === "string" ? track.artwork : "");
-      const streamUrl = AUDIUS_API_BASE + "/tracks/" +
-        encodeURIComponent(track.id) + "/stream?app_name=RAKXZ_STORE";
-      const credit = "Audio via Audius — audius.co";
+      const titleText = String(track.title || "Tanpa judul");
+      const artistText = String(track.artist || "Artis tidak diketahui");
+      const spotifyUrl = String(track.spotify_url || "");
+      const trackId = getSpotifyTrackId(spotifyUrl);
 
       const card = document.createElement("article");
       card.className = "music-track";
@@ -2158,13 +2138,13 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       const cover = document.createElement("div");
       cover.className = "music-track-cover-placeholder";
       cover.textContent = "♫";
-      cover.setAttribute("aria-label", "Sampul audio");
-      if (artwork) {
+      cover.setAttribute("aria-label", "Sampul musik");
+      if (track.cover) {
         const img = document.createElement("img");
         img.className = "music-track-cover";
-        img.alt = "Sampul " + (track.title || "audio");
+        img.alt = "Sampul " + titleText;
         img.loading = "lazy";
-        img.src = artwork;
+        img.src = String(track.cover);
         img.onerror = () => img.replaceWith(cover);
         cover.replaceWith(img);
       }
@@ -2173,50 +2153,56 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       const info = document.createElement("div");
       info.className = "music-track-info";
       const title = document.createElement("b");
-      title.textContent = track.title || "Tanpa judul";
+      title.textContent = titleText;
       const artist = document.createElement("small");
-      artist.textContent = artistName;
+      artist.textContent = artistText;
       const detail = document.createElement("small");
       detail.className = "music-track-credit";
-      detail.textContent = credit;
+      const details = [track.album, track.year, track.duration].filter(Boolean);
+      detail.textContent = details.join(" • ") || "Spotify";
       info.append(title, artist, detail);
       card.appendChild(info);
 
-      const play = document.createElement("button");
-      play.type = "button";
-      play.className = "music-play-button";
-      play.textContent = "▶ Putar";
-      play.addEventListener("click", async () => {
-        const player = window.rakxzMusicPlayer;
-        if (!player?.playTrack) {
-          status.textContent = "Pemutar audio belum siap. Muat ulang halaman.";
-          return;
-        }
-        if (activeMusicButton && activeMusicButton !== play) activeMusicButton.textContent = "▶ Putar";
-        play.textContent = "Memuat...";
-        play.disabled = true;
+      if (trackId) {
+        const player = document.createElement("iframe");
+        player.className = "music-spotify-embed";
+        player.title = "Pemutar Spotify: " + titleText + " — " + artistText;
+        player.src = "https://open.spotify.com/embed/track/" +
+          encodeURIComponent(trackId) + "?utm_source=generator&theme=0";
+        player.width = "100%";
+        player.height = "152";
+        player.style.border = "0";
+        player.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        player.loading = "lazy";
+        player.setAttribute("allowfullscreen", "");
+        card.appendChild(player);
+      } else {
+        const unavailable = document.createElement("p");
+        unavailable.className = "music-track-credit";
+        unavailable.textContent = "Pemutar Spotify tidak tersedia untuk hasil ini.";
+        card.appendChild(unavailable);
+      }
 
-        const started = await player.playTrack({
-          url: streamUrl,
-          title: track.title || "Audio",
-          artist: artistName,
-          artwork,
-          credit
-        });
+      if (trackId) {
+        const link = document.createElement("a");
+        link.className = "music-spotify-link";
+        link.href = spotifyUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Buka di Spotify";
+        card.appendChild(link);
+      }
 
-        play.disabled = false;
-        play.textContent = started ? "Ⅱ Jeda" : "▶ Putar";
-        activeMusicButton = started ? play : null;
-        status.textContent = started
-          ? "Sedang memutar audio: " + (track.title || "Audio")
-          : "Audio belum dapat diputar. Coba lagi jika stream tersedia.";
-      });
-      card.appendChild(play);
       results.appendChild(card);
     });
   } catch (error) {
-    console.error("Audius music search:", error);
-    status.textContent = error.message || "Gagal mencari audio di Audius. Coba lagi.";
+    console.error("RAKXZ Spotify music search:", error);
+    status.textContent = error.message || "Gagal mencari musik. Coba lagi.";
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Cari Lagu";
+    }
   }
 });
 
