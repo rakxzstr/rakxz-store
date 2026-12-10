@@ -546,7 +546,7 @@
 
 /* KATALOG STORE — diperbesar agar mengisi panel */
 #catalog{width:100%!important;box-sizing:border-box!important;padding:22px!important}
-#catalog .category-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;width:100%!important;max-width:none!important;margin:0!important;align-items:stretch!important}
+#catalog .category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;max-width:none!important;margin:0!important;align-items:stretch!important}
 #catalog .category-grid>button.category-bar{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:150px!important;height:100%!important;margin:0!important;padding:17px 10px!important;gap:11px!important;text-align:center!important;border-radius:16px!important;overflow:hidden!important}
 #catalog .category-grid .category-icon{display:grid!important;place-items:center!important;flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;margin:0 auto!important;padding:0!important;border-radius:15px!important;font-size:0!important;box-shadow:none!important}
 #catalog .category-grid .category-icon svg{display:block!important;width:33px!important;height:33px!important;max-width:33px!important;max-height:33px!important}
@@ -784,41 +784,7 @@
         <span class="tool-choice-copy"><b>MUSIK</b><small>Cari lagu dan dengarkan secara gratis</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
-      <button id="openTikTokDownloader" class="tool-choice" type="button">
-        <span class="tool-choice-icon">♪</span>
-        <span class="tool-choice-copy"><b>TIKTOK DOWNLOADER</b><small>Buka video TikTok dan opsi penyimpanan</small></span>
-        <span class="tool-choice-arrow">›</span>
-      </button>
-    </section>
-  </section>
-
-  <!-- TIKTOK DOWNLOADER -->
-  <section id="tiktokDownloaderView" class="hidden">
-    <div class="page-navigation">
-      <button id="backTikTokTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button>
-    </div>
-    <section class="panel music-panel">
-      <p class="eyebrow">RAKXZ TOOLS</p>
-      <h2>TikTok Downloader</h2>
-      <p class="game-subtitle">Unduh video MP4 atau audio MP3 dari tautan TikTok. Gunakan hanya konten milik sendiri atau yang sudah diizinkan pemiliknya.</p>
-      <form id="tiktokDownloaderForm" class="music-search-form">
-        <input id="tiktokVideoUrl" type="url" maxlength="1000" autocomplete="url" placeholder="Tempel link video TikTok di sini" aria-label="Link video TikTok" required>
-        <button class="primary" type="submit">Lanjutkan</button>
-      </form>
-      <p class="music-note" style="margin-top:16px">Setelah video dibuka di TikTok, gunakan menu Bagikan lalu Simpan video jika pemilik mengizinkannya. RAKXZ tidak mengambil atau menghapus watermark dari konten orang lain.</p>
-      <div id="tiktokDownloaderStatus" class="music-search-status" role="status" aria-live="polite">Pastikan kamu memiliki hak atau izin untuk menyimpan dan menggunakan video tersebut.</div>
-      <div id="tiktokDownloadLoader" class="tiktok-download-loader" hidden aria-hidden="true"><span></span><b>Menyiapkan tautan...</b></div>
-      <button id="tiktokDownloadButton" class="primary" type="button" disabled style="width:100%;margin-top:12px">Buka TikTok</button>
-      <p class="music-note">Pastikan kamu memiliki hak atau izin dari pemilik video sebelum mengunduh. Penyimpanan dilakukan melalui fitur resmi TikTok jika tersedia.</p>
-      <a id="openTikTokOfficial" class="primary" href="#" target="_blank" rel="noopener noreferrer" hidden style="display:block;text-align:center;margin-top:12px">Buka video TikTok</a>
-      <style>
-        .tiktok-download-loader{display:flex;align-items:center;gap:10px;padding:14px;margin-top:12px;border-radius:12px;background:#fff4d6;color:#222;font-size:13px}
-        .tiktok-download-loader[hidden]{display:none}
-        .tiktok-download-loader span{width:18px;height:18px;border:3px solid #e7c978;border-top-color:#e63b2e;border-radius:50%;animation:rkTikTokSpin .75s linear infinite}
-        @keyframes rkTikTokSpin{to{transform:rotate(360deg)}}
-        #tiktokDownloadButton:disabled{opacity:.5;cursor:not-allowed}
-      </style>
-    </section>
+</section>
   </section>
 
   <!-- TOOLS MUSIK -->
