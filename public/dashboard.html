@@ -51,24 +51,7 @@
       position: relative;
       isolation: isolate;
       overflow: hidden;
-      background:
-        radial-gradient(
-          circle at 8% 0%,
-          rgba(186,230,253,.55),
-          transparent 38%
-        ),
-        radial-gradient(
-          circle at 95% 100%,
-          rgba(59,130,246,.28),
-          transparent 42%
-        ),
-        linear-gradient(
-          125deg,
-          #7DD3FC 0%,
-          #2563EB 43%,
-          #102B63 72%,
-          #050B19 100%
-        );
+      background: #2563EB;
       color: #FFFFFF;
       border: 1px solid rgba(147,197,253,.55);
       border-radius: 22px;
@@ -79,31 +62,8 @@
         inset 0 1px 0 rgba(255,255,255,.25);
     }
 
-    .dash-balance::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      width: 230px;
-      height: 230px;
-      right: -75px;
-      bottom: -145px;
-      border-radius: 50%;
-      background: rgba(96,165,250,.2);
-      filter: blur(3px);
-      pointer-events: none;
-    }
-
-    .dash-balance::after {
-      content: "";
-      position: absolute;
-      width: 180px;
-      height: 180px;
-      right: -55px;
-      top: -90px;
-      border: 18px solid rgba(255,255,255,.17);
-      border-radius: 50%;
-      pointer-events: none;
-    }
+    .dash-balance::before,
+    .dash-balance::after { display: none !important; }
 
     .dash-balance-label {
       position: relative;
@@ -409,7 +369,7 @@
         </div>
       </a>
 
-      <a class="dash-link menu-tools" href="/store?open=tools">
+      <a class="dash-link menu-tools" href="/tools">
         <div class="dash-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L3.5 17.5a2.1 2.1 0 0 0 3 3l5.3-5.3a4.5 4.5 0 0 0 5.9-5.9l-2.5 2.5-3-3 2.5-2.5Z"/>
