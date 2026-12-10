@@ -1,6 +1,6 @@
 import { db, json } from "./_shared.mjs";
 
-const TIKTOK_HOST = /(^|\\.)tiktok\\.com$/i;
+const TIKTOK_HOST = /(^|\.)tiktok\.com$/i;
 
 function validTikTokUrl(value) {
   try {
@@ -62,7 +62,7 @@ export async function handler(event) {
       event.headers?.authorization ||
       event.headers?.Authorization ||
       "";
-    const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+    const token = authorization.replace(/^Bearer\s+/i, "").trim();
 
     if (!token) return json(401, { error: "Silakan login terlebih dahulu." });
 
