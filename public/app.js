@@ -611,15 +611,1116 @@ const GAME_CATALOG = [
 ];
 
 const GAME_PRICE_DATA = {
-  aov:[["40 Vouchers",8489],["90 Vouchers",16977],["230 Vouchers",42442],["470 Vouchers",84883],["950 Vouchers",170274],["1430 Vouchers",255157],["2390 Vouchers",424922]],
-  blood:[["100 + 5 Gold",12782],["300 + 20 Gold",38331],["500 + 40 Gold",64036],["600 + 45 Gold",78906],["800 + 60 Gold",105208],["1000 + 100 Gold",127769],["1200 + 110 Gold",157812],["1500 + 140 Gold",197265],["2000 + 260 Gold",258466],["2500 + 300 Gold",328774],["3000 + 360 Gold",394528],["4000 + 520 Gold",526038],["5000 + 800 Gold",640256],["6000 + 900 Gold",789056],["7000 + 1060 Gold",920565],["8000 + 1160 Gold",1052075],["9000 + 1260 Gold",1183584],["10000 + 1600 Gold",1315093],["15000 + 2400 Gold",1972640],["20000 + 3200 Gold",2630186],["25000 + 4000 Gold",3287732],["50000 + 8000 Gold",6575465],["Ultra Skin Lucky Chest",7247],["Level Up Pass",29016],["Strike Pass Elite",58296],["Strike Pass Premium",128040]],
-  codm:[["31 CP",4260],["63 CP",8519],["128 CP",17036],["321 CP",42590],["645 CP",85179],["800 CP",102215],["1373 CP",170357],["2060 CP",255536],["2750 CP",323678],["3564 CP",425892],["5619 CP",621803],["7656 CP",851784],["15312 CP",1782246],["38280 CP",4455615],["76560 CP",8911230]],
-  delta:[["18 + 1 Delta Coins",5206],["30 + 2 Delta Coins",7810],["60 + 3 Delta Coins",15330],["300 + 36 Delta Coins",76356],["420 + 62 Delta Coins",104990],["680 + 105 Delta Coins",147217],["1280 + 264 Delta Coins",294145],["1680 + 385 Delta Coins",367608],["3280 + 834 Delta Coins",734927],["6480 + 1944 Delta Coins",1469853],["12960 + 3888 Delta Coins",2939706],["19440 + 5832 Delta Coins",4409559],["Operation Special",84166],["Warfare Special",84166],["All Modes",110196]],
-  fc:[["40 FC Points",6305],["100 FC Points",15517],["520 FC Points",76616],["1070 FC Points",154203],["2200 FC Points",319073],["5750 FC Points",774893]],
-  ff:[["12 Diamonds",1863],["10 Diamonds",1863],["20 Diamonds",3672],["25 Diamonds",4658],["30 Diamonds",5589],["50 Diamonds",7344],["40 Diamonds",7452],["70 Diamonds",9315],["75 Diamonds",10247],["80 Diamonds",11178],["90 Diamonds",13041],["100 Diamonds",14688],["120 Diamonds",16767],["140 Diamonds",18630],["150 Diamonds",20493],["160 Diamonds",22356],["170 Diamonds",24219],["190 Diamonds",26082],["200 Diamonds",27945],["210 Diamonds",27945],["280 Diamonds",37260],["355 Diamonds",46575],["375 Diamonds",50301],["405 Diamonds",54027],["425 Diamonds",55890],["475 Diamonds",63342],["495 Diamonds",65205],["500 Diamonds",66137],["510 Diamonds",68000],["545 Diamonds",72657],["565 Diamonds",74520],["635 Diamonds",83835],["720 Diamonds",93150],["770 Diamonds",100602],["790 Diamonds",102465],["860 Diamonds",111780],["930 Diamonds",121095],["1000 Diamonds",130410],["1075 Diamonds",140657],["1450 Diamonds",186300],["1440 Diamonds",186300],["2000 Diamonds",259889],["2180 Diamonds",279450],["2160 Diamonds",279450],["2355 Diamonds",304601],["2725 Diamonds",352107],["3640 Diamonds",465750],["3620 Diamonds",467613],["4000 Diamonds",513257],["7290 Diamonds",933363],["36500 Diamonds",4681719],["73100 Diamonds",9373685],["Member Mingguan",28668],["BP Card",43002],["Member Bulanan",84758]],
-  hok:[["16 Tokens",3093],["80 Tokens",15192],["240 Tokens",45872],["400 Tokens",76549],["560 Tokens",107229],["800 + 30 Tokens",153248],["2400 + 108 Tokens",460037],["4000 + 180 Tokens",766827],["8000 + 360 Tokens",1533803]],
-  ml:[["5 Diamonds",1593],["10 Diamonds (9 + 1 Bonus)",3186],["12 Diamonds (11 + 1 Bonus)",3727],["19 Diamonds (17 + 2 Bonus)",5858],["28 Diamonds (25 + 3 Bonus)",8520],["36 Diamonds (33 + 3 Bonus)",11245],["38 Diamonds (34 + 4 Bonus)",11782],["44 Diamonds (40 + 4 Bonus)",12768],["54 Diamonds (50 + 4 Bonus)",15954],["50 Diamonds",16074],["56 Diamonds (51 + 5 Bonus)",16615],["59 Diamonds (53 + 6 Bonus)",17023],["71 Diamonds (64 + 7 Bonus)",20750],["70 Diamonds",20902],["72 Diamonds",21438],["74 Diamonds (67 + 7 Bonus)",21802],["78 Diamonds",23045],["80 Diamonds",24117],["85 Diamonds (77 + 8 Bonus)",24470],["88 Diamonds (80 + 8 Bonus)",25536],["92 Diamonds",27878],["98 Diamonds",29482],["100 Diamonds",29482],["110 Diamonds (100 + 10 Bonus)",32448],["113 Diamonds (102 + 11 Bonus)",32990],["129 Diamonds (117 + 12 Bonus)",37530],["128 Diamonds (117 + 11 Bonus)",37768],["144 Diamonds",41818],["148 Diamonds (134 + 14 Bonus)",43095],["170 Diamonds (154 + 16 Bonus)",48939],["176 Diamonds (160 + 16 Bonus)",51071],["182 Diamonds",53074],["184 Diamonds (167 + 17 Bonus)",54236],["Weekly Diamond Pass",30520],["Weekly Diamond Pass x2",61040],["Weekly Diamond Pass x3",91560],["Weekly Diamond Pass x4",122080],["Weekly Diamond Pass x5",152600],["Twilight Pass",158730]],
-  pubg:[["60 UC",16404],["120 UC",32807],["180 UC",49210],["240 UC",65614],["300 + 25 Bonus UC",82762],["360 + 25 Bonus UC",99166],["420 + 25 Bonus UC",115569],["480 + 25 Bonus UC",131972],["540 + 25 Bonus UC",148376],["600 + 60 Bonus UC",165711],["660 + 60 Bonus UC",182114]]
+  "ff": [
+    [
+      "Free Fire 5 Diamond",
+      1098
+    ],
+    [
+      "Free Fire 10 Diamond",
+      1890
+    ],
+    [
+      "Free Fire 12 Diamond",
+      1942
+    ],
+    [
+      "Free Fire 15 Diamond",
+      2541
+    ],
+    [
+      "Free Fire 20 Diamond",
+      3476
+    ],
+    [
+      "Free Fire 25 Diamond",
+      4032
+    ],
+    [
+      "Free Fire 30 Diamond",
+      4778
+    ],
+    [
+      "Free Fire 40 Diamond",
+      6269
+    ],
+    [
+      "Free Fire 50 Diamond",
+      6269
+    ],
+    [
+      "Free Fire 55 Diamond",
+      7014
+    ],
+    [
+      "Free Fire 60 Diamond",
+      7760
+    ],
+    [
+      "Free Fire 70 Diamond",
+      8305
+    ],
+    [
+      "Free Fire 70 Diamond (Pilihan 2)",
+      8505
+    ],
+    [
+      "Free Fire 75 Diamond",
+      9232
+    ],
+    [
+      "Free Fire 80 Diamond",
+      9978
+    ],
+    [
+      "Free Fire 90 Diamond",
+      11475
+    ],
+    [
+      "Free Fire 95 Diamond",
+      12237
+    ],
+    [
+      "Free Fire 100 Diamond",
+      12237
+    ],
+    [
+      "Free Fire 120 Diamond",
+      14474
+    ],
+    [
+      "Free Fire 130 Diamond",
+      15965
+    ],
+    [
+      "Free Fire 140 Diamond",
+      16660
+    ],
+    [
+      "Free Fire 145 Diamond",
+      17418
+    ],
+    [
+      "Free Fire 150 Diamond",
+      18201
+    ],
+    [
+      "Free Fire 160 Diamond",
+      19692
+    ],
+    [
+      "Free Fire 180 Diamond",
+      21928
+    ],
+    [
+      "Free Fire 190 Diamond",
+      23210
+    ],
+    [
+      "Free Fire 200 Diamond",
+      24165
+    ],
+    [
+      "Free Fire 250 Diamond",
+      30143
+    ],
+    [
+      "Free Fire 280 Diamond",
+      33025
+    ],
+    [
+      "Free Fire 300 Diamond",
+      36295
+    ],
+    [
+      "Free Fire 350 Diamond",
+      41200
+    ],
+    [
+      "Free Fire 355 Diamond",
+      41200
+    ],
+    [
+      "Free Fire 400 Diamond",
+      48034
+    ],
+    [
+      "Free Fire 405 Diamond",
+      47289
+    ],
+    [
+      "Free Fire 425 Diamond",
+      50193
+    ],
+    [
+      "Free Fire 475 Diamond",
+      55489
+    ],
+    [
+      "Free Fire 500 Diamond",
+      58470
+    ],
+    [
+      "Free Fire 510 Diamond",
+      59961
+    ],
+    [
+      "Free Fire 512 Diamond",
+      59974
+    ],
+    [
+      "Free Fire 545 Diamond",
+      63689
+    ],
+    [
+      "Free Fire 565 Diamond",
+      65725
+    ],
+    [
+      "Free Fire 600 Diamond",
+      70895
+    ],
+    [
+      "Free Fire 635 Diamond",
+      73900
+    ],
+    [
+      "Free Fire 720 Diamond",
+      81475
+    ],
+    [
+      "Free Fire 720 Diamond (Pilihan 2)",
+      82325
+    ],
+    [
+      "Free Fire 770 Diamond",
+      88670
+    ],
+    [
+      "Free Fire 790 Diamond",
+      90250
+    ],
+    [
+      "Free Fire 800 Diamond",
+      95525
+    ],
+    [
+      "Free Fire 860 Diamond",
+      98425
+    ],
+    [
+      "Free Fire 925 Diamond",
+      106925
+    ],
+    [
+      "Free Fire 1000 Diamond",
+      114775
+    ],
+    [
+      "Free Fire 1075 Diamond",
+      122950
+    ],
+    [
+      "Free Fire 1080 Diamond",
+      123768
+    ],
+    [
+      "Free Fire 1200 Diamond",
+      146980
+    ],
+    [
+      "Free Fire 1440 Diamond",
+      167025
+    ],
+    [
+      "Free Fire 1450 Diamond",
+      163825
+    ],
+    [
+      "Free Fire 1875 Diamond",
+      218180
+    ],
+    [
+      "Free Fire 1975 Diamond",
+      226825
+    ],
+    [
+      "Free Fire 2000 Diamond",
+      229387
+    ],
+    [
+      "Free Fire 2180 Diamond",
+      248730
+    ],
+    [
+      "Free Fire Bulanan + 50 Diamond",
+      85940
+    ],
+    [
+      "Free Fire Bulanan + 70 Diamond",
+      88318
+    ],
+    [
+      "Free Fire Mingguan + 520 Diamond",
+      90167
+    ],
+    [
+      "Free Fire Bulanan + 100 Diamond",
+      92281
+    ],
+    [
+      "Free Fire Bulanan + 140 Diamond",
+      97038
+    ],
+    [
+      "Free Fire Bulanan + 210 Diamond",
+      105758
+    ],
+    [
+      "Free Fire Bulanan + 355 Diamond",
+      123198
+    ],
+    [
+      "Free Fire Bulanan + 520 Diamond",
+      144601
+    ]
+  ],
+  "ml": [
+    [
+      "ML 5 Diamond",
+      1885
+    ],
+    [
+      "ML 3 Diamond",
+      1932
+    ],
+    [
+      "ML 12 Diamond",
+      3967
+    ],
+    [
+      "ML 15 Diamond",
+      5018
+    ],
+    [
+      "ML 14 Diamond",
+      5031
+    ],
+    [
+      "ML 19 Diamond",
+      6105
+    ],
+    [
+      "ML 17 Diamond",
+      6333
+    ],
+    [
+      "ML 22 Diamond",
+      7165
+    ],
+    [
+      "ML 28 Diamond",
+      8675
+    ],
+    [
+      "ML 30 Diamond",
+      9905
+    ],
+    [
+      "ML 33 Diamond",
+      10322
+    ],
+    [
+      "ML 34 Diamond",
+      10520
+    ],
+    [
+      "ML 36 Diamond",
+      11322
+    ],
+    [
+      "ML 44 Diamond",
+      12871
+    ],
+    [
+      "ML 42 Diamond",
+      12978
+    ],
+    [
+      "ML 45 Diamond",
+      14025
+    ],
+    [
+      "ML 50 Diamond",
+      15756
+    ],
+    [
+      "ML 56 Diamond",
+      16673
+    ],
+    [
+      "ML 59 Diamond",
+      16750
+    ],
+    [
+      "ML 66 Diamond",
+      19843
+    ],
+    [
+      "ML 70 Diamond",
+      20060
+    ],
+    [
+      "ML 67 Diamond",
+      20368
+    ],
+    [
+      "ML 74 Diamond",
+      21410
+    ],
+    [
+      "ML 86 Diamond",
+      23920
+    ],
+    [
+      "ML 85 Diamond",
+      23940
+    ],
+    [
+      "ML 112 Diamond",
+      32770
+    ],
+    [
+      "ML 140 Diamond",
+      41266
+    ],
+    [
+      "ML 170 Diamond",
+      48474
+    ],
+    [
+      "ML 168 Diamond",
+      48896
+    ],
+    [
+      "ML 169 Diamond",
+      48904
+    ],
+    [
+      "ML 172 Diamond",
+      49951
+    ],
+    [
+      "ML 185 Diamond",
+      53653
+    ],
+    [
+      "ML 222 Diamond",
+      63175
+    ],
+    [
+      "ML 240 Diamond",
+      68759
+    ],
+    [
+      "ML 257 Diamond",
+      75250
+    ],
+    [
+      "ML 284 Diamond",
+      81320
+    ],
+    [
+      "ML 296 Diamond",
+      84501
+    ],
+    [
+      "ML 344 Diamond",
+      99333
+    ],
+    [
+      "ML 366 Diamond",
+      99571
+    ],
+    [
+      "ML 355 Diamond",
+      101948
+    ],
+    [
+      "ML 369 Diamond",
+      106658
+    ],
+    [
+      "ML 370 Diamond",
+      106723
+    ],
+    [
+      "ML 408 Diamond",
+      116836
+    ],
+    [
+      "ML 429 Diamond",
+      127424
+    ],
+    [
+      "ML 514 Diamond",
+      148236
+    ],
+    [
+      "ML 568 Diamond",
+      158958
+    ],
+    [
+      "ML 702 Diamond",
+      197165
+    ],
+    [
+      "ML 716 Diamond",
+      201351
+    ],
+    [
+      "ML 875 Diamond",
+      242501
+    ],
+    [
+      "ML 878 Diamond",
+      247772
+    ],
+    [
+      "ML 1159 Diamond",
+      327196
+    ],
+    [
+      "ML 1412 Diamond",
+      398648
+    ],
+    [
+      "ML 1446 Diamond",
+      407135
+    ],
+    [
+      "ML 1669 Diamond",
+      470525
+    ],
+    [
+      "ML 2010 Diamond",
+      530602
+    ],
+    [
+      "ML 1830 Diamond",
+      533721
+    ],
+    [
+      "ML 2195 Diamond",
+      585464
+    ],
+    [
+      "ML 2539 Diamond",
+      698697
+    ],
+    [
+      "ML 3688 Diamond",
+      1015145
+    ],
+    [
+      "ML 4394 Diamond",
+      1071525
+    ],
+    [
+      "ML 4830 Diamond",
+      1296870
+    ],
+    [
+      "ML 5408 Diamond + Starlight Member",
+      1603050
+    ],
+    [
+      "ML Weekly Diamond Pass",
+      31026
+    ],
+    [
+      "ML Weekly Diamond Pass 2x",
+      61552
+    ],
+    [
+      "ML Coupon Pass",
+      75991
+    ],
+    [
+      "ML Weekly Diamond Pass 3x",
+      90650
+    ],
+    [
+      "ML Weekly Diamond Pass 4x",
+      123104
+    ],
+    [
+      "ML Weekly Diamond Pass 5x",
+      153630
+    ],
+    [
+      "ML Twilight Pass",
+      161571
+    ]
+  ],
+  "codm": [
+    [
+      "Call of Duty Mobile 26 CP",
+      4855
+    ],
+    [
+      "Call of Duty Mobile 31 CP",
+      4855
+    ],
+    [
+      "Call of Duty Mobile 53 CP",
+      9405
+    ],
+    [
+      "Call of Duty Mobile 63 CP",
+      9510
+    ],
+    [
+      "Call of Duty Mobile 62 CP",
+      9515
+    ],
+    [
+      "Call of Duty Mobile 112 CP",
+      16910
+    ],
+    [
+      "Call of Duty Mobile 128 CP",
+      18350
+    ],
+    [
+      "Call of Duty Mobile 106 CP",
+      18510
+    ],
+    [
+      "Call of Duty Mobile 127 CP",
+      18645
+    ],
+    [
+      "Call of Duty Mobile 165 CP",
+      25215
+    ],
+    [
+      "Call of Duty Mobile 278 CP",
+      41144
+    ],
+    [
+      "Call of Duty Mobile 320 CP",
+      41463
+    ],
+    [
+      "Call of Duty Mobile 264 CP",
+      41825
+    ],
+    [
+      "Call of Duty Mobile 321 CP",
+      45425
+    ],
+    [
+      "Call of Duty Mobile 640 CP",
+      82600
+    ],
+    [
+      "Call of Duty Mobile 528 CP",
+      83325
+    ],
+    [
+      "Call of Duty Mobile 645 CP",
+      90499
+    ],
+    [
+      "Call of Duty Mobile 800 CP",
+      100860
+    ],
+    [
+      "Call of Duty Mobile 1056 CP",
+      131773
+    ],
+    [
+      "Call of Duty Mobile 1373 CP",
+      181898
+    ],
+    [
+      "Call of Duty Mobile 1584 CP",
+      199324
+    ],
+    [
+      "Call of Duty Mobile 2059 CP",
+      251679
+    ],
+    [
+      "Call of Duty Mobile 2060 CP",
+      272122
+    ],
+    [
+      "Call of Duty Mobile 2750 CP",
+      322440
+    ],
+    [
+      "Call of Duty Mobile 2640 CP",
+      323869
+    ],
+    [
+      "Call of Duty Mobile 3564 CP",
+      459025
+    ],
+    [
+      "Call of Duty Mobile 5280 CP",
+      618634
+    ],
+    [
+      "Call of Duty Mobile 10560 CP",
+      1830025
+    ]
+  ],
+  "pubg": [
+    [
+      "PUBG Mobile 30 UC",
+      12480
+    ],
+    [
+      "PUBG Mobile 50 UC",
+      16456
+    ],
+    [
+      "PUBG Mobile 35 UC",
+      16600
+    ],
+    [
+      "PUBG Mobile 26 UC",
+      16792
+    ],
+    [
+      "PUBG Mobile 52 UC",
+      17136
+    ],
+    [
+      "PUBG Mobile 60 UC",
+      17137
+    ],
+    [
+      "PUBG Mobile 62 UC",
+      26820
+    ],
+    [
+      "PUBG Mobile 70 UC",
+      26830
+    ],
+    [
+      "PUBG Mobile 120 UC",
+      32782
+    ],
+    [
+      "PUBG Mobile 100 UC",
+      33220
+    ],
+    [
+      "PUBG Mobile 105 UC",
+      33230
+    ],
+    [
+      "PUBG Mobile 122 UC",
+      43490
+    ],
+    [
+      "PUBG Mobile 131 UC",
+      43890
+    ],
+    [
+      "PUBG Mobile 150 UC",
+      44155
+    ],
+    [
+      "PUBG Mobile 180 UC",
+      49008
+    ],
+    [
+      "PUBG Mobile 125 UC",
+      49496
+    ],
+    [
+      "PUBG Mobile 175 UC",
+      49620
+    ],
+    [
+      "PUBG Mobile 200 UC",
+      60345
+    ],
+    [
+      "PUBG Mobile 210 UC",
+      60545
+    ],
+    [
+      "PUBG Mobile 221 UC",
+      65985
+    ],
+    [
+      "PUBG Mobile 225 UC",
+      66010
+    ],
+    [
+      "PUBG Mobile 240 UC",
+      66035
+    ],
+    [
+      "PUBG Mobile 250 UC",
+      76435
+    ],
+    [
+      "PUBG Mobile 263 UC",
+      76935
+    ],
+    [
+      "PUBG Mobile 325 UC",
+      78961
+    ],
+    [
+      "PUBG Mobile 300 UC",
+      82325
+    ],
+    [
+      "PUBG Mobile 375 UC",
+      98065
+    ],
+    [
+      "PUBG Mobile 385 UC",
+      98565
+    ],
+    [
+      "PUBG Mobile 350 UC",
+      102245
+    ],
+    [
+      "PUBG Mobile 445 UC",
+      116105
+    ],
+    [
+      "PUBG Mobile 505 UC",
+      127710
+    ],
+    [
+      "PUBG Mobile 500 UC",
+      131995
+    ],
+    [
+      "PUBG Mobile 525 UC",
+      148785
+    ],
+    [
+      "PUBG Mobile 530 UC",
+      148985
+    ],
+    [
+      "PUBG Mobile 550 UC",
+      149185
+    ],
+    [
+      "PUBG Mobile 565 UC",
+      149385
+    ],
+    [
+      "PUBG Mobile 600 UC",
+      165425
+    ],
+    [
+      "PUBG Mobile 660 UC",
+      166480
+    ],
+    [
+      "PUBG Mobile 700 UC",
+      180515
+    ],
+    [
+      "PUBG Mobile 720 UC",
+      181915
+    ],
+    [
+      "PUBG Mobile 750 UC",
+      191915
+    ],
+    [
+      "PUBG Mobile 770 UC",
+      196905
+    ],
+    [
+      "PUBG Mobile 780 UC",
+      198005
+    ],
+    [
+      "PUBG Mobile 825 UC",
+      213295
+    ],
+    [
+      "PUBG Mobile 840 UC",
+      214695
+    ],
+    [
+      "PUBG Mobile 900 UC",
+      230585
+    ],
+    [
+      "PUBG Mobile 975 UC",
+      245425
+    ],
+    [
+      "PUBG Mobile 985 UC",
+      246825
+    ],
+    [
+      "PUBG Mobile 1000 UC",
+      256225
+    ],
+    [
+      "PUBG Mobile 1250 UC",
+      324385
+    ],
+    [
+      "PUBG Mobile 1750 UC",
+      412575
+    ],
+    [
+      "PUBG Mobile 2500 UC",
+      591565
+    ],
+    [
+      "PUBG Mobile 3500 UC",
+      822175
+    ],
+    [
+      "PUBG Mobile 7000 UC",
+      1456130
+    ]
+  ],
+  "hok": [
+    [
+      "Honor of Kings 16 Tokens",
+      3260
+    ],
+    [
+      "Honor of Kings 80 Tokens",
+      16344
+    ],
+    [
+      "Honor of Kings 240 Tokens",
+      49414
+    ],
+    [
+      "Honor of Kings 400 Tokens",
+      82292
+    ],
+    [
+      "Honor of Kings 560 Tokens",
+      115362
+    ],
+    [
+      "Honor of Kings 800 Tokens",
+      164775
+    ],
+    [
+      "Honor of Kings 1.200 Tokens",
+      247258
+    ],
+    [
+      "Honor of Kings 2.400 Tokens",
+      494709
+    ],
+    [
+      "Honor of Kings 4.000 Tokens",
+      824643
+    ],
+    [
+      "Honor of Kings 8.000 Tokens",
+      1649476
+    ]
+  ],
+  "aov": [
+    [
+      "AOV 7 Vouchers",
+      2200
+    ],
+    [
+      "AOV 40 Vouchers",
+      8994
+    ],
+    [
+      "AOV 90 Vouchers",
+      17687
+    ],
+    [
+      "AOV 230 Vouchers",
+      43818
+    ],
+    [
+      "AOV 470 Vouchers",
+      85227
+    ],
+    [
+      "AOV 950 Vouchers",
+      185325
+    ],
+    [
+      "AOV 1430 Vouchers",
+      249600
+    ],
+    [
+      "AOV 2390 Vouchers",
+      417325
+    ],
+    [
+      "AOV 4800 Vouchers",
+      908316
+    ],
+    [
+      "AOV 24050 Vouchers",
+      4556300
+    ],
+    [
+      "AOV 48200 Vouchers",
+      9151300
+    ]
+  ],
+  "blood": [
+    [
+      "Blood Strike 100 Gold",
+      13137
+    ],
+    [
+      "Blood Strike 300 Gold",
+      39450
+    ],
+    [
+      "Blood Strike 500 Gold",
+      65658
+    ],
+    [
+      "Blood Strike 1.000 Gold",
+      131377
+    ],
+    [
+      "Blood Strike 2.000 Gold",
+      262672
+    ],
+    [
+      "Blood Strike 5.000 Gold",
+      656628
+    ],
+    [
+      "Blood Strike - Strike Pass Elite",
+      57772
+    ],
+    [
+      "Blood Strike - Strike Pass Elite+",
+      129568
+    ]
+  ],
+  "fc": [
+    [
+      "FC Mobile 40 FC Points",
+      6159
+    ],
+    [
+      "FC Mobile 39 Silver",
+      6476
+    ],
+    [
+      "FC Mobile 100 FC Points",
+      14520
+    ],
+    [
+      "FC Mobile 99 Silver",
+      15500
+    ],
+    [
+      "FC Mobile 520 FC Points",
+      70649
+    ],
+    [
+      "FC Mobile 499 Silver",
+      75772
+    ],
+    [
+      "FC Mobile 1.070 FC Points",
+      142263
+    ],
+    [
+      "FC Mobile 999 Silver",
+      152490
+    ],
+    [
+      "FC Mobile 2.200 FC Points",
+      294238
+    ],
+    [
+      "FC Mobile 1.999 Silver",
+      312955
+    ],
+    [
+      "FC Mobile 5.750 FC Points",
+      714777
+    ],
+    [
+      "FC Mobile 4.999 Silver",
+      759983
+    ],
+    [
+      "FC Mobile 12.000 FC Points",
+      1430463
+    ]
+  ],
+  "delta": [
+    [
+      "Delta Force 18 Delta Coins",
+      4246
+    ],
+    [
+      "Delta Force 30 Delta Coins",
+      7276
+    ],
+    [
+      "Delta Force 60 Delta Coins",
+      14451
+    ],
+    [
+      "Delta Force 300 Delta Coins",
+      72631
+    ],
+    [
+      "Delta Force 420 Delta Coins",
+      103853
+    ],
+    [
+      "Delta Force 680 Delta Coins",
+      143344
+    ],
+    [
+      "Delta Force 1.280 Delta Coins",
+      286057
+    ],
+    [
+      "Delta Force 1.680 Delta Coins",
+      360680
+    ],
+    [
+      "Delta Force 3.280 Delta Coins",
+      725905
+    ],
+    [
+      "Delta Force 6.480 Delta Coins",
+      1436043
+    ],
+    [
+      "Delta Force 12.960 Delta Coins",
+      3283333
+    ],
+    [
+      "Delta Force 19.440 Delta Coins",
+      4925189
+    ]
+  ]
 };
 let selectedTopupGame = null;
 let selectedTopupPack = null;
@@ -776,7 +1877,7 @@ async function purchaseSelectedGameTopup(){
       ["ID Order",data.orderId||orderId],
       ["Game",data.gameName],
       ["Paket",data.itemName],
-      ["ID Akun",accountId],
+      ["ID Akun",accountId],\n      ...(selectedTopupGame.key==="ml" ? [["Zone ID",zoneId]] : []),
       ["Harga",money(data.total)],
       ["Total Pembayaran",money(data.total)],
       ["Status Pembayaran","paid"],
