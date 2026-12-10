@@ -1748,6 +1748,10 @@ function renderGamePrices(game){
   $("gameSelectedPack") && ($("gameSelectedPack").textContent="Pilih nominal top up.");
   $("gamePurchaseButton") && ($("gamePurchaseButton").disabled=true);
   const categories=GAME_PRODUCT_TABS[game.key]||[{key:"default",label:game.name}];
+  // Tab hanya untuk variasi produk di dalam game yang sedang dipilih.
+  // Game lain tetap dipilih dari katalog game, bukan dari tab ini.
+  const showProductTabs=categories.length>1;
+  if(tabs) tabs.hidden=!showProductTabs;
   activeGameProductTab=categories[0].key;
   const renderRows=()=>{
     grid.replaceChildren();
@@ -1788,7 +1792,7 @@ function renderGamePrices(game){
       grid.appendChild(item);
     });
   };
-  categories.forEach(category=>{
+  if(showProductTabs) categories.forEach(category=>{
     const tab=document.createElement("button");
     tab.type="button";
     tab.className="game-product-tab"+(category.key===activeGameProductTab?" active":"");
