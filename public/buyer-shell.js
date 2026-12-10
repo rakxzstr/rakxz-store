@@ -93,7 +93,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     #rakxzBuyerShell .rks-brand span {
-      color: #60A5FA;
+      color: #1D4ED8;
     }
 
     #rakxzBuyerShell button,
@@ -113,7 +113,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       background: #EFF6FF;
       border: 1px solid #BFDBFE;
       border-radius: 11px;
-      color: #60A5FA;
+      color: #1D4ED8;
       text-decoration: none;
       cursor: pointer;
       flex-shrink: 0;
@@ -144,8 +144,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 10px 11px;
-      background: #60A5FA;
-      border: 1px solid #93C5FD;
+      background: #1D4ED8;
+      border: 1px solid #3B82F6;
       border-radius: 11px;
       font-size: 12px;
       font-weight: 900;
@@ -213,7 +213,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
     #rakxzBuyerDrawer a:hover {
       background: #DBEAFE;
-      border-color: #93C5FD;
+      border-color: #3B82F6;
       transform: translateX(3px);
     }
 
@@ -293,13 +293,13 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     #rakxzGlobalMusicPlayer .rks-music-info{min-width:0;flex:1;display:grid;gap:4px}
     #rakxzGlobalMusicPlayer .rks-music-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:900}
     #rakxzGlobalMusicPlayer .rks-music-artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748B;font-size:10px}
-    #rakxzGlobalMusicPlayer .rks-music-status{color:#60A5FA;font-size:9px;font-weight:800}
+    #rakxzGlobalMusicPlayer .rks-music-status{color:#1D4ED8;font-size:9px;font-weight:800}
     #rakxzGlobalMusicPlayer .rks-music-credit{color:#64748B;font-size:8px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     #rakxzGlobalMusicPlayer button{
       width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;
-      border:0;border-radius:10px;background:#60A5FA;color:#fff;font-size:15px;font-weight:900;cursor:pointer;
+      border:0;border-radius:10px;background:#1D4ED8;color:#fff;font-size:15px;font-weight:900;cursor:pointer;
     }
-    #rakxzGlobalMusicPlayer .rks-music-close{width:28px;height:28px;flex-basis:28px;background:#EFF6FF;color:#60A5FA;font-size:18px}
+    #rakxzGlobalMusicPlayer .rks-music-close{width:28px;height:28px;flex-basis:28px;background:#EFF6FF;color:#1D4ED8;font-size:18px}
     @media(max-width:420px){
       #rakxzGlobalMusicPlayer{top:74px;left:10px;right:10px;bottom:auto;width:auto;padding:8px}
       #rakxzGlobalMusicPlayer .rks-music-cover{width:40px;height:40px;flex-basis:40px}
