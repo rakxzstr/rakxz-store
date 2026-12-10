@@ -2183,16 +2183,6 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
         card.appendChild(unavailable);
       }
 
-      if (trackId) {
-        const link = document.createElement("a");
-        link.className = "music-spotify-link";
-        link.href = spotifyUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Buka di Spotify";
-        card.appendChild(link);
-      }
-
       results.appendChild(card);
     });
   } catch (error) {
