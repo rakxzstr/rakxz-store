@@ -688,14 +688,38 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   });
 
   let balanceLoading = false;
+  let balanceCacheKey = "";
+  const BALANCE_CACHE_TTL = 30 * 1000;
 
-  async function refreshBalance() {
+  function showCachedBalance() {
+    if (!balanceCacheKey) return false;
+
+    try {
+      const cached = JSON.parse(
+        sessionStorage.getItem(balanceCacheKey) || "null"
+      );
+
+      if (
+        !cached ||
+        !Number.isFinite(Number(cached.balance)) ||
+        !Number.isFinite(Number(cached.savedAt))
+      ) return false;
+
+      const balanceElement = shell.querySelector("#rakxzGlobalBalance");
+      balanceElement.textContent =
+        "Saldo: Rp" + Number(cached.balance).toLocaleString("id-ID");
+
+      return Date.now() - cached.savedAt < BALANCE_CACHE_TTL;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function refreshBalance(force = false) {
     if (balanceLoading) return;
 
     balanceLoading = true;
-
-    const balanceElement =
-      shell.querySelector("#rakxzGlobalBalance");
+    const balanceElement = shell.querySelector("#rakxzGlobalBalance");
 
     try {
       const { data, error } = await supabase.auth.getSession();
@@ -708,6 +732,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         location.replace("/login");
         return;
       }
+
+      // Cache dipisahkan per akun agar saldo tidak tertukar saat ganti akun.
+      balanceCacheKey = "rakxz_buyer_balance_" + session.user.id;
+
+      const cacheIsFresh = showCachedBalance();
+      if (cacheIsFresh && !force) return;
 
       const response = await fetch(
         "/api/buyer-dashboard",
@@ -728,9 +758,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }
 
       if (!response.ok) {
-        throw new Error(
-          result.error || "Gagal memuat saldo."
-        );
+        throw new Error(result.error || "Gagal memuat saldo.");
       }
 
       const balance = Number(result.balance);
@@ -742,9 +770,19 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       balanceElement.textContent =
         "Saldo: Rp" + balance.toLocaleString("id-ID");
 
+      try {
+        sessionStorage.setItem(balanceCacheKey, JSON.stringify({
+          balance,
+          savedAt: Date.now()
+        }));
+      } catch (_) {}
     } catch (error) {
       console.error("Header buyer:", error);
-      balanceElement.textContent = "Saldo: --";
+
+      // Jika cache tersedia, pertahankan saldo terakhir saat jaringan bermasalah.
+      if (!balanceCacheKey || !showCachedBalance()) {
+        balanceElement.textContent = "Saldo: --";
+      }
     } finally {
       balanceLoading = false;
     }
@@ -752,26 +790,24 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   refreshBalance();
 
-  window.addEventListener("pageshow", refreshBalance);
-  window.addEventListener("focus", refreshBalance);
-  window.addEventListener(
-    "rakxz:balance-updated",
-    refreshBalance
-  );
+  // Navigasi antarhalaman memakai cache; saldo hanya disegarkan jika cache usang.
+  window.addEventListener("pageshow", () => refreshBalance());
+  window.addEventListener("focus", () => refreshBalance());
+  window.addEventListener("rakxz:balance-updated", () => refreshBalance(true));
 
   supabase.auth.onAuthStateChange(event => {
     if (event === "SIGNED_OUT") {
+      Object.keys(sessionStorage)
+        .filter(key => key.startsWith("rakxz_buyer_balance_"))
+        .forEach(key => sessionStorage.removeItem(key));
       location.replace("/login");
       return;
     }
 
-    if (
-      event === "TOKEN_REFRESHED" ||
-      event === "SIGNED_IN"
-    ) {
-      refreshBalance();
+    if (event === "SIGNED_IN") {
+      refreshBalance(true);
     }
   });
 
-  window.rakxzRefreshBalance = refreshBalance;
+
 })();
