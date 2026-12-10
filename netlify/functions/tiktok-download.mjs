@@ -118,8 +118,11 @@ export async function handler(event) {
       if (upstream.status === 429) {
         return json(429, { error: "Kuota atau batas permintaan API tercapai. Coba lagi nanti." });
       }
-      if (upstream.status === 401 || upstream.status === 403) {
-        return json(503, { error: "API key atau langganan RapidAPI belum aktif atau tidak valid." });
+      if (upstream.status === 401) {
+        return json(503, { error: "RapidAPI menolak API key (401). Pastikan RAPIDAPI_KEY berasal dari Developer Dashboard > Apps > Authorization dan tidak ada spasi." });
+      }
+      if (upstream.status === 403) {
+        return json(503, { error: "RapidAPI menolak akses (403). Periksa apakah sudah Subscribe ke API yang sama dan RAPIDAPI_HOST cocok persis dengan host pada Code Snippets." });
       }
       return json(502, { error: raw?.message || raw?.error || "API gagal memproses tautan TikTok." });
     }
