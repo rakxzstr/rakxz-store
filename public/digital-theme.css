@@ -24,9 +24,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(circle at 10% 0%, rgba(56,189,248,.13), transparent 28rem),
-    var(--bg) !important;
+  background: var(--bg) !important;
   color: var(--text) !important;
   font-family: Inter, "Segoe UI", Arial, sans-serif !important;
 }
