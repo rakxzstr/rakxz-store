@@ -2031,7 +2031,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
     // Cari frasa lengkap terlebih dahulu, lalu coba kata-kata penting
     // satu per satu agar judul dengan susunan kata berbeda tetap ditemukan.
     const searchTerms = [query];
-    const words = query.split(/\\s+/).map(word => word.trim()).filter(word => word.length >= 3);
+    const words = query.split(/\s+/).map(word => word.trim()).filter(word => word.length >= 3);
     if (words.length > 1) {
       words.forEach(word => {
         if (!searchTerms.some(term => term.toLowerCase() === word.toLowerCase())) {
