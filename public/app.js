@@ -25,7 +25,7 @@ async function getBuyerAccessToken() {
   const client = getBuyerSupabaseClient();
   const { data, error } = await client.auth.getSession();
 
-  if (error) throw new Error("Gagal memeriksa sesi login buyer.");
+  if (error) throw new Error("Gagal memeriksa sesi login.");
 
   const token = data?.session?.access_token;
 
@@ -1833,6 +1833,7 @@ function renderGameCatalog(){
       $("gameAccountId").value="";
       if($("gameZoneId")) $("gameZoneId").value="";
       if($("gameZoneField")) $("gameZoneField").hidden=game.key!=="ml";
+      $("gameAccountFields")?.classList.toggle("is-mobile-legends",game.key==="ml");
       renderGamePrices(game);
       show("gameTopupView");
     });
@@ -1851,7 +1852,7 @@ async function purchaseSelectedGameTopup(){
   if(selectedTopupGame.key==="ml"&&(!zoneId||zoneId.length>30)){if(message)message.textContent="Masukkan Zone ID Mobile Legends.";return;}
   button.disabled=true;
   button.textContent="Memproses...";
-  if(message)message.textContent="Memeriksa saldo buyer...";
+  if(message)message.textContent="Memeriksa saldo...";
   try{
     const isOpen=await checkStoreOpen();
     if(isOpen===null) throw new Error("Gagal memeriksa status toko.");
@@ -1931,7 +1932,7 @@ async function purchaseSelectedGameTopup(){
       }
     }
   }finally{
-    button.textContent="Bayar dengan Saldo Buyer";
+    button.textContent="Bayar dengan Saldo";
     button.disabled=!selectedTopupPack;
   }
 }
