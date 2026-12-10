@@ -69,7 +69,7 @@ function showAdminDialog({ title = "RAKXZ STORE", message = "", mode = "alert", 
         "min-width:105px","padding:11px 16px","border-radius:12px",
         "font:inherit","font-size:13px","font-weight:850","cursor:pointer",
         "border:1px solid " + (primary ? "#2563eb" : "#dbe3ef"),
-        "background:" + (primary ? "linear-gradient(135deg,#2563eb,#0ea5e9)" : "#f8fafc"),
+        "background:" + (primary ? "#2563eb" : "#f8fafc"),
         "color:" + (primary ? "#fff" : "#334155"),
         "box-shadow:" + (primary ? "0 6px 15px rgba(37,99,235,.2)" : "none")
       ].join(";");
