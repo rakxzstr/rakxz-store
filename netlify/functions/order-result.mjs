@@ -424,6 +424,8 @@ export async function handler(event) {
         nokos_code,
         payment_status,
         payment_total,
+        payment_paid_at,
+        created_at,
         payment_url,
         qris_image,
         payment_expires_at,
@@ -486,6 +488,11 @@ export async function handler(event) {
         order: {
           order_id: order.order_id,
           product: order.product,
+          license: order.license,
+          price: order.price,
+          payment_total: order.payment_total,
+          payment_paid_at: order.payment_paid_at,
+          created_at: order.created_at,
           status: latest.status,
           payment_status: "paid",
 
@@ -513,6 +520,11 @@ export async function handler(event) {
       order: {
         order_id: order.order_id,
         product: order.product,
+        license: order.license,
+        price: order.price,
+        payment_total: order.payment_total,
+        payment_paid_at: order.payment_paid_at,
+        created_at: order.created_at,
         status: order.status,
         payment_status: "paid",
         rejection_reason: isRejected
