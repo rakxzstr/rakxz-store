@@ -1220,9 +1220,15 @@ async function loadAdminBuyers(search = "") {
 
     renderAdminBuyers(buyers);
 
-    message.textContent = search
-      ? `Ditemukan ${buyers.length} akun.`
-      : `Total akun yang ditampilkan: ${buyers.length}.`;
+    message.textContent = data.walletWarning
+      ? data.walletWarning + " " + (
+          search
+            ? `Ditemukan ${buyers.length} akun.`
+            : `Total akun yang ditampilkan: ${buyers.length}.`
+        )
+      : search
+        ? `Ditemukan ${buyers.length} akun.`
+        : `Total akun yang ditampilkan: ${buyers.length}.`;
 
   } catch (error) {
     root.replaceChildren();
@@ -1555,6 +1561,16 @@ $("adminBuyerSearchForm").addEventListener(
 
     button.disabled = false;
     button.textContent = "Cari";
+  }
+);
+
+/* Muat daftar buyer otomatis saat menu Akun dibuka. */
+document.querySelector('[data-admin-view="buyersView"]')?.addEventListener(
+  "click",
+  () => {
+    if (adminToken && adminDeviceId) {
+      loadAdminBuyers($("adminBuyerSearch").value.trim());
+    }
   }
 );
 
