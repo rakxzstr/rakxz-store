@@ -1733,10 +1733,51 @@ function renderOrderResult(order) {
 
   const details = $("paymentDetails");
 
-  const paymentVerified = order.payment_status === "paid";
+  const paymentVerified = String(order.payment_status || "").toLowerCase() === "paid";
 
   if (paymentVerified && details) {
     details.replaceChildren();
+
+    const paymentInfo = document.createElement("div");
+    paymentInfo.className = "success-payment-info";
+
+    const paidDate = order.payment_paid_at || order.created_at;
+    const formattedDate = paidDate
+      ? new Date(paidDate).toLocaleString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      : "-";
+
+    const rows = [
+      ["ID Order", order.order_id || "-"],
+      ["Paket", order.license || order.product || "-"],
+      ["Harga", money(order.price ?? order.payment_total ?? 0)],
+      ["Total Pembayaran", money(order.payment_total ?? order.price ?? 0)],
+      ["Status Pembayaran", "paid"],
+      ["Tanggal", formattedDate]
+    ];
+
+    rows.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.className = "success-payment-row";
+
+      const labelNode = document.createElement("span");
+      labelNode.textContent = label + ":";
+
+      const valueNode = document.createElement("strong");
+      valueNode.textContent = String(value);
+
+      row.append(labelNode, valueNode);
+      paymentInfo.appendChild(row);
+    });
+
+    details.appendChild(paymentInfo);
+
+    if ($("finalOrderId")) $("finalOrderId").hidden = true;
   }
 
   if ($("finalOrderId")) {
