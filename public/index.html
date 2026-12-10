@@ -743,6 +743,13 @@
 #paymentPanel .hint{min-height:0!important;margin:8px 0 0!important}
 #successPanel,#successPanel.panel{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding-bottom:16px!important;margin-bottom:12px!important}
 </style>
+<style id="game-account-fields-layout">
+.game-account-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.game-account-field{min-width:0}
+.game-account-field[hidden]{display:none!important}
+.game-account-field .game-id-label{margin-top:13px}
+@media(max-width:420px){.game-account-fields{gap:8px}.game-account-input{padding:10px 8px;font-size:13px}}
+</style>
 </head>
 
 <body class="auth-checking">
@@ -870,13 +877,17 @@
           <p class="game-subtitle">Masukkan informasi akun game kamu.</p>
         </div>
       </div>
-      <label class="game-id-label" for="gameAccountId">ID Akun Game</label>
-      <input id="gameAccountId" type="text" maxlength="80" autocomplete="off"
-        placeholder="Masukkan ID akun game" class="game-account-input">
-      <div id="gameZoneField" hidden>
-        <label class="game-id-label" for="gameZoneId">Zone ID</label>
-        <input id="gameZoneId" type="text" maxlength="30" inputmode="numeric" autocomplete="off"
-          placeholder="Masukkan Zone ID" class="game-account-input">
+      <div class="game-account-fields">
+        <div class="game-account-field">
+          <label class="game-id-label" for="gameAccountId">ID Akun Game</label>
+          <input id="gameAccountId" type="text" maxlength="80" autocomplete="off"
+            placeholder="Masukkan ID akun game" class="game-account-input">
+        </div>
+        <div id="gameZoneField" class="game-account-field" hidden>
+          <label class="game-id-label" for="gameZoneId">Zone ID</label>
+          <input id="gameZoneId" type="text" maxlength="30" inputmode="numeric" autocomplete="off"
+            placeholder="Masukkan Zone ID" class="game-account-input">
+        </div>
       </div>
       <div class="game-price-section">
         <div id="gameProductTabs" class="game-product-tabs" aria-label="Kategori produk game"></div>
