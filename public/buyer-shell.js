@@ -169,7 +169,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       max-height: calc(100vh - 66px);
       overflow-y: auto;
       padding: 12px;
-      background: linear-gradient(145deg, #FFFFFF, #EAF2FF);
+      background: #FFFFFF;
       border: 1px solid #CBD5E1;
       border-left: 0;
       border-radius: 0 0 16px 0;
@@ -371,7 +371,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Belanja Produk</span>
     </a>
 
-    <a href="/store?open=tools">
+    <a href="/tools">
       ${icon("tools")}
       <span>TOOLS</span>
     </a>
