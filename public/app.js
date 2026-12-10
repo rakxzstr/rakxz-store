@@ -2121,7 +2121,7 @@ document.addEventListener("DOMContentLoaded", () => {
     restoreLastPage();
   }
 
-  if (location.hash === "#tools") show("toolsView");
+  if (location.hash === "#tools" || location.pathname === "/tools" || location.pathname === "/tools/") show("toolsView");
 
   loadNokosStock();
 
