@@ -468,7 +468,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   const musicArtist = musicPlayer.querySelector(".rks-music-artist");
   const musicStatus = musicPlayer.querySelector(".rks-music-status");
   const musicCredit = musicPlayer.querySelector(".rks-music-credit");
-  const MUSIC_STORAGE_KEY = "rakxz_global_music_state";
+  const MUSIC_STORAGE_KEY = "rakxz_global_music_state_audius";
   let musicTrack = null;
   let lastMusicSave = 0;
 
