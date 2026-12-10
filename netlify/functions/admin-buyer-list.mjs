@@ -103,15 +103,22 @@ export async function handler(event) {
 
     let wallets = [];
 
+    let walletWarning = "";
+
     if (ids.length) {
       const { data, error } = await supabase
         .from("buyer_wallets")
         .select("user_id, balance")
         .in("user_id", ids);
 
-      if (error) throw error;
-
-      wallets = data || [];
+      if (error) {
+        // Jangan gagalkan daftar akun hanya karena tabel saldo bermasalah.
+        // Profil buyer tetap dapat ditampilkan; saldo sementara bernilai 0.
+        console.error("ADMIN BUYER WALLET READ ERROR:", error);
+        walletWarning = "Data akun berhasil dimuat, tetapi saldo belum dapat dibaca.";
+      } else {
+        wallets = data || [];
+      }
     }
 
     const balances = new Map(
@@ -126,7 +133,8 @@ export async function handler(event) {
       buyers: profiles.map(profile => ({
         ...profile,
         balance: balances.get(profile.user_id) || 0
-      }))
+      })),
+      walletWarning
     });
 
   } catch (error) {
