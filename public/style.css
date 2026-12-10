@@ -1249,7 +1249,7 @@ button:disabled {
   border: 1px solid #BFDBFE;
   border-radius: 13px;
   background: #FFFFFF;
-  color: #2563EB;
+  color: #60A5FA;
   box-shadow: 0 4px 12px rgba(15,23,42,.08);
   font-family: Arial, sans-serif;
   font-size: 29px;
@@ -1317,14 +1317,14 @@ button:disabled {
 .wa-service-panel {
   border: 1px solid #BFDBFE !important;
   border-radius: 22px !important;
-  background: #2563EB;
+  background: #60A5FA;
   box-shadow: 0 14px 30px rgba(37,99,235,.09) !important;
 }
 .wa-service-panel h2 { color:#102A56 !important; }
 .wa-label {
   display:block;
   margin:16px 0 7px;
-  color:#1E3A8A !important;
+  color:#3B82F6 !important;
   font-size:12px;
   font-weight:900;
 }
@@ -1367,8 +1367,8 @@ button:disabled {
   padding:12px;
   border:1px solid #93C5FD;
   border-radius:13px;
-  background: #2563EB;
-  color:#1D4ED8;
+  background: #60A5FA;
+  color:#60A5FA;
   font-size:clamp(16px,3vw,22px);
   font-weight:1000;
   overflow-wrap:anywhere;
@@ -1380,7 +1380,7 @@ button:disabled {
   border:1px dashed #60A5FA;
   border-radius:11px;
   background:#EFF6FF;
-  color:#1D4ED8;
+  color:#60A5FA;
   font-size:12px;
   font-weight:900;
   text-align:center;
@@ -1404,24 +1404,24 @@ button:disabled {
 .wa-buy-button {
   width:100%;
   min-height:54px;
-  border:1px solid #1D4ED8;
+  border:1px solid #60A5FA;
   border-radius:14px;
-  background: #2563EB;
+  background: #60A5FA;
   color:#FFFFFF !important;
   font-size:16px;
   font-weight:950;
   cursor:pointer;
-  box-shadow:0 6px 0 #1E40AF,0 12px 20px rgba(37,99,235,.18);
+  box-shadow:0 6px 0 #60A5FA,0 12px 20px rgba(37,99,235,.18);
   transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
 }
 .wa-buy-button:hover:not(:disabled) {
   filter:brightness(1.08);
   transform:translateY(-2px);
-  box-shadow:0 8px 0 #1E40AF,0 15px 22px rgba(37,99,235,.2);
+  box-shadow:0 8px 0 #60A5FA,0 15px 22px rgba(37,99,235,.2);
 }
 .wa-buy-button:active:not(:disabled) {
   transform:translateY(4px);
-  box-shadow:0 2px 0 #1E40AF;
+  box-shadow:0 2px 0 #60A5FA;
 }
 .wa-buy-button:disabled {
   cursor:not-allowed;
@@ -1443,7 +1443,7 @@ button:disabled {
   padding:18px 17px;
   border:1px solid #86EFAC;
   border-radius:16px;
-  background: #2563EB;
+  background: #60A5FA;
   color:#14532D;
   box-shadow:0 10px 22px rgba(22,163,74,.12);
 }
