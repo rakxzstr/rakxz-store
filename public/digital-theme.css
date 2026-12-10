@@ -623,3 +623,31 @@ textarea:focus-visible {
   background: #FFFFFF !important;
   color: #0B1220 !important;
 }
+
+/* GLOBAL TEXT RHYTHM — rapatkan jarak teks di seluruh halaman tanpa mengecilkan font */
+:where(p, .muted, .hint, .description, .subtitle, .section-description) {
+  line-height: 1.42;
+}
+:where(p) {
+  margin-block: 0 0.55em;
+}
+:where(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.2;
+  margin-block: 0.55em 0.38em;
+}
+:where(.eyebrow, .tag) {
+  line-height: 1.25;
+  margin-block: 0 0.45em;
+}
+:where(label) {
+  line-height: 1.35;
+  margin-bottom: 5px;
+}
+:where(li) {
+  line-height: 1.42;
+  margin-block: 0.12em;
+}
+:where(.section-head, .section-title, .form-group, .field-group) {
+  row-gap: 6px;
+}
+
