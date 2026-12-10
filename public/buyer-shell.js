@@ -451,7 +451,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <div class="rks-music-title">Tidak ada lagu diputar</div>
       <div class="rks-music-artist">RAKXZ MUSIC</div>
       <div class="rks-music-status" aria-live="polite">Pemutar musik global</div>
-      <div class="rks-music-credit">Music by SoundFreely — soundfreely.com</div>
+      <div class="rks-music-credit">Music via Audius — audius.co</div>
     </div>
     <button class="rks-music-toggle" type="button" aria-label="Putar atau jeda">▶</button>
     <button class="rks-music-close" type="button" aria-label="Hentikan musik">×</button>
@@ -490,7 +490,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     document.body.classList.add("rks-has-global-player");
     musicTitle.textContent = musicTrack?.title || "Lagu diputar";
     musicArtist.textContent = musicTrack?.artist || "RAKXZ MUSIC";
-    musicCredit.textContent = musicTrack?.credit || "Music by SoundFreely — soundfreely.com";
+    musicCredit.textContent = musicTrack?.credit || "Music via Audius — audius.co";
     musicCover.src = musicTrack?.artwork || "";
     musicCover.style.visibility = musicTrack?.artwork ? "visible" : "hidden";
     musicToggle.textContent = playing ? "Ⅱ" : "▶";
@@ -528,7 +528,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       title: track.title || "Tanpa judul",
       artist: track.artist || "Artis tidak diketahui",
       artwork: track.artwork || "",
-      credit: track.credit || "Music by SoundFreely — soundfreely.com"
+      credit: track.credit || "Music via Audius — audius.co"
     };
     globalMusicAudio.pause();
     globalMusicAudio.src = musicTrack.url;
@@ -594,7 +594,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         title: savedMusic.title || "Lagu tersimpan",
         artist: savedMusic.artist || "RAKXZ MUSIC",
         artwork: savedMusic.artwork || "",
-        credit: savedMusic.credit || "Music by SoundFreely — soundfreely.com"
+        credit: savedMusic.credit || "Music via Audius — audius.co"
       };
       globalMusicAudio.src = musicTrack.url;
       renderGlobalMusic(false);
