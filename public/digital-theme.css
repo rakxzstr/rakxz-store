@@ -10,10 +10,10 @@
   --line: #CBD5E1;
   --text: #0B1220;
   --muted: #64748B;
-  --accent: #2563EB;
-  --accent2: #38BDF8;
+  --accent: #60A5FA;
+  --accent2: #93C5FD;
   --ice: #EAF2FF;
-  --midnight: #0B1220;
+  --midnight: #2563EB;
   --shadow: 0 8px 24px rgba(15, 23, 42, .07);
   --shadow-hover: 0 14px 30px rgba(37, 99, 235, .14);
 }
@@ -54,8 +54,8 @@ h1, h2, h3 {
 /* HAMBURGER */
 
 .menu-toggle {
-  background: var(--midnight) !important;
-  border: 1px solid var(--midnight) !important;
+  background: #60A5FA !important;
+  border: 1px solid #60A5FA !important;
   border-radius: 13px !important;
   box-shadow: 0 5px 12px rgba(11,18,32,.16) !important;
   transition: transform .2s ease, background .2s ease;
@@ -241,18 +241,18 @@ h1, h2, h3 {
 
 .primary,
 .choose {
-  background: #2563EB;
-  color: #FFFFFF !important;
-  border: 1px solid #1D4ED8 !important;
+  background: #60A5FA !important;
+  color: #0B1220 !important;
+  border: 1px solid #3B82F6 !important;
   border-radius: 12px !important;
   box-shadow: 0 5px 12px rgba(37,99,235,.2) !important;
 }
 
 .primary:hover,
 .choose:hover {
-  background: #2563EB;
-  color: #FFFFFF !important;
-  border-color: #38BDF8 !important;
+  background: #93C5FD !important;
+  color: #0B1220 !important;
+  border-color: #60A5FA !important;
   transform: translateY(-2px);
   box-shadow: 0 9px 18px rgba(37,99,235,.23) !important;
 }
