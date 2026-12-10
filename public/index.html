@@ -575,6 +575,43 @@
     .game-card:active{transform:scale(.97)}
     .game-card img{display:block;width:68px;height:68px;max-width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#F1F5F9}
     .game-card span{display:block;width:100%;font-size:10px;font-weight:850;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+    /* KATALOG GAME — panel dan kartu diperbesar, teks tetap terbaca */
+    .game-catalog-panel{
+      box-sizing:border-box!important;
+      min-height:440px;
+      padding:26px 22px 30px!important;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+    }
+    .game-catalog-panel>.eyebrow{font-size:12px!important;letter-spacing:2px}
+    .game-catalog-panel>h2{font-size:25px!important;line-height:1.2;margin:8px 0 10px!important}
+    .game-catalog-panel .game-subtitle{font-size:14px!important;line-height:1.5;margin:4px 0 22px!important}
+    .game-catalog-grid{
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      gap:15px!important;
+      width:100%!important;
+      max-width:570px!important;
+      margin:0 auto!important;
+      flex:1;
+      align-content:space-evenly;
+    }
+    .game-card{
+      min-height:132px;
+      aspect-ratio:auto!important;
+      gap:9px!important;
+      padding:12px 8px!important;
+      border-radius:15px!important;
+    }
+    .game-card img{width:82px!important;height:82px!important;border-radius:12px!important}
+    .game-card span{font-size:13px!important;line-height:1.25!important}
+    @media(max-width:380px){
+      .game-catalog-panel{min-height:410px;padding:22px 14px 24px!important}
+      .game-catalog-grid{gap:10px!important}
+      .game-card{min-height:116px;padding:9px 5px!important}
+      .game-card img{width:72px!important;height:72px!important}
+      .game-card span{font-size:12px!important}
+    }
     .game-selected-head{display:flex;align-items:center;gap:11px;margin-bottom:18px}
     .game-selected-logo{width:66px;height:66px;flex:0 0 66px;object-fit:cover;border-radius:12px;border:1px solid #E2E8F0}
     .game-selected-head h2{margin:3px 0;color:#0B1220;font-size:19px}
