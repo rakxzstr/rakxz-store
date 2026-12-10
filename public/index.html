@@ -690,6 +690,50 @@
       window.location.replace("/login");
     }
   </script>
+
+<style id="rakxz-music-layout-fix">
+  /* Perbaikan tampilan halaman Musik di layar HP dan desktop */
+  #musicView { display:block; }
+  #musicView.hidden { display:none !important; }
+  #musicView .music-panel {
+    display:block !important;
+    box-sizing:border-box !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    padding:24px !important;
+    overflow:visible !important;
+    text-align:left !important;
+    background:#fff !important;
+    color:#0B1220 !important;
+  }
+  #musicView .music-panel > * { visibility:visible !important; opacity:1 !important; }
+  #musicView .music-panel .eyebrow { display:block !important; color:#1D4ED8 !important; margin:0 0 8px !important; }
+  #musicView .music-panel h2 { display:block !important; color:#0B1220 !important; margin:0 0 9px !important; font-size:24px !important; }
+  #musicView .music-panel .game-subtitle { display:block !important; color:#64748B !important; margin:0 0 18px !important; }
+  #musicView .music-search-form { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:10px !important; width:100% !important; }
+  #musicView .music-search-form input { display:block !important; box-sizing:border-box !important; min-height:52px !important; }
+  #musicView .music-search-form button { display:block !important; min-height:50px !important; color:#fff !important; background:#1D4ED8 !important; }
+  #musicView .music-search-status { display:block !important; color:#475569 !important; background:#F1F5F9 !important; }
+  #musicView .music-results { display:grid !important; gap:10px !important; width:100% !important; }
+  #musicView .music-track { display:grid !important; grid-template-columns:52px minmax(0,1fr) auto !important; align-items:center !important; min-width:0 !important; }
+  #musicView .music-track-cover,
+  #musicView .music-track-cover-placeholder { display:block !important; width:52px !important; height:52px !important; flex:0 0 52px !important; object-fit:cover !important; border-radius:9px !important; }
+  #musicView .music-track-info { display:flex !important; min-width:0 !important; }
+  #musicView .music-track-info b { color:#0B1220 !important; }
+  #musicView .music-track-info small { color:#64748B !important; }
+  #musicView .music-note { display:block !important; color:#64748B !important; margin-top:16px !important; }
+  @media(max-width:600px) {
+    #musicView .music-panel { padding:22px 16px !important; }
+    #musicView .music-panel h2 { font-size:22px !important; }
+    #musicView .music-track { grid-template-columns:48px minmax(0,1fr) !important; }
+    #musicView .music-track-cover,
+    #musicView .music-track-cover-placeholder { width:48px !important; height:48px !important; }
+    #musicView .music-track button { grid-column:1 / -1 !important; width:100% !important; min-height:40px !important; }
+  }
+</style>
+
 </head>
 
 <body class="auth-checking">
@@ -789,12 +833,12 @@
     <section class="panel music-panel">
       <p class="eyebrow">RAKXZ MUSIC</p>
       <h2>Cari Musik</h2>
-      <p class="game-subtitle">Cari musik berdasarkan judul, suasana, genre, atau kata kunci, lalu putar langsung di RAKXZ STORE.</p>
+      <p class="game-subtitle">Cari berdasarkan judul lagu. Pilih hasil untuk memutar musik.</p>
       <form id="musicSearchForm" class="music-search-form">
-        <input id="musicSearchInput" type="search" maxlength="80" autocomplete="off" placeholder="Contoh: lo-fi, calm, cinematic" aria-label="Cari musik">
+        <input id="musicSearchInput" type="search" maxlength="80" autocomplete="off" placeholder="Masukkan judul lagu yang ingin dicari" aria-label="Cari judul lagu">
         <button class="primary" type="submit">Cari Lagu</button>
       </form>
-      <div id="musicSearchStatus" class="music-search-status" aria-live="polite">Masukkan judul lagu atau nama penyanyi.</div>
+      <div id="musicSearchStatus" class="music-search-status" aria-live="polite">Masukkan judul lagu, lalu tekan Cari Lagu.</div>
       <div id="musicResults" class="music-results" aria-live="polite"></div>
       <p class="music-note">Katalog SoundFreely berisi musik instrumental dan vokal yang dibuat dengan bantuan AI. Pemutaran MP3 tersedia gratis. Kredit musik ditampilkan pada hasil pencarian dan mini player.</p>
     </section>
