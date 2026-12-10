@@ -457,7 +457,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     <button class="rks-music-close" type="button" aria-label="Hentikan musik">×</button>
   `;
   const globalMusicAudio = document.createElement("audio");
-  globalMusicAudio.preload = "metadata";
+  globalMusicAudio.preload = "auto";
+  globalMusicAudio.setAttribute("playsinline", "");
+  globalMusicAudio.setAttribute("webkit-playsinline", "");
   globalMusicAudio.hidden = true;
   musicPlayer.appendChild(globalMusicAudio);
   document.body.appendChild(musicPlayer);
@@ -485,8 +487,56 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
   }
 
+  function updateMusicMediaSession() {
+    if (!("mediaSession" in navigator) || !musicTrack) return;
+
+    try {
+      if ("MediaMetadata" in window) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: musicTrack.title || "Lagu diputar",
+          artist: musicTrack.artist || "RAKXZ MUSIC",
+          album: "RAKXZ STORE MUSIC",
+          artwork: musicTrack.artwork ? [
+            { src: musicTrack.artwork, sizes: "96x96", type: "image/jpeg" },
+            { src: musicTrack.artwork, sizes: "256x256", type: "image/jpeg" },
+            { src: musicTrack.artwork, sizes: "512x512", type: "image/jpeg" }
+          ] : []
+        });
+      }
+
+      navigator.mediaSession.setActionHandler("play", () => startGlobalMusic());
+      navigator.mediaSession.setActionHandler("pause", () => globalMusicAudio.pause());
+      navigator.mediaSession.setActionHandler("stop", () => globalMusicAudio.pause());
+      navigator.mediaSession.setActionHandler("seekbackward", details => {
+        globalMusicAudio.currentTime = Math.max(
+          0,
+          globalMusicAudio.currentTime - (details.seekOffset || 10)
+        );
+      });
+      navigator.mediaSession.setActionHandler("seekforward", details => {
+        if (Number.isFinite(globalMusicAudio.duration)) {
+          globalMusicAudio.currentTime = Math.min(
+            globalMusicAudio.duration,
+            globalMusicAudio.currentTime + (details.seekOffset || 10)
+          );
+        }
+      });
+    } catch (error) {
+      console.warn("Media Session tidak tersedia sepenuhnya:", error);
+    }
+  }
+
+  function syncMusicPlaybackState(playing) {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+    } catch (_) {}
+  }
+
   function renderGlobalMusic(playing) {
     musicPlayer.classList.add("visible");
+    updateMusicMediaSession();
+    syncMusicPlaybackState(playing);
     document.body.classList.add("rks-has-global-player");
     musicTitle.textContent = musicTrack?.title || "Lagu diputar";
     musicArtist.textContent = musicTrack?.artist || "RAKXZ MUSIC";
