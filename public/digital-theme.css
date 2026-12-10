@@ -589,3 +589,20 @@ textarea:focus-visible {
     transform: none !important;
   }
 }
+
+
+/* LARGE CARDS: keep light surfaces; dark blue is reserved for small accents/buttons */
+.panel,
+.order-card,
+.plan,
+.plan.custom,
+.nokos-tips-card,
+#requestPanel,
+#paymentPanel,
+#successPanel,
+.nokos-result-card,
+.game-catalog-panel,
+.game-topup-panel {
+  background: #FFFFFF !important;
+  color: #0B1220 !important;
+}
