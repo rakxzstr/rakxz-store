@@ -601,13 +601,12 @@ updateWaServiceForm();
 const GAME_CATALOG = [
   {name:"Arena of Valor",logo:"arena of valor"},
   {name:"Blood Strike",logo:"blood strike"},
-  {name:"Call of Duty",logo:"call of duty"},
-  {name:"Delta Force",logo:"delta force"},
+  {name:"Call of Duty Mobile",logo:"call of duty"},
   {name:"FC Mobile",logo:"fc mobile"},
   {name:"Free Fire",logo:"free fire"},
   {name:"Honor of Kings",logo:"honor of kings"},
-  {name:"Mobile Legend",logo:"mobile legend"},
-  {name:"PUBG",logo:"pubg"}
+  {name:"Mobile Legends: Bang Bang",logo:"mobile legend"},
+  {name:"PUBG Mobile",logo:"pubg"}
 ];
 let selectedTopupGame = null;
 
