@@ -717,6 +717,8 @@ function renderGameCatalog(){
       $("selectedGameLogo").src=logo.src;
       $("selectedGameLogo").alt="Logo "+game.name;
       $("gameAccountId").value="";
+      if($("gameZoneId")) $("gameZoneId").value="";
+      if($("gameZoneField")) $("gameZoneField").hidden=game.key!=="ml";
       renderGamePrices(game);
       show("gameTopupView");
     });
@@ -728,9 +730,11 @@ function renderGameCatalog(){
 async function purchaseSelectedGameTopup(){
   const message=$("gamePurchaseMessage");
   const button=$("gamePurchaseButton");
-  const accountId=$("gameAccountId")?.value.trim()||"";\n  const zoneId=$("gameZoneId")?.value.trim()||"";
+  const accountId=$("gameAccountId")?.value.trim()||"";
+  const zoneId=$("gameZoneId")?.value.trim()||"";
   if(!selectedTopupGame||!selectedTopupPack){if(message)message.textContent="Pilih nominal top up terlebih dahulu.";return;}
-  if(accountId.length<3||accountId.length>80){if(message)message.textContent="Masukkan ID akun game yang valid.";return;}\n  if(selectedTopupGame.key==="ml"&&(!zoneId||zoneId.length>30)){if(message)message.textContent="Masukkan Zone ID Mobile Legends.";return;}
+  if(accountId.length<3||accountId.length>80){if(message)message.textContent="Masukkan ID akun game yang valid.";return;}
+  if(selectedTopupGame.key==="ml"&&(!zoneId||zoneId.length>30)){if(message)message.textContent="Masukkan Zone ID Mobile Legends.";return;}
   button.disabled=true;
   button.textContent="Memproses...";
   if(message)message.textContent="Memeriksa saldo buyer...";
@@ -747,7 +751,7 @@ async function purchaseSelectedGameTopup(){
         orderId:newOrderId,
         gameKey:selectedTopupGame.key,
         itemName:selectedTopupPack.label,
-        gameAccountId:accountId
+        gameAccountId:selectedTopupGame.key==="ml" ? accountId+" (Zone ID: "+zoneId+")" : accountId
       }),
       cache:"no-store"
     });
