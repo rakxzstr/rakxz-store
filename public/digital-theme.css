@@ -175,7 +175,7 @@ h1, h2, h3 {
 /* KATEGORI */
 
 .category-bar {
-  background: linear-gradient(115deg, #FFFFFF, #EAF2FF) !important;
+  background: #FFFFFF !important;
   color: var(--midnight) !important;
   border: 1px solid #BFDBFE !important;
   border-radius: 19px !important;
