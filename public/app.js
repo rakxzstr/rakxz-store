@@ -2016,7 +2016,7 @@ const AUDIUS_API_BASE = "https://api.audius.co/v1";
 function normalizeMusicText(value) {
   return String(value || "")
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
@@ -2053,7 +2053,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       throw new Error(payload?.message || payload?.error || "Pencarian Audius gagal (" + response.status + ").");
     }
 
-    const queryWords = normalizeMusicText(query).split(/\\s+/).filter(Boolean);
+    const queryWords = normalizeMusicText(query).split(/\s+/).filter(Boolean);
     const tracks = (Array.isArray(payload?.data) ? payload.data : [])
       .filter(track => {
         const title = normalizeMusicText(track?.title);
