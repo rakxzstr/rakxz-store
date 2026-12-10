@@ -718,15 +718,34 @@ async function purchaseSelectedGameTopup(){
     localStorage.setItem(LAST_ORDER_KEY,orderId);
     localStorage.setItem(LAST_PAGE_KEY,"successPanel");
     $("paymentDetails").replaceChildren();
+    const paymentInfo=document.createElement("div");
+    paymentInfo.className="success-payment-info";
+    const paidAt=new Date().toLocaleString("id-ID",{
+      day:"2-digit",month:"short",year:"numeric",
+      hour:"2-digit",minute:"2-digit"
+    });
     const details=[
-      "Pembayaran berhasil menggunakan saldo buyer.",
-      "Game: "+data.gameName,
-      "Nominal: "+data.itemName,
-      "ID Akun: "+accountId,
-      "Total: "+money(data.total),
-      "Sisa saldo: "+money(data.balance)
+      ["ID Order",data.orderId||orderId],
+      ["Game",data.gameName],
+      ["Paket",data.itemName],
+      ["ID Akun",accountId],
+      ["Harga",money(data.total)],
+      ["Total Pembayaran",money(data.total)],
+      ["Status Pembayaran","paid"],
+      ["Tanggal",paidAt],
+      ["Sisa Saldo",money(data.balance)]
     ];
-    details.forEach(value=>{const p=document.createElement("p");p.textContent=value;$("paymentDetails").appendChild(p);});
+    details.forEach(([label,value])=>{
+      const row=document.createElement("div");
+      row.className="success-payment-row";
+      const labelNode=document.createElement("span");
+      labelNode.textContent=label+":";
+      const valueNode=document.createElement("strong");
+      valueNode.textContent=String(value??"-");
+      row.append(labelNode,valueNode);
+      paymentInfo.appendChild(row);
+    });
+    $("paymentDetails").appendChild(paymentInfo);
     $("orderPageHeading").textContent="Pesanan Top Up Dibuat";
     $("finalOrderId").hidden=true;
     $("copyOrder").hidden=true;
