@@ -610,7 +610,6 @@ const GAME_CATALOG = [
   {name:"PUBG Mobile",logo:"pubg",key:"pubg"}
 ];
 
-// Harga dasar diambil dari daftar GGWP yang terindeks; markup RAKXZ ditambahkan otomatis Rp500.
 const GAME_PRICE_DATA = {
   aov:[["40 Vouchers",8489],["90 Vouchers",16977],["230 Vouchers",42442],["470 Vouchers",84883],["950 Vouchers",170274],["1430 Vouchers",255157],["2390 Vouchers",424922]],
   blood:[["100 + 5 Gold",12782],["300 + 20 Gold",38331],["500 + 40 Gold",64036],["600 + 45 Gold",78906],["800 + 60 Gold",105208],["1000 + 100 Gold",127769],["1200 + 110 Gold",157812],["1500 + 140 Gold",197265],["2000 + 260 Gold",258466],["2500 + 300 Gold",328774],["3000 + 360 Gold",394528],["4000 + 520 Gold",526038],["5000 + 800 Gold",640256],["6000 + 900 Gold",789056],["7000 + 1060 Gold",920565],["8000 + 1160 Gold",1052075],["9000 + 1260 Gold",1183584],["10000 + 1600 Gold",1315093],["15000 + 2400 Gold",1972640],["20000 + 3200 Gold",2630186],["25000 + 4000 Gold",3287732],["50000 + 8000 Gold",6575465],["Ultra Skin Lucky Chest",7247],["Level Up Pass",29016],["Strike Pass Elite",58296],["Strike Pass Premium",128040]],
