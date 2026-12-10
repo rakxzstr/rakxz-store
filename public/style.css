@@ -742,7 +742,7 @@ hr,
   justify-content: flex-start;
   gap: 15px;
   padding: 18px;
-  background: linear-gradient(120deg, #FFD93D, #FFEBA0);
+  background: #FFD93D;
   border: 2px solid #000000;
   border-radius: 17px;
   box-shadow: 0 7px 0 #D6B52F;
