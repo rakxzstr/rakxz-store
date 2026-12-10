@@ -1948,64 +1948,126 @@ if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("t
 
 if ($("openTikTokDownloader")) {
   $("openTikTokDownloader").addEventListener("click", () => {
-    if ($("tiktokDownloaderStatus")) {
-      $("tiktokDownloaderStatus").textContent =
-        "Tempel link video TikTok. Pastikan kamu memiliki hak atau izin untuk menyimpan kontennya.";
+    const status = $("tiktokDownloaderStatus");
+    if (status) {
+      status.textContent = "Tempel tautan video TikTok publik yang kamu miliki atau diizinkan untuk diunduh.";
     }
     show("tiktokDownloaderView");
   });
 }
+
 if ($("backTikTokTools")) {
   $("backTikTokTools").addEventListener("click", () => show("toolsView"));
 }
+
 if ($("tiktokDownloaderForm")) {
-  $("tiktokDownloaderForm").addEventListener("submit", event => {
+  $("tiktokDownloaderForm").addEventListener("submit", async event => {
     event.preventDefault();
+
     const input = $("tiktokVideoUrl");
+    const formatInput = $("tiktokFormat");
     const status = $("tiktokDownloaderStatus");
-    const officialLink = $("openTikTokOfficial");
+    const preview = $("tiktokPreview");
+    const downloadLink = $("tiktokDownloadLink");
+    const button = $("tiktokProcessButton");
+    const rawUrl = input?.value.trim() || "";
     let parsed;
+
     try {
-      parsed = new URL(input.value.trim());
+      parsed = new URL(rawUrl);
     } catch {
       status.textContent = "Link tidak valid. Masukkan URL video TikTok yang benar.";
-      officialLink.hidden = true;
+      preview.hidden = true;
+      downloadLink.hidden = true;
       return;
     }
+
     const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
-    if (host !== "tiktok.com" && !host.endsWith(".tiktok.com")) {
-      status.textContent = "Link harus berasal dari tiktok.com.";
-      officialLink.hidden = true;
-      return;
-    }
-    if (!/^https?:$/.test(parsed.protocol)) {
-      status.textContent = "Protokol link tidak didukung.";
-      officialLink.hidden = true;
-      return;
-    }
-    officialLink.href = parsed.href;
-    officialLink.hidden = false;
-    $("tiktokDownloadButton").disabled = false;
-    status.textContent =
-      "Link TikTok valid. Tekan Buka TikTok, lalu gunakan Bagikan → Simpan video jika opsi tersebut tersedia.";
-  });
-}
-if ($("tiktokDownloadButton")) {
-  $("tiktokDownloadButton").addEventListener("click", () => {
-    const officialLink = $("openTikTokOfficial");
-    const status = $("tiktokDownloaderStatus");
-    if (!officialLink || officialLink.hidden || !officialLink.href) {
-      status.textContent = "Tempel dan validasi tautan TikTok terlebih dahulu.";
+    if (
+      !/^https?:$/.test(parsed.protocol) ||
+      !(host === "tiktok.com" || host.endsWith(".tiktok.com")) ||
+      parsed.username ||
+      parsed.password
+    ) {
+      status.textContent = "Masukkan tautan dari tiktok.com yang valid.";
+      preview.hidden = true;
+      downloadLink.hidden = true;
       return;
     }
 
-    const opened = window.open(officialLink.href, "_blank", "noopener,noreferrer");
-    if (!opened) {
-      status.textContent = "Tab baru diblokir browser. Tekan tautan Buka video TikTok di bawah ini.";
-      return;
-    }
+    const format = formatInput?.value === "mp3" ? "mp3" : "mp4";
+    button.disabled = true;
+    button.textContent = "Sedang memproses...";
+    status.textContent = "Menghubungkan ke layanan downloader. Mohon tunggu...";
+    preview.replaceChildren();
+    preview.hidden = true;
+    downloadLink.hidden = true;
+    downloadLink.removeAttribute("href");
 
-    status.textContent = "Video dibuka di TikTok. Gunakan Bagikan → Simpan video jika opsi tersebut tersedia dari pemilik video.";
+    try {
+      const accessToken = await getBuyerAccessToken();
+      const response = await fetch("/api/tiktok-download", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + accessToken
+        },
+        body: JSON.stringify({ url: parsed.href, format }),
+        cache: "no-store"
+      });
+
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok || !result.downloadUrl) {
+        throw new Error(result.error || "Video gagal diproses. Coba lagi.");
+      }
+
+      const title = document.createElement("b");
+      title.textContent = result.title || "Video TikTok";
+      preview.appendChild(title);
+
+      if (result.artist) {
+        const artist = document.createElement("small");
+        artist.textContent = "@" + result.artist.replace(/^@/, "");
+        preview.appendChild(artist);
+      }
+
+      if (result.cover) {
+        const cover = document.createElement("img");
+        cover.src = result.cover;
+        cover.alt = "Thumbnail video TikTok";
+        cover.loading = "lazy";
+        preview.appendChild(cover);
+      }
+
+      if (format === "mp4") {
+        const video = document.createElement("video");
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.src = result.downloadUrl;
+        if (result.cover) video.poster = result.cover;
+        preview.appendChild(video);
+      } else {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = result.downloadUrl;
+        preview.appendChild(audio);
+      }
+
+      preview.hidden = false;
+      downloadLink.href = result.downloadUrl;
+      downloadLink.download = format === "mp3" ? "rakxz-tiktok-audio.mp3" : "rakxz-tiktok-video.mp4";
+      downloadLink.textContent = format === "mp3" ? "Unduh MP3 ke Perangkat" : "Unduh MP4 ke Perangkat";
+      downloadLink.hidden = false;
+      status.textContent = "Berhasil diproses. Pratinjau tersedia di bawah. Tautan unduhan hanya berlaku sementara.";
+    } catch (error) {
+      console.error("RAKXZ TikTok downloader:", error);
+      status.textContent = error?.message || "Terjadi kesalahan. Silakan coba lagi.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Proses Video";
+    }
   });
 }
 
