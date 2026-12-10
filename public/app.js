@@ -2012,7 +2012,6 @@ if ($("tiktokDownloadButton")) {
 let activeMusicButton = null;
 
 const AUDIUS_API_BASE = "https://api.audius.co/v1";
-const AUDIUS_CREDIT = "Music via Audius — audius.co";
 
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
   event.preventDefault();
