@@ -599,15 +599,15 @@ updateWaServiceForm();
 // KATALOG DAN FORM TOP UP GAME
 // ==================================================
 const GAME_CATALOG = [
-  {name:"Arena of Valor",logo:"arena of valor",key:"aov",url:"https://topup.ggwp.id/games/arena-of-valor"},
-  {name:"Blood Strike",logo:"blood strike",key:"blood",url:"https://topup.ggwp.id/games/blood-strike"},
-  {name:"Call of Duty Mobile",logo:"call of duty",key:"codm",url:"https://topup.ggwp.id/games/call-of-duty-mobile"},
-  {name:"Delta Force",logo:"delta force",key:"delta",url:"https://topup.ggwp.id/games/delta-force"},
-  {name:"FC Mobile",logo:"fc mobile",key:"fc",url:"https://topup.ggwp.id/games/ea-sports-fc-mobile"},
-  {name:"Free Fire",logo:"free fire",key:"ff",url:"https://topup.ggwp.id/games/free-fire"},
-  {name:"Honor of Kings",logo:"honor of kings",key:"hok",url:"https://topup.ggwp.id/games/honor-of-kings"},
-  {name:"Mobile Legends: Bang Bang",logo:"mobile legend",key:"ml",url:"https://topup.ggwp.id/games/mobile-legends"},
-  {name:"PUBG Mobile",logo:"pubg",key:"pubg",url:"https://topup.ggwp.id/games/uc-pubgm-global"}
+  {name:"Arena of Valor",logo:"arena of valor",key:"aov"},
+  {name:"Blood Strike",logo:"blood strike",key:"blood"},
+  {name:"Call of Duty Mobile",logo:"call of duty",key:"codm"},
+  {name:"Delta Force",logo:"delta force",key:"delta"},
+  {name:"FC Mobile",logo:"fc mobile",key:"fc"},
+  {name:"Free Fire",logo:"free fire",key:"ff"},
+  {name:"Honor of Kings",logo:"honor of kings",key:"hok"},
+  {name:"Mobile Legends: Bang Bang",logo:"mobile legend",key:"ml"},
+  {name:"PUBG Mobile",logo:"pubg",key:"pubg"}
 ];
 
 // Harga dasar diambil dari daftar GGWP yang terindeks; markup RAKXZ ditambahkan otomatis Rp500.
@@ -623,37 +623,35 @@ const GAME_PRICE_DATA = {
   pubg:[["60 UC",16404],["120 UC",32807],["180 UC",49210],["240 UC",65614],["300 + 25 Bonus UC",82762],["360 + 25 Bonus UC",99166],["420 + 25 Bonus UC",115569],["480 + 25 Bonus UC",131972],["540 + 25 Bonus UC",148376],["600 + 60 Bonus UC",165711],["660 + 60 Bonus UC",182114]]
 };
 let selectedTopupGame = null;
+let selectedTopupPack = null;
 
 function renderGamePrices(game){
   const grid=$("gamePriceGrid");
   if(!grid) return;
   grid.replaceChildren();
+  selectedTopupPack = null;
+  $("gameSelectedPack") && ($("gameSelectedPack").textContent = "Pilih nominal top up.");
+  $("gamePurchaseButton") && ($("gamePurchaseButton").disabled = true);
   const rows=GAME_PRICE_DATA[game.key]||[];
   rows.forEach(([label,basePrice])=>{
-    const item=document.createElement("div");
+    const item=document.createElement("button");
+    item.type="button";
     item.className="game-price-item";
     const name=document.createElement("b");
     name.textContent=label;
     const price=document.createElement("strong");
     price.textContent=money(basePrice+500);
-    const source=document.createElement("small");
-    source.textContent="Harga GGWP "+money(basePrice)+" + Rp500";
-    item.append(name,price,source);
+    item.append(name,price);
+    item.addEventListener("click",()=>{
+      selectedTopupPack={label,price:basePrice+500};
+      grid.querySelectorAll(".game-price-item").forEach(el=>el.classList.remove("selected"));
+      item.classList.add("selected");
+      $("gameSelectedPack").textContent=label+" · "+money(basePrice+500);
+      $("gamePurchaseButton").disabled=false;
+    });
     grid.appendChild(item);
   });
-  const note=document.createElement("p");
-  note.className="game-price-source-note";
-  note.textContent="Harga referensi GGWP ditambah Rp500. Harga sumber dapat berubah; cek halaman GGWP sebelum transaksi.";
-  grid.appendChild(note);
-  const link=document.createElement("a");
-  link.className="game-source-link";
-  link.href=game.url;
-  link.target="_blank";
-  link.rel="noopener noreferrer";
-  link.textContent="Lihat harga terbaru di GGWP";
-  grid.appendChild(link);
 }
-
 function renderGameCatalog(){
   const grid=$("gameCatalogGrid");
   if(!grid || grid.dataset.ready==="1") return;
@@ -683,6 +681,81 @@ function renderGameCatalog(){
   });
   grid.dataset.ready="1";
 }
+
+async function purchaseSelectedGameTopup(){
+  const message=$("gamePurchaseMessage");
+  const button=$("gamePurchaseButton");
+  const accountId=$("gameAccountId")?.value.trim()||"";
+  if(!selectedTopupGame||!selectedTopupPack){if(message)message.textContent="Pilih nominal top up terlebih dahulu.";return;}
+  if(accountId.length<3||accountId.length>80){if(message)message.textContent="Masukkan ID akun game yang valid.";return;}
+  button.disabled=true;
+  button.textContent="Memproses...";
+  if(message)message.textContent="Memeriksa saldo buyer...";
+  try{
+    const isOpen=await checkStoreOpen();
+    if(isOpen===null) throw new Error("Gagal memeriksa status toko.");
+    if(!isOpen) throw new Error("Web sedang tutup. Silakan coba lagi nanti.");
+    const accessToken=await getBuyerAccessToken();
+    const newOrderId=generateOrderId();
+    const response=await fetch("/api/create-game-topup-order",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},
+      body:JSON.stringify({
+        orderId:newOrderId,
+        gameKey:selectedTopupGame.key,
+        itemName:selectedTopupPack.label,
+        gameAccountId:accountId
+      }),
+      cache:"no-store"
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok){
+      const error=new Error(data.error||"Pembelian top up gagal.");
+      error.insufficientBalance=String(data.error||"").toLowerCase().includes("saldo");
+      throw error;
+    }
+    if(data.paymentMethod!=="wallet"&&typeof data.balance!=="number") throw new Error("Respons pembayaran tidak valid.");
+    orderId=data.orderId;
+    localStorage.setItem(LAST_ORDER_KEY,orderId);
+    localStorage.setItem(LAST_PAGE_KEY,"successPanel");
+    $("paymentDetails").replaceChildren();
+    const details=[
+      "Pembayaran berhasil menggunakan saldo buyer.",
+      "Game: "+data.gameName,
+      "Nominal: "+data.itemName,
+      "ID Akun: "+accountId,
+      "Total: "+money(data.total),
+      "Sisa saldo: "+money(data.balance)
+    ];
+    details.forEach(value=>{const p=document.createElement("p");p.textContent=value;$("paymentDetails").appendChild(p);});
+    $("orderPageHeading").textContent="Pesanan Top Up Dibuat";
+    $("finalOrderId").hidden=true;
+    $("copyOrder").hidden=true;
+    show("successPanel");
+    if(window.rakxzRefreshBuyerDashboard) window.rakxzRefreshBuyerDashboard();
+    if(message)message.textContent="";
+  }catch(error){
+    console.error("Game topup wallet:",error);
+    if(message){
+      message.textContent=error.message||"Pembelian gagal.";
+      if(error.insufficientBalance){
+        const link=document.createElement("a");
+        link.href="/deposit.html";
+        link.className="primary menu-link";
+        link.style.display="inline-block";
+        link.style.marginTop="8px";
+        link.textContent="Deposit saldo";
+        message.appendChild(document.createElement("br"));
+        message.appendChild(link);
+      }
+    }
+  }finally{
+    button.textContent="Bayar dengan Saldo Buyer";
+    button.disabled=!selectedTopupPack;
+  }
+}
+if($("gamePurchaseButton")) $("gamePurchaseButton").addEventListener("click",purchaseSelectedGameTopup);
+
 if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
   renderGameCatalog();
   show("gameCatalogView");
