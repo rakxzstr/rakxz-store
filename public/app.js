@@ -694,36 +694,72 @@ if ($("tiktokDownloaderForm")) {
 if ($("tiktokDownloadButton")) {
   $("tiktokDownloadButton").addEventListener("click", () => {
     const officialLink = $("openTikTokOfficial");
-    const loader = $("tiktokDownloadLoader");
     const status = $("tiktokDownloaderStatus");
     if (!officialLink || officialLink.hidden || !officialLink.href) {
-      status.textContent = "Masukkan dan validasi link TikTok terlebih dahulu.";
+      status.textContent = "Tempel dan validasi tautan TikTok terlebih dahulu.";
       return;
     }
-    const format = $("tiktokFormat").value;
-    const watermark = $("tiktokWatermark").value;
-    if (format === "mp3") {
-      status.textContent = "Format MP3 belum didukung. Saat ini tombol akan membuka video sumber TikTok; gunakan fitur resmi yang tersedia.";
-    } else if (watermark === "without") {
-      status.textContent = "Pastikan video ini milikmu atau kamu sudah mendapat izin. RAKXZ tidak menghapus watermark dari video kreator lain.";
-    } else {
-      status.textContent = "Membuka video sumber TikTok...";
-    }
-    loader.hidden = false;
-    $("tiktokDownloadButton").disabled = true;
+
     const opened = window.open(officialLink.href, "_blank", "noopener,noreferrer");
     if (!opened) {
-      status.textContent += " Jika tab baru diblokir, izinkan pop-up atau tekan tautan TikTok yang tersedia.";
+      status.textContent = "Tab baru diblokir browser. Tekan tautan Buka video TikTok di bawah ini.";
+      return;
     }
-    window.setTimeout(() => {
-      loader.hidden = true;
-      $("tiktokDownloadButton").disabled = false;
-      status.textContent += " Simpan video melalui menu Bagikan/Simpan di TikTok jika opsi tersebut tersedia.";
-    }, 850);
+
+    status.textContent = "Video dibuka di TikTok. Gunakan Bagikan → Simpan video jika opsi tersebut tersedia dari pemilik video.";
   });
 }
 
 let activeMusicButton = null;
+(() => {
+  const audio = new Audio();
+  audio.preload = "none";
+  let currentUrl = "";
+
+  window.rakxzMusicPlayer = {
+    async playTrack(track) {
+      try {
+        if (!track || typeof track.url !== "string") {
+          throw new Error("Tautan audio tidak valid.");
+        }
+        const url = new URL(track.url);
+        if (url.protocol !== "https:") {
+          throw new Error("Sumber audio tidak aman.");
+        }
+
+        if (currentUrl === url.href && audio.paused) {
+          await audio.play();
+          return true;
+        }
+
+        currentUrl = url.href;
+        audio.pause();
+        audio.src = currentUrl;
+        audio.load();
+        await audio.play();
+        return true;
+      } catch (error) {
+        console.error("RAKXZ music player:", error);
+        return false;
+      }
+    },
+    pause() {
+      audio.pause();
+    },
+    get paused() {
+      return audio.paused;
+    },
+    get currentUrl() {
+      return currentUrl;
+    }
+  };
+
+  audio.addEventListener("ended", () => {
+    if (activeMusicButton) activeMusicButton.textContent = "▶ Putar";
+    activeMusicButton = null;
+  });
+})();
+
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -831,9 +867,12 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
           return;
         }
 
-        if (activeMusicButton && activeMusicButton !== play) {
-          activeMusicButton.textContent = "▶ Putar";
+        if (activeMusicButton === play && !window.rakxzMusicPlayer.paused) {
+          window.rakxzMusicPlayer.pause();
+          play.textContent = "▶ Putar";
+          return;
         }
+        if (activeMusicButton && activeMusicButton !== play) activeMusicButton.textContent = "▶ Putar";
 
         activeMusicButton = play;
         play.textContent = "Memuat...";
