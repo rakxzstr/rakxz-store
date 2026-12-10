@@ -1317,7 +1317,7 @@ button:disabled {
 .wa-service-panel {
   border: 1px solid #BFDBFE !important;
   border-radius: 22px !important;
-  background: linear-gradient(145deg,#FFFFFF,#F1F7FF) !important;
+  background: #2563EB;
   box-shadow: 0 14px 30px rgba(37,99,235,.09) !important;
 }
 .wa-service-panel h2 { color:#102A56 !important; }
@@ -1367,7 +1367,7 @@ button:disabled {
   padding:12px;
   border:1px solid #93C5FD;
   border-radius:13px;
-  background:linear-gradient(135deg,#DBEAFE,#BFDBFE);
+  background: #2563EB;
   color:#1D4ED8;
   font-size:clamp(16px,3vw,22px);
   font-weight:1000;
@@ -1406,7 +1406,7 @@ button:disabled {
   min-height:54px;
   border:1px solid #1D4ED8;
   border-radius:14px;
-  background:linear-gradient(180deg,#3B82F6,#1D4ED8);
+  background: #2563EB;
   color:#FFFFFF !important;
   font-size:16px;
   font-weight:950;
@@ -1443,7 +1443,7 @@ button:disabled {
   padding:18px 17px;
   border:1px solid #86EFAC;
   border-radius:16px;
-  background:linear-gradient(145deg,#DCFCE7,#BBF7D0);
+  background: #2563EB;
   color:#14532D;
   box-shadow:0 10px 22px rgba(22,163,74,.12);
 }
