@@ -624,32 +624,76 @@ const GAME_PRICE_DATA = {
 let selectedTopupGame = null;
 let selectedTopupPack = null;
 
+const GAME_PRODUCT_TABS={
+  ff:[{key:"diamonds",label:"Free Fire Diamond Biasa"},{key:"membership",label:"Free Fire Membership"}],
+  ml:[{key:"diamonds",label:"Mobile Legends Diamond Biasa"},{key:"pass",label:"Mobile Legends Membership / Pass"}],
+  blood:[{key:"gold",label:"Blood Strike Gold"},{key:"membership",label:"Blood Strike Membership"}],
+  pubg:[{key:"pubg",label:"PUBG Mobile"},{key:"newstate",label:"PUBG New State Mobile"}],
+  aov:[{key:"vouchers",label:"Arena of Valor Vouchers"}],
+  codm:[{key:"cp",label:"Call of Duty Mobile CP"}],
+  delta:[{key:"coins",label:"Delta Force Delta Coins"}],
+  fc:[{key:"points",label:"FC Mobile"}],
+  hok:[{key:"tokens",label:"Honor of Kings Tokens"}]
+};
+let activeGameProductTab="";
+
 function renderGamePrices(game){
   const grid=$("gamePriceGrid");
+  const tabs=$("gameProductTabs");
   if(!grid) return;
   grid.replaceChildren();
-  selectedTopupPack = null;
-  $("gameSelectedPack") && ($("gameSelectedPack").textContent = "Pilih nominal top up.");
-  $("gamePurchaseButton") && ($("gamePurchaseButton").disabled = true);
-  const rows=GAME_PRICE_DATA[game.key]||[];
-  rows.forEach(([label,basePrice])=>{
-    const item=document.createElement("button");
-    item.type="button";
-    item.className="game-price-item";
-    const name=document.createElement("b");
-    name.textContent=label;
-    const price=document.createElement("strong");
-    price.textContent=money(basePrice+500);
-    item.append(name,price);
-    item.addEventListener("click",()=>{
-      selectedTopupPack={label,price:basePrice+500};
-      grid.querySelectorAll(".game-price-item").forEach(el=>el.classList.remove("selected"));
-      item.classList.add("selected");
-      $("gameSelectedPack").textContent=label+" · "+money(basePrice+500);
-      $("gamePurchaseButton").disabled=false;
+  if(tabs) tabs.replaceChildren();
+  selectedTopupPack=null;
+  $("gameSelectedPack") && ($("gameSelectedPack").textContent="Pilih nominal top up.");
+  $("gamePurchaseButton") && ($("gamePurchaseButton").disabled=true);
+  const categories=GAME_PRODUCT_TABS[game.key]||[{key:"default",label:game.name}];
+  activeGameProductTab=categories[0].key;
+  const renderRows=()=>{
+    grid.replaceChildren();
+    const allRows=GAME_PRICE_DATA[game.key]||[];
+    const rows=allRows.filter(([label])=>{
+      const value=label.toLowerCase();
+      if(game.key==="ff") return activeGameProductTab==="membership" ? /member|bp card|bulanan|mingguan/.test(value) : !/member|bp card|bulanan|mingguan/.test(value);
+      if(game.key==="ml") return activeGameProductTab==="pass" ? /pass|twilight/.test(value) : !/pass|twilight/.test(value);
+      if(game.key==="blood") return activeGameProductTab==="membership" ? /pass|chest|level up/.test(value) : !/pass|chest|level up/.test(value);
+      if(game.key==="pubg") return activeGameProductTab==="newstate" ? false : true;
+      return true;
     });
-    grid.appendChild(item);
+    rows.forEach(([label,priceValue])=>{
+      const item=document.createElement("button");
+      item.type="button";
+      item.className="game-price-item";
+      const name=document.createElement("b");
+      name.textContent=label;
+      const price=document.createElement("strong");
+      price.textContent=money(priceValue+500);
+      item.append(name,price);
+      item.addEventListener("click",()=>{
+        selectedTopupPack={label,price:priceValue+500};
+        grid.querySelectorAll(".game-price-item").forEach(el=>el.classList.remove("selected"));
+        item.classList.add("selected");
+        $("gameSelectedPack").textContent=label+" · "+money(priceValue+500);
+        $("gamePurchaseButton").disabled=false;
+      });
+      grid.appendChild(item);
+    });
+  };
+  categories.forEach(category=>{
+    const tab=document.createElement("button");
+    tab.type="button";
+    tab.className="game-product-tab"+(category.key===activeGameProductTab?" active":"");
+    tab.textContent=category.label;
+    tab.addEventListener("click",()=>{
+      activeGameProductTab=category.key;
+      tabs.querySelectorAll(".game-product-tab").forEach(el=>el.classList.toggle("active",el===tab));
+      selectedTopupPack=null;
+      $("gameSelectedPack").textContent="Pilih nominal top up.";
+      $("gamePurchaseButton").disabled=true;
+      renderRows();
+    });
+    tabs?.appendChild(tab);
   });
+  renderRows();
 }
 function renderGameCatalog(){
   const grid=$("gameCatalogGrid");
@@ -684,9 +728,9 @@ function renderGameCatalog(){
 async function purchaseSelectedGameTopup(){
   const message=$("gamePurchaseMessage");
   const button=$("gamePurchaseButton");
-  const accountId=$("gameAccountId")?.value.trim()||"";
+  const accountId=$("gameAccountId")?.value.trim()||"";\n  const zoneId=$("gameZoneId")?.value.trim()||"";
   if(!selectedTopupGame||!selectedTopupPack){if(message)message.textContent="Pilih nominal top up terlebih dahulu.";return;}
-  if(accountId.length<3||accountId.length>80){if(message)message.textContent="Masukkan ID akun game yang valid.";return;}
+  if(accountId.length<3||accountId.length>80){if(message)message.textContent="Masukkan ID akun game yang valid.";return;}\n  if(selectedTopupGame.key==="ml"&&(!zoneId||zoneId.length>30)){if(message)message.textContent="Masukkan Zone ID Mobile Legends.";return;}
   button.disabled=true;
   button.textContent="Memproses...";
   if(message)message.textContent="Memeriksa saldo buyer...";
