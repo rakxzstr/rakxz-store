@@ -122,17 +122,32 @@ export async function handler(event) {
       });
     }
 
-    const objects = collectFields(raw);
-    const audioUrl = findUrl(objects, [
-      "audio", "audio_url", "audioUrl", "mp3", "mp3_url", "music", "music_url", "sound"
-    ]);
-    const videoUrlResult = findUrl(objects, [
-      "no_watermark", "noWatermark", "nowm", "video_no_watermark",
-      "video_url", "videoUrl", "video", "download_url", "downloadUrl",
-      "url", "play"
-    ]);
+    if (raw?.status === false) {
+      return json(422, {
+        error: raw?.message || raw?.msg || "Nexa API tidak berhasil memproses video TikTok."
+      });
+    }
 
-    const selectedUrl = format === "mp3" ? audioUrl : videoUrlResult;
+    const objects = collectFields(raw);
+    const downloadLinks = Array.isArray(raw?.download_links)
+      ? raw.download_links
+      : objects.find(item => Array.isArray(item.download_links))?.download_links || [];
+
+    const matchingLink = format === "mp3"
+      ? downloadLinks.find(item => /mp3|audio/i.test(String(item?.type || "")))
+      : downloadLinks.find(item => /mp4.*hd|hd.*mp4/i.test(String(item?.type || ""))) ||
+        downloadLinks.find(item => /mp4.*no watermark|no watermark.*mp4/i.test(String(item?.type || ""))) ||
+        downloadLinks.find(item => /mp4/i.test(String(item?.type || "")));
+
+    const selectedUrl = safeMediaUrl(matchingLink?.url) || (
+      format === "mp3"
+        ? findUrl(objects, ["audio", "audio_url", "audioUrl", "mp3", "mp3_url", "music", "music_url", "sound"])
+        : findUrl(objects, [
+            "no_watermark", "noWatermark", "nowm", "video_no_watermark",
+            "video_url", "videoUrl", "video", "download_url", "downloadUrl", "url", "play"
+          ])
+    );
+
     if (!selectedUrl) {
       const message = objects.map(item => item.message || item.msg || item.error)
         .find(value => typeof value === "string" && value.trim());
@@ -144,12 +159,14 @@ export async function handler(event) {
       });
     }
 
-    const cover = findUrl(objects, ["cover", "cover_url", "coverUrl", "thumbnail", "origin_cover"]);
-    const titleValue = objects.map(item => item.title || item.desc || item.description)
+    const cover = safeMediaUrl(raw?.thumbnail) ||
+      findUrl(objects, ["cover", "cover_url", "coverUrl", "thumbnail", "origin_cover"]);
+    const titleValue = raw?.title || objects.map(item => item.title || item.desc || item.description)
       .find(value => typeof value === "string" && value.trim());
-    const artistValue = objects.map(item =>
-      item.author?.nickname || item.author?.name || item.nickname || item.username
-    ).find(value => typeof value === "string" && value.trim());
+    const artistValue = (typeof raw?.author === "string" ? raw.author : null) ||
+      objects.map(item =>
+        item.author?.nickname || item.author?.name || item.nickname || item.username
+      ).find(value => typeof value === "string" && value.trim());
     const durationValue = objects.map(item => item.duration)
       .find(value => Number.isFinite(Number(value)));
 
