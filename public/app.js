@@ -2013,6 +2013,15 @@ let activeMusicButton = null;
 
 const AUDIUS_API_BASE = "https://api.audius.co/v1";
 
+function normalizeMusicText(value) {
+  return String(value || "")
+    .normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -2026,58 +2035,60 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
     return;
   }
 
-  status.textContent = 'Mencari "' + query + '" di Audius...';
+  status.textContent = 'Mencari audio yang cocok untuk "' + query + '" di Audius...';
   results.replaceChildren();
 
   try {
-    // Cari frasa lengkap lalu kata penting secara terpisah agar pencarian lebih luas.
-    const searchTerms = [query];
-    const words = query.split(/\s+/).map(word => word.trim()).filter(word => word.length >= 3);
-    words.forEach(word => {
-      if (!searchTerms.some(term => term.toLowerCase() === word.toLowerCase())) {
-        searchTerms.push(word);
-      }
+    // Gunakan frasa lengkap saja. Jangan mencari setiap kata secara terpisah,
+    // karena itu dapat mencampur lagu dan artis yang tidak berhubungan.
+    const endpoint = AUDIUS_API_BASE + "/tracks/search?query=" +
+      encodeURIComponent(query) + "&limit=50&sort_method=relevant";
+    const response = await fetch(endpoint, {
+      headers: { Accept: "application/json" },
+      cache: "no-store"
     });
+    const payload = await response.json().catch(() => ({}));
 
-    const trackMap = new Map();
-    for (const term of searchTerms) {
-      const endpoint = AUDIUS_API_BASE + "/tracks/search?query=" +
-        encodeURIComponent(term) + "&limit=50&sort_method=relevant";
-      const response = await fetch(endpoint, {
-        headers: { Accept: "application/json" },
-        cache: "no-store"
-      });
-      const payload = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(payload?.message || payload?.error || "Pencarian Audius gagal (" + response.status + ").");
-      }
-
-      const found = Array.isArray(payload?.data) ? payload.data : [];
-      found.forEach(track => {
-        if (track?.id) trackMap.set(String(track.id), track);
-      });
-
-      if (trackMap.size >= 30) break;
+    if (!response.ok) {
+      throw new Error(payload?.message || payload?.error || "Pencarian Audius gagal (" + response.status + ").");
     }
 
-    const tracks = Array.from(trackMap.values()).slice(0, 30);
+    const queryWords = normalizeMusicText(query).split(/\\s+/).filter(Boolean);
+    const tracks = (Array.isArray(payload?.data) ? payload.data : [])
+      .filter(track => {
+        const title = normalizeMusicText(track?.title);
+        const artist = normalizeMusicText(
+          track?.user?.name || track?.artist_name || track?.artist || ""
+        );
+        const combined = title + " " + artist;
+
+        // Tampilkan hanya hasil yang memuat seluruh kata pencarian pada
+        // judul atau nama artis. Hasil yang tidak cocok tidak dijadikan pengganti.
+        return queryWords.length > 0 && queryWords.every(word => combined.includes(word));
+      })
+      .filter((track, index, list) =>
+        track?.id && list.findIndex(item => String(item.id) === String(track.id)) === index
+      )
+      .slice(0, 30);
+
     if (!tracks.length) {
-      status.textContent = 'Belum ada hasil Audius untuk "' + query + '". Coba judul, nama artis, atau kata kunci lain.';
+      status.textContent =
+        'Tidak ditemukan audio yang cocok persis dengan kata kunci "' + query +
+        '". Coba tulis judul dan nama artis lengkap. Lagu lain tidak akan ditampilkan sebagai pengganti.';
       return;
     }
 
-    status.textContent = "Ditemukan " + tracks.length + " musik dari Audius.";
+    status.textContent = "Ditemukan " + tracks.length + " audio yang cocok dari Audius.";
 
     tracks.forEach(track => {
-      const artistName = track.user?.name || track.artist_name || track.artist || "Artis Audius";
+      const artistName = track.user?.name || track.artist_name || track.artist || "Artis tidak diketahui";
       const artwork = track.artwork?.["480x480"] ||
         track.artwork?.["150x150"] ||
         track.artwork?.["1000x1000"] ||
         (typeof track.artwork === "string" ? track.artwork : "");
       const streamUrl = AUDIUS_API_BASE + "/tracks/" +
         encodeURIComponent(track.id) + "/stream?app_name=RAKXZ_STORE";
-      const credit = "Music by " + artistName + " — Audius";
+      const credit = "Audio via Audius — audius.co";
 
       const card = document.createElement("article");
       card.className = "music-track";
@@ -2085,11 +2096,11 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       const cover = document.createElement("div");
       cover.className = "music-track-cover-placeholder";
       cover.textContent = "♫";
-      cover.setAttribute("aria-label", "Sampul musik");
+      cover.setAttribute("aria-label", "Sampul audio");
       if (artwork) {
         const img = document.createElement("img");
         img.className = "music-track-cover";
-        img.alt = "Sampul " + (track.title || "musik");
+        img.alt = "Sampul " + (track.title || "audio");
         img.loading = "lazy";
         img.src = artwork;
         img.onerror = () => img.replaceWith(cover);
@@ -2116,7 +2127,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
       play.addEventListener("click", async () => {
         const player = window.rakxzMusicPlayer;
         if (!player?.playTrack) {
-          status.textContent = "Pemutar musik belum siap. Muat ulang halaman.";
+          status.textContent = "Pemutar audio belum siap. Muat ulang halaman.";
           return;
         }
         if (activeMusicButton && activeMusicButton !== play) activeMusicButton.textContent = "▶ Putar";
@@ -2125,7 +2136,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
 
         const started = await player.playTrack({
           url: streamUrl,
-          title: track.title || "Musik Audius",
+          title: track.title || "Audio",
           artist: artistName,
           artwork,
           credit
@@ -2135,15 +2146,15 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
         play.textContent = started ? "Ⅱ Jeda" : "▶ Putar";
         activeMusicButton = started ? play : null;
         status.textContent = started
-          ? "Sedang memutar: " + (track.title || "Musik Audius")
-          : "Musik belum dapat diputar. Coba lagu lain atau tekan Putar kembali.";
+          ? "Sedang memutar audio: " + (track.title || "Audio")
+          : "Audio belum dapat diputar. Coba lagi jika stream tersedia.";
       });
       card.appendChild(play);
       results.appendChild(card);
     });
   } catch (error) {
     console.error("Audius music search:", error);
-    status.textContent = error.message || "Gagal mencari musik di Audius. Coba lagi.";
+    status.textContent = error.message || "Gagal mencari audio di Audius. Coba lagi.";
   }
 });
 
