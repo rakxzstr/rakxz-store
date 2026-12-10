@@ -678,6 +678,22 @@
     .music-track-info .music-track-credit{font-size:8px;line-height:1.25;color:#64748B}
     .music-track button{padding:8px 10px;border:0;border-radius:9px;background:#1D4ED8;color:white;font-size:10px;font-weight:800;cursor:pointer}
     .music-track button:disabled{opacity:.55}
+
+    .tiktok-panel{display:grid;gap:12px}
+    .tiktok-form{display:grid;gap:9px}
+    .tiktok-form label{font-size:11px;font-weight:800;color:#0B1220}
+    .tiktok-form input,.tiktok-form select{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#0B1220;font:inherit;font-size:12px}
+    .tiktok-form .primary{width:100%;padding:12px}
+    .tiktok-form button:disabled{opacity:.6;cursor:wait}
+    .tiktok-status{padding:12px;border-radius:10px;background:#F8FAFC;color:#475569;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+    .tiktok-preview{padding:10px;border:1px solid #DBEAFE;border-radius:12px;background:#F8FBFF}
+    .tiktok-preview video{display:block;width:100%;max-height:420px;border-radius:9px;background:#0B1220}
+    .tiktok-preview audio{display:block;width:100%;margin:8px 0}
+    .tiktok-preview img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:8px}
+    .tiktok-preview b{display:block;margin-top:8px;font-size:12px;color:#0B1220;overflow-wrap:anywhere}
+    .tiktok-preview small{display:block;margin-top:4px;font-size:10px;color:#64748B}
+    .tiktok-download-link{display:block;width:100%;box-sizing:border-box;padding:12px;text-align:center;text-decoration:none}
+    .tiktok-note{margin:0;color:#64748B;font-size:9px;line-height:1.5}
     .music-audio{display:none;width:100%;margin-top:12px}
     .music-audio.active{display:block}
     .music-note{margin:14px 0 0;color:#64748B;font-size:10px;line-height:1.6}
@@ -892,6 +908,11 @@
         <span class="tool-choice-copy"><b>MUSIK</b><small>Cari lagu dan dengarkan secara gratis</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
+      <button id="openTikTokDownloader" class="tool-choice" type="button">
+        <span class="tool-choice-icon">↓</span>
+        <span class="tool-choice-copy"><b>TIKTOK DOWNLOADER</b><small>Unduh video TikTok milikmu atau yang diizinkan pemiliknya</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
 </section>
   </section>
 
@@ -911,6 +932,32 @@
       <div id="musicSearchStatus" class="music-search-status" aria-live="polite">Masukkan judul lagu, lalu tekan Cari Lagu.</div>
       <div id="musicResults" class="music-results" aria-live="polite"></div>
       <p class="music-note">Cari lagu berdasarkan judul atau nama penyanyi, lalu putar langsung melalui Spotify Embed di halaman ini. Ketersediaan pemutaran mengikuti ketentuan Spotify.</p>
+    </section>
+  </section>
+
+  <!-- TIKTOK DOWNLOADER -->
+  <section id="tiktokDownloaderView" class="hidden">
+    <div class="page-navigation">
+      <button id="backTikTokTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button>
+    </div>
+    <section class="panel tiktok-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p>
+      <h2>TikTok Downloader</h2>
+      <p class="game-subtitle">Tempel tautan video TikTok publik yang kamu miliki atau diizinkan untuk diunduh.</p>
+      <form id="tiktokDownloaderForm" class="tiktok-form">
+        <label for="tiktokVideoUrl">Link video TikTok</label>
+        <input id="tiktokVideoUrl" type="url" maxlength="500" autocomplete="url" placeholder="https://www.tiktok.com/@user/video/..." required>
+        <label for="tiktokFormat">Format unduhan</label>
+        <select id="tiktokFormat">
+          <option value="mp4">MP4 — Video tanpa watermark (jika tersedia)</option>
+          <option value="mp3">MP3 — Audio</option>
+        </select>
+        <button id="tiktokProcessButton" class="primary" type="submit">Proses Video</button>
+      </form>
+      <div id="tiktokDownloaderStatus" class="tiktok-status" role="status" aria-live="polite">Tempel tautan TikTok, pilih format, lalu tekan Proses Video.</div>
+      <div id="tiktokPreview" class="tiktok-preview" hidden></div>
+      <a id="tiktokDownloadLink" class="primary tiktok-download-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Unduh ke Perangkat</a>
+      <p class="tiktok-note">Hanya gunakan untuk konten milik sendiri atau yang pemiliknya mengizinkan pengunduhan. Tautan hasil proses bersifat sementara.</p>
     </section>
   </section>
 
