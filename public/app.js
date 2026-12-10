@@ -2033,7 +2033,7 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
   try {
     // Cari frasa lengkap lalu kata penting secara terpisah agar pencarian lebih luas.
     const searchTerms = [query];
-    const words = query.split(/\\s+/).map(word => word.trim()).filter(word => word.length >= 3);
+    const words = query.split(/\s+/).map(word => word.trim()).filter(word => word.length >= 3);
     words.forEach(word => {
       if (!searchTerms.some(term => term.toLowerCase() === word.toLowerCase())) {
         searchTerms.push(word);
