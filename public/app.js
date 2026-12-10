@@ -2028,19 +2028,50 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
   results.replaceChildren();
 
   try {
-    const response = await fetch(
-      "https://soundfreely.com/api/v1/tracks?q=" + encodeURIComponent(query) + "&limit=20",
-      { headers: { Accept: "application/json" }, cache: "no-store" }
-    );
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const message = payload?.error?.message || "Pencarian SoundFreely gagal.";
-      throw new Error(message);
+    // Cari frasa lengkap terlebih dahulu, lalu coba kata-kata penting
+    // satu per satu agar judul dengan susunan kata berbeda tetap ditemukan.
+    const searchTerms = [query];
+    const words = query.split(/\\s+/).map(word => word.trim()).filter(word => word.length >= 3);
+    if (words.length > 1) {
+      words.forEach(word => {
+        if (!searchTerms.some(term => term.toLowerCase() === word.toLowerCase())) {
+          searchTerms.push(word);
+        }
+      });
     }
 
-    const tracks = Array.isArray(payload.data) ? payload.data : [];
+    const trackMap = new Map();
+    for (const term of searchTerms) {
+      const endpoint = "https://soundfreely.com/api/v1/tracks?q=" +
+        encodeURIComponent(term) + "&limit=50&sort=relevance";
+      const response = await fetch(endpoint, {
+        headers: { Accept: "application/json" },
+        cache: "no-store"
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = payload?.error?.message || "Pencarian SoundFreely gagal.";
+        throw new Error(message);
+      }
+
+      const raw = payload?.data;
+      const found = Array.isArray(raw) ? raw
+        : Array.isArray(raw?.items) ? raw.items
+        : Array.isArray(raw?.tracks) ? raw.tracks
+        : Array.isArray(payload?.tracks) ? payload.tracks
+        : Array.isArray(payload?.results) ? payload.results
+        : [];
+
+      found.forEach(track => {
+        const key = track.slug || track.id || track.title;
+        if (key) trackMap.set(String(key).toLowerCase(), track);
+      });
+      if (trackMap.size >= 20) break;
+    }
+
+    const tracks = Array.from(trackMap.values()).slice(0, 20);
     if (!tracks.length) {
-      status.textContent = 'Tidak ada musik SoundFreely yang cocok dengan "' + query + '". Coba kata kunci lain.';
+      status.textContent = 'Belum ada hasil dari API SoundFreely untuk "' + query + '". Coba variasi judul yang lebih pendek.';
       return;
     }
 
