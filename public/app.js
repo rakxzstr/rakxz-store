@@ -599,16 +599,60 @@ updateWaServiceForm();
 // KATALOG DAN FORM TOP UP GAME
 // ==================================================
 const GAME_CATALOG = [
-  {name:"Arena of Valor",logo:"arena of valor"},
-  {name:"Blood Strike",logo:"blood strike"},
-  {name:"Call of Duty Mobile",logo:"call of duty"},
-  {name:"FC Mobile",logo:"fc mobile"},
-  {name:"Free Fire",logo:"free fire"},
-  {name:"Honor of Kings",logo:"honor of kings"},
-  {name:"Mobile Legends: Bang Bang",logo:"mobile legend"},
-  {name:"PUBG Mobile",logo:"pubg"}
+  {name:"Arena of Valor",logo:"arena of valor",key:"aov",url:"https://topup.ggwp.id/games/arena-of-valor"},
+  {name:"Blood Strike",logo:"blood strike",key:"blood",url:"https://topup.ggwp.id/games/blood-strike"},
+  {name:"Call of Duty Mobile",logo:"call of duty",key:"codm",url:"https://topup.ggwp.id/games/call-of-duty-mobile"},
+  {name:"Delta Force",logo:"delta force",key:"delta",url:"https://topup.ggwp.id/games/delta-force"},
+  {name:"FC Mobile",logo:"fc mobile",key:"fc",url:"https://topup.ggwp.id/games/ea-sports-fc-mobile"},
+  {name:"Free Fire",logo:"free fire",key:"ff",url:"https://topup.ggwp.id/games/free-fire"},
+  {name:"Honor of Kings",logo:"honor of kings",key:"hok",url:"https://topup.ggwp.id/games/honor-of-kings"},
+  {name:"Mobile Legends: Bang Bang",logo:"mobile legend",key:"ml",url:"https://topup.ggwp.id/games/mobile-legends"},
+  {name:"PUBG Mobile",logo:"pubg",key:"pubg",url:"https://topup.ggwp.id/games/uc-pubgm-global"}
 ];
+
+// Harga dasar diambil dari daftar GGWP yang terindeks; markup RAKXZ ditambahkan otomatis Rp500.
+const GAME_PRICE_DATA = {
+  aov:[["40 Vouchers",8489],["90 Vouchers",16977],["230 Vouchers",42442],["470 Vouchers",84883],["950 Vouchers",170274],["1430 Vouchers",255157],["2390 Vouchers",424922]],
+  blood:[["100 + 5 Gold",12782],["300 + 20 Gold",38331],["500 + 40 Gold",64036],["600 + 45 Gold",78906],["800 + 60 Gold",105208],["1000 + 100 Gold",127769],["1200 + 110 Gold",157812],["1500 + 140 Gold",197265],["2000 + 260 Gold",258466],["2500 + 300 Gold",328774],["3000 + 360 Gold",394528],["4000 + 520 Gold",526038],["5000 + 800 Gold",640256],["6000 + 900 Gold",789056],["7000 + 1060 Gold",920565],["8000 + 1160 Gold",1052075],["9000 + 1260 Gold",1183584],["10000 + 1600 Gold",1315093],["15000 + 2400 Gold",1972640],["20000 + 3200 Gold",2630186],["25000 + 4000 Gold",3287732],["50000 + 8000 Gold",6575465],["Ultra Skin Lucky Chest",7247],["Level Up Pass",29016],["Strike Pass Elite",58296],["Strike Pass Premium",128040]],
+  codm:[["31 CP",4260],["63 CP",8519],["128 CP",17036],["321 CP",42590],["645 CP",85179],["800 CP",102215],["1373 CP",170357],["2060 CP",255536],["2750 CP",323678],["3564 CP",425892],["5619 CP",621803],["7656 CP",851784],["15312 CP",1782246],["38280 CP",4455615],["76560 CP",8911230]],
+  delta:[["18 + 1 Delta Coins",5206],["30 + 2 Delta Coins",7810],["60 + 3 Delta Coins",15330],["300 + 36 Delta Coins",76356],["420 + 62 Delta Coins",104990],["680 + 105 Delta Coins",147217],["1280 + 264 Delta Coins",294145],["1680 + 385 Delta Coins",367608],["3280 + 834 Delta Coins",734927],["6480 + 1944 Delta Coins",1469853],["12960 + 3888 Delta Coins",2939706],["19440 + 5832 Delta Coins",4409559],["Operation Special",84166],["Warfare Special",84166],["All Modes",110196]],
+  fc:[["40 FC Points",6305],["100 FC Points",15517],["520 FC Points",76616],["1070 FC Points",154203],["2200 FC Points",319073],["5750 FC Points",774893]],
+  ff:[["12 Diamonds",1863],["10 Diamonds",1863],["20 Diamonds",3672],["25 Diamonds",4658],["30 Diamonds",5589],["50 Diamonds",7344],["40 Diamonds",7452],["70 Diamonds",9315],["75 Diamonds",10247],["80 Diamonds",11178],["90 Diamonds",13041],["100 Diamonds",14688],["120 Diamonds",16767],["140 Diamonds",18630],["150 Diamonds",20493],["160 Diamonds",22356],["170 Diamonds",24219],["190 Diamonds",26082],["200 Diamonds",27945],["210 Diamonds",27945],["280 Diamonds",37260],["355 Diamonds",46575],["375 Diamonds",50301],["405 Diamonds",54027],["425 Diamonds",55890],["475 Diamonds",63342],["495 Diamonds",65205],["500 Diamonds",66137],["510 Diamonds",68000],["545 Diamonds",72657],["565 Diamonds",74520],["635 Diamonds",83835],["720 Diamonds",93150],["770 Diamonds",100602],["790 Diamonds",102465],["860 Diamonds",111780],["930 Diamonds",121095],["1000 Diamonds",130410],["1075 Diamonds",140657],["1450 Diamonds",186300],["1440 Diamonds",186300],["2000 Diamonds",259889],["2180 Diamonds",279450],["2160 Diamonds",279450],["2355 Diamonds",304601],["2725 Diamonds",352107],["3640 Diamonds",465750],["3620 Diamonds",467613],["4000 Diamonds",513257],["7290 Diamonds",933363],["36500 Diamonds",4681719],["73100 Diamonds",9373685],["Member Mingguan",28668],["BP Card",43002],["Member Bulanan",84758]],
+  hok:[["16 Tokens",3093],["80 Tokens",15192],["240 Tokens",45872],["400 Tokens",76549],["560 Tokens",107229],["800 + 30 Tokens",153248],["2400 + 108 Tokens",460037],["4000 + 180 Tokens",766827],["8000 + 360 Tokens",1533803]],
+  ml:[["5 Diamonds",1593],["10 Diamonds (9 + 1 Bonus)",3186],["12 Diamonds (11 + 1 Bonus)",3727],["19 Diamonds (17 + 2 Bonus)",5858],["28 Diamonds (25 + 3 Bonus)",8520],["36 Diamonds (33 + 3 Bonus)",11245],["38 Diamonds (34 + 4 Bonus)",11782],["44 Diamonds (40 + 4 Bonus)",12768],["54 Diamonds (50 + 4 Bonus)",15954],["50 Diamonds",16074],["56 Diamonds (51 + 5 Bonus)",16615],["59 Diamonds (53 + 6 Bonus)",17023],["71 Diamonds (64 + 7 Bonus)",20750],["70 Diamonds",20902],["72 Diamonds",21438],["74 Diamonds (67 + 7 Bonus)",21802],["78 Diamonds",23045],["80 Diamonds",24117],["85 Diamonds (77 + 8 Bonus)",24470],["88 Diamonds (80 + 8 Bonus)",25536],["92 Diamonds",27878],["98 Diamonds",29482],["100 Diamonds",29482],["110 Diamonds (100 + 10 Bonus)",32448],["113 Diamonds (102 + 11 Bonus)",32990],["129 Diamonds (117 + 12 Bonus)",37530],["128 Diamonds (117 + 11 Bonus)",37768],["144 Diamonds",41818],["148 Diamonds (134 + 14 Bonus)",43095],["170 Diamonds (154 + 16 Bonus)",48939],["176 Diamonds (160 + 16 Bonus)",51071],["182 Diamonds",53074],["184 Diamonds (167 + 17 Bonus)",54236],["Weekly Diamond Pass",30520],["Weekly Diamond Pass x2",61040],["Weekly Diamond Pass x3",91560],["Weekly Diamond Pass x4",122080],["Weekly Diamond Pass x5",152600],["Twilight Pass",158730]],
+  pubg:[["60 UC",16404],["120 UC",32807],["180 UC",49210],["240 UC",65614],["300 + 25 Bonus UC",82762],["360 + 25 Bonus UC",99166],["420 + 25 Bonus UC",115569],["480 + 25 Bonus UC",131972],["540 + 25 Bonus UC",148376],["600 + 60 Bonus UC",165711],["660 + 60 Bonus UC",182114]]
+};
 let selectedTopupGame = null;
+
+function renderGamePrices(game){
+  const grid=$("gamePriceGrid");
+  if(!grid) return;
+  grid.replaceChildren();
+  const rows=GAME_PRICE_DATA[game.key]||[];
+  rows.forEach(([label,basePrice])=>{
+    const item=document.createElement("div");
+    item.className="game-price-item";
+    const name=document.createElement("b");
+    name.textContent=label;
+    const price=document.createElement("strong");
+    price.textContent=money(basePrice+500);
+    const source=document.createElement("small");
+    source.textContent="Harga GGWP "+money(basePrice)+" + Rp500";
+    item.append(name,price,source);
+    grid.appendChild(item);
+  });
+  const note=document.createElement("p");
+  note.className="game-price-source-note";
+  note.textContent="Harga referensi GGWP ditambah Rp500. Harga sumber dapat berubah; cek halaman GGWP sebelum transaksi.";
+  grid.appendChild(note);
+  const link=document.createElement("a");
+  link.className="game-source-link";
+  link.href=game.url;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent="Lihat harga terbaru di GGWP";
+  grid.appendChild(link);
+}
 
 function renderGameCatalog(){
   const grid=$("gameCatalogGrid");
@@ -632,6 +676,7 @@ function renderGameCatalog(){
       $("selectedGameLogo").src=logo.src;
       $("selectedGameLogo").alt="Logo "+game.name;
       $("gameAccountId").value="";
+      renderGamePrices(game);
       show("gameTopupView");
     });
     grid.appendChild(card);
