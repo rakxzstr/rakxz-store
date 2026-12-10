@@ -643,7 +643,7 @@ if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
   renderGameCatalog();
   show("gameCatalogView");
 });
-if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>show("homeView"));
+if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>{ if(location.pathname === "/tools" || location.pathname === "/tools/") location.href="/dashboard"; else show("homeView"); });
 if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView"));
 if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("toolsView"));
 
@@ -673,7 +673,7 @@ if ($("tiktokDownloaderForm")) {
       officialLink.hidden = true;
       return;
     }
-    const host = parsed.hostname.toLowerCase().replace(/^www\\./, "");
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
     if (host !== "tiktok.com" && !host.endsWith(".tiktok.com")) {
       status.textContent = "Link harus berasal dari tiktok.com.";
       officialLink.hidden = true;
@@ -688,7 +688,7 @@ if ($("tiktokDownloaderForm")) {
     officialLink.hidden = false;
     $("tiktokDownloadButton").disabled = false;
     status.textContent =
-      "Link TikTok valid. Pilih Download untuk membuka video sumber dan gunakan fitur Simpan video jika tersedia.";
+      "Link TikTok valid. Tekan Buka TikTok, lalu gunakan Bagikan → Simpan video jika opsi tersebut tersedia.";
   });
 }
 if ($("tiktokDownloadButton")) {
