@@ -2019,44 +2019,48 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
   const results = $("musicResults");
 
   if (!query) {
-    status.textContent = "Masukkan judul lagu atau nama penyanyi.";
+    status.textContent = "Masukkan judul musik atau kata kunci.";
     results.replaceChildren();
     return;
   }
 
-  status.textContent = 'Mencari "' + query + '" di Spotify...';
+  status.textContent = 'Mencari "' + query + '" di SoundFreely...';
   results.replaceChildren();
 
   try {
-    const response = await fetch("/api/spotify-search?q=" + encodeURIComponent(query), {
-      headers: { Accept: "application/json" },
-      cache: "no-store"
-    });
+    const response = await fetch(
+      "https://soundfreely.com/api/v1/tracks?q=" + encodeURIComponent(query) + "&limit=20",
+      { headers: { Accept: "application/json" }, cache: "no-store" }
+    );
     const payload = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(payload.error || "Pencarian Spotify gagal.");
+    if (!response.ok) {
+      const message = payload?.error?.message || "Pencarian SoundFreely gagal.";
+      throw new Error(message);
+    }
 
-    const tracks = Array.isArray(payload.tracks) ? payload.tracks : [];
+    const tracks = Array.isArray(payload.data) ? payload.data : [];
     if (!tracks.length) {
-      status.textContent = 'Tidak ada lagu yang cocok dengan "' + query + '". Coba judul lengkap atau nama artis.';
+      status.textContent = 'Tidak ada musik SoundFreely yang cocok dengan "' + query + '". Coba kata kunci lain.';
       return;
     }
 
-    status.textContent = "Ditemukan " + tracks.length + " hasil Spotify untuk: " + query;
+    status.textContent = "Ditemukan " + tracks.length + " musik SoundFreely.";
 
     tracks.forEach(track => {
       const card = document.createElement("article");
       card.className = "music-track";
 
+      const imageUrl = track.artworkUrl || track.artwork || track.coverUrl || track.image || "";
       const cover = document.createElement("div");
       cover.className = "music-track-cover-placeholder";
       cover.textContent = "♫";
-      cover.setAttribute("aria-label", "Sampul album");
-      if (track.image) {
+      cover.setAttribute("aria-label", "Sampul musik");
+      if (imageUrl) {
         const img = document.createElement("img");
         img.className = "music-track-cover";
-        img.alt = "Sampul album " + (track.album || track.name);
+        img.alt = "Sampul " + (track.title || "musik");
         img.loading = "lazy";
-        img.src = track.image;
+        img.src = imageUrl;
         img.onerror = () => img.replaceWith(cover);
         cover.replaceWith(img);
       }
@@ -2064,44 +2068,53 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
 
       const info = document.createElement("div");
       info.className = "music-track-info";
-
       const title = document.createElement("b");
-      title.textContent = track.name || "Tanpa judul";
-
+      title.textContent = track.title || "Tanpa judul";
       const artist = document.createElement("small");
-      artist.textContent = (track.artists || []).join(", ") || "Artis tidak diketahui";
-
-      const album = document.createElement("small");
-      album.className = "music-track-credit";
-      album.textContent = "Album: " + (track.album || "-");
-
-      const duration = document.createElement("small");
-      const minutes = Math.floor((track.durationMs || 0) / 60000);
-      const seconds = String(Math.floor(((track.durationMs || 0) % 60000) / 1000)).padStart(2, "0");
-      duration.textContent = minutes + ":" + seconds + (track.explicit ? " · Explicit" : "");
-
-      info.append(title, artist, album, duration);
+      artist.textContent = track.artist || track.artistName || track.category || "SoundFreely";
+      const detail = document.createElement("small");
+      detail.className = "music-track-credit";
+      detail.textContent = track.credit || "Music by SoundFreely — soundfreely.com";
+      info.append(title, artist, detail);
       card.appendChild(info);
 
-      if (track.id) {
-        const embed = document.createElement("iframe");
-        embed.className = "spotify-track-embed";
-        embed.title = "Pemutar Spotify: " + (track.name || "Lagu");
-        embed.src = "https://open.spotify.com/embed/track/" + encodeURIComponent(track.id) + "?utm_source=generator";
-        embed.width = "100%";
-        embed.height = "152";
-        embed.style.border = "0";
-        embed.style.borderRadius = "12px";
-        embed.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-        embed.loading = "lazy";
-        card.appendChild(embed);
-      }
-
+      const streamUrl = track.streamUrl || track.stream_url || "";
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "music-play-button";
+      play.textContent = "▶ Putar";
+      play.disabled = !streamUrl;
+      play.addEventListener("click", async () => {
+        if (!streamUrl) {
+          status.textContent = "Link stream musik ini belum tersedia.";
+          return;
+        }
+        const player = window.rakxzMusicPlayer;
+        if (!player?.playTrack) {
+          status.textContent = "Pemutar musik belum siap. Muat ulang halaman.";
+          return;
+        }
+        if (activeMusicButton && activeMusicButton !== play) activeMusicButton.textContent = "▶ Putar";
+        play.textContent = "Memuat...";
+        const started = await player.playTrack({
+          url: streamUrl,
+          title: track.title || "Musik SoundFreely",
+          artist: track.artist || track.artistName || "SoundFreely",
+          artwork: imageUrl,
+          credit: track.credit || "Music by SoundFreely — soundfreely.com"
+        });
+        play.textContent = started ? "Ⅱ Jeda" : "▶ Putar";
+        activeMusicButton = play;
+        status.textContent = started
+          ? "Sedang memutar: " + (track.title || "Musik SoundFreely")
+          : "Musik dijeda atau browser meminta izin putar. Tekan Putar lagi jika diperlukan.";
+      });
+      card.appendChild(play);
       results.appendChild(card);
     });
   } catch (error) {
-    console.error("Spotify music search:", error);
-    status.textContent = error.message || "Gagal mencari di Spotify. Coba lagi.";
+    console.error("SoundFreely music search:", error);
+    status.textContent = error.message || "Gagal mencari musik di SoundFreely. Coba lagi.";
   }
 });
 
