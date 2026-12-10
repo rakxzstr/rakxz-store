@@ -19,7 +19,7 @@
       padding: 0;
       border: 1px solid #BFDBFE;
       border-radius: 50%;
-      background: linear-gradient(145deg, #FFFFFF, #EAF2FF);
+      background: #FFFFFF;
       color: #2563EB;
       box-shadow: 0 8px 22px rgba(15,23,42,.2);
       cursor: pointer;
