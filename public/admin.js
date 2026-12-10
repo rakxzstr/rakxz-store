@@ -1818,6 +1818,7 @@ function render(orders) {
     card.className = "order-card";
 
     const isNokos = order.product === "NOKOS";
+    const isGameTopup = String(order.product || "").startsWith("TOP UP GAME -");
     const currentStatus = order.status || "Menunggu";
 
     const statusIsAllowed =
@@ -1862,10 +1863,19 @@ function render(orders) {
               >
             </label>
           `
-          : `
-            <p><b>Username:</b> ${esc(order.username || "-")}</p>
-            <p><b>Password request:</b> ${esc(order.request_password || "-")}</p>
-          `
+          : isGameTopup
+            ? `
+              <hr>
+              <h3>Detail Top Up Game</h3>
+              <p><b>Game:</b> ${esc(String(order.product || "").replace(/^TOP UP GAME - /, ""))}</p>
+              <p><b>Nominal:</b> ${esc(order.license || "-")}</p>
+              <p><b>ID Akun Game:</b> ${esc(order.username || "-")}</p>
+              <p><b>Metode pembayaran:</b> Saldo Buyer</p>
+            `
+            : `
+              <p><b>Username:</b> ${esc(order.username || "-")}</p>
+              <p><b>Password request:</b> ${esc(order.request_password || "-")}</p>
+            `
       }
 
       <p><b>Waktu:</b> ${esc(formatDate(order.created_at))}</p>
