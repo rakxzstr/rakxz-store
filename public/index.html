@@ -805,23 +805,12 @@
         <input id="tiktokVideoUrl" type="url" maxlength="1000" autocomplete="url" placeholder="Tempel link video TikTok di sini" aria-label="Link video TikTok" required>
         <button class="primary" type="submit">Lanjutkan</button>
       </form>
-      <div style="display:grid;gap:9px;margin-top:17px">
-        <label for="tiktokFormat" style="font-weight:800;color:#1E3A8A">Format yang diinginkan</label>
-        <select id="tiktokFormat" class="game-account-input">
-          <option value="mp4">MP4 — Video</option>
-          <option value="mp3">MP3 — Audio</option>
-        </select>
-        <label for="tiktokQuality" style="font-weight:800;color:#1E3A8A;margin-top:5px">Kualitas video</label>
-        <select id="tiktokQuality" class="game-account-input">
-          <option value="standard">MP4 Standar</option>
-          <option value="hd">MP4 HD</option>
-        </select>
-      </div>
+      <p class="music-note" style="margin-top:16px">Setelah video dibuka di TikTok, gunakan menu Bagikan lalu Simpan video jika pemilik mengizinkannya. RAKXZ tidak mengambil atau menghapus watermark dari konten orang lain.</p>
       <div id="tiktokDownloaderStatus" class="music-search-status" role="status" aria-live="polite">Pastikan kamu memiliki hak atau izin untuk menyimpan dan menggunakan video tersebut.</div>
       <div id="tiktokDownloadLoader" class="tiktok-download-loader" hidden aria-hidden="true"><span></span><b>Menyiapkan tautan...</b></div>
-      <button id="tiktokDownloadButton" class="primary" type="button" disabled style="width:100%;margin-top:12px">↓ Download</button>
-      <p class="music-note">Pastikan kamu memiliki hak atau izin dari pemilik video sebelum mengunduh. Hasil download berupa tautan file sementara yang dapat kedaluwarsa.</p>
-      <a id="openTikTokOfficial" class="primary" href="#" target="_blank" rel="noopener noreferrer" hidden style="display:block;text-align:center;margin-top:12px">Buka file hasil download</a>
+      <button id="tiktokDownloadButton" class="primary" type="button" disabled style="width:100%;margin-top:12px">Buka TikTok</button>
+      <p class="music-note">Pastikan kamu memiliki hak atau izin dari pemilik video sebelum mengunduh. Penyimpanan dilakukan melalui fitur resmi TikTok jika tersedia.</p>
+      <a id="openTikTokOfficial" class="primary" href="#" target="_blank" rel="noopener noreferrer" hidden style="display:block;text-align:center;margin-top:12px">Buka video TikTok</a>
       <style>
         .tiktok-download-loader{display:flex;align-items:center;gap:10px;padding:14px;margin-top:12px;border-radius:12px;background:#fff4d6;color:#222;font-size:13px}
         .tiktok-download-loader[hidden]{display:none}
