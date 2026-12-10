@@ -798,16 +798,6 @@ if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async 
         card.appendChild(embed);
       }
 
-      if (track.spotifyUrl) {
-        const open = document.createElement("a");
-        open.className = "music-spotify-link";
-        open.href = track.spotifyUrl;
-        open.target = "_blank";
-        open.rel = "noopener noreferrer";
-        open.textContent = "Buka di Spotify ↗";
-        card.appendChild(open);
-      }
-
       results.appendChild(card);
     });
   } catch (error) {
