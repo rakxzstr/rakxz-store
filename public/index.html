@@ -764,16 +764,6 @@
           </span>
         </button>
 
-        <button id="openNokos" class="category-bar" type="button" aria-label="Buka kategori NOKOS">
-          <span class="category-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2.8" width="12" height="18.4" rx="2.3" stroke="currentColor" stroke-width="1.8"/><path d="M10 5.8h4M10.5 18.2h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          </span>
-          <span class="category-content">
-            <b class="category-name">NOKOS</b>
-            <small class="category-description">Nomor WhatsApp</small>
-          </span>
-        </button>
-
         <button id="openWaServices" class="category-bar" type="button" aria-label="Buka kategori Suntik Saluran WhatsApp">
           <span class="category-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-3.8a8.2 8.2 0 1 1 15-4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8.2c.3-.5.6-.5 1-.5h.4c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.5.4-1.1.6-1.8.4-1.1-.3-2.4-1-3.7-2.2-1-.9-1.8-2.1-2-3.1-.2-.7 0-1.3.3-1.8Z" fill="currentColor"/></svg>
@@ -1275,6 +1265,33 @@
   #musicView .primary {
     color: #000000 !important;
   }
+</style>
+
+
+<style id="rakxz-white-background-black-text">
+/* Teks pada permukaan putih dibuat hitam agar kontras dan mudah dibaca */
+.hero, #catalog, .panel, .order-card, .plan, .history-home,
+.game-card, .game-catalog-panel, .game-topup-panel,
+#requestPanel, #paymentPanel, #successPanel,
+.nokos-result-card, .wa-example-dialog {
+  color: #000000 !important;
+}
+.hero :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#catalog :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.panel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.order-card :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.plan :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.history-home :is(b,small),
+.game-card :is(span,b,small),
+.game-topup-panel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#requestPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#paymentPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#successPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.wa-example-dialog :is(h1,h2,h3,h4,p,span,b,strong,small,label) {
+  color: #000000 !important;
+}
+.game-card { background:#FFFFFF !important; }
+.game-card span { display:block; margin-top:5px; font-size:11px; font-weight:900; line-height:1.25; text-align:center; }
 </style>
 
 </body>
