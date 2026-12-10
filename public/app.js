@@ -1760,6 +1760,15 @@ function renderGamePrices(game){
       if(game.key==="pubg") return activeGameProductTab==="newstate" ? false : true;
       return true;
     });
+    if(!rows.length){
+      const empty=document.createElement("div");
+      empty.className="game-product-empty";
+      empty.textContent=game.key==="pubg" && activeGameProductTab==="newstate"
+        ? "Daftar produk PUBG New State Mobile segera tersedia."
+        : "Produk belum tersedia.";
+      grid.appendChild(empty);
+      return;
+    }
     rows.forEach(([label,priceValue])=>{
       const item=document.createElement("button");
       item.type="button";
