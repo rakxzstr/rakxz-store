@@ -3,10 +3,6 @@
   "outputDirectory": "public",
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/portfolio.html"
-    },
-    {
       "source": "/store",
       "destination": "/index.html"
     },
@@ -67,6 +63,13 @@
     {
       "path": "/api/cron/cleanup-buyer-accounts",
       "schedule": "0 3 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/portfolio.html",
+      "permanent": false
     }
   ]
 }
