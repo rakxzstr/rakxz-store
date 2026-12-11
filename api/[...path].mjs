@@ -5,6 +5,7 @@ import * as adminDeviceLogin from "../netlify/functions/admin-device-login.mjs";
 import * as adminDeviceRevoke from "../netlify/functions/admin-device-revoke.mjs";
 import * as buyerDashboard from "../netlify/functions/buyer-dashboard.mjs";
 import * as buyerLogin from "../netlify/functions/buyer-login.mjs";
+import * as buyerLoginActivity from "../netlify/functions/buyer-login-activity.mjs";
 import * as buyerProfile from "../netlify/functions/buyer-profile.mjs";
 import * as buyerRegister from "../netlify/functions/buyer-register.mjs";
 import * as chatAdminList from "../netlify/functions/chat-admin-list.mjs";
@@ -57,6 +58,7 @@ const functions = {
 
   "buyer-dashboard": buyerDashboard.handler,
   "buyer-login": buyerLogin.handler,
+  "buyer-login-activity": buyerLoginActivity.handler,
   "buyer-profile": buyerProfile.handler,
   "buyer-register": buyerRegister.handler,
 
