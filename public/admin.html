@@ -936,84 +936,18 @@
 
     <!-- MENU STOK NOKOS -->
     <div class="admin-view" id="stockView">
-
-      <button
-        type="button"
-        class="secondary small admin-back-button"
-        data-admin-view="dashboardView"
-      >
-        ← Kembali ke Dashboard
-      </button>
-
+      <button type="button" class="secondary small admin-back-button" data-admin-view="dashboardView">← Kembali ke Dashboard</button>
       <section class="panel">
-        <h2>Pengaturan Stok Nomor NOKOS</h2>
-
-        <p class="hint">
-          Masukkan nomor NOKOS, satu nomor pada setiap baris.
-          Stok berkurang otomatis setelah nomor diberikan kepada.
-        </p>
-
-        <p class="hint">
-          <b>Stok tersedia: <span id="nokosStock">0</span></b>
-        </p>
-
-        <form id="nokosStockForm">
-          <label>
-            Daftar nomor NOKOS
-            <textarea
-              id="nokosCodes"
-              rows="6"
-              maxlength="250000"
-              placeholder="081234567890&#10;081234567891&#10;081234567892"
-              required
-            ></textarea>
-          </label>
-
-          <button
-            class="primary"
-            id="saveNokosStock"
-            type="submit"
-          >
-            Tambahkan Nomor NOKOS
-          </button>
-
-          <p class="hint" id="nokosStockMessage"></p>
-        </form>
-      </section>
-
-      <section class="panel" id="deleteNokosStockPanel">
-        <div class="section-head">
-          <h2>Hapus Stok NOKOS</h2>
-
-          <button
-            class="secondary small"
-            id="refreshNokosStockList"
-            type="button"
-          >
-            Refresh
-          </button>
+        <h2>Konfirmasi Ketersediaan NOKOS</h2>
+        <p class="hint">Admin cukup mengatur status ketersediaan. Tidak perlu menambahkan atau mengelola nomor NOKOS di panel ini.</p>
+        <p class="hint"><b>Status saat ini: <span id="nokosStock">Memuat...</span></b></p>
+        <div class="actions">
+          <button class="primary" id="setNokosAvailable" type="button">Stok Tersedia</button>
+          <button class="secondary" id="setNokosUnavailable" type="button">Stok Habis</button>
         </div>
-
-        <p class="hint">
-          Daftar nomor NOKOS yang masih tersedia.
-          Nomor yang sudah digunakan untuk pesanan tidak dapat dihapus.
-        </p>
-
-        <p class="hint">
-          <b>Jumlah nomor tersedia:
-            <span id="deleteStockCount">0</span>
-          </b>
-        </p>
-
-        <p class="hint" id="deleteStockMessage"></p>
-
-        <div id="nokosStockList" class="orders">
-          <p class="muted">Memuat daftar stok...</p>
-        </div>
+        <p class="hint" id="nokosStockMessage" role="status" aria-live="polite"></p>
       </section>
-
     </div>
-
     <!-- MENU RIWAYAT -->
     <div class="admin-view" id="historyView">
 
