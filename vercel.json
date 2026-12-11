@@ -1,11 +1,10 @@
-
 {
   "version": 2,
   "outputDirectory": "public",
   "rewrites": [
     {
       "source": "/",
-      "destination": "/dashboard.html"
+      "destination": "/portfolio.html"
     },
     {
       "source": "/store",
