@@ -34,7 +34,7 @@ import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
 import * as adminDeleteBuyer from "../netlify/functions/admin-delete-buyer.mjs";
 import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
 import * as tiktokDownload from "../netlify/functions/tiktok-download.mjs";
-import * as spotifySearch from "../netlify/functions/spotify-search.mjs";
+import * as screenshot from "../netlify/functions/ss.mjs";
 
 import * as passwordResetStart from "../netlify/functions/password-reset-start.mjs";
 import * as passwordResetVerify from "../netlify/functions/password-reset-verify.mjs";
@@ -44,7 +44,7 @@ const functions = {
   "admin-delete-buyer": adminDeleteBuyer.handler,
   "admin-wallet-adjust": adminWalletAdjust.handler,
   "tiktok-download": tiktokDownload.handler,
-  "spotify-search": spotifySearch.handler,
+  "ss": screenshot.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-revoke": adminDeviceRevoke.handler,
