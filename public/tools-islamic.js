@@ -58,8 +58,9 @@ async function findPrayerCity(keyword){
  const nameOf=x=>String(x.lokasi||x.nama||x.name||x.kabko||"");
  const idOf=x=>String(x.id||x.city_id||x.kode||"");
  const wanted=normalizeCity(query);
- const exact=list.find(x=>normalizeCity(nameOf(x))===wanted);
- const selected=exact||list.find(x=>/^KOTA\\s/i.test(nameOf(x)))||list[0];
+ const exact=list.filter(x=>normalizeCity(nameOf(x))===wanted);
+ const preferredPrefix=/^KABUPATEN|^KAB\\./i.test(query)?"KAB":/^KOTA\\s/i.test(query)?"KOTA":"KOTA";
+ const selected=exact.find(x=>nameOf(x).toLocaleUpperCase("id").startsWith(preferredPrefix))||exact[0]||list.find(x=>/^KOTA\\s/i.test(nameOf(x)))||list[0];
  if(!idOf(selected))throw Error("ID wilayah tidak tersedia dari server jadwal.");
  return {id:idOf(selected),name:nameOf(selected)||query};
 }
