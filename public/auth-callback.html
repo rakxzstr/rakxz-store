@@ -101,7 +101,7 @@
 
       const browserName = navigator.userAgentData?.platform || navigator.platform || "Perangkat";
       const ua = navigator.userAgent || "";
-      const browser = /Edg\\//.test(ua) ? "Microsoft Edge" : /Firefox\\//.test(ua) ? "Firefox" : /Chrome\\//.test(ua) ? "Chrome" : /Safari\\//.test(ua) ? "Safari" : "Browser";
+      const browser = /Edg\//.test(ua) ? "Microsoft Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
       try {
         await fetch("/api/buyer-login-activity", {
           method: "POST",
