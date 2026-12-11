@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 
-const HOSTS={ytmp4:["youtube.com","youtu.be"],ig:["instagram.com"],pininfo:["pinterest.com","pin.it"]};
+const HOSTS={ytmp4:["youtube.com","youtu.be"],ig:["instagram.com"],pindl:["pinterest.com","pin.it"]};
 function validUrl(value,hosts=null){
  try{
   const u=new URL(value);
@@ -72,7 +72,7 @@ export default async function handler(req,res){
   ytmp4:{path:"/api/ytmp4",hosts:HOSTS.ytmp4},
   ig:{path:"/api/ig",hosts:HOSTS.ig},
   ttqc:{path:"/ttqc"},brat:{path:"/api/canvas/brat"},
-  pininfo:{path:"/api/pin",hosts:HOSTS.pininfo},
+  pindl:{path:"/api/pin",hosts:HOSTS.pindl},
   qcwa:{path:"/qcwa"},fakecall:{path:"/fakecall"},
   iqc:{path:"/api/canvas/iqc"},nokia:{path:"/nokia"}
  };
@@ -110,7 +110,7 @@ export default async function handler(req,res){
   const payload=await response.json().catch(()=>null);
   if(!payload)return send(res,502,{error:"Respons layanan tidak dapat dibaca."});
   if(payload.success===false||payload.status===false)return send(res,502,{error:payload.message||"Layanan tidak berhasil memproses konten."});
-  if(tool==="pininfo"){
+  if(tool==="pindl"){
    const d=payload.data??payload.result??payload;
    return send(res,200,{data:d});
   }
