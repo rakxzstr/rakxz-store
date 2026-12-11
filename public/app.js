@@ -2075,12 +2075,13 @@ if ($("tiktokDownloaderForm")) {
 
 
 // ==================================================
-// RAKXZ TOOLS — TTQC, BRAT, SPOTIFY INFO, PINTEREST INFO
+// RAKXZ TOOLS — QUOTE CARDS & MOCKUP CANVAS
 // ==================================================
-["openTtqc","openBrat","openSpotifyInfo","openPinterestInfo"].forEach((id,i)=>{
- const views=["ttqcView","bratView","spotifyInfoView","pinterestInfoView"];
- $(id)?.addEventListener("click",()=>show(views[i]));
-});
+[
+ ["openTtqc","ttqcView"],["openBrat","bratView"],["openQcwa","qcwaView"],
+ ["openFakeCall","fakeCallView"],["openIqc","iqcView"],["openNokia","nokiaView"],
+ ["openPinterestInfo","pinterestInfoView"]
+].forEach(([id,view])=>$(id)?.addEventListener("click",()=>show(view)));
 function submitBinaryImage({formId,tool,statusId,resultId,buttonId,fields,label}){
  const form=$(formId);if(!form)return;
  form.addEventListener("submit",async event=>{
@@ -2106,6 +2107,10 @@ function submitBinaryImage({formId,tool,statusId,resultId,buttonId,fields,label}
 }
 submitBinaryImage({formId:"ttqcForm",tool:"ttqc",statusId:"ttqcStatus",resultId:"ttqcResult",buttonId:"ttqcSubmit",label:"TTQC",fields:()=>({url:$("ttqcImageUrl").value.trim(),name:$("ttqcName").value.trim(),text:$("ttqcText").value.trim()})});
 submitBinaryImage({formId:"bratForm",tool:"brat",statusId:"bratStatus",resultId:"bratResult",buttonId:"bratSubmit",label:"Brat",fields:()=>({text:$("bratText").value.trim()})});
+submitBinaryImage({formId:"qcwaForm",tool:"qcwa",statusId:"qcwaStatus",resultId:"qcwaResult",buttonId:"qcwaSubmit",label:"QCWA",fields:()=>({usn:$("qcwaUsername").value.trim(),phone:$("qcwaPhone").value.trim(),pp:$("qcwaPhoto").value.trim(),text:$("qcwaText").value.trim(),mode:$("qcwaMode").value,tag:$("qcwaTag").value.trim()})});
+submitBinaryImage({formId:"fakeCallForm",tool:"fakecall",statusId:"fakeCallStatus",resultId:"fakeCallResult",buttonId:"fakeCallSubmit",label:"Fake Call",fields:()=>({ppurl:$("fakeCallPhoto").value.trim(),name:$("fakeCallName").value.trim(),duration:$("fakeCallDuration").value.trim()})});
+submitBinaryImage({formId:"iqcForm",tool:"iqc",statusId:"iqcStatus",resultId:"iqcResult",buttonId:"iqcSubmit",label:"iPhone Quote Card",fields:()=>({text:$("iqcText").value.trim()})});
+submitBinaryImage({formId:"nokiaForm",tool:"nokia",statusId:"nokiaStatus",resultId:"nokiaResult",buttonId:"nokiaSubmit",label:"Nokia Canvas",fields:()=>({text:$("nokiaText").value.trim(),from:$("nokiaFrom").value.trim(),date:$("nokiaDate").value.trim(),time:$("nokiaTime").value.trim(),title:$("nokiaTitle").value.trim()})});
 function submitMetadataTool({formId,tool,statusId,resultId,buttonId,inputId,allowedHosts,label}){
  const form=$(formId);if(!form)return;
  form.addEventListener("submit",async event=>{
@@ -2128,7 +2133,6 @@ function submitMetadataTool({formId,tool,statusId,resultId,buttonId,inputId,allo
   finally{button.disabled=false;button.textContent=original;}
  });
 }
-submitMetadataTool({formId:"spotifyInfoForm",tool:"spotify",statusId:"spotifyInfoStatus",resultId:"spotifyInfoResult",buttonId:"spotifyInfoSubmit",inputId:"spotifyTrackUrl",allowedHosts:["open.spotify.com"],label:"Spotify"});
 submitMetadataTool({formId:"pinterestInfoForm",tool:"pininfo",statusId:"pinterestInfoStatus",resultId:"pinterestInfoResult",buttonId:"pinterestInfoSubmit",inputId:"pinterestPostUrl",allowedHosts:["pinterest.com","pin.it"],label:"Pinterest"});
 
 // ==================================================
