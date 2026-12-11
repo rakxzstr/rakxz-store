@@ -2072,127 +2072,58 @@ if ($("tiktokDownloaderForm")) {
 }
 
 // ==================================================
-// RAKXZ MUSIC — PENCARIAN NEXA + SPOTIFY EMBED
+// RAKXZ WEBSITE SCREENSHOT — NEXA API
 // ==================================================
-
-function getSpotifyTrackId(value) {
-  try {
-    const url = new URL(value);
-    if (url.hostname !== "open.spotify.com") return "";
-    const parts = url.pathname.split("/").filter(Boolean);
-    if (parts[0] !== "track" || !/^[A-Za-z0-9]{22}$/.test(parts[1] || "")) return "";
-    return parts[1];
-  } catch {
-    return "";
-  }
-}
-
-if ($("musicSearchForm")) $("musicSearchForm").addEventListener("submit", async event => {
+if ($("ssForm")) $("ssForm").addEventListener("submit", async event => {
   event.preventDefault();
-
-  const query = $("musicSearchInput")?.value.trim() || "";
-  const status = $("musicSearchStatus");
-  const results = $("musicResults");
-
-  if (!query) {
-    status.textContent = "Masukkan judul lagu atau nama penyanyi.";
-    results.replaceChildren();
+  const status = $("ssStatus"), resultBox = $("ssResult"), button = $("ssSubmit");
+  const rawUrl = $("ssUrl")?.value.trim() || "";
+  const device = $("ssDevice")?.value || "tablet";
+  let target;
+  try {
+    target = new URL(rawUrl);
+    if (!["http:", "https:"].includes(target.protocol) || target.username || target.password) throw new Error("URL harus menggunakan HTTP/HTTPS yang valid.");
+  } catch (error) {
+    status.textContent = error.message || "Masukkan URL website yang valid.";
     return;
   }
-
-  const button = $("musicSearchForm").querySelector('button[type="submit"]');
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Mencari...";
+  if (!["desktop", "mobile", "tablet"].includes(device)) {
+    status.textContent = "Pilih tampilan perangkat yang tersedia.";
+    return;
   }
-  status.textContent = 'Mencari "' + query + '"...';
-  results.replaceChildren();
-
+  button.disabled = true;
+  button.textContent = "Mengambil Screenshot...";
+  status.textContent = "Sedang mengambil screenshot. Mohon tunggu...";
+  resultBox.hidden = true;
+  resultBox.replaceChildren();
   try {
-    const response = await fetch("/api/spotify-search?q=" + encodeURIComponent(query), {
-      headers: { Accept: "application/json" },
-      cache: "no-store"
-    });
+    const response = await fetch("/api/ss?url=" + encodeURIComponent(target.toString()) + "&device=" + encodeURIComponent(device), {headers:{Accept:"application/json"},cache:"no-store"});
     const payload = await response.json().catch(() => ({}));
-
-    if (!response.ok || payload?.ok !== true) {
-      throw new Error(payload?.error || "Pencarian musik gagal (" + response.status + ").");
+    if (!response.ok || payload?.ok !== true) throw new Error(payload?.error || "Gagal mengambil screenshot (" + response.status + ").");
+    let imageValue = payload.image || payload.image_url || payload.screenshot || payload.url || payload.data?.image || payload.data?.image_url || payload.data?.screenshot || payload.data?.url || payload.data?.result || payload.data?.base64;
+    let imageUrl = "";
+    if (typeof imageValue === "string") {
+      if (imageValue.startsWith("https://") || imageValue.startsWith("http://") || imageValue.startsWith("data:image/")) imageUrl = imageValue;
+      else if (/^[A-Za-z0-9+/=]+$/.test(imageValue)) imageUrl = "data:image/png;base64," + imageValue;
+    } else if (imageValue && typeof imageValue === "object") {
+      const nested = imageValue.url || imageValue.image || imageValue.base64;
+      if (typeof nested === "string") imageUrl = nested.startsWith("http") || nested.startsWith("data:image/") ? nested : "data:image/png;base64," + nested;
     }
-
-    const tracks = Array.isArray(payload.tracks) ? payload.tracks : [];
-    if (!tracks.length) {
-      status.textContent = 'Tidak ditemukan lagu untuk "' + query + '". Coba kata kunci lain.';
-      return;
-    }
-
-    status.textContent = "Ditemukan " + tracks.length + " hasil musik.";
-    tracks.forEach(track => {
-      const titleText = String(track.title || "Tanpa judul");
-      const artistText = String(track.artist || "Artis tidak diketahui");
-      const spotifyUrl = String(track.spotify_url || "");
-      const trackId = getSpotifyTrackId(spotifyUrl);
-
-      const card = document.createElement("article");
-      card.className = "music-track";
-
-      const cover = document.createElement("div");
-      cover.className = "music-track-cover-placeholder";
-      cover.textContent = "♫";
-      cover.setAttribute("aria-label", "Sampul musik");
-      if (track.cover) {
-        const img = document.createElement("img");
-        img.className = "music-track-cover";
-        img.alt = "Sampul " + titleText;
-        img.loading = "lazy";
-        img.src = String(track.cover);
-        img.onerror = () => img.replaceWith(cover);
-        cover.replaceWith(img);
-      }
-      card.appendChild(cover);
-
-      const info = document.createElement("div");
-      info.className = "music-track-info";
-      const title = document.createElement("b");
-      title.textContent = titleText;
-      const artist = document.createElement("small");
-      artist.textContent = artistText;
-      const detail = document.createElement("small");
-      detail.className = "music-track-credit";
-      const details = [track.album, track.year, track.duration].filter(Boolean);
-      detail.textContent = details.join(" • ") || "Spotify";
-      info.append(title, artist, detail);
-      card.appendChild(info);
-
-      if (trackId) {
-        const player = document.createElement("iframe");
-        player.className = "music-spotify-embed";
-        player.title = "Pemutar Spotify: " + titleText + " — " + artistText;
-        player.src = "https://open.spotify.com/embed/track/" +
-          encodeURIComponent(trackId) + "?utm_source=generator&theme=0";
-        player.width = "100%";
-        player.height = "152";
-        player.style.border = "0";
-        player.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-        player.loading = "lazy";
-        player.setAttribute("allowfullscreen", "");
-        card.appendChild(player);
-      } else {
-        const unavailable = document.createElement("p");
-        unavailable.className = "music-track-credit";
-        unavailable.textContent = "Pemutar Spotify tidak tersedia untuk hasil ini.";
-        card.appendChild(unavailable);
-      }
-
-      results.appendChild(card);
-    });
+    if (!imageUrl) throw new Error(payload?.message || "Alamat gambar tidak ditemukan pada respons API.");
+    const heading = document.createElement("h3"); heading.textContent = "Screenshot berhasil dibuat";
+    const caption = document.createElement("p"); caption.textContent = target.toString() + " • " + device.toUpperCase();
+    const image = document.createElement("img"); image.src = imageUrl; image.alt = "Screenshot " + target.hostname + " (" + device + ")";
+    image.onerror = () => { status.textContent = "Gambar screenshot tidak dapat dimuat. Coba ulangi."; resultBox.hidden = true; };
+    const actions = document.createElement("div"); actions.className = "ss-actions";
+    const open = document.createElement("a"); open.href = imageUrl; open.target = "_blank"; open.rel = "noopener noreferrer"; open.textContent = "Lihat Gambar";
+    const download = document.createElement("a"); download.href = imageUrl; download.download = "rakxz-screenshot-" + device + ".png"; download.textContent = "Simpan Screenshot";
+    actions.append(open, download); resultBox.append(heading, caption, image, actions); resultBox.hidden = false;
+    status.textContent = "Screenshot berhasil dibuat.";
   } catch (error) {
-    console.error("RAKXZ Spotify music search:", error);
-    status.textContent = error.message || "Gagal mencari musik. Coba lagi.";
+    console.error("RAKXZ Website Screenshot:", error);
+    status.textContent = error.message || "Terjadi kesalahan saat mengambil screenshot.";
   } finally {
-    if (button) {
-      button.disabled = false;
-      button.textContent = "Cari Lagu";
-    }
+    button.disabled = false; button.textContent = "Ambil Screenshot";
   }
 });
 
