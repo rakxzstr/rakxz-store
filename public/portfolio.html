@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8fafc">
+<meta name="description" content="RAKXZ STORE — platform layanan digital, tools kreatif, dan tools Islami dalam satu tempat.">
+<title>RAKXZ STORE — Digital Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#101828;--muted:#667085;--line:#e4e7ec;--paper:#f8fafc;--white:#fff;--blue:#2457d6;--blue2:#eaf0ff;--green:#087f5b;--greenbg:#eaf7f0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+header{height:76px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:19px;font-weight:1000;letter-spacing:-.8px}.brand span{color:var(--blue)}.navlinks{display:flex;gap:26px;color:#475467;font-size:13px;font-weight:700}.actions{display:flex;align-items:center;gap:9px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border-radius:11px;font-size:12px;font-weight:900;border:1px solid transparent;transition:.2s}.btn:hover{transform:translateY(-2px)}.btn-outline{background:#fff;border-color:#d0d5dd}.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-dark{background:#101828;color:#fff}.menu{display:none}
+.hero{padding:76px 0 65px;background:#fff;border-bottom:1px solid var(--line)}.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #d8e2ff;border-radius:30px;background:#f5f7ff;color:var(--blue);font-size:10px;font-weight:900;letter-spacing:1.5px}.dot{width:7px;height:7px;border-radius:50%;background:#16a36a}.hero h1{font-size:clamp(40px,6.5vw,70px);line-height:1.02;letter-spacing:-3.7px;margin:22px 0 17px;font-weight:1000}.hero h1 span{color:var(--blue)}.hero p{max-width:570px;color:var(--muted);font-size:15px;line-height:1.8;margin:0}.hero-cta{display:flex;gap:11px;flex-wrap:wrap;margin-top:27px}.hero-note{margin-top:22px;color:#98a2b3;font-size:11px;font-weight:700}.visual{padding:17px;border:1px solid var(--line);border-radius:25px;background:#f9fafb;box-shadow:0 20px 50px #1018280c}.visual-top{display:flex;justify-content:space-between;align-items:center;padding:4px 5px 15px;color:#667085;font-size:10px;font-weight:900;letter-spacing:1px}.visual-dots{display:flex;gap:5px}.visual-dots i{width:7px;height:7px;border-radius:50%;background:#d0d5dd}.visual-main{padding:24px;border-radius:17px;background:#fff;border:1px solid var(--line)}.visual-tag{color:var(--blue);font-size:10px;font-weight:900;letter-spacing:1.4px}.visual-main h3{font-size:24px;letter-spacing:-1px;margin:9px 0}.visual-main p{font-size:11px;margin:0;color:var(--muted)}.visual-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.stat{padding:15px;border-radius:13px;background:#f8fafc;border:1px solid var(--line)}.stat b{display:block;font-size:20px}.stat small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.visual-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mini{padding:12px 8px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:10px;font-weight:900}.mini span{display:block;font-size:19px;margin-bottom:5px}
+section.content{padding:75px 0}.section-head{max-width:680px;margin-bottom:30px}.kicker{font-size:10px;color:var(--blue);font-weight:1000;letter-spacing:1.8px}.section-head h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1.7px;line-height:1.12;margin:10px 0}.section-head p{color:var(--muted);font-size:13px;line-height:1.8;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:23px;border:1px solid var(--line);border-radius:18px;background:#fff;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#b8c8f8;box-shadow:0 14px 30px #1018280b}.icon{width:44px;height:44px;border-radius:13px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-size:21px;font-weight:900}.icon.green{background:var(--greenbg);color:var(--green)}.icon.dark{background:#eef0f3;color:#101828}.card h3{font-size:16px;margin:17px 0 8px}.card p{font-size:12px;line-height:1.75;color:var(--muted);margin:0}.card a.more{display:inline-flex;margin-top:17px;color:var(--blue);font-size:11px;font-weight:900}
+.services{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.service-card{min-height:205px}.service-label{display:inline-block;margin-top:15px;padding:5px 8px;background:#f2f4f7;border-radius:7px;color:#475467;font-size:9px;font-weight:900}
+.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.tool{padding:17px;border:1px solid var(--line);border-radius:14px;background:#fff}.tool b{font-size:12px;display:block;margin-bottom:5px}.tool small{font-size:10px;line-height:1.5;color:var(--muted)}
+.islamic{background:#f1f8f4;border-top:1px solid #dbece1;border-bottom:1px solid #dbece1}.islamic .kicker{color:var(--green)}.islamic .icon{background:var(--greenbg);color:var(--green)}.islamic .btn-blue{background:var(--green);border-color:var(--green)}
+.feature-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.feature{padding:19px;border:1px solid var(--line);border-radius:15px;background:#fff}.feature b{display:block;font-size:13px;margin:12px 0 6px}.feature p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+.cta{padding:38px;border-radius:22px;background:#101828;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:24px}.cta h2{font-size:clamp(24px,4vw,35px);letter-spacing:-1.3px;margin:0 0 8px}.cta p{color:#cbd5e1;font-size:12px;margin:0;line-height:1.7}.cta .btn{background:#fff;color:#101828}
+footer{padding:28px 0;border-top:1px solid var(--line);background:#fff}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center;color:#667085;font-size:11px}.foot b{color:var(--ink)}
+@media(max-width:800px){.navlinks{display:none}.menu{display:block;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px}.hero{padding:53px 0}.hero-grid{grid-template-columns:1fr;gap:30px}.hero h1{letter-spacing:-2.5px}.grid{grid-template-columns:repeat(2,1fr)}.tools-grid{grid-template-columns:repeat(2,1fr)}.feature-row{grid-template-columns:repeat(2,1fr)}section.content{padding:58px 0}.cta{padding:27px;align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.wrap{width:min(100% - 28px,1160px)}header{height:67px}.brand{font-size:16px}.actions{gap:6px}.btn{padding:10px 11px;font-size:10px}.hero h1{font-size:42px}.hero p{font-size:13px}.grid{grid-template-columns:1fr}.tools-grid{grid-template-columns:repeat(2,1fr)}.tool{padding:13px}.visual{padding:11px}.visual-main{padding:18px}.feature-row{grid-template-columns:repeat(2,1fr)}.foot{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="/">RAKXZ <span>STORE.</span></a>
+<nav class="navlinks"><a href="#tentang">Tentang</a><a href="#layanan">Layanan</a><a href="#tools">Tools</a><a href="#islami">Tools Islami</a><a href="#keunggulan">Keunggulan</a></nav>
+<div class="actions" id="navActions"><a class="btn btn-outline" href="/login">Login</a><a class="btn btn-blue" href="/register">Daftar</a></div>
+</div></header>
+<main>
+<section class="hero" id="tentang"><div class="wrap hero-grid">
+<div><span class="eyebrow"><i class="dot"></i> DIGITAL PLATFORM • RAKXZ STORE</span>
+<h1>Satu tempat untuk <span>kebutuhan digital.</span></h1>
+<p>RAKXZ STORE menghadirkan layanan digital, tools kreatif, dan fitur Islami dalam satu platform yang praktis. Jelajahi layanan, gunakan tools, dan temukan pengalaman digital yang lebih sederhana.</p>
+<div class="hero-cta"><a class="btn btn-blue" href="/register">Mulai Sekarang ↗</a><a class="btn btn-outline" href="#layanan">Jelajahi Layanan</a></div>
+<div class="hero-note">MUDAH DIAKSES · FITUR BERAGAM · TERUS DIKEMBANGKAN</div></div>
+<div class="visual"><div class="visual-top"><span>RAKXZ DIGITAL SPACE</span><span class="visual-dots"><i></i><i></i><i></i></span></div><div class="visual-main"><span class="visual-tag">WELCOME TO RAKXZ</span><h3>Explore. Create. Enjoy.</h3><p>Berbagai kebutuhan digital dalam satu ruang.</p><div class="visual-stats"><div class="stat"><b>01</b><small>Digital Services</small></div><div class="stat"><b>02</b><small>Creative Tools</small></div><div class="stat"><b>03</b><small>Islamic Tools</small></div><div class="stat"><b>04</b><small>Member Dashboard</small></div></div></div><div class="visual-bottom"><div class="mini"><span>▣</span>STORE</div><div class="mini"><span>✳</span>TOOLS</div><div class="mini"><span>☾</span>ISLAMI</div></div></div>
+</div></section>
+<section class="content" id="layanan"><div class="wrap"><div class="section-head"><span class="kicker">LAYANAN DIGITAL</span><h2>Beragam layanan, satu platform.</h2><p>Temukan layanan digital RAKXZ STORE dengan alur yang mudah dijelajahi melalui halaman toko dan dashboard pengguna.</p></div>
+<div class="grid">
+<article class="card service-card"><div class="icon">◈</div><h3>Layanan SYAM</h3><p>Pilihan paket layanan SYAM dengan beberapa durasi keanggotaan sesuai kebutuhan.</p><span class="service-label">PAKET DIGITAL</span></article>
+<article class="card service-card"><div class="icon">▣</div><h3>NOKOS WhatsApp</h3><p>Layanan nomor WhatsApp dengan informasi ketersediaan stok yang dikelola admin.</p><span class="service-label">BERBASIS STOK</span></article>
+<article class="card service-card"><div class="icon">◉</div><h3>Top Up & Wallet</h3><p>Area akun pengguna menyediakan fitur saldo dan akses layanan transaksi yang tersedia.</p><span class="service-label">AREA MEMBER</span></article>
+</div></div></section>
+<section class="content" id="tools"><div class="wrap"><div class="section-head"><span class="kicker">RAKXZ CREATIVE TOOLS</span><h2>Tools untuk kebutuhan kreatif dan harian.</h2><p>Kumpulan tools berbasis web untuk membantu mengolah media, membuat desain sederhana, dan kebutuhan digital lainnya.</p></div>
+<div class="tools-grid">
+<div class="tool"><b>Video Downloader</b><small>Tools unduh video dari platform yang didukung.</small></div>
+<div class="tool"><b>Image Upscale & HD</b><small>Meningkatkan resolusi dan kejernihan gambar.</small></div>
+<div class="tool"><b>Remove Background</b><small>Membantu menghapus latar belakang gambar.</small></div>
+<div class="tool"><b>Windows Media Player</b><small>Visualisasi gambar bergaya media player retro.</small></div>
+<div class="tool"><b>Quote Card</b><small>TTQC, QCWA, iPhone Quote Card, dan Brat Generate.</small></div>
+<div class="tool"><b>Fake Call & Nokia Canvas</b><small>Membuat mockup tampilan panggilan dan SMS.</small></div>
+<div class="tool"><b>Spotify & Pinterest</b><small>Tools media dan informasi dari tautan yang didukung.</small></div>
+<div class="tool"><b>TikTok Downloader</b><small>Tools pengunduh konten TikTok yang didukung.</small></div>
+</div><div style="margin-top:22px"><a class="btn btn-blue" href="/tools">Lihat Semua Tools ↗</a></div></div></section>
+<section class="content islamic" id="islami"><div class="wrap"><div class="section-head"><span class="kicker">RAKXZ TOOLS ISLAMI</span><h2>Fitur Islami untuk menemani aktivitas harian.</h2><p>Ruang khusus berisi fitur Al-Qur'an, jadwal salat, dan doa harian yang bisa diakses langsung melalui browser.</p></div>
+<div class="grid">
+<article class="card"><div class="icon green">۞</div><h3>Al-Qur'an Digital</h3><p>Jelajahi daftar surah, baca ayat, lihat transliterasi dan terjemahan, serta dengarkan audio yang tersedia.</p></article>
+<article class="card"><div class="icon green">◷</div><h3>Jadwal Salat</h3><p>Lihat jadwal waktu salat berdasarkan kota yang dipilih.</p></article>
+<article class="card"><div class="icon green">☾</div><h3>Doa Harian</h3><p>Temukan kumpulan doa harian beserta bacaan dan artinya.</p></article>
+</div><div style="margin-top:22px"><a class="btn btn-blue" href="/tools-islamic">Buka Tools Islami ↗</a></div></div></section>
+<section class="content" id="keunggulan"><div class="wrap"><div class="section-head"><span class="kicker">KENAPA RAKXZ STORE</span><h2>Dirancang agar pengalaman digital lebih praktis.</h2><p>Fokus pada akses yang mudah, tampilan yang jelas, dan kumpulan fitur dalam satu tempat.</p></div>
+<div class="feature-row">
+<div class="feature"><div class="icon">⌘</div><b>Satu Platform</b><p>Layanan toko, tools, dan fitur Islami dapat ditemukan dari satu website.</p></div>
+<div class="feature"><div class="icon">▤</div><b>Tampilan Responsif</b><p>Dirancang agar nyaman dibuka melalui ponsel maupun desktop.</p></div>
+<div class="feature"><div class="icon">↗</div><b>Akses Praktis</b><p>Navigasi sederhana membantu menemukan halaman yang dibutuhkan.</p></div>
+<div class="feature"><div class="icon">✦</div><b>Terus Berkembang</b><p>Fitur dan layanan dapat diperbarui seiring pengembangan platform.</p></div>
+</div></div></section>
+<section class="content" style="padding-top:0"><div class="wrap"><div class="cta"><div><h2>Mulai jelajahi RAKXZ STORE.</h2><p>Buat akun atau login untuk mengakses dashboard dan fitur member.</p></div><a class="btn" href="/register">Buat Akun Sekarang ↗</a></div></div></section>
+</main>
+<footer><div class="wrap foot"><div><b>RAKXZ STORE.</b> — Digital Experience Platform</div><div>© <span id="year"></span> RAKXZ STORE. All rights reserved.</div></div></footer>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const actions=document.getElementById("navActions");
+document.getElementById("year").textContent=new Date().getFullYear();
+try{
+ const config=await fetch("/supabase-config.js",{cache:"no-store"}).then(r=>r.text());
+ const url=config.match(/RAKXZ_SUPABASE_URL\s*=\s*["']([^"']+)/)?.[1];
+ const key=config.match(/RAKXZ_SUPABASE_KEY\s*=\s*["']([^"']+)/)?.[1];
+ if(url&&key){
+  const client=createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data}=await client.auth.getSession();
+  if(data?.session) actions.innerHTML='<a class="btn btn-blue" href="/dashboard">Dashboard ↗</a>';
+  client.auth.onAuthStateChange((event,session)=>{
+   actions.innerHTML=session?'<a class="btn btn-blue" href="/dashboard">Dashboard ↗</a>':'<a class="btn btn-outline" href="/login">Login</a><a class="btn btn-blue" href="/register">Daftar</a>';
+  });
+ }
+}catch(error){console.warn("Status sesi belum dapat diperiksa:",error);}
+</script>
+</body></html>
