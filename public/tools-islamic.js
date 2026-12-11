@@ -40,14 +40,37 @@ function prayerIcon(type){
  const p={imsak:'<path d="M12 3a7 7 0 1 0 9 9 8 8 0 0 1-9-9Z"/>',fajr:'<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v4"/>',dhuhr:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',asr:'<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v3"/>',maghrib:'<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v3"/>',sunrise:'<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v3"/>',dhuha:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',isha:'<path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11Z"/>'};
  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(p[type]||p.imsak)+'</svg>';
 }
-const PRAYER_CITY_KEY="rakxz_prayer_city";
-function jakartaDate(){
- const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+const PRAYER_CITY_KEY="rakxz_prayer_city_manual";
+const LEGACY_CITY_KEY="rakxz_prayer_city";
+let prayerTimezone="Asia/Jakarta", prayerLocationSource="ip";
+function localDate(timeZone){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const pick=t=>parts.find(x=>x.type===t)?.value;
  return pick("year")+"-"+pick("month")+"-"+pick("day");
 }
+function zoneLabel(tz){
+ return tz==="Asia/Makassar"?"WITA":tz==="Asia/Jayapura"?"WIT":"WIB";
+}
+function timezoneFromRegion(value){
+ const p=String(value||"").toLocaleLowerCase("id");
+ const wita=["bali","nusa tenggara","ntb","ntt","kalimantan","sulawesi"];
+ const wit=["papua","maluku"];
+ if(wit.some(x=>p.includes(x)))return "Asia/Jayapura";
+ if(wita.some(x=>p.includes(x)))return "Asia/Makassar";
+ return "Asia/Jakarta";
+}
 function normalizeCity(value){
  return String(value||"").toLocaleUpperCase("id").replace(/^(KABUPATEN|KAB\\.|KOTA)\\s*/,"").trim();
+}
+async function detectIpLocation(){
+ const info=await get("https://ipapi.co/json/");
+ if(info.error)throw Error(info.reason||"Lokasi IP tidak tersedia.");
+ const city=String(info.city||"").trim();
+ const country=String(info.country_code||"").toUpperCase();
+ if(country!=="ID"||!city)throw Error("Lokasi IP Indonesia tidak terdeteksi.");
+ const tz=String(info.timezone||"");
+ prayerTimezone=["Asia/Jakarta","Asia/Makassar","Asia/Jayapura"].includes(tz)?tz:timezoneFromRegion(info.region||info.region_code);
+ return {city,region:info.region||"",timezone:prayerTimezone};
 }
 async function findPrayerCity(keyword){
  const query=String(keyword||"").trim();
@@ -62,52 +85,75 @@ async function findPrayerCity(keyword){
  const preferredPrefix=/^KABUPATEN|^KAB\\./i.test(query)?"KAB":/^KOTA\\s/i.test(query)?"KOTA":"KOTA";
  const selected=exact.find(x=>nameOf(x).toLocaleUpperCase("id").startsWith(preferredPrefix))||exact[0]||list.find(x=>/^KOTA\\s/i.test(nameOf(x)))||list[0];
  if(!idOf(selected))throw Error("ID wilayah tidak tersedia dari server jadwal.");
- return {id:idOf(selected),name:nameOf(selected)||query};
+ const region=String(selected.provinsi||selected.provinsi_name||selected.prov||selected.province||"");
+ const tz=region?timezoneFromRegion(region):prayerTimezone;
+ return {id:idOf(selected),name:nameOf(selected)||query,timezone:tz,region};
 }
-function renderPrayerRows(day){
+function renderPrayerRows(day,date){
  const rows=[
   ["imsak","Imsak"],["subuh","Subuh"],["terbit","Terbit"],["dhuha","Duha"],
   ["dzuhur","Zuhur"],["ashar","Asar"],["maghrib","Magrib"],["isya","Isya"]
  ].filter(([key])=>day[key]);
  if(!rows.length)throw Error("Data waktu shalat dari server tidak lengkap.");
  $("prayerTimes").innerHTML=rows.map(([key,label])=>'<div class="prayer-row"><span class="prayer-icon">'+prayerIcon(key)+'</span><span class="prayer-name">'+label+'</span><time class="prayer-time">'+esc(day[key])+'</time></div>').join("");
- $("prayerTimes").dataset.loaded="true"; $("prayerTimes").dataset.date=jakartaDate();
+ $("prayerTimes").dataset.loaded="true"; $("prayerTimes").dataset.date=date;
 }
-async function prayer(){
+async function prayer(options={}){
  const button=$("loadPrayer"),cityInput=$("cityInput"),times=$("prayerTimes");
  if(button){button.disabled=true;button.textContent="Memuat...";}
  times.dataset.loaded="";
  times.innerHTML='<div class="state">Memuat jadwal shalat...</div>';
  try{
-  const city=await findPrayerCity(cityInput.value);
-  const today=jakartaDate();
-  const data=await get("https://api.myquran.com/v3/sholat/jadwal/"+encodeURIComponent(city.id)+"/"+today+"?tz=Asia%2FJakarta");
+  let requested=cityInput.value.trim();
+  if(!requested&&options.detectIp){
+   try{
+    const ip=await detectIpLocation();
+    requested=ip.city;
+    prayerTimezone=ip.timezone;
+    prayerLocationSource="ip";
+   }catch(_){requested="Jakarta";prayerTimezone="Asia/Jakarta";prayerLocationSource="fallback";}
+  }
+  const city=await findPrayerCity(requested||"Jakarta");
+  if(city.region)prayerTimezone=city.timezone;
+  else if(!["Asia/Jakarta","Asia/Makassar","Asia/Jayapura"].includes(prayerTimezone))prayerTimezone=timezoneFromRegion(city.region);
+  const today=localDate(prayerTimezone);
+  const data=await get("https://api.myquran.com/v3/sholat/jadwal/"+encodeURIComponent(city.id)+"/"+today+"?tz="+encodeURIComponent(prayerTimezone));
   const schedule=data?.jadwal;
   const day=schedule&&typeof schedule==="object"?(schedule[today]||schedule):null;
   if(!day||typeof day!=="object")throw Error(data?.message||"Jadwal untuk tanggal hari ini belum tersedia.");
-  renderPrayerRows(day);
+  renderPrayerRows(day,today);
   cityInput.value=city.name;
-  try{localStorage.setItem(PRAYER_CITY_KEY,city.name);}catch(e){}
-  $("prayerDate").textContent=city.name+" • "+today+" • WIB";
+  if(options.saveChoice){
+   try{localStorage.setItem(PRAYER_CITY_KEY,city.name);localStorage.setItem("rakxz_prayer_timezone",prayerTimezone);localStorage.removeItem(LEGACY_CITY_KEY);}catch(e){}
+   prayerLocationSource="manual";
+  }
+  $("prayerDate").textContent=city.name+" • "+today+" • "+zoneLabel(prayerTimezone);
  }catch(e){
   $("prayerDate").textContent="Jadwal belum tersedia";
   const message=e.name==="AbortError"?"Server jadwal terlalu lama merespons. Coba lagi beberapa saat.":(e.message||"Gagal memuat jadwal shalat.");
   times.innerHTML='<div class="state error">'+esc(message)+'<br><button class="audio-btn" id="retryPrayer" type="button">Coba lagi</button></div>';
-  $("retryPrayer").addEventListener("click",prayer);
+  $("retryPrayer").addEventListener("click",()=>prayer({saveChoice:options.saveChoice}));
  }finally{
   if(button){button.disabled=false;button.textContent="Perbarui Jadwal";}
  }
 }
-$("loadPrayer").addEventListener("click",prayer);
-$("cityInput").addEventListener("keydown",e=>{if(e.key==="Enter")prayer();});
+$("loadPrayer").addEventListener("click",()=>prayer({saveChoice:true}));
+$("cityInput").addEventListener("keydown",e=>{if(e.key==="Enter")prayer({saveChoice:true});});
 loadSurahs();
 (async()=>{
- const saved=(()=>{try{return localStorage.getItem(PRAYER_CITY_KEY)||"";}catch(e){return "";}})();
- $("cityInput").value=saved||"Bandung";
- await prayer();
+ const saved=(()=>{try{return localStorage.getItem(PRAYER_CITY_KEY)||localStorage.getItem(LEGACY_CITY_KEY)||"";}catch(e){return "";}})();
+ const savedTimezone=(()=>{try{return localStorage.getItem("rakxz_prayer_timezone")||"";}catch(e){return "";}})();
+ if(saved){
+  $("cityInput").value=saved;
+  if(["Asia/Jakarta","Asia/Makassar","Asia/Jayapura"].includes(savedTimezone))prayerTimezone=savedTimezone;
+  await prayer();
+ }else{
+  $("cityInput").value="";
+  await prayer({detectIp:true});
+ }
  if(refreshHandle)clearInterval(refreshHandle);
  refreshHandle=setInterval(()=>{
-  const date=jakartaDate();
+  const date=localDate(prayerTimezone);
   if($("prayerTimes").dataset.date!==date)prayer();
  },60000);
 })();
