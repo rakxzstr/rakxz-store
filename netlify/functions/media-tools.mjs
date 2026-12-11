@@ -72,11 +72,27 @@ export async function handler(event){
   }
   if(event.httpMethod!=="GET")return json(405,{error:"Metode tidak diizinkan."});
   const tool=String(q.tool||"");
-  if(!["ytmp4","ig"].includes(tool))return json(400,{error:"Tools tidak dikenal."});
+  const routes={
+    ytmp4:{path:"/api/ytmp4",hosts:HOSTS.ytmp4},
+    ig:{path:"/api/ig",hosts:HOSTS.ig},
+    ttqc:{path:"/ttqc",hosts:null},
+    brat:{path:"/api/canvas/brat",hosts:null},
+    spotify:{path:"/api/spotify",hosts:["open.spotify.com"]},
+    pininfo:{path:"/api/pin",hosts:["pinterest.com","pin.it"]}
+  };
+  const route=routes[tool];
+  if(!route)return json(400,{error:"Tools tidak dikenal."});
   const source=String(q.url||"");
-  if(!validUrl(source,HOSTS[tool]))return json(400,{error:"URL tidak valid untuk tools ini."});
-  const endpoint=new URL("https://api.nexadev.my.id"+(tool==="ytmp4"?"/api/ytmp4":"/api/ig"));
-  endpoint.searchParams.set("url",source);
+  if(["ytmp4","ig","spotify","pininfo"].includes(tool)&&!validUrl(source,route.hosts))return json(400,{error:"URL tidak valid untuk tools ini."});
+  if(tool==="ttqc"&&!validUrl(source))return json(400,{error:"URL gambar tidak valid."});
+  if(tool==="brat"&&(!String(q.text||"").trim()||String(q.text).length>250))return json(400,{error:"Teks wajib diisi dan maksimal 250 karakter."});
+  if(tool==="ttqc"&&(!String(q.name||"").trim()||!String(q.text||"").trim()))return json(400,{error:"Nama dan teks wajib diisi."});
+  const endpoint=new URL("https://api.nexadev.my.id"+route.path);
+  if(tool==="ttqc"){
+    endpoint.searchParams.set("url",source);endpoint.searchParams.set("name",String(q.name).slice(0,60));endpoint.searchParams.set("text",String(q.text).slice(0,500));
+  }else if(tool==="brat"){
+    endpoint.searchParams.set("text",String(q.text).slice(0,250));
+  }else endpoint.searchParams.set("url",source);
   if(tool==="ytmp4"){
     const type=String(q.type||"video"),quality=String(q.quality||"720p");
     if(!["video","audio"].includes(type))return json(400,{error:"Tipe media harus video atau audio."});
@@ -86,9 +102,31 @@ export async function handler(event){
   try{
     const response=await fetch(endpoint.toString(),{headers:{Accept:"application/json, image/*"},cache:"no-store",signal:AbortSignal.timeout(90000)});
     if(!response.ok)return json(response.status===429?429:502,{error:"Layanan Nexa gagal memproses ("+response.status+")."});
+    const contentType=response.headers.get("content-type")||"";
+    if(["ttqc","brat"].includes(tool)&&(contentType.startsWith("image/")||contentType.includes("octet-stream"))){
+      const bytes=Buffer.from(await response.arrayBuffer());
+      if(!bytes.length||bytes.length>12*1024*1024)return json(502,{error:"Hasil gambar kosong atau terlalu besar."});
+      return json(200,{imageBase64:bytes.toString("base64"),contentType:contentType.startsWith("image/")?contentType.split(";")[0]:"image/png"});
+    }
     const payload=await response.json().catch(()=>null);
     if(!payload)return json(502,{error:"Respons layanan tidak dapat dibaca."});
     if(payload.success===false||payload.status===false)return json(502,{error:payload.message||"Layanan tidak berhasil memproses konten."});
+    if(tool==="spotify"||tool==="pininfo"){
+      const sourceData=payload.data??payload.result??payload;
+      const allowed=/^(title|name|artist|artists|album|duration|duration_ms|release_date|releaseDate|author|username|description|id|type|track|track_name|thumbnail|cover|image|images|pin_id|created_at|createdAt|board|creator|width|height)$/i;
+      const clean=value=>{
+        if(Array.isArray(value))return value.slice(0,30).map(clean);
+        if(value&&typeof value==="object"){
+          const out={};for(const [key,val] of Object.entries(value)){if(allowed.test(key))out[key]=clean(val);}
+          return out;
+        }
+        if(typeof value==="string"&&/^https?:\/\//i.test(value)){
+          try{const u=new URL(value);if(!["https:"].includes(u.protocol))return undefined;return value;}catch{return undefined;}
+        }
+        return typeof value==="string"||typeof value==="number"||typeof value==="boolean"?value:undefined;
+      };
+      return json(200,{data:clean(sourceData)});
+    }
     return json(200,payload);
   }catch(error){console.error("RAKXZ media tools error:",error);return json(502,{error:"Tidak dapat terhubung ke layanan tools. Coba lagi nanti."});}
 }
