@@ -28,7 +28,7 @@ async function processImageUpload(event,tool){
   let uploaded=false;
   try{
     const {error:createError}=await supabase.storage.createBucket(bucket,{public:true,fileSizeLimit:"3MB",allowedMimeTypes:["image/jpeg","image/png","image/webp"]});
-    if(createError&&!/already exists|duplicate/i.test(createError.message||""))throw new Error("Tidak dapat menyiapkan penyimpanan sementara: "+createError.message);
+    if(createError&&!/already exists|resource already exists|duplicate/i.test(createError.message||""))throw new Error("Tidak dapat menyiapkan penyimpanan sementara: "+createError.message);
     const {error:uploadError}=await supabase.storage.from(bucket).upload(path,bytes,{contentType:mime,upsert:false,cacheControl:"60"});
     if(uploadError)throw new Error("Gagal mengunggah gambar sementara: "+uploadError.message);
     uploaded=true;
