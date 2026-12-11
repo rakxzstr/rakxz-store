@@ -4,11 +4,11 @@
   "rewrites": [
     {
       "source": "/store",
-      "destination": "/index.html"
+      "destination": "/store.html"
     },
     {
       "source": "/tools",
-      "destination": "/index.html"
+      "destination": "/store.html"
     },
     {
       "source": "/admin",
@@ -65,11 +65,5 @@
       "schedule": "0 3 * * *"
     }
   ],
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/portfolio.html",
-      "permanent": false
-    }
-  ]
+  "redirects": []
 }
