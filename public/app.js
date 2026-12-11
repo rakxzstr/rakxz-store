@@ -3432,8 +3432,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   installPageBackArrows();
-  renderGameCatalog();
 
+  // Tampilkan halaman utama terlebih dahulu agar katalog tidak kosong
+  // jika komponen tambahan (misalnya katalog game) gagal diinisialisasi.
   const sessionExpired = resetSessionIfExpired();
   const storeLandingRoute = location.pathname === "/store" || location.pathname === "/store/";
 
@@ -3445,6 +3446,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (location.hash === "#tools" || location.pathname === "/tools" || location.pathname === "/tools/") show("toolsView");
+
+  try {
+    renderGameCatalog();
+  } catch (error) {
+    console.error("Gagal memuat katalog game:", error);
+  }
 
   loadNokosStock();
 
