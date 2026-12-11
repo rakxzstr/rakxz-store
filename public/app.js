@@ -2087,7 +2087,7 @@ if ($("tiktokDownloaderForm")) {
 // RAKXZ TOOLS — QUOTE CARDS & MOCKUP CANVAS
 // ==================================================
 [
- ["openRemoveBackground","removeBackgroundView"],["openTtqc","ttqcView"],["openBrat","bratView"],["openQcwa","qcwaView"],
+ ["openWmp1","wmp1View"],["openWmp2","wmp2View"],["openRemoveBackground","removeBackgroundView"],["openTtqc","ttqcView"],["openBrat","bratView"],["openQcwa","qcwaView"],
  ["openFakeCall","fakeCallView"],["openIqc","iqcView"],["openNokia","nokiaView"],
  ["openPinterestInfo","pinterestInfoView"],["openSpotifyDownloader","spotifyInfoView"]
 ].forEach(([id,view])=>$(id)?.addEventListener("click",()=>show(view)));
@@ -2120,6 +2120,8 @@ submitGalleryImageTool({formId:"qcwaForm",tool:"qcwa",fileId:"qcwaPhotoFile",ext
 submitGalleryImageTool({formId:"fakeCallForm",tool:"fakecall",fileId:"fakeCallPhotoFile",extraFields:() => ({name:$("fakeCallName").value.trim(),duration:$("fakeCallDuration").value.trim()}),statusId:"fakeCallStatus",resultId:"fakeCallResult",buttonId:"fakeCallSubmit",label:"Fake Call"});
 submitBinaryImage({formId:"iqcForm",tool:"iqc",statusId:"iqcStatus",resultId:"iqcResult",buttonId:"iqcSubmit",label:"iPhone Quote Card",fields:()=>({text:$("iqcText").value.trim()})});
 submitBinaryImage({formId:"nokiaForm",tool:"nokia",statusId:"nokiaStatus",resultId:"nokiaResult",buttonId:"nokiaSubmit",label:"Nokia Canvas",fields:()=>({text:$("nokiaText").value.trim(),from:$("nokiaFrom").value.trim(),date:$("nokiaDate").value.trim(),time:$("nokiaTime").value.trim(),title:$("nokiaTitle").value.trim()})});
+submitBinaryImage({formId:"wmp1Form",tool:"wmp1",statusId:"wmp1Status",resultId:"wmp1Result",buttonId:"wmp1Submit",label:"WMP1 Canvas",fields:()=>({text:$("wmp1Text").value.trim().replace(/\\r?\\n/g,"|")})});
+submitBinaryImage({formId:"wmp2Form",tool:"wmp2",statusId:"wmp2Status",resultId:"wmp2Result",buttonId:"wmp2Submit",label:"Windows Media Player V2",fields:()=>({text:$("wmp2Text").value.trim().replace(/\\r?\\n/g,"|")})});
 function submitMetadataTool({formId,tool,statusId,resultId,buttonId,inputId,allowedHosts,label}){
  const form=$(formId);if(!form)return;
  form.addEventListener("submit",async event=>{
