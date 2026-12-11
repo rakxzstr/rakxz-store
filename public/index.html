@@ -1791,3 +1791,50 @@ box-shadow:0 7px 0 #000000,0 12px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,25
 #syamWhatsappView .syam-whatsapp-panel,#nokosWhatsappView .syam-whatsapp-panel{box-shadow:0 12px 0 #000000,0 20px 34px rgba(0,0,0,.18),inset 0 1px 0 #fff!important}
 #syamWhatsappView .page-navigation .icon-button,#nokosWhatsappView .page-navigation .icon-button{box-shadow:0 4px 0 #000000,0 8px 14px rgba(0,0,0,.22)!important}
 </style>
+
+
+<style id="rakxz-tools-card-polish">
+/* Kartu TOOLS: warna solid, ikon tegas, dan bayangan 3D */
+#toolsView .tools-panel{border:2px solid #0B1220!important;box-shadow:0 9px 0 #0B1220,0 16px 28px rgba(0,0,0,.16)!important}
+#toolsView .tool-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin-top:20px!important}
+#toolsView .tool-grid .tool-choice{
+ position:relative!important;display:flex!important;min-width:0!important;min-height:166px!important;
+ box-sizing:border-box!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:space-between!important;gap:13px!important;padding:16px!important;
+ border:2px solid #0B1220!important;border-radius:17px!important;background:#FFFFFF!important;
+ color:#0B1220!important;text-align:left!important;
+ box-shadow:0 6px 0 #0B1220,0 10px 16px rgba(0,0,0,.13)!important;
+ transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease!important;
+}
+#toolsView .tool-grid .tool-choice:hover{
+ transform:translateY(-4px)!important;box-shadow:0 10px 0 #0B1220,0 16px 22px rgba(0,0,0,.17)!important;
+}
+#toolsView .tool-grid .tool-choice:active{
+ transform:translateY(3px)!important;box-shadow:0 2px 0 #0B1220!important;
+}
+#toolsView .tool-grid .tool-choice-icon{
+ display:grid!important;place-items:center!important;width:48px!important;height:48px!important;
+ min-width:48px!important;flex:0 0 48px!important;border:2px solid #0B1220!important;
+ border-radius:14px!important;background:#DBEAFE!important;color:#1D4ED8!important;
+ font-size:27px!important;font-weight:1000!important;box-shadow:0 3px 0 #0B1220!important;
+ transition:transform .2s ease!important;
+}
+#toolsView .tool-grid .tool-choice:hover .tool-choice-icon{transform:rotate(-7deg) scale(1.06)!important}
+#toolsView .tool-grid .tool-choice:nth-child(2) .tool-choice-icon{background:#FCE7F3!important;color:#BE185D!important}
+#toolsView .tool-grid .tool-choice:nth-child(3) .tool-choice-icon{background:#FEF3C7!important;color:#B45309!important}
+#toolsView .tool-grid .tool-choice:nth-child(4) .tool-choice-icon{background:#DCFCE7!important;color:#15803D!important}
+#toolsView .tool-grid .tool-choice:nth-child(5) .tool-choice-icon{background:#EDE9FE!important;color:#6D28D9!important}
+#toolsView .tool-grid .tool-choice-copy{display:flex!important;width:100%!important;min-width:0!important;flex:1!important;flex-direction:column!important;gap:6px!important}
+#toolsView .tool-grid .tool-choice-copy b{color:#0B1220!important;font-size:12px!important;font-weight:1000!important;line-height:1.35!important;letter-spacing:.2px!important}
+#toolsView .tool-grid .tool-choice-copy small{color:#475569!important;font-size:10px!important;line-height:1.5!important}
+#toolsView .tool-grid .tool-choice-arrow{display:none!important}
+@media(max-width:600px){
+ #toolsView .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ #toolsView .tool-grid .tool-choice{min-height:150px!important;padding:12px!important;border-radius:15px!important}
+ #toolsView .tool-grid .tool-choice-icon{width:43px!important;height:43px!important;min-width:43px!important;flex-basis:43px!important;font-size:24px!important}
+ #toolsView .tool-grid .tool-choice-copy b{font-size:10px!important}
+ #toolsView .tool-grid .tool-choice-copy small{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){#toolsView .tool-grid .tool-choice,#toolsView .tool-grid .tool-choice-icon{transition:none!important}}
+</style>
+
