@@ -836,15 +836,23 @@
 
   <!-- HALAMAN UTAMA -->
   <section id="homeView">
-    <section class="hero">
-      <p class="eyebrow">WELCOME TO RAKXZ STORE</p>
-      <h1>DIGITAL STORE <span>RAKXZ</span></h1></section>
+    <section class="hero rakxz-home-hero">
+      <div class="rakxz-hero-topline"><span class="rakxz-hero-dot"></span> DIGITAL NEEDS, MADE SIMPLE</div>
+      <p class="eyebrow">SELAMAT DATANG DI RAKXZ STORE</p>
+      <h1>SEMUA KEBUTUHAN <span>DIGITALMU</span><br>ADA DI SINI.</h1>
+      <p class="rakxz-hero-description">Mulai dari lisensi dan akses akun, nomor WhatsApp, layanan saluran, hingga top up game. Temukan layanan digital pilihanmu dengan proses yang praktis dan bantuan admin.</p>
+      <div class="rakxz-hero-slogan">Satu tempat. Banyak solusi. Semua lebih praktis.</div>
+      <div class="rakxz-hero-points"><span>✓ Pilihan layanan digital</span><span>✓ Bantuan admin</span><span>✓ Praktis dan mudah</span></div>
+    </section>
 
     <section class="panel" id="catalog">
-      <div class="section-head">
-        <div>
+      <div class="section-head rakxz-catalog-heading">
+        <div class="rakxz-catalog-copy">
+          <p class="rakxz-section-kicker">TEMUKAN LAYANANMU</p>
+          <h2>Pilih Kebutuhan Digital</h2>
+          <p>Jelajahi kategori layanan dan pilih yang paling sesuai untukmu.</p>
         </div>
-        <span class="live">● Tersedia</span>
+        <span class="live"><span class="rakxz-live-dot"></span> Layanan tersedia</span>
       </div>
 
       <div class="category-grid">
@@ -854,7 +862,7 @@
           </span>
           <span class="category-content">
             <b class="category-name">SYAM</b>
-            <small class="category-description">Lisensi & akses akun</small>
+            <small class="category-description">Lisensi aplikasi dan akses akun digital</small>
           </span>
         </button>
 
@@ -864,7 +872,7 @@
           </span>
           <span class="category-content">
             <b class="category-name">NOKOS</b>
-            <small class="category-description">Nokos WhatsApp Indonesia</small>
+            <small class="category-description">Nomor WhatsApp Indonesia</small>
           </span>
         </button>
 
@@ -874,7 +882,7 @@
           </span>
           <span class="category-content">
             <b class="category-name">SUNTIK SALURAN</b>
-            <small class="category-description">Pengikut WhatsApp</small>
+            <small class="category-description">Layanan pengikut untuk saluran WhatsApp</small>
           </span>
         </button>
 
@@ -884,7 +892,7 @@
           </span>
           <span class="category-content">
             <b class="category-name">TOP UP GAME</b>
-            <small class="category-description">Isi ulang game favorit</small>
+            <small class="category-description">Top up game favorit dengan praktis</small>
           </span>
         </button>
 
@@ -1609,6 +1617,96 @@
  #syamWhatsappView .syam-whatsapp-button,#nokosWhatsappView .syam-whatsapp-button{transition:none}
 }
 </style>
+
+<style id="rakxz-home-premium-redesign">
+#homeView{padding-top:4px!important}
+#homeView .rakxz-home-hero{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:10px!important;min-height:0!important;margin:0 0 22px!important;padding:27px 23px 25px!important;
+ border:1px solid #0B1220!important;border-radius:25px!important;
+ background:radial-gradient(ellipse at 95% 5%,rgba(96,165,250,.42),transparent 38%),linear-gradient(135deg,#0B1735 0%,#123B91 55%,#1D4ED8 100%)!important;
+ color:#fff!important;box-shadow:0 9px 0 #000!important,0 18px 28px rgba(0,0,0,.19)!important;
+}
+#homeView .rakxz-home-hero:after{
+ content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-68px;bottom:-90px;
+ border:1px solid rgba(255,255,255,.2);border-radius:50%;
+ box-shadow:0 0 0 20px rgba(255,255,255,.045),0 0 0 42px rgba(255,255,255,.035);
+}
+#homeView .rakxz-hero-topline{
+ display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(255,255,255,.22);
+ border-radius:99px;background:rgba(255,255,255,.1);color:#DBEAFE;font-size:9px;font-weight:900;letter-spacing:1.4px;
+}
+#homeView .rakxz-hero-dot,#homeView .rakxz-live-dot{width:7px;height:7px;display:inline-block;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.15)}
+#homeView .rakxz-home-hero .eyebrow{margin:9px 0 0!important;color:#BFDBFE!important;font-size:10px!important;letter-spacing:2px!important}
+#homeView .rakxz-home-hero h1{max-width:620px;margin:0!important;color:#fff!important;font-size:clamp(29px,7vw,43px)!important;line-height:1.06!important;letter-spacing:-1.5px!important;font-weight:950!important}
+#homeView .rakxz-home-hero h1 span{color:#93C5FD!important}
+#homeView .rakxz-hero-description{max-width:570px;margin:2px 0 0!important;color:#E2E8F0!important;font-size:13px!important;line-height:1.75!important}
+#homeView .rakxz-hero-slogan{margin-top:3px;color:#fff!important;font-size:13px!important;font-weight:900!important;letter-spacing:.15px}
+#homeView .rakxz-hero-points{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+#homeView .rakxz-hero-points span{padding:7px 9px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.1);color:#fff!important;font-size:10px!important;font-weight:750!important}
+#homeView #catalog{
+ padding:19px!important;border:1px solid #0B1220!important;border-radius:23px!important;
+ background:linear-gradient(160deg,#fff 0%,#F3F7FF 100%)!important;
+ color:#0B1220!important;box-shadow:0 8px 0 #000!important,0 17px 28px rgba(0,0,0,.12)!important;
+}
+#homeView #catalog .section-head.rakxz-catalog-heading{
+ display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;
+ margin:0 0 14px!important;
+}
+#homeView #catalog .rakxz-catalog-copy{display:block!important;min-width:0}
+#homeView #catalog .rakxz-section-kicker{margin:0 0 5px!important;color:#1D4ED8!important;font-size:9px!important;font-weight:950!important;letter-spacing:1.5px!important}
+#homeView #catalog .rakxz-catalog-copy h2{margin:0!important;color:#0B1220!important;font-size:20px!important;font-weight:950!important;line-height:1.2!important}
+#homeView #catalog .rakxz-catalog-copy>p:last-child{margin:5px 0 0!important;color:#64748B!important;font-size:11px!important;line-height:1.5!important}
+#homeView #catalog .live{display:inline-flex!important;align-items:center;gap:7px;flex-shrink:0;padding:7px 9px!important;border:1px solid #BBF7D0!important;border-radius:99px!important;background:#F0FDF4!important;color:#166534!important;font-size:9px!important}
+#homeView #catalog .live .rakxz-live-dot{width:6px;height:6px;box-shadow:none}
+#homeView #catalog .category-grid{gap:13px!important}
+#homeView #catalog .category-grid>button.category-bar{
+ position:relative!important;isolation:isolate!important;min-height:155px!important;padding:16px 11px!important;
+ border:1px solid #CBD5E1!important;border-radius:19px!important;
+ background:linear-gradient(150deg,#fff 0%,#F0F6FF 100%)!important;
+ box-shadow:0 5px 0 #111827,0 10px 17px rgba(0,0,0,.09)!important;
+ transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+#homeView #catalog .category-grid>button.category-bar:before{
+ content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;
+ background:radial-gradient(circle at 50% 0%,rgba(59,130,246,.11),transparent 65%);
+}
+#homeView #catalog .category-grid>button.category-bar:hover{
+ transform:translateY(-4px)!important;border-color:#2563EB!important;
+ box-shadow:0 8px 0 #000,0 16px 22px rgba(0,0,0,.14)!important;
+}
+#homeView #catalog .category-grid>button.category-bar:active{
+ transform:translateY(2px)!important;box-shadow:0 2px 0 #000!important;
+}
+#homeView #catalog .category-grid .category-icon{
+ background:linear-gradient(145deg,#DBEAFE,#BFDBFE)!important;border:1px solid #93C5FD!important;
+ color:#1D4ED8!important;box-shadow:0 4px 0 #111827,0 7px 12px rgba(0,0,0,.1)!important;
+}
+#homeView #catalog .category-grid .category-name{color:#0B1220!important;font-size:15px!important;font-weight:950!important;letter-spacing:1.1px!important}
+#homeView #catalog .category-grid .category-description{max-width:190px;color:#64748B!important;font-size:10px!important;line-height:1.45!important}
+#homeView #catalog .history-home{
+ margin-top:17px!important;border:1px solid #93C5FD!important;border-radius:15px!important;
+ background:linear-gradient(100deg,#DBEAFE,#EFF6FF)!important;
+ box-shadow:0 4px 0 #111827,0 8px 14px rgba(0,0,0,.08)!important;
+}
+#homeView #catalog .history-home:active{transform:translateY(2px);box-shadow:0 1px 0 #111827!important}
+#homeView #catalog .history-icon{box-shadow:0 3px 0 #111827!important}
+@media(max-width:600px){
+ #homeView .rakxz-home-hero{padding:23px 17px 21px!important;margin-bottom:19px!important;border-radius:21px!important}
+ #homeView .rakxz-hero-description{font-size:12px!important}
+ #homeView .rakxz-hero-points{gap:6px}
+ #homeView .rakxz-hero-points span{font-size:9px!important;padding:6px 8px}
+ #homeView #catalog{padding:15px!important}
+ #homeView #catalog .section-head.rakxz-catalog-heading{align-items:flex-start!important;flex-direction:column!important;gap:9px!important}
+ #homeView #catalog .category-grid{gap:11px!important}
+ #homeView #catalog .category-grid>button.category-bar{min-height:145px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #homeView #catalog .category-grid>button.category-bar{transition:none!important}
+}
+</style>
+
 </body>
 </html>
 
