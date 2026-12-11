@@ -128,7 +128,16 @@ body{background:#F4F8F5!important;color:var(--ink)}
   white-space:nowrap!important;
 }
 
-</style></head><body>
+</style>
+<style id="rakxz-prayer-grid-fix">
+#prayerPanel #prayerTimes.prayer-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#prayerPanel #prayerTimes .prayer-row{display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;align-items:center!important;min-width:0!important;gap:5px 8px!important}
+#prayerPanel #prayerTimes .prayer-icon{grid-column:1!important;grid-row:1 / span 2!important;width:34px!important;height:34px!important;min-width:34px!important;padding:8px!important}
+#prayerPanel #prayerTimes .prayer-name,#prayerPanel #prayerTimes .prayer-time{grid-column:2!important}
+#prayerPanel #prayerTimes .prayer-name{font-size:11px!important}
+#prayerPanel #prayerTimes .prayer-time{font-size:17px!important}
+</style>
+</head><body>
 <main class="islamic-wrap">
 <section class="hero-islamic"><div class="eyebrow">RAKXZ STORE • ISLAMIC TOOLS</div><h1>TOOLS ISLAMIC</h1><p>Temukan bacaan Al-Qur'an dan jadwal waktu shalat harian dalam satu tempat.</p><a class="back" href="/dashboard">← Kembali ke Dashboard</a></section>
 <nav class="tabs"><button class="tab active" id="quranTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6v15M8 7h8M8 11h8"/></svg><span>Al-Qur'an</span></button><button class="tab" id="prayerTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10M9 20v-6h6v6M2 10l10-8 10 8"/></svg><span>Waktu Shalat</span></button></nav>
@@ -138,11 +147,11 @@ body{background:#F4F8F5!important;color:var(--ink)}
 </div></section>
 <section class="panel" id="prayerPanel"><div class="card prayer-wrap">
 <div class="head" style="padding:0 0 14px"><h2>Jadwal Waktu Shalat</h2><p>Pilih kota untuk menampilkan jadwal shalat setempat.</p></div>
-<div class="city-row"><input class="city-input" id="cityInput" list="indonesiaCities" value="Jakarta" placeholder="Cari nama kota..."><datalist id="indonesiaCities">
+<div class="city-row"><input class="city-input" id="cityInput" list="indonesiaCities" value="" placeholder="Kota/kabupaten (otomatis dari lokasi)"><datalist id="indonesiaCities">
 <option>Jakarta</option><option>Bandung</option><option>Surabaya</option><option>Semarang</option><option>Yogyakarta</option><option>Medan</option><option>Makassar</option><option>Palembang</option><option>Denpasar</option><option>Balikpapan</option><option>Pontianak</option><option>Banjarmasin</option><option>Pekanbaru</option><option>Padang</option><option>Malang</option><option>Bogor</option><option>Depok</option><option>Bekasi</option><option>Tangerang</option><option>Serang</option><option>Cirebon</option><option>Solo</option><option>Mataram</option><option>Kupang</option><option>Manado</option><option>Jayapura</option><option>Ambon</option><option>Banda Aceh</option><option>Jambi</option><option>Bengkulu</option><option>Samarinda</option><option>Tasikmalaya</option><option>Purwokerto</option><option>Kediri</option><option>Palu</option><option>Kendari</option><option>Gorontalo</option><option>Ternate</option><option>Sukabumi</option>
 </datalist><button class="city-btn" id="loadPrayer" type="button">Tampilkan</button></div>
-<p class="hint">Kota awal: Jakarta. Ketik nama kota lain di Indonesia untuk mengganti lokasi.</p><div class="prayer-date" id="prayerDate">Memuat tanggal...</div><div id="prayerTimes" class="prayer-list"><div class="state">Memuat jadwal waktu shalat...</div></div>
-<p class="footnote">Metode perhitungan: Kementerian Agama Republik Indonesia (KEMENAG). Jadwal dapat memiliki selisih beberapa menit dibandingkan jadwal masjid atau otoritas setempat.</p>
+<p class="hint">Lokasi akan dideteksi otomatis jika izin lokasi diberikan. Kamu juga bisa memilih kota/kabupaten secara manual.</p><div class="prayer-date" id="prayerDate">Memuat tanggal...</div><div id="prayerTimes" class="prayer-list"><div class="state">Memuat jadwal waktu shalat...</div></div>
+<p class="footnote">Sumber jadwal: data Kementerian Agama RI (Kemenag), disalin dari Bimas Islam dan disinkronkan. Tanggal serta zona waktu mengikuti wilayah terpilih.</p>
 </div></section></main>
 <script defer src="/motion.js"></script><script type="module" src="/buyer-shell.js?v=background-audio-20261210"></script><script defer src="/tools-islamic.js"></script>
 </body></html>
