@@ -2163,16 +2163,48 @@ submitMediaTool({
  fields:()=>({url:$("instagramUrl").value.trim()}),
  validate:v=>!mediaUrlValid(v.url,["instagram.com"])?"Masukkan link Instagram yang valid.":!$("instagramPermission").checked?"Konfirmasi bahwa kamu memiliki hak atau izin untuk mengunduh konten.":null
 });
-submitMediaTool({
- formId:"imageUpscaleForm",tool:"upscale1",statusId:"upscaleStatus",resultId:"upscaleResult",buttonId:"upscaleSubmit",label:"Image Upscale",
- fields:()=>({url:$("upscaleImageUrl").value.trim(),resolusi:$("upscaleResolution").value}),
- validate:v=>!mediaUrlValid(v.url,[])?"Masukkan URL gambar HTTP/HTTPS yang valid.":null
-});
-submitMediaTool({
- formId:"hdImageForm",tool:"hd",statusId:"hdStatus",resultId:"hdResult",buttonId:"hdSubmit",label:"HD Gambar",
- fields:()=>({image:$("hdImageUrl").value.trim()}),
- validate:v=>!mediaUrlValid(v.image,[])?"Masukkan URL gambar HTTP/HTTPS yang valid.":null
-});
+function previewGalleryImage(inputId,previewId){
+ const input=$(inputId),preview=$(previewId); if(!input||!preview)return;
+ input.addEventListener("change",()=>{
+  const file=input.files?.[0];preview.replaceChildren();preview.hidden=true;
+  if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024){
+   input.value="";alert("Pilih gambar JPG, PNG, atau WEBP dengan ukuran maksimal 3 MB.");return;
+  }
+  const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="Preview gambar";
+  const info=document.createElement("p");info.textContent=file.name+" · "+(file.size/1024).toFixed(0)+" KB";
+  preview.append(img,info);preview.hidden=false;
+ });
+}
+function submitGalleryImageTool({formId,tool,fileId,extraFields,statusId,resultId,buttonId,label}){
+ const form=$(formId);if(!form)return;
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();const file=$(fileId).files?.[0],status=$(statusId),box=$(resultId),button=$(buttonId);
+  if(!file){status.textContent="Pilih gambar dari galeri terlebih dahulu.";return;}
+  if(file.size>3*1024*1024){status.textContent="Ukuran gambar maksimal 3 MB.";return;}
+  const original=button.textContent;button.disabled=true;button.textContent="Memproses...";
+  status.textContent="Mengunggah gambar sementara dan memproses. Mohon tunggu...";
+  box.hidden=true;box.replaceChildren();
+  try{
+   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("Gagal membaca gambar."));reader.readAsDataURL(file);});
+   const response=await fetch("/api/media-tools",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({tool,fileName:file.name,contentType:file.type,imageBase64:String(dataUrl).split(",")[1],...extraFields()})});
+   const payload=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(payload?.error||"Gagal memproses gambar.");
+   if(payload?.imageBase64){
+    const src="data:"+(payload.contentType||"image/png")+";base64,"+payload.imageBase64;
+    const img=document.createElement("img");img.src=src;img.alt="Hasil "+label;
+    const link=document.createElement("a");link.href=src;link.download="rakxz-"+tool+".png";link.textContent="Simpan Gambar";
+    box.replaceChildren(img,link);box.hidden=false;
+   }else renderMediaResponse(box,payload,label);
+   status.textContent="Selesai! File sementara sudah dijadwalkan untuk dihapus otomatis.";
+  }catch(error){status.textContent=error.message||"Terjadi kesalahan saat memproses gambar.";}
+  finally{button.disabled=false;button.textContent=original;}
+ });
+}
+previewGalleryImage("upscaleImageFile","upscaleImagePreview");
+previewGalleryImage("hdImageFile","hdImagePreview");
+submitGalleryImageTool({formId:"imageUpscaleForm",tool:"upscale1",fileId:"upscaleImageFile",extraFields:() => ({resolusi:$("upscaleResolution").value}),statusId:"upscaleStatus",resultId:"upscaleResult",buttonId:"upscaleSubmit",label:"Image Upscale"});
+submitGalleryImageTool({formId:"hdImageForm",tool:"hd",fileId:"hdImageFile",extraFields:() => ({}),statusId:"hdStatus",resultId:"hdResult",buttonId:"hdSubmit",label:"HD Gambar"});
 
 if($("backGameHome")) $("backGameHome").addEventListener("click",()=>show("homeView"));
 if($("backGameCatalog")) $("backGameCatalog").addEventListener("click",()=>show("gameCatalogView"));
