@@ -99,6 +99,23 @@
         );
       }
 
+      const browserName = navigator.userAgentData?.platform || navigator.platform || "Perangkat";
+      const ua = navigator.userAgent || "";
+      const browser = /Edg\\//.test(ua) ? "Microsoft Edge" : /Firefox\\//.test(ua) ? "Firefox" : /Chrome\\//.test(ua) ? "Chrome" : /Safari\\//.test(ua) ? "Safari" : "Browser";
+      try {
+        await fetch("/api/buyer-login-activity", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + data.session.access_token
+          },
+          body: JSON.stringify({ deviceName: (browserName + " • " + browser).slice(0,100) }),
+          cache: "no-store"
+        });
+      } catch (activityError) {
+        console.warn("Buyer login activity could not be recorded:", activityError);
+      }
+
       title.textContent = "Login berhasil";
       message.textContent = "Membuka dashboard RAKXZ STORE...";
       window.location.replace("/dashboard");
