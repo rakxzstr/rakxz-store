@@ -942,6 +942,10 @@
         <span class="tool-choice-copy"><b>HD GAMBAR</b><small>Tingkatkan kejernihan dan kualitas gambar</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
+      <button id="openTtqc" class="tool-choice" type="button"><span class="tool-choice-icon">💬</span><span class="tool-choice-copy"><b>TTQC — TIKTOK QUOTE CARD</b><small>Buat quote card bergaya komentar TikTok</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openBrat" class="tool-choice" type="button"><span class="tool-choice-icon">✳</span><span class="tool-choice-copy"><b>BRAT GENERATE</b><small>Ubah teks menjadi gambar gaya Brat</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openSpotifyInfo" class="tool-choice" type="button"><span class="tool-choice-icon">♫</span><span class="tool-choice-copy"><b>SPOTIFY TRACK INFO</b><small>Lihat metadata lagu dan tautan resmi Spotify</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openPinterestInfo" class="tool-choice" type="button"><span class="tool-choice-icon">P</span><span class="tool-choice-copy"><b>PINTEREST POST INFO</b><small>Lihat informasi dan pratinjau pin</small></span><span class="tool-choice-arrow">›</span></button>
       <button id="openTikTokDownloader" class="tool-choice" type="button">
         <span class="tool-choice-icon">↓</span>
         <span class="tool-choice-copy"><b>TIKTOK DOWNLOADER</b><small>Unduh video TikTok tanpa watermark</small></span>
@@ -1004,6 +1008,61 @@
         <button id="hdSubmit" class="primary" type="submit">Tingkatkan Kualitas</button>
       </form>
       <div id="hdStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk memulai.</div><div id="hdResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+
+  <!-- TTQC -->
+  <section id="ttqcView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>TTQC — TikTok Quote Card</h2>
+      <p class="game-subtitle">Buat quote card bergaya tangkapan layar komentar/chat TikTok. Gunakan gambar milik sendiri atau yang kamu punya izin untuk gunakan.</p>
+      <form id="ttqcForm" class="media-tool-form">
+        <label for="ttqcImageUrl">URL Gambar</label><input id="ttqcImageUrl" type="url" maxlength="1500" placeholder="https://..." required>
+        <label for="ttqcName">Nama</label><input id="ttqcName" type="text" maxlength="60" placeholder="Nama akun" required>
+        <label for="ttqcText">Teks komentar</label><textarea id="ttqcText" maxlength="500" rows="3" placeholder="Tulis komentar..." required></textarea>
+        <button id="ttqcSubmit" class="primary" type="submit">Buat Quote Card</button>
+      </form>
+      <div id="ttqcStatus" class="media-tool-status" role="status">Isi semua kolom untuk membuat quote card.</div><div id="ttqcResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- BRAT GENERATE -->
+  <section id="bratView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Brat Generate</h2>
+      <p class="game-subtitle">Ubah teks menjadi gambar bergaya Brat minimalis.</p>
+      <form id="bratForm" class="media-tool-form">
+        <label for="bratText">Teks gambar</label><textarea id="bratText" maxlength="250" rows="3" placeholder="Tulis teks..." required></textarea>
+        <button id="bratSubmit" class="primary" type="submit">Buat Gambar</button>
+      </form>
+      <div id="bratStatus" class="media-tool-status" role="status">Masukkan teks untuk membuat gambar.</div><div id="bratResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- SPOTIFY TRACK INFO -->
+  <section id="spotifyInfoView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Spotify Track Info</h2>
+      <p class="game-subtitle">Lihat metadata lagu dan buka lagu melalui Spotify. Pemutaran dan unduhan mengikuti layanan resmi Spotify.</p>
+      <form id="spotifyInfoForm" class="media-tool-form">
+        <label for="spotifyTrackUrl">Link lagu Spotify</label><input id="spotifyTrackUrl" type="url" maxlength="1000" placeholder="https://open.spotify.com/track/..." required>
+        <button id="spotifyInfoSubmit" class="primary" type="submit">Periksa Lagu</button>
+      </form>
+      <div id="spotifyInfoStatus" class="media-tool-status" role="status">Tempel link lagu Spotify.</div><div id="spotifyInfoResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- PINTEREST POST INFO -->
+  <section id="pinterestInfoView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Pinterest Post Info</h2>
+      <p class="game-subtitle">Lihat informasi dan pratinjau pin. Buka postingan aslinya untuk melihat opsi yang disediakan pemilik konten.</p>
+      <form id="pinterestInfoForm" class="media-tool-form">
+        <label for="pinterestPostUrl">Link Pinterest</label><input id="pinterestPostUrl" type="url" maxlength="1000" placeholder="https://pin.it/..." required>
+        <button id="pinterestInfoSubmit" class="primary" type="submit">Periksa Pin</button>
+      </form>
+      <div id="pinterestInfoStatus" class="media-tool-status" role="status">Tempel link Pinterest.</div><div id="pinterestInfoResult" class="media-tool-result" hidden></div>
     </section>
   </section>
 
