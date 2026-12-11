@@ -96,7 +96,11 @@ footer{padding:28px 0;border-top:1px solid var(--line);background:#fff}.foot{dis
  }
  const observer=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
-   if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
+   if(entry.isIntersecting){
+    entry.target.classList.add('is-visible');
+   }else{
+    entry.target.classList.remove('is-visible');
+   }
   });
  },{threshold:.12,rootMargin:'0px 0px -35px 0px'});
  groups.forEach(el=>observer.observe(el));
