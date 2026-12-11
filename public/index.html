@@ -1146,7 +1146,7 @@
       <p class="muted payment-intro">Pilih paket SYAM, konfirmasi detailnya bersama admin, lalu selesaikan pembayaran dengan panduan langsung.</p>
 
       <div class="syam-payment-info">
-        <div class="payment-info-heading"><span class="payment-info-icon">✦</span><h3>Pembayaran SYAM</h3></div>
+        <div class="payment-info-heading"><span class="payment-info-icon" aria-hidden="true"></span><h3>Pembayaran SYAM</h3></div>
         <p>Konfirmasi paket dan harga langsung dengan admin. Setelah mendapat instruksi, lakukan pembayaran dan kirim bukti transfer untuk diproses.</p>
         <div class="payment-steps"><span>01 · Pilih paket</span><span>02 · Konfirmasi & bayar</span><span>03 · Kirim bukti</span></div>
       </div>
@@ -1656,4 +1656,17 @@
   background:#1D4ED8 !important;
   color:#FFFFFF !important;
 }
+</style>
+
+
+<style id="rakxz-payment-final-color-fix">
+#syamWhatsappView .syam-whatsapp-button,#nokosWhatsappView .syam-whatsapp-button{
+background:linear-gradient(180deg,#3B82F6 0%,#1D4ED8 100%)!important;border:1px solid #1E40AF!important;color:#FFFFFF!important;
+box-shadow:0 7px 0 #000000,0 12px 20px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.28)!important}
+#syamWhatsappView .syam-whatsapp-button:hover,#nokosWhatsappView .syam-whatsapp-button:hover{box-shadow:0 9px 0 #000000,0 16px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28)!important}
+#syamWhatsappView .syam-whatsapp-button:active,#nokosWhatsappView .syam-whatsapp-button:active{box-shadow:0 3px 0 #000000,0 6px 10px rgba(0,0,0,.2)!important}
+#syamWhatsappView .payment-info-icon,#nokosWhatsappView .payment-info-icon{display:none!important}
+#syamWhatsappView .syam-payment-info,#nokosWhatsappView .syam-payment-info{box-shadow:0 10px 0 #000000,0 15px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.2)!important}
+#syamWhatsappView .syam-whatsapp-panel,#nokosWhatsappView .syam-whatsapp-panel{box-shadow:0 12px 0 #000000,0 20px 34px rgba(0,0,0,.18),inset 0 1px 0 #fff!important}
+#syamWhatsappView .page-navigation .icon-button,#nokosWhatsappView .page-navigation .icon-button{box-shadow:0 4px 0 #000000,0 8px 14px rgba(0,0,0,.22)!important}
 </style>
