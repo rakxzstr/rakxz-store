@@ -2372,8 +2372,8 @@ function updateNokosStockDisplay(stock) {
   if (stockDisplay) {
     stockDisplay.textContent =
       stock > 0
-        ? "Stok NOKOS: " + stock
-        : "";
+        ? "Stok NOKOS: Tersedia"
+        : "Stok NOKOS: Habis";
 
     stockDisplay.classList.toggle("hidden", stock <= 0);
   }
@@ -2411,7 +2411,9 @@ async function loadNokosStock() {
       throw new Error(data.error || "Gagal mengambil stok NOKOS.");
     }
 
-    const stock = Number(data.stock ?? data.available ?? 0);
+    const stock = typeof data.available === "boolean"
+      ? (data.available ? 1 : 0)
+      : Number(data.stock ?? 0);
 
     nokosStockValue = Number.isFinite(stock)
       ? Math.max(0, stock)
