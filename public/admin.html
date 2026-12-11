@@ -805,6 +805,13 @@
 
       <button
         type="button"
+        data-admin-view="loginActivityView"
+      >
+        <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span>Aktivitas Login Buyer</span>
+      </button>
+
+      <button
+        type="button"
         data-admin-view="devicesView"
       >
         <span class="admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg></span><span>Perangkat Admin</span>
@@ -1035,6 +1042,18 @@
         </div>
       </section>
 
+    </div>
+
+    <!-- AKTIVITAS LOGIN BUYER -->
+    <div class="admin-view" id="loginActivityView">
+      <button type="button" class="secondary small admin-back-button" data-admin-view="dashboardView">← Kembali ke Dashboard</button>
+      <section class="panel">
+        <h2>Aktivitas Login Buyer</h2>
+        <p class="hint">Riwayat perangkat, alamat IP, dan perkiraan lokasi saat buyer berhasil login.</p>
+        <button type="button" class="secondary" id="refreshBuyerLoginActivity">Refresh Aktivitas Login</button>
+        <p class="hint" id="buyerLoginActivityMessage" aria-live="polite"></p>
+        <div id="buyerLoginActivityList"><p class="muted">Aktivitas login belum dimuat.</p></div>
+      </section>
     </div>
 
     <!-- MENU LIVE CHAT -->
