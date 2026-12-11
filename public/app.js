@@ -264,6 +264,7 @@ function show(id) {
     "instagramDownloaderView",
     "imageUpscaleView",
     "hdImageView",
+    "removeBackgroundView",
     "ttqcView",
     "bratView",
     "qcwaView",
