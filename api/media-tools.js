@@ -98,7 +98,8 @@ export default async function handler(req,res){
   pindl:{path:"/api/pin",hosts:HOSTS.pindl},
   spotify:{path:"/api/spotify",hosts:HOSTS.spotify},
   qcwa:{path:"/qcwa"},fakecall:{path:"/fakecall"},
-  iqc:{path:"/api/canvas/iqc"},nokia:{path:"/nokia"}
+  iqc:{path:"/api/canvas/iqc"},nokia:{path:"/nokia"},
+  wmp1:{path:"/wmp1"},wmp2:{path:"/wmp2"}
  };
  const route=routes[tool];
  if(!route)return send(res,400,{error:"Tools tidak dikenal."});
@@ -109,6 +110,7 @@ export default async function handler(req,res){
  if(tool==="fakecall"&&(!validUrl(String(q.ppurl||""))||!String(q.name||"").trim()||!String(q.duration||"").trim()))return send(res,400,{error:"Foto profil, nama, dan durasi wajib diisi."});
  if(["brat","iqc"].includes(tool)&&(!String(q.text||"").trim()||String(q.text).length>(tool==="brat"?250:500)))return send(res,400,{error:"Teks wajib diisi atau terlalu panjang."});
  if(tool==="nokia"&&(!String(q.text||"").trim()||!String(q.from||"").trim()))return send(res,400,{error:"Isi SMS dan pengirim wajib diisi."});
+ if(["wmp1","wmp2"].includes(tool)&&(!String(q.text||"").trim()||String(q.text).length>500))return send(res,400,{error:"Teks wajib diisi dan maksimal 500 karakter."});
  const endpoint=new URL("https://api.nexadev.my.id"+route.path);
  const add=(key,max=600)=>{if(String(q[key]||"").trim())endpoint.searchParams.set(key,String(q[key]).slice(0,max));};
  if(["ttqc","brat","iqc"].includes(tool)){if(tool==="ttqc"){add("url",1500);add("name",60);add("text",500);}else add("text",tool==="brat"?250:500);}
@@ -117,6 +119,7 @@ export default async function handler(req,res){
   if(!["light","dark"].includes(String(q.mode||"light")))return send(res,400,{error:"Mode harus light atau dark."});
  }else if(tool==="fakecall"){for(const k of ["ppurl","name","duration"])add(k,1500);}
  else if(tool==="nokia"){for(const k of ["text","from","date","time","title"])add(k,600);}
+ else if(["wmp1","wmp2"].includes(tool))add("text",500);
  else if(tool==="ytmp4"){
   add("url",1500);const type=String(q.type||"video"),quality=String(q.quality||"720p");
   if(!["video","audio"].includes(type)||!["360p","720p","1080p"].includes(quality))return send(res,400,{error:"Tipe atau kualitas tidak tersedia."});
@@ -126,7 +129,7 @@ export default async function handler(req,res){
   const response=await fetch(endpoint,{headers:{Accept:"application/json, image/*"},cache:"no-store",signal:AbortSignal.timeout(90000)});
   if(!response.ok)return send(res,response.status===429?429:502,{error:"Layanan Nexa gagal memproses ("+response.status+")."});
   const type=response.headers.get("content-type")||"";
-  if(["ttqc","brat","qcwa","fakecall","iqc","nokia"].includes(tool)&&(type.startsWith("image/")||type.includes("octet-stream")||type==="application/binary")){
+  if(["ttqc","brat","qcwa","fakecall","iqc","nokia","wmp1","wmp2"].includes(tool)&&(type.startsWith("image/")||type.includes("octet-stream")||type==="application/binary")){
    const bytes=Buffer.from(await response.arrayBuffer());
    if(!bytes.length||bytes.length>12*1024*1024)return send(res,502,{error:"Hasil gambar kosong atau terlalu besar."});
    return send(res,200,{imageBase64:bytes.toString("base64"),contentType:type.startsWith("image/")?type.split(";")[0]:"image/png"});
