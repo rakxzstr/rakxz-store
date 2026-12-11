@@ -16,7 +16,7 @@ import android.graphics.Color;
 import android.net.Uri;
 
 public class MainActivity extends Activity {
-    private static final String ADMIN_URL = "https://rakxzstore.web.id/admin";
+    private static final String ADMIN_URL = "https://rakxzstore.my.id/admin";
     private WebView webView;
     private ProgressBar progressBar;
 
@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 String host = uri.getHost();
                 return host == null ||
-                    !(host.equals("rakxzstore.web.id") || host.endsWith(".rakxzstore.web.id"));
+                    !(host.equals("rakxzstore.my.id") || host.endsWith(".rakxzstore.my.id"));
             }
 
             @Override
