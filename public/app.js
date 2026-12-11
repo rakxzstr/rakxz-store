@@ -2078,7 +2078,7 @@ function mediaUrlValid(value, allowedHosts) {
   try {
     const u=new URL(value);
     return ["http:","https:"].includes(u.protocol) && !u.username && !u.password &&
-      allowedHosts.some(host=>u.hostname===host || u.hostname.endsWith("."+host));
+      (!allowedHosts.length || allowedHosts.some(host=>u.hostname===host || u.hostname.endsWith("."+host)));
   } catch { return false; }
 }
 function renderMediaResponse(box,payload,label) {
