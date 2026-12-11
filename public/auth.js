@@ -153,6 +153,13 @@ function showVerifyStep() {
   resetVerifyStep?.classList.add("active");
 }
 
+function getBuyerDeviceName() {
+  const ua=navigator.userAgent||"";
+  const platform=navigator.userAgentData?.platform||navigator.platform||"Perangkat";
+  const browser=/Edg\//.test(ua)?"Microsoft Edge":/OPR\//.test(ua)?"Opera":/Firefox\//.test(ua)?"Firefox":/Chrome\//.test(ua)?"Chrome":/Safari\//.test(ua)?"Safari":"Browser";
+  return (platform+" • "+browser).slice(0,100);
+}
+
 // ========================================
 // CEK SESI BUYER
 // ========================================
@@ -192,7 +199,8 @@ loginForm?.addEventListener("submit", async event => {
       },
       body: JSON.stringify({
         identity,
-        password
+        password,
+        deviceName: getBuyerDeviceName()
       }),
       cache: "no-store"
     });
