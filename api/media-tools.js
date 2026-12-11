@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 
-const HOSTS={ytmp4:["youtube.com","youtu.be"],ig:["instagram.com"],pindl:["pinterest.com","pin.it"]};
+const HOSTS={ytmp4:["youtube.com","youtu.be"],ig:["instagram.com"],pindl:["pinterest.com","pin.it"],spotify:["open.spotify.com","spotify.com"]};
 function validUrl(value,hosts=null){
  try{
   const u=new URL(value);
@@ -73,6 +73,7 @@ export default async function handler(req,res){
   ig:{path:"/api/ig",hosts:HOSTS.ig},
   ttqc:{path:"/ttqc"},brat:{path:"/api/canvas/brat"},
   pindl:{path:"/api/pin",hosts:HOSTS.pindl},
+  spotify:{path:"/api/spotify",hosts:HOSTS.spotify},
   qcwa:{path:"/qcwa"},fakecall:{path:"/fakecall"},
   iqc:{path:"/api/canvas/iqc"},nokia:{path:"/nokia"}
  };
