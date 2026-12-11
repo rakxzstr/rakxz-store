@@ -139,6 +139,29 @@ body{background:#F4F8F5!important;color:var(--ink)}
 #prayerPanel #prayerTimes .prayer-name,#prayerPanel #prayerTimes .prayer-time{grid-column:2!important}
 #prayerPanel #prayerTimes .prayer-name{font-size:11px!important}
 #prayerPanel #prayerTimes .prayer-time{font-size:17px!important}
+
+/* Tiga tab TOOLS ISLAMI selalu sejajar dalam satu baris */
+.tabs{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;
+ width:100%;
+}
+.tabs .tab{
+ min-width:0!important;
+ min-height:50px!important;
+ padding:0 4px!important;
+ white-space:nowrap!important;
+ font-size:clamp(9px,2.8vw,12px)!important;
+ gap:5px!important;
+}
+.tabs .tab svg{width:16px!important;height:16px!important;flex:0 0 16px}
+@media(max-width:360px){
+ .tabs{gap:5px!important}
+ .tabs .tab{font-size:9px!important;gap:3px!important}
+ .tabs .tab svg{width:14px!important;height:14px!important;flex-basis:14px}
+}
+
 </style>
 </head><body>
 <main class="islamic-wrap">
