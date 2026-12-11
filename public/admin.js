@@ -305,9 +305,6 @@ $("logout").onclick = () => {
   $("buyerHistoryMessage").textContent = "";
   $("buyerHistoryResults").replaceChildren();
 
-  $("deleteStockMessage").textContent = "";
-  $("deleteStockCount").textContent = "0";
-  $("nokosStockList").replaceChildren();
 
   $("adminDeviceList").replaceChildren();
   $("adminDeviceCount").textContent = "0";
@@ -562,7 +559,6 @@ async function loadOrders() {
     showDashboard();
 
     await loadNokosStock();
-    await loadNokosStockList();
     await loadStoreStatus();
     await loadAdminDevices();
 
@@ -684,264 +680,62 @@ $("toggleStoreButton").addEventListener("click", async () => {
 });
 
 // ========================================
-// AMBIL JUMLAH STOK NOKOS
+// KONFIRMASI KETERSEDIAAN NOKOS
 // ========================================
 
 async function loadNokosStock() {
   const stockElement = $("nokosStock");
-
   if (!stockElement) return;
 
   try {
-    const response = await fetch(
-      "/api/get-nokos-stock",
-      {
-        method: "GET",
-        headers: authHeaders(),
-        cache: "no-store"
-      }
-    );
-
+    const response = await fetch("/api/get-nokos-stock", {
+      method: "GET",
+      headers: authHeaders(),
+      cache: "no-store"
+    });
     const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Gagal mengambil status NOKOS.");
 
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Gagal mengambil stok nomor NOKOS."
-      );
-    }
-
-    stockElement.textContent = String(data.stock ?? 0);
-
+    const available = data.available === true;
+    stockElement.textContent = available ? "TERSEDIA" : "HABIS";
+    stockElement.style.color = available ? "#16A34A" : "#DC2626";
+    $("setNokosAvailable").disabled = available;
+    $("setNokosUnavailable").disabled = !available;
+    $("nokosStockMessage").textContent = "";
   } catch (error) {
-    stockElement.textContent = "-";
+    stockElement.textContent = "Gagal dimuat";
     $("nokosStockMessage").textContent = error.message;
   }
 }
 
-// ========================================
-// DAFTAR STOK NOKOS
-// ========================================
-
-async function loadNokosStockList() {
-  const root = $("nokosStockList");
-  const count = $("deleteStockCount");
-  const message = $("deleteStockMessage");
-
-  if (!root) return;
-
-  root.innerHTML =
-    '<p class="muted">Memuat daftar stok...</p>';
-
-  message.textContent = "";
-
-  try {
-    const response = await fetch(
-      "/api/get-nokos-stock",
-      {
-        method: "GET",
-        headers: authHeaders(),
-        cache: "no-store"
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Gagal mengambil daftar stok."
-      );
-    }
-
-    const items = data.items || [];
-
-    count.textContent = String(
-      data.stock ?? items.length
-    );
-
-    root.replaceChildren();
-
-    if (!items.length) {
-      root.innerHTML =
-        '<p class="muted">Stok NOKOS sedang kosong.</p>';
-      return;
-    }
-
-    items.forEach(item => {
-      const card = document.createElement("article");
-      card.className = "order-card";
-
-      const row = document.createElement("div");
-
-      row.style.cssText =
-        "display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;";
-
-      const number = document.createElement("strong");
-      number.textContent = item.coupon_code || "-";
-
-      number.style.cssText =
-        "overflow-wrap:anywhere;flex:1;min-width:0;";
-
-      const button = document.createElement("button");
-
-      button.type = "button";
-      button.className = "secondary small";
-      button.textContent = "Hapus";
-
-      button.style.cssText =
-        "width:auto;margin:0;flex-shrink:0;";
-
-      button.addEventListener("click", async () => {
-        const confirmed = await adminConfirm(
-          "Yakin ingin menghapus nomor " +
-          (item.coupon_code || "") +
-          " dari stok?"
-        );
-
-        if (!confirmed) return;
-
-        button.disabled = true;
-        button.textContent = "Menghapus...";
-
-        try {
-          const deleteResponse = await fetch(
-            "/api/delete-nokos-stock",
-            {
-              method: "POST",
-              headers: authHeaders(),
-              body: JSON.stringify({
-                id: item.id
-              })
-            }
-          );
-
-          const deleteData = await deleteResponse.json();
-
-          if (!deleteResponse.ok) {
-            throw new Error(
-              deleteData.error || "Gagal menghapus nomor."
-            );
-          }
-
-          message.textContent =
-            deleteData.message ||
-            "Nomor berhasil dihapus.";
-
-          await loadNokosStock();
-          await loadNokosStockList();
-
-        } catch (error) {
-          message.textContent = error.message;
-          button.disabled = false;
-          button.textContent = "Hapus";
-        }
-      });
-
-      row.append(number, button);
-      card.appendChild(row);
-      root.appendChild(card);
-    });
-
-  } catch (error) {
-    root.replaceChildren();
-
-    const errorText = document.createElement("p");
-    errorText.className = "muted";
-    errorText.textContent = error.message;
-
-    root.appendChild(errorText);
-    message.textContent = error.message;
-  }
-}
-
-// ========================================
-// REFRESH STOK NOKOS
-// ========================================
-
-if ($("refreshNokosStockList")) {
-  $("refreshNokosStockList").addEventListener(
-    "click",
-    async () => {
-      const button = $("refreshNokosStockList");
-
-      button.disabled = true;
-      button.textContent = "Memuat...";
-
-      await loadNokosStock();
-      await loadNokosStockList();
-
-      button.disabled = false;
-      button.textContent = "Refresh";
-    }
-  );
-}
-
-// ========================================
-// TAMBAHKAN NOMOR NOKOS
-// ========================================
-
-$("nokosStockForm").addEventListener("submit", async e => {
-  e.preventDefault();
-
-  const textarea = $("nokosCodes");
-  const button = $("saveNokosStock");
+async function setNokosAvailability(available) {
+  const availableButton = $("setNokosAvailable");
+  const unavailableButton = $("setNokosUnavailable");
   const message = $("nokosStockMessage");
-
-  const codes = textarea.value
-    .split(/\r?\n/)
-    .map(code => code.trim())
-    .filter(Boolean);
-
-  if (!codes.length) {
-    message.textContent =
-      "Masukkan minimal satu nomor NOKOS.";
-    return;
-  }
-
-  if (codes.length > 500) {
-    message.textContent =
-      "Maksimal 500 nomor dalam satu kali penambahan.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Menambahkan...";
-  message.textContent = "";
+  availableButton.disabled = true;
+  unavailableButton.disabled = true;
+  message.textContent = "Menyimpan status...";
 
   try {
-    const response = await fetch(
-      "/api/update-nokos-stock",
-      {
-        method: "POST",
-        headers: authHeaders(),
-        body: JSON.stringify({ codes })
-      }
-    );
-
+    const response = await fetch("/api/update-nokos-stock", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ available })
+    });
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Gagal menambahkan nomor NOKOS."
-      );
-    }
-
-    textarea.value = "";
-
-    message.textContent =
-      data.message ||
-      `${data.added || 0} nomor NOKOS berhasil ditambahkan.`;
-
+    if (!response.ok) throw new Error(data.error || "Gagal mengubah status NOKOS.");
     await loadNokosStock();
-    await loadNokosStockList();
-
+    message.textContent = available
+      ? "Status NOKOS berhasil diubah menjadi TERSEDIA."
+      : "Status NOKOS berhasil diubah menjadi HABIS.";
   } catch (error) {
     message.textContent = error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Tambahkan Nomor NOKOS";
+    await loadNokosStock();
   }
-});
+}
 
+$("setNokosAvailable")?.addEventListener("click", () => setNokosAvailability(true));
+$("setNokosUnavailable")?.addEventListener("click", () => setNokosAvailability(false));
 // ========================================
 // PENGELOLAAN PERANGKAT ADMIN
 // ========================================
