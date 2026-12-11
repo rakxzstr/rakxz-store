@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07533F"><title>TOOLS ISLAMIC — RAKXZ STORE</title>
+<meta name="theme-color" content="#07533F"><title>TOOLS ISLAMI — RAKXZ STORE</title>
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/digital-theme.css">
 <style>
 :root{--g:#087F5B;--gd:#07533F;--mint:#E9F8F1;--ink:#10231D;--muted:#64756E}
@@ -21,6 +21,9 @@ body{background:#F4F8F5!important;color:var(--ink)}
 .ayah-card{padding:19px 4px;border-bottom:1px solid #E9F0EB}.ayah-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.ayah-num{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:var(--mint);color:var(--gd);font-size:11px;font-weight:900}
 .audio-btn{border:1px solid #CFE4D6;border-radius:9px;background:#F3FAF5;color:var(--gd);padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}.ayah-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(24px,4vw,31px);line-height:2.05;text-align:right;direction:rtl;color:#142B22;margin:0 0 12px}.ayah-translation{font-size:13px;line-height:1.85;color:#53645B;margin:0}
 .state{padding:25px;text-align:center;color:var(--muted);font-size:13px}.prayer-wrap{max-width:760px;margin:0 auto;padding:18px}.city-row{display:flex;gap:9px;margin:15px 0 7px}.city-input{flex:1;min-width:0;padding:12px;border:1px solid #D5E4DA;border-radius:10px;font:inherit;font-size:13px;outline:none}.city-btn{padding:0 17px;border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:900;cursor:pointer}.hint{font-size:10px;color:var(--muted);margin:0 0 15px}.prayer-date{text-align:center;padding:14px;border-radius:12px;background:var(--mint);color:var(--gd);font-size:12px;font-weight:850}.prayer-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:14px}.prayer-row{display:flex;align-items:center;gap:9px;padding:11px 10px;border:1px solid #E0ECE4;border-radius:13px;background:#fff}.prayer-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:var(--mint);font-size:20px}.prayer-name{flex:1;font-size:13px;font-weight:850}.prayer-time{font-size:19px;font-weight:950;color:var(--gd);font-variant-numeric:tabular-nums}.footnote{margin:14px 2px 0;color:#718078;font-size:10px;line-height:1.6}.error{color:#B91C1C}
+.doa-toolbar{display:flex;gap:9px;margin:15px 0}.doa-toolbar .city-input{width:100%;box-sizing:border-box}.doa-toolbar .city-btn{min-height:43px;white-space:nowrap}
+.doa-list{display:grid;gap:12px}.doa-card{padding:17px;border:1px solid #DCE9E1;border-radius:15px;background:#fff;box-shadow:0 6px 18px #10231d08;animation:fadeUp .4s both}.doa-card h3{margin:0 0 13px;color:var(--gd);font-size:15px}.doa-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(23px,4vw,30px);line-height:2;text-align:right;direction:rtl;color:#142B22;margin:0 0 13px}.doa-label{margin:12px 0 5px;color:var(--gd);font-size:10px;font-weight:950;letter-spacing:.7px;text-transform:uppercase}.doa-latin,.doa-translation{margin:0;color:#53645B;font-size:13px;line-height:1.9;white-space:pre-line}.doa-latin{color:#315247;background:#F3FAF5;border-left:3px solid var(--g);padding:10px 12px;border-radius:0 9px 9px 0}.doa-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:430px){.doa-toolbar{flex-wrap:wrap}.doa-toolbar .city-btn{width:100%}}
 @media(max-width:760px){.quran-layout{grid-template-columns:1fr}.surah-list{max-height:270px}.reader{padding:14px}.prayer-list{grid-template-columns:repeat(6,minmax(0,1fr))}.prayer-row{flex-direction:column;align-items:flex-start;gap:5px}.prayer-icon{width:32px;height:32px;flex-basis:32px}.prayer-time{font-size:17px}}@media(max-width:430px){.prayer-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.prayer-row{padding:9px 8px}.prayer-name{font-size:11px}.prayer-time{font-size:15px}.hero-islamic{padding:20px}.tab{font-size:12px}.city-row{flex-wrap:wrap}.city-btn{min-height:43px;width:100%}.prayer-time{font-size:17px}}
 
 /* Polished layout and subtle motion */
@@ -80,7 +83,7 @@ body{background:#F4F8F5!important;color:var(--ink)}
   #prayerPanel #prayerTimes .prayer-time{font-size:14px!important}
 }
 
-/* Perbaikan TOOLS ISLAMIC: bacaan latin dan jadwal vertikal */
+/* Perbaikan TOOLS ISLAMI: bacaan latin dan jadwal vertikal */
 .ayah-latin{
   margin:0 0 12px;
   padding:11px 13px;
@@ -139,8 +142,8 @@ body{background:#F4F8F5!important;color:var(--ink)}
 </style>
 </head><body>
 <main class="islamic-wrap">
-<section class="hero-islamic"><div class="eyebrow">RAKXZ STORE • ISLAMIC TOOLS</div><h1>TOOLS ISLAMIC</h1><p>Temukan bacaan Al-Qur'an dan jadwal waktu shalat harian dalam satu tempat.</p><a class="back" href="/dashboard">← Kembali ke Dashboard</a></section>
-<nav class="tabs"><button class="tab active" id="quranTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6v15M8 7h8M8 11h8"/></svg><span>Al-Qur'an</span></button><button class="tab" id="prayerTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10M9 20v-6h6v6M2 10l10-8 10 8"/></svg><span>Waktu Shalat</span></button></nav>
+<section class="hero-islamic"><div class="eyebrow">RAKXZ STORE • TOOLS ISLAMI</div><h1>TOOLS ISLAMI</h1><p>Temukan bacaan Al-Qur'an dan jadwal waktu shalat harian dalam satu tempat.</p><a class="back" href="/dashboard">← Kembali ke Dashboard</a></section>
+<nav class="tabs"><button class="tab active" id="quranTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6v15M8 7h8M8 11h8"/></svg><span>Al-Qur'an</span></button><button class="tab" id="prayerTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V10l7-6 7 6v10M9 20v-6h6v6M2 10l10-8 10 8"/></svg><span>Waktu Shalat</span></button><button class="tab" id="doaTab" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 8c2-3 5-3 7 0 2-3 5-3 7 0M5 16c2-3 5-3 7 0 2-3 5-3 7 0"/></svg><span>Doa Harian</span></button></nav>
 <section class="panel active" id="quranPanel"><div class="quran-layout">
 <aside class="card"><div class="head"><h2>Daftar Surat</h2><p>114 surat • Cari nama atau nomor surat</p></div><input class="search" id="surahSearch" type="search" placeholder="Cari surat..." autocomplete="off"><div class="surah-list" id="surahList"><div class="state">Memuat daftar surat...</div></div></aside>
 <section class="card reader" id="quranReader"><div class="state">Pilih surat untuk mulai membaca Al-Qur'an.</div></section>
@@ -152,6 +155,11 @@ body{background:#F4F8F5!important;color:var(--ink)}
 </datalist><button class="city-btn" id="loadPrayer" type="button">Tampilkan</button></div>
 <p class="hint">Lokasi akan dideteksi otomatis jika izin lokasi diberikan. Kamu juga bisa memilih kota/kabupaten secara manual.</p><div class="prayer-date" id="prayerDate">Memuat tanggal...</div><div id="prayerTimes" class="prayer-list"><div class="state">Memuat jadwal waktu shalat...</div></div>
 <p class="footnote">Sumber jadwal: data Kementerian Agama RI (Kemenag), disalin dari Bimas Islam dan disinkronkan. Tanggal serta zona waktu mengikuti wilayah terpilih.</p>
+</div></section>
+<section class="panel" id="doaPanel"><div class="card prayer-wrap doa-wrap">
+<div class="head" style="padding:0 0 14px"><h2>Kumpulan Doa Harian</h2><p>Doa sehari-hari beserta tulisan Arab, latin, dan terjemahan Indonesia.</p></div>
+<div class="doa-toolbar"><input class="city-input" id="doaSearch" type="search" placeholder="Cari nama atau isi doa..." autocomplete="off"><button class="city-btn" id="reloadDoa" type="button">Muat Ulang</button></div>
+<div id="doaStatus" class="state">Memuat kumpulan doa harian...</div><div id="doaList" class="doa-list"></div>
 </div></section></main>
 <script defer src="/motion.js"></script><script type="module" src="/buyer-shell.js?v=background-audio-20261210"></script><script defer src="/tools-islamic.js"></script>
 </body></html>
