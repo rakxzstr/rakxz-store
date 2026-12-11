@@ -3,7 +3,7 @@ import {
   createClient
 } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const SITE_URL = "https://rakxzstore.web.id";
+const SITE_URL = "https://rakxzstore.my.id";
 const DASHBOARD_URL = SITE_URL + "/dashboard";
 
 const supabase = createClient(
