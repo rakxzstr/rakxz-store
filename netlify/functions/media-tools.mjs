@@ -77,7 +77,7 @@ export async function handler(event){
     ig:{path:"/api/ig",hosts:HOSTS.ig},
     ttqc:{path:"/ttqc",hosts:null},
     brat:{path:"/api/canvas/brat",hosts:null},
-    pininfo:{path:"/api/pin",hosts:["pinterest.com","pin.it"]},
+    pindl:{path:"/api/pin",hosts:["pinterest.com","pin.it"]},
     qcwa:{path:"/qcwa",hosts:null},
     fakecall:{path:"/fakecall",hosts:null},
     iqc:{path:"/api/canvas/iqc",hosts:null},
@@ -86,7 +86,7 @@ export async function handler(event){
   const route=routes[tool];
   if(!route)return json(400,{error:"Tools tidak dikenal."});
   const source=String(q.url||"");
-  if(["ytmp4","ig","spotify","pininfo"].includes(tool)&&!validUrl(source,route.hosts))return json(400,{error:"URL tidak valid untuk tools ini."});
+  if(["ytmp4","ig","spotify","pindl"].includes(tool)&&!validUrl(source,route.hosts))return json(400,{error:"URL tidak valid untuk tools ini."});
   if(tool==="ttqc"&&!validUrl(source))return json(400,{error:"URL gambar tidak valid."});
   if(tool==="qcwa"&&(!String(q.usn||"").trim()||!String(q.phone||"").trim()||!validUrl(String(q.pp||""))||!String(q.text||"").trim()))return json(400,{error:"Nama, nomor, URL foto profil, dan teks wajib diisi."});
   if(tool==="fakecall"&&(!validUrl(String(q.ppurl||""))||!String(q.name||"").trim()||!String(q.duration||"").trim()))return json(400,{error:"Foto profil, nama, dan durasi wajib diisi."});
@@ -125,7 +125,7 @@ export async function handler(event){
     const payload=await response.json().catch(()=>null);
     if(!payload)return json(502,{error:"Respons layanan tidak dapat dibaca."});
     if(payload.success===false||payload.status===false)return json(502,{error:payload.message||"Layanan tidak berhasil memproses konten."});
-    if(tool==="spotify"||tool==="pininfo"){
+    if(tool==="spotify"||tool==="pindl"){
       const sourceData=payload.data??payload.result??payload;
       const allowed=/^(title|name|artist|artists|album|duration|duration_ms|release_date|releaseDate|author|username|description|id|type|track|track_name|thumbnail|cover|image|images|pin_id|created_at|createdAt|board|creator|width|height)$/i;
       const clean=value=>{
