@@ -812,6 +812,8 @@
 .media-tool-result a{display:block;padding:11px;border-radius:9px;background:#1D4ED8;color:#fff!important;text-align:center;text-decoration:none;font-weight:800}
 .media-tool-result pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
 @media(max-width:600px){.media-tool-panel{padding:21px 16px!important}}
+
+.media-file-hint{font-size:12px;color:#64748B}.media-image-preview{padding:10px;border:1px solid #CBD5E1;border-radius:12px;background:#F8FAFC}.media-image-preview img{display:block;max-width:100%;max-height:220px;object-fit:contain;margin:0 auto;border-radius:8px}.media-image-preview p{margin:7px 0 0;font-size:12px;color:#475569;overflow-wrap:anywhere}
 </style>
 
 <style id="rakxz-tools-card-grid-and-nokos-flow">
@@ -986,11 +988,11 @@
       <p class="eyebrow">RAKXZ TOOLS</p><h2>Image Upscale</h2>
       <p class="game-subtitle">Tingkatkan resolusi gambar dengan AI upscaling.</p>
       <form id="imageUpscaleForm" class="media-tool-form">
-        <label for="upscaleImageUrl">URL Gambar</label><input id="upscaleImageUrl" type="url" placeholder="https://contoh.com/gambar.jpg" required>
+        <label for="upscaleImageFile">Pilih Gambar dari Galeri</label><input id="upscaleImageFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="upscaleImagePreview" class="media-image-preview" hidden></div>
         <label for="upscaleResolution">Tingkat Perbesaran</label><select id="upscaleResolution"><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
         <button id="upscaleSubmit" class="primary" type="submit">Upscale Gambar</button>
       </form>
-      <div id="upscaleStatus" class="media-tool-status" role="status">Masukkan URL gambar publik.</div><div id="upscaleResult" class="media-tool-result" hidden></div>
+      <div id="upscaleStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk memulai.</div><div id="upscaleResult" class="media-tool-result" hidden></div>
     </section>
   </section>
   <!-- HD GAMBAR -->
@@ -1000,10 +1002,10 @@
       <p class="eyebrow">RAKXZ TOOLS</p><h2>HD Gambar</h2>
       <p class="game-subtitle">Tingkatkan resolusi dan kualitas gambar secara otomatis menggunakan AI upscaling.</p>
       <form id="hdImageForm" class="media-tool-form">
-        <label for="hdImageUrl">URL Gambar</label><input id="hdImageUrl" type="url" placeholder="https://contoh.com/gambar.jpg" required>
+        <label for="hdImageFile">Pilih Gambar dari Galeri</label><input id="hdImageFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="hdImagePreview" class="media-image-preview" hidden></div>
         <button id="hdSubmit" class="primary" type="submit">Tingkatkan Kualitas</button>
       </form>
-      <div id="hdStatus" class="media-tool-status" role="status">Masukkan URL gambar publik.</div><div id="hdResult" class="media-tool-result" hidden></div>
+      <div id="hdStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk memulai.</div><div id="hdResult" class="media-tool-result" hidden></div>
     </section>
   </section>
 
