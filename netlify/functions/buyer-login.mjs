@@ -1,6 +1,6 @@
 
 import { createHmac } from "node:crypto";
-import { db, json } from "./_shared.mjs";
+import { db, json, getClientIP, getIPLocation } from "./_shared.mjs";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -100,6 +100,7 @@ export async function handler(event) {
       .toLowerCase();
 
     const password = String(body.password || "");
+    const deviceName = String(body.deviceName || "Perangkat tidak diketahui").trim().slice(0,100) || "Perangkat tidak diketahui";
 
     if (
       !identity ||
@@ -155,7 +156,7 @@ export async function handler(event) {
 
       const { data: profile, error } = await supabase
         .from("buyer_profiles")
-        .select("user_id")
+        .select("user_id, username")
         .eq("username", identity)
         .maybeSingle();
 
@@ -214,6 +215,31 @@ export async function handler(event) {
 
     if (activityError) {
       console.error("Gagal memperbarui aktivitas buyer:", activityError);
+    }
+
+    // Catat perangkat dan lokasi perkiraan saat login buyer berhasil.
+    const location = await getIPLocation(ip);
+    const { data: buyerProfile } = await supabase
+      .from("buyer_profiles")
+      .select("username")
+      .eq("user_id", result.user.id)
+      .maybeSingle();
+
+    const { error: loginLogError } = await supabase
+      .from("buyer_login_activity")
+      .insert({
+        buyer_user_id: result.user.id,
+        email: result.user.email || email,
+        username: buyerProfile?.username || null,
+        device_name: deviceName,
+        ip_address: ip,
+        province: location.province,
+        city: location.city,
+        country: location.country
+      });
+
+    if (loginLogError) {
+      console.error("Buyer login activity log error:", loginLogError);
     }
 
     // Login berhasil: reset hitungan percobaan IP.
