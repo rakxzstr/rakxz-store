@@ -944,7 +944,10 @@
       </button>
       <button id="openTtqc" class="tool-choice" type="button"><span class="tool-choice-icon">💬</span><span class="tool-choice-copy"><b>TTQC — TIKTOK QUOTE CARD</b><small>Buat quote card bergaya komentar TikTok</small></span><span class="tool-choice-arrow">›</span></button>
       <button id="openBrat" class="tool-choice" type="button"><span class="tool-choice-icon">✳</span><span class="tool-choice-copy"><b>BRAT GENERATE</b><small>Ubah teks menjadi gambar gaya Brat</small></span><span class="tool-choice-arrow">›</span></button>
-      <button id="openSpotifyInfo" class="tool-choice" type="button"><span class="tool-choice-icon">♫</span><span class="tool-choice-copy"><b>SPOTIFY TRACK INFO</b><small>Lihat metadata lagu dan tautan resmi Spotify</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openQcwa" class="tool-choice" type="button"><span class="tool-choice-icon">☏</span><span class="tool-choice-copy"><b>QCWA — QUOTE CARD WHATSAPP</b><small>Buat quote card chat WhatsApp mode terang atau gelap</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openFakeCall" class="tool-choice" type="button"><span class="tool-choice-icon">☎</span><span class="tool-choice-copy"><b>FAKE CALL</b><small>Buat mockup layar panggilan masuk untuk hiburan</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openIqc" class="tool-choice" type="button"><span class="tool-choice-icon">▣</span><span class="tool-choice-copy"><b>IPHONE QUOTE CARD</b><small>Buat quote card bergaya tampilan iPhone</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openNokia" class="tool-choice" type="button"><span class="tool-choice-icon">▤</span><span class="tool-choice-copy"><b>NOKIA CANVAS</b><small>Buat mockup SMS bergaya ponsel Nokia jadul</small></span><span class="tool-choice-arrow">›</span></button>
       <button id="openPinterestInfo" class="tool-choice" type="button"><span class="tool-choice-icon">P</span><span class="tool-choice-copy"><b>PINTEREST POST INFO</b><small>Lihat informasi dan pratinjau pin</small></span><span class="tool-choice-arrow">›</span></button>
       <button id="openTikTokDownloader" class="tool-choice" type="button">
         <span class="tool-choice-icon">↓</span>
@@ -1063,6 +1066,70 @@
         <button id="pinterestInfoSubmit" class="primary" type="submit">Periksa Pin</button>
       </form>
       <div id="pinterestInfoStatus" class="media-tool-status" role="status">Tempel link Pinterest.</div><div id="pinterestInfoResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+
+  <!-- QCWA -->
+  <section id="qcwaView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>QCWA — Quote Card WhatsApp</h2>
+      <p class="game-subtitle">Buat quote card bergaya chat WhatsApp tanpa lampiran gambar.</p>
+      <form id="qcwaForm" class="media-tool-form">
+        <label for="qcwaUsername">Nama pengguna</label><input id="qcwaUsername" type="text" maxlength="60" placeholder="Nama tampilan" required>
+        <label for="qcwaPhone">Nomor telepon</label><input id="qcwaPhone" type="tel" maxlength="20" inputmode="tel" placeholder="628xxxxxxxxxx" required>
+        <label for="qcwaPhoto">URL foto profil</label><input id="qcwaPhoto" type="url" maxlength="1500" placeholder="https://..." required>
+        <label for="qcwaText">Isi chat</label><textarea id="qcwaText" maxlength="600" rows="3" placeholder="Tulis pesan..." required></textarea>
+        <label for="qcwaMode">Mode tampilan</label><select id="qcwaMode"><option value="light">Terang</option><option value="dark">Gelap</option></select>
+        <label for="qcwaTag">Tag (opsional)</label><input id="qcwaTag" type="text" maxlength="50" placeholder="Contoh: ara-ara">
+        <button id="qcwaSubmit" class="primary" type="submit">Buat Quote Card</button>
+      </form>
+      <div id="qcwaStatus" class="media-tool-status" role="status">Isi data chat untuk membuat quote card.</div><div id="qcwaResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- FAKE CALL -->
+  <section id="fakeCallView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Fake Call</h2>
+      <p class="game-subtitle">Buat mockup panggilan masuk untuk hiburan atau desain. Hasilnya simulasi, bukan bukti panggilan nyata.</p>
+      <form id="fakeCallForm" class="media-tool-form">
+        <label for="fakeCallPhoto">URL foto profil</label><input id="fakeCallPhoto" type="url" maxlength="1500" placeholder="https://..." required>
+        <label for="fakeCallName">Nama pemanggil</label><input id="fakeCallName" type="text" maxlength="60" placeholder="Nama" required>
+        <label for="fakeCallDuration">Durasi (contoh: 19.45)</label><input id="fakeCallDuration" type="text" maxlength="12" placeholder="19.45" required>
+        <button id="fakeCallSubmit" class="primary" type="submit">Buat Mockup</button>
+      </form>
+      <div id="fakeCallStatus" class="media-tool-status" role="status">Lengkapi data mockup panggilan.</div><div id="fakeCallResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- IPHONE QUOTE CARD -->
+  <section id="iqcView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>iPhone Quote Card</h2>
+      <p class="game-subtitle">Buat quote card bergaya tampilan iPhone.</p>
+      <form id="iqcForm" class="media-tool-form">
+        <label for="iqcText">Teks quote</label><textarea id="iqcText" maxlength="500" rows="3" placeholder="Tulis quote..." required></textarea>
+        <button id="iqcSubmit" class="primary" type="submit">Buat Quote Card</button>
+      </form>
+      <div id="iqcStatus" class="media-tool-status" role="status">Masukkan teks quote.</div><div id="iqcResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- NOKIA CANVAS -->
+  <section id="nokiaView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Nokia Canvas</h2>
+      <p class="game-subtitle">Buat mockup SMS bergaya ponsel Nokia klasik.</p>
+      <form id="nokiaForm" class="media-tool-form">
+        <label for="nokiaText">Isi SMS</label><textarea id="nokiaText" maxlength="500" rows="3" placeholder="Tulis pesan..." required></textarea>
+        <label for="nokiaFrom">Pengirim</label><input id="nokiaFrom" type="text" maxlength="60" placeholder="nexa" required>
+        <label for="nokiaDate">Tanggal (opsional)</label><input id="nokiaDate" type="text" maxlength="20" placeholder="08/06/2026">
+        <label for="nokiaTime">Waktu (opsional)</label><input id="nokiaTime" type="text" maxlength="10" placeholder="12:00">
+        <label for="nokiaTitle">Judul (opsional)</label><input id="nokiaTitle" type="text" maxlength="60" placeholder="Judul pesan">
+        <button id="nokiaSubmit" class="primary" type="submit">Buat Nokia Canvas</button>
+      </form>
+      <div id="nokiaStatus" class="media-tool-status" role="status">Isi SMS dan nama pengirim.</div><div id="nokiaResult" class="media-tool-result" hidden></div>
     </section>
   </section>
 
