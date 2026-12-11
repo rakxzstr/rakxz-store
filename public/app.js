@@ -3709,19 +3709,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   installPageBackArrows();
 
-  // Tampilkan halaman utama terlebih dahulu agar katalog tidak kosong
-  // jika komponen tambahan (misalnya katalog game) gagal diinisialisasi.
+  // Tentukan rute sebelum memulihkan halaman terakhir agar /tools
+  // tidak pernah menampilkan katalog /store selama inisialisasi.
+  const toolsLandingRoute =
+    location.pathname === "/tools" ||
+    location.pathname === "/tools/" ||
+    location.hash === "#tools" ||
+    new URLSearchParams(location.search).get("open") === "tools";
+
   const sessionExpired = resetSessionIfExpired();
-  const storeLandingRoute = location.pathname === "/store" || location.pathname === "/store/";
 
-  if (sessionExpired || storeLandingRoute) {
+  if (toolsLandingRoute) {
     localStorage.removeItem(LAST_PAGE_KEY);
-    show("homeView");
+    show("toolsView");
   } else {
-    restoreLastPage();
+    const storeLandingRoute = location.pathname === "/store" || location.pathname === "/store/";
+    if (sessionExpired || storeLandingRoute) {
+      localStorage.removeItem(LAST_PAGE_KEY);
+      show("homeView");
+    } else {
+      restoreLastPage();
+    }
   }
-
-  if (location.hash === "#tools" || location.pathname === "/tools" || location.pathname === "/tools/") show("toolsView");
 
   try {
     renderGameCatalog();
