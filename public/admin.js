@@ -143,21 +143,25 @@ let storeIsOpen = true;
 
 function getDeviceId() {
   let id = localStorage.getItem("rakxz_admin_device_id");
-
   if (!id) {
-    id = crypto.randomUUID
-      ? crypto.randomUUID()
-      : "rkz-" +
-        Date.now().toString(36) +
-        "-" +
-        Math.random().toString(36).slice(2) +
-        Math.random().toString(36).slice(2);
-
+    id = crypto.randomUUID ? crypto.randomUUID() :
+      "rkz-" + Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
     localStorage.setItem("rakxz_admin_device_id", id);
   }
-
   adminDeviceId = id;
   return id;
+}
+
+function getAdminDeviceName() {
+  const ua = navigator.userAgent || "";
+  let platform = navigator.userAgentData?.platform || navigator.platform || "Perangkat";
+  let browser = /Edg\//.test(ua) ? "Microsoft Edge" :
+    /OPR\//.test(ua) ? "Opera" :
+    /Firefox\//.test(ua) ? "Firefox" :
+    /Chrome\//.test(ua) ? "Chrome" :
+    /Safari\//.test(ua) ? "Safari" : "Browser";
+  return (platform + " • " + browser).slice(0,100);
 }
 
 function authHeaders() {
@@ -170,9 +174,7 @@ function authHeaders() {
 
 function clearAdminToken() {
   adminToken = "";
-
   localStorage.removeItem("rakxz_admin_device_token");
-
   localStorage.removeItem("rakxz_admin_key");
   sessionStorage.removeItem("rakxz_admin_key");
 }
@@ -188,79 +190,81 @@ function showDashboard() {
   $("dashboard").classList.remove("hidden");
 }
 
+async function waitForAdminDeviceApproval(requestId, requestSecret, password, deviceId, deviceName) {
+  $("loginError").textContent = "Permintaan login dikirim. Menunggu persetujuan admin...";
+  const started = Date.now();
+  while (Date.now() - started < 10 * 60 * 1000) {
+    await new Promise(resolve => setTimeout(resolve, 5000));
+    const statusResponse = await fetch(
+      "/api/admin-device-request-status?requestId=" + encodeURIComponent(requestId) +
+      "&requestSecret=" + encodeURIComponent(requestSecret),
+      { cache: "no-store" }
+    );
+    const statusData = await statusResponse.json();
+    if (!statusResponse.ok) throw new Error(statusData.error || "Gagal memeriksa persetujuan.");
+    if (statusData.status === "rejected") throw new Error("Permintaan login perangkat ditolak admin.");
+    if (statusData.status === "expired") throw new Error("Permintaan login kedaluwarsa. Silakan login kembali.");
+    if (statusData.status === "approved") {
+      $("loginError").textContent = "Disetujui admin. Menyelesaikan login...";
+      const approvedResponse = await fetch("/api/admin-device-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password, deviceId, deviceName, approvalRequestId: requestId }),
+        cache: "no-store"
+      });
+      const approvedData = await approvedResponse.json();
+      if (!approvedResponse.ok || !approvedData.token) {
+        throw new Error(approvedData.error || "Login setelah persetujuan gagal.");
+      }
+      return approvedData;
+    }
+  }
+  throw new Error("Waktu menunggu persetujuan habis. Silakan login kembali.");
+}
+
 // ========================================
 // LOGIN ADMIN
 // ========================================
 
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-
-  const password = $("adminPassword").value.trim();
-  const button = $("loginForm").querySelector(
-    'button[type="submit"]'
-  );
-
-  if (!password) {
+  const password = $("adminPassword").value;
+  const button = $("loginForm").querySelector('button[type="submit"]');
+  if (!password.trim()) {
     $("loginError").textContent = "Password admin wajib diisi.";
     return;
   }
-
   button.disabled = true;
   button.textContent = "Memeriksa login...";
   $("loginError").textContent = "";
-
   try {
     const deviceId = getDeviceId();
-
-    const response = await fetch(
-      "/api/admin-device-login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          password,
-          deviceId,
-          deviceName: "Browser Admin"
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Login admin gagal."
+    const deviceName = getAdminDeviceName();
+    let response = await fetch("/api/admin-device-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password, deviceId, deviceName }),
+      cache: "no-store"
+    });
+    let data = await response.json();
+    if (response.status === 202 && data.pendingApproval) {
+      data = await waitForAdminDeviceApproval(
+        data.requestId, data.requestSecret, password, deviceId, deviceName
       );
+    } else if (!response.ok) {
+      throw new Error(data.error || "Login admin gagal.");
     }
-
-    if (!data.token) {
-      throw new Error("Token login tidak diterima.");
-    }
-
+    if (!data.token) throw new Error("Token login tidak diterima.");
     adminToken = data.token;
     adminDeviceId = deviceId;
-
-    localStorage.setItem(
-      "rakxz_admin_device_token",
-      adminToken
-    );
-
-    localStorage.setItem(
-      "rakxz_admin_device_id",
-      adminDeviceId
-    );
-
+    localStorage.setItem("rakxz_admin_device_token", adminToken);
+    localStorage.setItem("rakxz_admin_device_id", adminDeviceId);
     $("adminPassword").value = "";
-
     const success = await loadOrders();
-
     if (!success) {
       clearAdminToken();
       showLogin("Login berhasil, tetapi dashboard gagal dimuat.");
     }
-
   } catch (error) {
     clearAdminToken();
     $("loginError").textContent = error.message;
@@ -744,158 +748,106 @@ async function loadAdminDevices() {
   const root = $("adminDeviceList");
   const count = $("adminDeviceCount");
   const message = $("adminDeviceMessage");
-
   if (!root) return;
-
-  root.innerHTML =
-    '<p class="muted">Memuat daftar perangkat...</p>';
-
+  root.innerHTML = '<p class="muted">Memuat perangkat dan permintaan...</p>';
   message.textContent = "";
-
   try {
-    const response = await fetch(
-      "/api/admin-device-list",
-      {
-        method: "GET",
-        headers: authHeaders(),
-        cache: "no-store"
-      }
-    );
-
+    const response = await fetch("/api/admin-device-list", {
+      method: "GET", headers: authHeaders(), cache: "no-store"
+    });
     const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Gagal mengambil daftar perangkat."
-      );
-    }
-
+    if (!response.ok) throw new Error(data.error || "Gagal mengambil daftar perangkat.");
     const devices = data.devices || [];
-
-    count.textContent = String(
-      data.activeCount ?? 0
-    );
-
+    const requests = data.pendingRequests || [];
+    count.textContent = String(data.activeCount ?? 0);
     root.replaceChildren();
 
+    const activeHeading = document.createElement("h3");
+    activeHeading.textContent = "Perangkat Terdaftar";
+    root.appendChild(activeHeading);
     if (!devices.length) {
-      root.innerHTML =
-        '<p class="muted">Belum ada perangkat terdaftar.</p>';
-      return;
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Belum ada perangkat terdaftar.";
+      root.appendChild(empty);
     }
-
     devices.forEach(device => {
       const card = document.createElement("article");
       card.className = "device-card";
-
       const name = document.createElement("h3");
-      name.textContent =
-        device.device_name || "Perangkat Admin";
-
+      name.textContent = device.device_name || "Perangkat Admin";
       const status = document.createElement("p");
-
-      status.className =
-        "device-status " +
-        (device.is_active ? "active" : "inactive");
-
-      status.textContent = device.is_active
-        ? "● Aktif"
-        : "● Tidak aktif";
-
+      status.className = "device-status " + (device.is_active ? "active" : "inactive");
+      status.textContent = device.is_active ? "● Aktif" : "● Tidak aktif";
       const created = document.createElement("p");
       created.className = "hint";
-      created.textContent =
-        "Terdaftar: " + formatDate(device.created_at);
-
+      created.textContent = "Terdaftar: " + formatDate(device.created_at);
       const lastSeen = document.createElement("p");
       lastSeen.className = "hint";
-      lastSeen.textContent =
-        "Terakhir digunakan: " +
-        formatDate(device.last_seen_at);
-
-      card.append(name, status, created, lastSeen);
-
-      const isCurrentDevice =
-        device.device_id === adminDeviceId;
-
-      if (isCurrentDevice) {
-        const current = document.createElement("p");
-        current.className = "hint";
-        current.textContent = "Perangkat ini sedang digunakan.";
-        card.appendChild(current);
+      lastSeen.textContent = "Terakhir digunakan: " + formatDate(device.last_seen_at);
+      card.append(name,status,created,lastSeen);
+      const current = device.device_id === adminDeviceId;
+      if (current) {
+        const p=document.createElement("p"); p.className="hint";
+        p.textContent="Perangkat ini sedang digunakan."; card.appendChild(p);
       }
-
-      if (device.is_active && !isCurrentDevice) {
-        const revokeButton = document.createElement("button");
-
-        revokeButton.type = "button";
-        revokeButton.className = "secondary small";
-        revokeButton.textContent = "Cabut Akses Perangkat";
-
-        revokeButton.addEventListener("click", async () => {
-          const confirmed = await adminConfirm(
-            "Cabut akses perangkat " +
-            (device.device_name || "ini") +
-            "?"
-          );
-
-          if (!confirmed) return;
-
-          revokeButton.disabled = true;
-          revokeButton.textContent = "Memproses...";
-
+      if (device.is_active && !current) {
+        const btn=document.createElement("button");
+        btn.type="button"; btn.className="secondary small"; btn.textContent="Cabut Akses Perangkat";
+        btn.addEventListener("click",async()=>{
+          if(!await adminConfirm("Cabut akses perangkat "+(device.device_name||"ini")+"?")) return;
+          btn.disabled=true; btn.textContent="Memproses...";
           try {
-            const revokeResponse = await fetch(
-              "/api/admin-device-revoke",
-              {
-                method: "POST",
-                headers: authHeaders(),
-                body: JSON.stringify({
-                  deviceId: device.device_id
-                })
-              }
-            );
-
-            const revokeData = await revokeResponse.json();
-
-            if (!revokeResponse.ok) {
-              throw new Error(
-                revokeData.error ||
-                "Gagal mencabut akses perangkat."
-              );
-            }
-
-            message.textContent =
-              revokeData.message ||
-              "Akses perangkat berhasil dicabut.";
-
-            await loadAdminDevices();
-
-          } catch (error) {
-            message.textContent = error.message;
-            revokeButton.disabled = false;
-            revokeButton.textContent =
-              "Cabut Akses Perangkat";
-          }
+            const rr=await fetch("/api/admin-device-revoke",{method:"POST",headers:authHeaders(),body:JSON.stringify({deviceId:device.device_id})});
+            const rd=await rr.json(); if(!rr.ok) throw new Error(rd.error||"Gagal mencabut akses.");
+            message.textContent=rd.message||"Akses perangkat dicabut."; await loadAdminDevices();
+          } catch(err) { message.textContent=err.message; btn.disabled=false; btn.textContent="Cabut Akses Perangkat"; }
         });
-
-        card.appendChild(revokeButton);
+        card.appendChild(btn);
       }
-
       root.appendChild(card);
     });
 
-  } catch (error) {
+    const requestHeading=document.createElement("h3");
+    requestHeading.textContent="Permintaan Perangkat Baru ("+requests.length+")";
+    requestHeading.style.marginTop="24px";
+    root.appendChild(requestHeading);
+    if(!requests.length) {
+      const empty=document.createElement("p"); empty.className="muted";
+      empty.textContent="Tidak ada permintaan persetujuan perangkat."; root.appendChild(empty);
+    }
+    requests.forEach(request=>{
+      const card=document.createElement("article"); card.className="device-card";
+      const title=document.createElement("h3"); title.textContent=request.device_name||"Perangkat baru";
+      const details=document.createElement("p");
+      details.textContent="IP: "+(request.ip_address||"Tidak tersedia")+
+        " • Provinsi: "+(request.province||"Tidak diketahui")+
+        " • Kota: "+(request.city||"Tidak diketahui")+
+        " • Negara: "+(request.country||"Tidak diketahui");
+      const date=document.createElement("p"); date.className="hint";
+      date.textContent="Diminta: "+formatDate(request.requested_at);
+      const actions=document.createElement("div"); actions.className="actions";
+      const approve=document.createElement("button"); approve.type="button"; approve.className="primary"; approve.textContent="Setujui Perangkat";
+      const reject=document.createElement("button"); reject.type="button"; reject.className="secondary"; reject.textContent="Tolak";
+      async function decide(decision,button){
+        button.disabled=true;
+        try {
+          const ar=await fetch("/api/admin-device-approve",{method:"POST",headers:authHeaders(),body:JSON.stringify({requestId:request.request_id,decision})});
+          const ad=await ar.json(); if(!ar.ok) throw new Error(ad.error||"Gagal memproses permintaan.");
+          message.textContent=ad.message||"Permintaan diproses."; await loadAdminDevices();
+        } catch(err){message.textContent=err.message;button.disabled=false;}
+      }
+      approve.addEventListener("click",()=>decide("approved",approve));
+      reject.addEventListener("click",()=>decide("rejected",reject));
+      actions.append(approve,reject); card.append(title,details,date,actions); root.appendChild(card);
+    });
+  } catch(error) {
     root.replaceChildren();
-
-    const errorText = document.createElement("p");
-    errorText.className = "muted";
-    errorText.textContent = error.message;
-
-    root.appendChild(errorText);
-    message.textContent = error.message;
+    const p=document.createElement("p"); p.className="muted"; p.textContent=error.message;
+    root.appendChild(p); message.textContent=error.message;
   }
 }
+
 
 // REFRESH PERANGKAT
 
@@ -1369,6 +1321,41 @@ document.querySelector('[data-admin-view="buyersView"]')?.addEventListener(
 );
 
 // ========================================
+async function loadBuyerLoginActivity() {
+  const root=$("buyerLoginActivityList");
+  const message=$("buyerLoginActivityMessage");
+  if(!root) return;
+  root.innerHTML='<p class="muted">Memuat aktivitas login...</p>';
+  message.textContent="";
+  try {
+    const response=await fetch("/api/admin-buyer-login-activity",{method:"GET",headers:authHeaders(),cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Gagal mengambil aktivitas login.");
+    root.replaceChildren();
+    const rows=data.activities||[];
+    if(!rows.length){const p=document.createElement("p");p.className="muted";p.textContent="Belum ada aktivitas login buyer.";root.appendChild(p);return;}
+    rows.forEach(row=>{
+      const card=document.createElement("article");card.className="buyer-card";
+      const title=document.createElement("h3");title.textContent=row.username||row.email||"Buyer";
+      const details=document.createElement("p");
+      details.textContent="Perangkat: "+(row.device_name||"Tidak diketahui")+
+        " • IP: "+(row.ip_address||"Tidak tersedia")+
+        " • Provinsi: "+(row.province||"Tidak diketahui")+
+        " • Kota: "+(row.city||"Tidak diketahui")+
+        " • Negara: "+(row.country||"Tidak diketahui");
+      const date=document.createElement("p");date.className="hint";
+      date.textContent="Login: "+formatDate(row.logged_in_at);
+      card.append(title,details,date);root.appendChild(card);
+    });
+    message.textContent="Menampilkan "+rows.length+" aktivitas login terbaru.";
+  } catch(error){root.replaceChildren();const p=document.createElement("p");p.className="muted";p.textContent=error.message;root.appendChild(p);message.textContent=error.message;}
+}
+
+$("refreshBuyerLoginActivity")?.addEventListener("click",loadBuyerLoginActivity);
+document.querySelector('[data-admin-view="loginActivityView"]')?.addEventListener("click",()=>{
+  if(adminToken&&adminDeviceId) loadBuyerLoginActivity();
+});
+
 // PENCARIAN RIWAYAT ORDER BUYER
 // ========================================
 
