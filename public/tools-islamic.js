@@ -175,8 +175,8 @@ async function findPrayerCity(keyword){
 }
 function renderPrayerRows(day,date){
  const rows=[
-  ["imsak","Imsak"],["subuh","Subuh"],["terbit","Terbit"],["dhuha","Duha"],
-  ["dzuhur","Zuhur"],["ashar","Asar"],["maghrib","Magrib"],["isya","Isya"]
+  ["imsak","Imsak"],["subuh","Subuh"],["dzuhur","Dzuhur"],
+  ["ashar","Ashar"],["maghrib","Maghrib"],["isya","Isya"]
  ].filter(([key])=>day[key]);
  if(!rows.length)throw Error("Data waktu shalat dari server tidak lengkap.");
  $("prayerTimes").innerHTML=rows.map(([key,label])=>'<div class="prayer-row"><span class="prayer-icon">'+prayerIcon(key)+'</span><span class="prayer-name">'+label+'</span><time class="prayer-time">'+esc(day[key])+'</time></div>').join("");
