@@ -2080,7 +2080,7 @@ if ($("tiktokDownloaderForm")) {
 [
  ["openTtqc","ttqcView"],["openBrat","bratView"],["openQcwa","qcwaView"],
  ["openFakeCall","fakeCallView"],["openIqc","iqcView"],["openNokia","nokiaView"],
- ["openPinterestInfo","pinterestInfoView"]
+ ["openPinterestInfo","pinterestInfoView"],["openSpotifyDownloader","spotifyInfoView"]
 ].forEach(([id,view])=>$(id)?.addEventListener("click",()=>show(view)));
 function submitBinaryImage({formId,tool,statusId,resultId,buttonId,fields,label}){
  const form=$(formId);if(!form)return;
@@ -2151,6 +2151,46 @@ function submitMetadataTool({formId,tool,statusId,resultId,buttonId,inputId,allo
  });
 }
 submitMetadataTool({formId:"pinterestInfoForm",tool:"pindl",statusId:"pinterestInfoStatus",resultId:"pinterestInfoResult",buttonId:"pinterestInfoSubmit",inputId:"pinterestPostUrl",allowedHosts:["pinterest.com","pin.it"],label:"Pinterest"});
+
+(function setupSpotifyMp3Downloader(){
+ const form=$("spotifyInfoForm");if(!form)return;
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const status=$("spotifyInfoStatus"),box=$("spotifyInfoResult"),button=$("spotifyInfoSubmit"),url=$("spotifyTrackUrl").value.trim(),original=button.textContent;
+  if(!mediaUrlValid(url,["open.spotify.com","spotify.com"])){status.textContent="Masukkan link lagu Spotify yang valid.";return;}
+  button.disabled=true;button.textContent="Mengambil MP3...";
+  status.textContent="Sedang mengambil metadata dan tautan MP3...";
+  box.hidden=true;box.replaceChildren();
+  try{
+   const response=await fetch("/api/media-tools?"+new URLSearchParams({tool:"spotify",url}),{headers:{Accept:"application/json"},cache:"no-store"});
+   const payload=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(payload?.error||"Gagal mengambil lagu ("+response.status+").");
+   const data=payload?.data??payload?.result??payload;
+   const links=[],seen=new Set(),metadata=[];
+   function walk(value,key=""){
+    if(value&&typeof value==="object"){
+     Object.entries(value).forEach(([k,v])=>walk(v,k));
+    }else if(typeof value==="string"){
+     if(/^https:\/\//i.test(value)&&/(download|audio|mp3|direct|file|media|url|link)/i.test(key)&&!seen.has(value)){seen.add(value);links.push({url:value,label:key||"MP3"});}
+     else if(value.length<500&&!/^https?:\/\//i.test(value)&&/(title|name|artist|album|duration|thumbnail|cover)/i.test(key)){metadata.push([key,value]);}
+    }
+   }
+   walk(data);
+   const title=document.createElement("b");title.textContent="Hasil Spotify";box.appendChild(title);
+   metadata.slice(0,12).forEach(([k,v])=>{const p=document.createElement("p");p.textContent=k.replace(/[_-]/g," ")+": "+v;box.appendChild(p);});
+   const mp3Links=links.filter(x=>/mp3|audio|download|direct|file/i.test(x.label));
+   if(mp3Links.length){
+    mp3Links.forEach((item,i)=>{const a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Unduh MP3"+(mp3Links.length>1?" "+(i+1):"");box.appendChild(a);});
+    status.textContent="Berhasil! Tautan unduhan MP3 tersedia.";
+   }else{
+    const pre=document.createElement("pre");pre.textContent=JSON.stringify(data,null,2).slice(0,8000);box.appendChild(pre);
+    status.textContent="API merespons, tetapi tautan MP3 tidak dikenali. Periksa hasil metadata di bawah.";
+   }
+   box.hidden=false;
+  }catch(error){status.textContent=error.message||"Terjadi kesalahan.";}
+  finally{button.disabled=false;button.textContent=original;}
+ });
+})();
 
 // ==================================================
 // RAKXZ MEDIA TOOLS — NEXA API
