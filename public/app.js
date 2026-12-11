@@ -2174,6 +2174,10 @@ if ($("backNokosTips")) {
 // PILIH PRODUK SYAM DAN NOKOS
 // ==================================================
 
+if ($("backSyamWhatsapp")) {
+  $("backSyamWhatsapp").addEventListener("click", () => show("syamView"));
+}
+
 function selectProduct(product, license) {
   selected = {
     product,
