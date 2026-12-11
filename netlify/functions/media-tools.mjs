@@ -39,7 +39,7 @@ export async function handler(event) {
     const response=await fetch(endpoint.toString(),{headers:{Accept:"application/json, image/*"},cache:"no-store",signal:AbortSignal.timeout(90000)});
     const contentType=response.headers.get("content-type")||"";
     if(!response.ok)return json(response.status===429?429:502,{error:"Layanan Nexa gagal memproses permintaan ("+response.status+")."});
-    if(contentType.startsWith("image/")){
+    if(contentType.startsWith("image/") || contentType.includes("application/octet-stream")){
       const bytes=Buffer.from(await response.arrayBuffer());
       if(bytes.length>15*1024*1024)return json(413,{error:"Ukuran hasil gambar terlalu besar."});
       return {statusCode:200,headers:{"Content-Type":"application/json","Cache-Control":"no-store"},body:JSON.stringify({imageBase64:bytes.toString("base64"),contentType})};
