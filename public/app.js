@@ -266,6 +266,7 @@ function show(id) {
     "gameCatalogView",
     "gameTopupView",
     "syamView",
+    "syamWhatsappView",
     "nokosView",
     "nokosTipsView",
     "whatsappServiceView",
