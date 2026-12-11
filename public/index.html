@@ -1070,8 +1070,8 @@
 
       <div class="syam-payment-info">
         <h3>Tentang Pembayaran SYAM melalui WhatsApp</h3>
-        <p>Proses pembelian SYAM dilakukan dengan menghubungi admin melalui WhatsApp. Pilihan paket yang kamu pilih akan disertakan dalam pesan secara otomatis.</p>
-        <p>Admin akan membantu menjelaskan total pembayaran dan langkah pembayaran. Lakukan pembayaran setelah menerima konfirmasi serta instruksi dari admin.</p>
+        <p>Pembayaran SYAM dilakukan langsung bersama admin melalui WhatsApp. Tekan tombol di bawah untuk mengirim detail paket yang kamu pilih.</p>
+        <p>Admin akan mengonfirmasi harga, metode pembayaran, dan langkah selanjutnya. Lakukan pembayaran hanya setelah menerima instruksi dari admin, lalu simpan bukti pembayaran sampai pesanan dikonfirmasi.</p>
       </div>
 
       <a id="syamWhatsAppButton" class="primary syam-whatsapp-button"
@@ -1473,5 +1473,36 @@
 .nokos-result-card {
   background:#FFFFFF !important;
   color:#0B1220 !important;
+}
+
+/* HALAMAN PEMBAYARAN SYAM — kontras teks sesuai warna latar */
+#syamWhatsappView .syam-payment-info{
+  padding:16px;
+  border:1px solid #1D4ED8;
+  border-radius:14px;
+  background:#1D4ED8 !important;
+  color:#FFFFFF !important;
+}
+#syamWhatsappView .syam-payment-info h3,
+#syamWhatsappView .syam-payment-info p{
+  color:#FFFFFF !important;
+}
+#syamWhatsappView .syam-payment-info h3{
+  margin:0 0 9px;
+  font-size:15px;
+  line-height:1.4;
+}
+#syamWhatsappView .syam-payment-info p{
+  margin:8px 0 0;
+  font-size:12px;
+  line-height:1.65;
+}
+#syamWhatsappView .syam-whatsapp-button{
+  background:#16A34A !important;
+  color:#FFFFFF !important;
+}
+#syamWhatsappView .page-navigation .icon-button{
+  background:#1D4ED8 !important;
+  color:#FFFFFF !important;
 }
 </style>
