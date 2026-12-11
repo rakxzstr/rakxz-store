@@ -7,10 +7,19 @@ async function get(url){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),18000);
  try{const r=await fetch(url,{signal:c.signal,cache:"no-store"});if(!r.ok)throw Error("Server data memberi respons "+r.status+".");const j=await r.json();if(j.code&&j.code!==200)throw Error(j.message||"Data tidak tersedia.");if(j.status===false)throw Error(j.message||"Data tidak tersedia.");return j.data??j;}finally{clearTimeout(t);}
 }
-function tab(which){["quran","prayer","doa"].forEach(name=>{$(name+"Tab").classList.toggle("active",which===name);$(name+"Panel").classList.toggle("active",which===name);});}
+function tab(which){
+ ["quran","prayer","doa"].forEach(name=>{
+  const button=$(name+"Tab"),panel=$(name+"Panel");
+  if(button)button.classList.toggle("active",which===name);
+  if(panel)panel.classList.toggle("active",which===name);
+ });
+}
 $("quranTab").addEventListener("click",()=>tab("quran"));
 $("prayerTab").addEventListener("click",()=>{tab("prayer");if(!$("prayerTimes").dataset.loaded)prayer();});
-$("doaTab").addEventListener("click",()=>{tab("doa");if(!doaLoaded)loadDoa();});
+$("doaTab").addEventListener("click",()=>{
+ tab("doa");
+ if(!doaLoaded)loadDoa();
+});
 function renderList(filter=""){
  const q=filter.trim().toLocaleLowerCase("id"),items=surahs.filter(s=>String(s.no).includes(q)||s.name.toLocaleLowerCase("id").includes(q)||s.meaning.toLocaleLowerCase("id").includes(q)||s.arabic.includes(q));
  $("surahList").innerHTML=items.length?items.map(s=>'<button type="button" class="surah-item '+(s.no===active?"active":"")+'" data-id="'+s.no+'"><span class="surah-num">'+s.no+'</span><span class="surah-meta"><b>'+esc(s.name)+'</b><small>'+esc(s.meaning)+' • '+s.count+' ayat</small></span><span class="surah-ar">'+esc(s.arabic)+'</span></button>').join(""):'<div class="state">Surat tidak ditemukan.</div>';
@@ -39,19 +48,51 @@ async function loadSurah(no){
 }
 
 let doaLoaded=false,doaItems=[];
+function normalizeKey(value){
+ return String(value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
 function pickField(obj,keys){
- for(const key of keys){const v=obj?.[key];if(typeof v==="string"&&v.trim())return v.trim();}
+ if(!obj||typeof obj!=="object")return "";
+ const normalized=new Map(Object.entries(obj).map(([k,v])=>[normalizeKey(k),v]));
+ for(const key of keys){
+  const value=normalized.get(normalizeKey(key));
+  if(typeof value==="string"&&value.trim())return value.trim();
+  if(typeof value==="number")return String(value);
+ }
  return "";
 }
-function flattenDoa(value,out=[]){
- if(Array.isArray(value)){value.forEach(x=>flattenDoa(x,out));return out;}
- if(!value||typeof value!=="object")return out;
- const arab=pickField(value,["arab","arabic","doa","ayat","teksArab","teks_arab","text_arab"]);
- const latin=pickField(value,["latin","transliterasi","teksLatin","teks_latin","transliteration"]);
- const meaning=pickField(value,["artinya","arti","terjemahan","translation","indonesia","teksIndonesia","teks_indonesia"]);
- const title=pickField(value,["judul","nama","name","title","doaName","doa_name"]);
- if(arab&&(latin||meaning))out.push({title:title||("Doa Harian "+(out.length+1)),arab,latin,meaning});
- else Object.values(value).forEach(x=>flattenDoa(x,out));
+function flattenDoa(value,out=[],depth=0){
+ if(depth>10||value==null)return out;
+ if(Array.isArray(value)){
+  value.forEach(item=>flattenDoa(item,out,depth+1));
+  return out;
+ }
+ if(typeof value!=="object")return out;
+ const arab=pickField(value,[
+  "arab","arabic","arabText","arabicText","teksArab","teks_arab","textArab",
+  "text_arab","doaArab","doa_arab","ayat","teks","text","content"
+ ]);
+ const latin=pickField(value,[
+  "latin","latinText","teksLatin","teks_latin","textLatin","text_latin",
+  "transliterasi","transliteration","bacaan"
+ ]);
+ const meaning=pickField(value,[
+  "artinya","arti","terjemahan","translation","indonesia","indonesian",
+  "teksIndonesia","teks_indonesia","meaning","translationId","translation_id"
+ ]);
+ const title=pickField(value,[
+  "judul","nama","name","title","doaName","doa_name","namaDoa","nama_doa"
+ ]);
+ if(arab&&(latin||meaning)){
+  const signature=arab+"|"+latin+"|"+meaning;
+  if(!out.some(item=>item.signature===signature)){
+   out.push({title:title||("Doa Harian "+(out.length+1)),arab,latin,meaning,signature});
+  }
+ }else{
+  Object.values(value).forEach(item=>{
+   if(item&&typeof item==="object")flattenDoa(item,out,depth+1);
+  });
+ }
  return out;
 }
 function renderDoa(filter=""){
@@ -66,8 +107,8 @@ async function loadDoa(){
  status.textContent="Mengambil kumpulan doa harian...";
  try{
   const raw=await get("https://api.nexadev.my.id/api/doa");
-  const data=raw?.data??raw?.result??raw?.doa??raw;
-  doaItems=flattenDoa(data);
+  const data=raw?.data??raw?.result??raw?.doa??raw?.prayers??raw;
+  doaItems=flattenDoa(data).map(({signature,...item})=>item);
   if(!doaItems.length)throw Error("Format data doa dari server belum dikenali.");
   doaLoaded=true;status.textContent=doaItems.length+" doa berhasil dimuat.";
   renderDoa($("doaSearch").value);
