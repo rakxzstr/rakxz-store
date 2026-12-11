@@ -1,6 +1,6 @@
 
 import { createHmac } from "node:crypto";
-import { db, json, getClientIP, getIPLocation } from "./_shared.mjs";
+import { db, json, getIPLocation } from "./_shared.mjs";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
