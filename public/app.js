@@ -338,7 +338,7 @@ function returnToSelectedCategory() {
 
 function returnFromPayment() {
   if (selected?.product === "NOKOS") {
-    show("nokosView");
+    show("homeView");
   } else {
     show("requestPanel");
   }
