@@ -55,7 +55,6 @@ const LAST_PAGE_ALLOWED = [
   "syamView",
   "syamWhatsappView",
   "nokosWhatsappView",
-  "nokosView",
   "nokosTipsView",
   "successPanel"
 ];
@@ -174,7 +173,7 @@ function restoreLastPage() {
 
   show(page === "successPanel" ? "homeView" : page);
 
-  if (page === "nokosView" || page === "nokosTipsView") {
+  if (page === "nokosTipsView") {
     loadNokosStock();
   }
 }
@@ -267,7 +266,6 @@ function show(id) {
     "syamView",
     "syamWhatsappView",
     "nokosWhatsappView",
-    "nokosView",
     "nokosTipsView",
     "whatsappServiceView",
     "requestPanel",
@@ -332,7 +330,7 @@ function stopStockTimer() {
 
 function returnToSelectedCategory() {
   if (selected?.product === "NOKOS") {
-    show("nokosView");
+    show("homeView");
   } else {
     show("syamView");
   }
@@ -2188,8 +2186,20 @@ if ($("openNokos")) {
     const stock = await loadNokosStock();
 
     if (stock === null || stock <= 0) {
-      show("nokosView");
-      showNokosOutOfStock();
+      show("nokosWhatsappView");
+      const notice = $("nokosWhatsappStockNotice");
+      const button = $("nokosWhatsAppButton");
+      if (notice) {
+        notice.textContent = stock === null
+          ? "Stok NOKOS belum dapat diperiksa. Silakan coba beberapa saat lagi."
+          : "Stok NOKOS habis, tunggu admin mengisi stok kembali.";
+        notice.classList.remove("hidden");
+        notice.classList.add("show");
+      }
+      if (button) {
+        button.hidden = true;
+        button.setAttribute("aria-disabled", "true");
+      }
       return;
     }
 
@@ -2199,10 +2209,6 @@ if ($("openNokos")) {
 
 if ($("backHome")) {
   $("backHome").onclick = () => show("homeView");
-}
-
-if ($("backNokosHome")) {
-  $("backNokosHome").onclick = () => show("homeView");
 }
 
 // ==================================================
@@ -2217,7 +2223,7 @@ if ($("openNokosTips")) {
 
 if ($("backNokosTips")) {
   $("backNokosTips").onclick = () => {
-    show("nokosView");
+    show("homeView");
   };
 }
 
@@ -2230,7 +2236,7 @@ if ($("backSyamWhatsapp")) {
 }
 
 if ($("backNokosWhatsapp")) {
-  $("backNokosWhatsapp").addEventListener("click", () => show("nokosView"));
+  $("backNokosWhatsapp").addEventListener("click", () => show("homeView"));
 }
 
 function selectProduct(product, license) {
@@ -2268,6 +2274,13 @@ function selectProduct(product, license) {
     const chatButton = $("nokosWhatsAppButton");
     if (chatButton) {
       chatButton.href = "https://wa.me/6283839008764?text=" + encodeURIComponent(message);
+      chatButton.hidden = false;
+      chatButton.removeAttribute("aria-disabled");
+    }
+    const stockNotice = $("nokosWhatsappStockNotice");
+    if (stockNotice) {
+      stockNotice.classList.add("hidden");
+      stockNotice.classList.remove("show");
     }
     requestData = null;
     show("nokosWhatsappView");
