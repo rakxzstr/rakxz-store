@@ -1126,12 +1126,12 @@
     <section class="panel syam-whatsapp-panel">
       <p class="eyebrow">PEMBAYARAN SYAM</p>
       <h2>Chat WhatsApp Admin</h2>
-      <p class="muted">Lanjutkan pembelian produk SYAM dengan menghubungi admin melalui WhatsApp.</p>
+      <p class="muted payment-intro">Pilih paket SYAM, konfirmasi detailnya bersama admin, lalu selesaikan pembayaran dengan panduan langsung.</p>
 
       <div class="syam-payment-info">
-        <h3>Tentang Pembayaran SYAM melalui WhatsApp</h3>
-        <p>Hubungi admin melalui WhatsApp untuk menyelesaikan pembelian SYAM. Admin akan mengonfirmasi paket, harga, dan metode pembayaran.</p>
-        <p>Lakukan pembayaran setelah menerima instruksi, lalu kirim bukti pembayaran agar pesanan dapat dikonfirmasi.</p>
+        <div class="payment-info-heading"><span class="payment-info-icon">✦</span><h3>Pembayaran SYAM</h3></div>
+        <p>Konfirmasi paket dan harga langsung dengan admin. Setelah mendapat instruksi, lakukan pembayaran dan kirim bukti transfer untuk diproses.</p>
+        <div class="payment-steps"><span>01 · Pilih paket</span><span>02 · Konfirmasi & bayar</span><span>03 · Kirim bukti</span></div>
       </div>
 
       <a id="syamWhatsAppButton" class="primary syam-whatsapp-button"
@@ -1149,11 +1149,11 @@
     <section class="panel syam-whatsapp-panel">
       <p class="eyebrow">PEMBAYARAN NOKOS</p>
       <h2>Chat WhatsApp Admin</h2>
-      <p class="muted">Lanjutkan pembelian Nokos WhatsApp Indonesia dengan menghubungi admin melalui WhatsApp.</p>
+      <p class="muted payment-intro">Pastikan stok nomor tersedia sebelum pembayaran. Admin akan membantu konfirmasi pesanan NOKOS kamu.</p>
       <div class="syam-payment-info">
-        <h3>Tentang Pembayaran NOKOS melalui WhatsApp</h3>
-        <p>Hubungi admin melalui WhatsApp untuk mengonfirmasi ketersediaan nomor, harga, dan detail pesanan NOKOS.</p>
-        <p>Lakukan pembayaran setelah menerima instruksi admin, lalu kirim bukti pembayaran agar pesanan dapat diproses.</p>
+        <div class="payment-info-heading"><span class="payment-info-icon">▣</span><h3>Pembayaran NOKOS</h3></div>
+        <p>Tanyakan stok dan harga nomor kepada admin. Jika tersedia, ikuti instruksi pembayaran lalu kirim bukti agar pesanan diproses.</p>
+        <div class="payment-steps"><span>01 · Cek stok</span><span>02 · Konfirmasi & bayar</span><span>03 · Pesanan diproses</span></div>
       </div>
       <a id="nokosWhatsAppButton" class="primary syam-whatsapp-button"
         href="https://wa.me/6283839008764" target="_blank"
@@ -1543,6 +1543,94 @@
   .syam-whatsapp-button{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;text-align:center}
 </style>
 
+<style id="rakxz-payment-pages-3d">
+#syamWhatsappView .syam-whatsapp-panel,
+#nokosWhatsappView .syam-whatsapp-panel{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;gap:15px;padding:clamp(20px,5vw,30px)!important;
+  border:1px solid rgba(148,163,184,.28)!important;border-radius:24px!important;
+  background:linear-gradient(145deg,#ffffff 0%,#f3f7ff 100%)!important;
+  box-shadow:0 18px 38px rgba(15,23,42,.12),0 5px 0 rgba(29,78,216,.08),inset 0 1px 0 #fff!important;
+}
+#syamWhatsappView .syam-whatsapp-panel:before,
+#nokosWhatsappView .syam-whatsapp-panel:before{
+  content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-78px;top:-88px;
+  border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.19),rgba(59,130,246,0) 70%);
+}
+#syamWhatsappView .syam-whatsapp-panel .eyebrow,
+#nokosWhatsappView .syam-whatsapp-panel .eyebrow{
+  display:inline-flex;width:max-content;align-items:center;gap:7px;margin:0!important;
+  padding:7px 12px;border-radius:999px;background:#dbeafe;color:#1d4ed8!important;
+  font-size:10px;font-weight:900;letter-spacing:1.2px;
+}
+#syamWhatsappView .syam-whatsapp-panel h2,
+#nokosWhatsappView .syam-whatsapp-panel h2{
+  margin:0!important;color:#0f172a!important;font-size:clamp(23px,6vw,29px)!important;
+  font-weight:900;letter-spacing:-.7px;line-height:1.12;
+}
+#syamWhatsappView .payment-intro,
+#nokosWhatsappView .payment-intro{
+  margin:0!important;color:#64748b!important;font-size:13px;line-height:1.65;
+}
+#syamWhatsappView .syam-payment-info,
+#nokosWhatsappView .syam-payment-info{
+  display:grid;gap:11px;padding:18px!important;border:1px solid rgba(147,197,253,.6)!important;
+  border-radius:18px!important;background:linear-gradient(135deg,#1e40af 0%,#2563eb 58%,#3b82f6 100%)!important;
+  color:#fff!important;box-shadow:0 12px 22px rgba(37,99,235,.22),inset 0 1px 0 rgba(255,255,255,.25)!important;
+  transform:perspective(900px) rotateX(1deg);
+}
+#syamWhatsappView .payment-info-heading,
+#nokosWhatsappView .payment-info-heading{display:flex;align-items:center;gap:10px}
+#syamWhatsappView .payment-info-icon,
+#nokosWhatsappView .payment-info-icon{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
+  background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);
+  font-size:17px;font-weight:900;
+}
+#syamWhatsappView .syam-payment-info h3,
+#nokosWhatsappView .syam-payment-info h3{
+  margin:0!important;color:#fff!important;font-size:15px!important;font-weight:850;line-height:1.3;
+}
+#syamWhatsappView .syam-payment-info p,
+#nokosWhatsappView .syam-payment-info p{
+  margin:0!important;color:#eff6ff!important;font-size:12px!important;line-height:1.7;
+}
+#syamWhatsappView .payment-steps,
+#nokosWhatsappView .payment-steps{display:flex;flex-wrap:wrap;gap:7px}
+#syamWhatsappView .payment-steps span,
+#nokosWhatsappView .payment-steps span{
+  padding:7px 9px;border:1px solid rgba(255,255,255,.22);border-radius:9px;
+  background:rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:750;
+}
+#syamWhatsappView .syam-whatsapp-button,
+#nokosWhatsappView .syam-whatsapp-button{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;min-height:54px;box-sizing:border-box;padding:14px 18px!important;
+  border:1px solid #60a5fa!important;border-radius:15px!important;
+  background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 100%)!important;
+  color:#fff!important;text-decoration:none!important;font-weight:900!important;
+  box-shadow:0 7px 0 #1e40af,0 12px 22px rgba(29,78,216,.25),inset 0 1px 0 rgba(255,255,255,.3)!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+#syamWhatsappView .syam-whatsapp-button:after,
+#nokosWhatsappView .syam-whatsapp-button:after{content:"↗";font-size:17px}
+#syamWhatsappView .syam-whatsapp-button:hover,
+#nokosWhatsappView .syam-whatsapp-button:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 9px 0 #1e40af,0 16px 25px rgba(29,78,216,.28)!important}
+#syamWhatsappView .syam-whatsapp-button:active,
+#nokosWhatsappView .syam-whatsapp-button:active{transform:translateY(4px);box-shadow:0 3px 0 #1e40af,0 6px 12px rgba(29,78,216,.2)!important}
+#syamWhatsappView .page-navigation .icon-button,
+#nokosWhatsappView .page-navigation .icon-button{
+  border:1px solid #bfdbfe!important;background:linear-gradient(180deg,#60a5fa,#1d4ed8)!important;
+  color:#fff!important;box-shadow:0 4px 0 #1e40af,0 8px 16px rgba(29,78,216,.18)!important;
+}
+@media(max-width:480px){
+ #syamWhatsappView .syam-whatsapp-panel,#nokosWhatsappView .syam-whatsapp-panel{border-radius:20px!important;padding:19px!important}
+ #syamWhatsappView .payment-steps,#nokosWhatsappView .payment-steps{display:grid;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ #syamWhatsappView .syam-whatsapp-button,#nokosWhatsappView .syam-whatsapp-button{transition:none}
+}
+</style>
 </body>
 </html>
 
