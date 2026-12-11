@@ -756,47 +756,24 @@
     }
   </script>
 
-<style id="rakxz-music-layout-fix">
-  /* Perbaikan tampilan halaman Musik di layar HP dan desktop */
-  #musicView { display:block; }
-  #musicView.hidden { display:none !important; }
-  #musicView .music-panel {
-    display:block !important;
-    box-sizing:border-box !important;
-    width:100% !important;
-    height:auto !important;
-    min-height:0 !important;
-    max-height:none !important;
-    padding:24px !important;
-    overflow:visible !important;
-    text-align:left !important;
-    background:#fff !important;
-    color:#0B1220 !important;
-  }
-  #musicView .music-panel > * { visibility:visible !important; opacity:1 !important; }
-  #musicView .music-panel .eyebrow { display:block !important; color:#1D4ED8 !important; margin:0 0 8px !important; }
-  #musicView .music-panel h2 { display:block !important; color:#0B1220 !important; margin:0 0 9px !important; font-size:24px !important; }
-  #musicView .music-panel .game-subtitle { display:block !important; color:#64748B !important; margin:0 0 18px !important; }
-  #musicView .music-search-form { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:10px !important; width:100% !important; }
-  #musicView .music-search-form input { display:block !important; box-sizing:border-box !important; min-height:52px !important; }
-  #musicView .music-search-form button { display:block !important; min-height:50px !important; color:#fff !important; background:#1D4ED8 !important; }
-  #musicView .music-search-status { display:block !important; color:#475569 !important; background:#F1F5F9 !important; }
-  #musicView .music-results { display:grid !important; gap:10px !important; width:100% !important; }
-  #musicView .music-track { display:grid !important; grid-template-columns:52px minmax(0,1fr) auto !important; align-items:center !important; min-width:0 !important; }
-  #musicView .music-track-cover,
-  #musicView .music-track-cover-placeholder { display:block !important; width:52px !important; height:52px !important; flex:0 0 52px !important; object-fit:cover !important; border-radius:9px !important; }
-  #musicView .music-track-info { display:flex !important; min-width:0 !important; }
-  #musicView .music-track-info b { color:#0B1220 !important; }
-  #musicView .music-track-info small { color:#64748B !important; }
-  #musicView .music-note { display:block !important; color:#64748B !important; margin-top:16px !important; }
-  @media(max-width:600px) {
-    #musicView .music-panel { padding:22px 16px !important; }
-    #musicView .music-panel h2 { font-size:22px !important; }
-    #musicView .music-track { grid-template-columns:48px minmax(0,1fr) !important; }
-    #musicView .music-track-cover,
-    #musicView .music-track-cover-placeholder { width:48px !important; height:48px !important; }
-    #musicView .music-track button { grid-column:1 / -1 !important; width:100% !important; min-height:40px !important; }
-  }
+<style id="rakxz-screenshot-layout">
+#musicView{display:block}#musicView.hidden{display:none!important}
+#musicView .screenshot-panel{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;padding:24px!important;overflow:visible!important;text-align:left!important;background:#fff!important;color:#0B1220!important}
+#musicView .screenshot-panel>*{visibility:visible!important;opacity:1!important}
+#musicView .screenshot-panel .eyebrow{display:block!important;color:#1D4ED8!important;margin:0 0 8px!important}
+#musicView .screenshot-panel h2{display:block!important;color:#0B1220!important;margin:0 0 9px!important;font-size:24px!important}
+#musicView .screenshot-panel .game-subtitle{display:block!important;color:#64748B!important;margin:0 0 18px!important}
+#musicView .ss-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important}
+#musicView .ss-form label{font-size:13px;font-weight:700;color:#111827}
+#musicView .ss-form input,#musicView .ss-form select{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:50px!important;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#111827}
+#musicView .ss-form button{display:block!important;min-height:50px!important;color:#fff!important;background:#1D4ED8!important}
+#musicView .ss-status{display:block!important;margin-top:14px;padding:12px;border-radius:10px;background:#F1F5F9;color:#475569}
+#musicView .ss-result{margin-top:16px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+#musicView .ss-result img{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain;border-radius:8px;background:#f1f5f9}
+#musicView .ss-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#musicView .ss-actions a{flex:1;min-width:120px;text-align:center;text-decoration:none;padding:11px;border-radius:9px;background:#1D4ED8;color:#fff!important;font-weight:700}
+#musicView .ss-note{display:block!important;color:#64748B!important;margin-top:16px!important;font-size:10px;line-height:1.6}
+@media(max-width:600px){#musicView .screenshot-panel{padding:22px 16px!important}#musicView .screenshot-panel h2{font-size:22px!important}}
 </style>
 
 <style id="rakxz-compact-payment-layout">
@@ -904,8 +881,8 @@
       <h2>TOOLS</h2>
       <p class="game-subtitle">Pilih tools yang ingin kamu gunakan.</p>
       <button id="openMusic" class="tool-choice" type="button">
-        <span class="tool-choice-icon">♫</span>
-        <span class="tool-choice-copy"><b>MUSIK</b><small>Cari lagu dan dengarkan secara gratis</small></span>
+        <span class="tool-choice-icon">▣</span>
+        <span class="tool-choice-copy"><b>WEBSITE SCREENSHOT</b><small>Ambil gambar tampilan website desktop, mobile, atau tablet</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
       <button id="openTikTokDownloader" class="tool-choice" type="button">
@@ -916,22 +893,23 @@
 </section>
   </section>
 
-  <!-- TOOLS MUSIK -->
+  <!-- WEBSITE SCREENSHOT TOOL -->
   <section id="musicView" class="hidden">
-    <div class="page-navigation">
-      <button id="backMusicTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button>
-    </div>
-    <section class="panel music-panel">
-      <p class="eyebrow">RAKXZ MUSIC</p>
-      <h2>Cari Musik</h2>
-      <p class="game-subtitle">Cari lagu berdasarkan judul atau nama penyanyi, lalu putar melalui Spotify.</p>
-      <form id="musicSearchForm" class="music-search-form">
-        <input id="musicSearchInput" type="search" maxlength="80" autocomplete="off" placeholder="Masukkan judul lagu yang ingin dicari" aria-label="Cari judul lagu">
-        <button class="primary" type="submit">Cari Lagu</button>
+    <div class="page-navigation"><button id="backMusicTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button></div>
+    <section class="panel screenshot-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p>
+      <h2>Website Screenshot</h2>
+      <p class="game-subtitle">Ambil screenshot halaman website secara otomatis dalam tampilan desktop, mobile, atau tablet.</p>
+      <form id="ssForm" class="ss-form">
+        <label for="ssUrl">URL Website</label>
+        <input id="ssUrl" type="url" maxlength="2000" autocomplete="url" placeholder="https://contoh.com" required>
+        <label for="ssDevice">Tampilan Perangkat</label>
+        <select id="ssDevice"><option value="desktop">Desktop</option><option value="mobile">Mobile</option><option value="tablet" selected>Tablet</option></select>
+        <button id="ssSubmit" class="primary" type="submit">Ambil Screenshot</button>
       </form>
-      <div id="musicSearchStatus" class="music-search-status" aria-live="polite">Masukkan judul lagu, lalu tekan Cari Lagu.</div>
-      <div id="musicResults" class="music-results" aria-live="polite"></div>
-      <p class="music-note">Pemutaran menggunakan Spotify Embed resmi. Beberapa lagu mungkin memerlukan login Spotify dan ketersediaan pemutaran mengikuti ketentuan Spotify.</p>
+      <div id="ssStatus" class="ss-status" role="status" aria-live="polite">Masukkan URL website, pilih tampilan, lalu tekan Ambil Screenshot.</div>
+      <div id="ssResult" class="ss-result" hidden></div>
+      <p class="ss-note">Hasil screenshot bergantung pada aksesibilitas situs tujuan dan ketersediaan layanan screenshot.</p>
     </section>
   </section>
 
