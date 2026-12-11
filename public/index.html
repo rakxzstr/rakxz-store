@@ -942,6 +942,8 @@
         <span class="tool-choice-copy"><b>HD GAMBAR</b><small>Tingkatkan kejernihan dan kualitas gambar</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
+      <button id="openWmp1" class="tool-choice" type="button"><span class="tool-choice-icon">♫</span><span class="tool-choice-copy"><b>WINDOWS MEDIA PLAYER — WMP1 CANVAS</b><small>Visualisasi retro bergaya Windows Media Player v1</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openWmp2" class="tool-choice" type="button"><span class="tool-choice-icon">▥</span><span class="tool-choice-copy"><b>WINDOWS MEDIA PLAYER V2</b><small>Visualisasi audio retro bergaya Windows Media Player v2</small></span><span class="tool-choice-arrow">›</span></button>
       <button id="openRemoveBackground" class="tool-choice" type="button">
         <span class="tool-choice-icon">✂</span>
         <span class="tool-choice-copy"><b>REMOVE BACKGROUND</b><small>Hapus background gambar secara otomatis dengan AI</small></span>
@@ -1031,6 +1033,34 @@
         <button id="removeBackgroundSubmit" class="primary" type="submit">Hapus Background</button>
       </form>
       <div id="removeBackgroundStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk menghapus background.</div><div id="removeBackgroundResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- WINDOWS MEDIA PLAYER WMP1 -->
+  <section id="wmp1View" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Windows Media Player — WMP1 Canvas</h2>
+      <p class="game-subtitle">Render teks dalam visualisasi retro bergaya pemutar musik Windows Media Player v1.</p>
+      <form id="wmp1Form" class="media-tool-form">
+        <label for="wmp1Text">Teks visualisasi</label><textarea id="wmp1Text" rows="4" maxlength="500" placeholder="ngapain cemburu|kan|cuman sebatas|teman" required></textarea>
+        <small class="media-file-hint">Pisahkan setiap baris dengan tanda | (maksimal 500 karakter).</small>
+        <button id="wmp1Submit" class="primary" type="submit">Buat WMP1 Canvas</button>
+      </form>
+      <div id="wmp1Status" class="media-tool-status" role="status">Masukkan teks untuk membuat visualisasi WMP1.</div><div id="wmp1Result" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- WINDOWS MEDIA PLAYER V2 -->
+  <section id="wmp2View" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Windows Media Player V2</h2>
+      <p class="game-subtitle">Render teks visualisasi audio bergaya Windows Media Player v2 retro.</p>
+      <form id="wmp2Form" class="media-tool-form">
+        <label for="wmp2Text">Teks visualisasi</label><textarea id="wmp2Text" rows="4" maxlength="500" placeholder="ngapain cemburu|kan|cuman sebatas|teman" required></textarea>
+        <small class="media-file-hint">Pisahkan setiap baris dengan tanda | (maksimal 500 karakter).</small>
+        <button id="wmp2Submit" class="primary" type="submit">Buat WMP2</button>
+      </form>
+      <div id="wmp2Status" class="media-tool-status" role="status">Masukkan teks untuk membuat visualisasi WMP2.</div><div id="wmp2Result" class="media-tool-result" hidden></div>
     </section>
   </section>
   <!-- TTQC -->
