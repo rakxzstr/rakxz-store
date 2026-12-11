@@ -28,7 +28,7 @@ Buka Vercel → Project → Settings → Environment Variables.
 | `ADMIN_PASSWORD` | Password admin |
 | `ADMIN_SESSION_SECRET` | Secret untuk menandatangani dan memvalidasi sesi admin |
 | `QIOSPAY_API_KEY` | API Key QiosPay untuk membuat dan memeriksa tagihan |
-| `QIOSPAY_CALLBACK_URL` | URL production website untuk callback QiosPay, contoh `https://rakxzstore.web.id` |
+| `QIOSPAY_CALLBACK_URL` | URL production website untuk callback QiosPay, contoh `https://rakxzstore.my.id` |
 | `QIOSPAY_WEBHOOK_SECRET` | Webhook Secret QiosPay untuk verifikasi tanda tangan callback |
 | `TELEGRAM_BOT_TOKEN` | Token bot Telegram untuk notifikasi |
 | `TELEGRAM_CHAT_ID` | ID chat Telegram penerima notifikasi |
