@@ -813,6 +813,21 @@
 .media-tool-result pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
 @media(max-width:600px){.media-tool-panel{padding:21px 16px!important}}
 </style>
+
+<style id="rakxz-tools-card-grid-and-nokos-flow">
+.tool-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;margin-top:14px}
+.tool-grid .tool-choice{display:flex;min-width:0;min-height:142px;box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px;border:1px solid #BFDBFE;border-radius:16px;background:linear-gradient(150deg,#fff,#EFF6FF);box-shadow:0 6px 15px rgba(15,23,42,.06);transition:transform .18s,box-shadow .18s,border-color .18s}
+.tool-grid .tool-choice:hover{transform:translateY(-3px);border-color:#1D4ED8;box-shadow:0 11px 22px rgba(37,99,235,.12)}
+.tool-grid .tool-choice-icon{width:39px;height:39px;flex:0 0 39px;font-size:22px}
+.tool-grid .tool-choice-copy{width:100%;flex:1;gap:5px}
+.tool-grid .tool-choice-copy b{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.tool-grid .tool-choice-copy small{font-size:10px;line-height:1.4}
+.tool-grid .tool-choice-arrow{display:none}
+#nokosWhatsappStockNotice.show{display:block}
+#nokosWhatsappStockNotice{margin:0;padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;text-align:center;font-size:12px;font-weight:800}
+@media(max-width:600px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool-grid .tool-choice{min-height:132px;padding:11px}.tool-grid .tool-choice-copy b{font-size:10px}}
+@media(min-width:601px) and (max-width:850px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 
 <body class="auth-checking">
@@ -896,6 +911,7 @@
       <p class="eyebrow">RAKXZ TOOLS</p>
       <h2>TOOLS</h2>
       <p class="game-subtitle">Pilih tools yang ingin kamu gunakan.</p>
+      <div class="tool-grid">
       <button id="openYtDownloader" class="tool-choice" type="button">
         <span class="tool-choice-icon">▶</span>
         <span class="tool-choice-copy"><b>YOUTUBE VIDEO DOWNLOADER</b><small>Unduh video atau audio yang kamu miliki atau diizinkan</small></span>
@@ -921,6 +937,7 @@
         <span class="tool-choice-copy"><b>TIKTOK DOWNLOADER</b><small>Unduh video TikTok tanpa watermark</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
+      </div>
 </section>
   </section>
 
@@ -1155,52 +1172,13 @@
         <p>Tanyakan stok dan harga nomor kepada admin. Jika tersedia, ikuti instruksi pembayaran lalu kirim bukti agar pesanan diproses.</p>
         <div class="payment-steps"><span>01 · Cek stok</span><span>02 · Konfirmasi & bayar</span><span>03 · Pesanan diproses</span></div>
       </div>
+      <div id="nokosWhatsappStockNotice" class="nokos-stock-notice hidden" role="status">Stok NOKOS habis, tunggu admin mengisi stok kembali.</div>
       <a id="nokosWhatsAppButton" class="primary syam-whatsapp-button"
         href="https://wa.me/6283839008764" target="_blank"
         rel="noopener noreferrer">Chat WhatsApp Admin</a>
     </section>
   </section>
-
-  <!-- HALAMAN NOKOS -->
-  <section id="nokosView" class="hidden">
-    <div class="page-navigation">
-      <button id="backNokosHome" class="icon-button" type="button"
-        aria-label="Kembali ke halaman utama">←</button>
-    </div>
-
-    <section class="panel" id="nokosCatalog">
-      <p class="eyebrow">KATEGORI PRODUK</p>
-      <h2>Produk NOKOS</h2>
-
-      <div class="plans">
-        <button class="plan"
-          id="nokosProduct"
-          data-license="Nokos Whatsapp Indonesia"
-          data-price="5000"
-          data-product-type="nokos">
-
-          <span>NOKOS WHATSAPP INDONESIA</span>
-          <b>Rp5.000</b>
-          <small>NOKOS digital</small>
-        </button>
-      </div>
-
-      <div id="nokosStockNotice" class="nokos-stock-notice">
-        <b>NOKOS</b>
-        <span>Stok NOKOS habis, tunggu admin mengisi stok kembali</span>
-      </div>
-
-      <button id="openNokosTips" class="nokos-tips-link" type="button">
-        <span>
-          <b>Tips NOKOS</b>
-          <small>Baca informasi penggunaan NOKOS</small>
-        </span>
-        <span class="nokos-tips-arrow">›</span>
-      </button>
-    </section>
-  </section>
-
-  <!-- HALAMAN LAYANAN SUNTIK SALURAN WHATSAPP -->
+<!-- HALAMAN LAYANAN SUNTIK SALURAN WHATSAPP -->
   <section id="whatsappServiceView" class="hidden">
     <div class="page-navigation">
       <button id="backWaServices" class="icon-button" type="button"
