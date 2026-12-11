@@ -1,4 +1,6 @@
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
+import * as adminDeviceApprove from "../netlify/functions/admin-device-approve.mjs";
+import * as adminDeviceRequestStatus from "../netlify/functions/admin-device-request-status.mjs";
 import * as adminDeviceLogin from "../netlify/functions/admin-device-login.mjs";
 import * as adminDeviceRevoke from "../netlify/functions/admin-device-revoke.mjs";
 import * as buyerDashboard from "../netlify/functions/buyer-dashboard.mjs";
@@ -46,6 +48,8 @@ const functions = {
   "tiktok-download": tiktokDownload.handler,
   "media-tools": mediaTools.handler,
   "admin-device-list": adminDeviceList.handler,
+  "admin-device-approve": adminDeviceApprove.handler,
+  "admin-device-request-status": adminDeviceRequestStatus.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-revoke": adminDeviceRevoke.handler,
 
