@@ -184,11 +184,19 @@ function renderPrayerRows(day,date){
 }
 async function prayer(options={}){
  const button=$("loadPrayer"),cityInput=$("cityInput"),times=$("prayerTimes");
+ let requested=cityInput.value.trim();
+ if(options.saveChoice && requested){
+  try{
+   localStorage.setItem(PRAYER_CITY_KEY,requested);
+   localStorage.setItem("rakxz_prayer_timezone",prayerTimezone);
+   localStorage.removeItem(LEGACY_CITY_KEY);
+  }catch(e){}
+ }
  if(button){button.disabled=true;button.textContent="Memuat...";}
  times.dataset.loaded="";
  times.innerHTML='<div class="state">Memuat jadwal shalat...</div>';
  try{
-  let requested=cityInput.value.trim();
+
   if(!requested&&options.detectIp){
    try{
     const ip=await detectIpLocation();
