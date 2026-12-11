@@ -18,7 +18,8 @@ function send(res,status,payload){
 }
 async function imageUpload(body){
  const tool=String(body.tool||"");
- if(!["upscale1","hd"].includes(tool))return {status:400,data:{error:"Metode upload tidak valid."}};
+ const allowed=["upscale1","hd","removebg","ttqc","qcwa","fakecall"];
+ if(!allowed.includes(tool))return {status:400,data:{error:"Metode upload gambar tidak valid."}};
  const mime=String(body.contentType||"");
  if(!["image/jpeg","image/png","image/webp"].includes(mime))return {status:400,data:{error:"Format gambar harus JPG, PNG, atau WEBP."}};
  const base64=String(body.imageBase64||"");
@@ -40,24 +41,46 @@ async function imageUpload(body){
   uploaded=true;
   const source=supabase.storage.from(bucket).getPublicUrl(path).data?.publicUrl;
   if(!validUrl(source))throw new Error("URL gambar sementara tidak valid.");
-  const endpoint=new URL("https://api.nexadev.my.id"+(tool==="hd"?"/tools/hd/":"/api/upscale1"));
-  endpoint.searchParams.set(tool==="hd"?"image":"url",source);
-  if(tool==="upscale1"){
-   const resolution=String(body.resolusi||"4");
-   if(!["2","4","8"].includes(resolution))throw new Error("Resolusi harus 2, 4, atau 8.");
-   endpoint.searchParams.set("resolusi",resolution);
+  let endpoint;
+  const add=(key,value,max=600)=>{const v=String(value??"").trim();if(v)endpoint.searchParams.set(key,v.slice(0,max));};
+  if(tool==="upscale1"||tool==="hd"){
+   endpoint=new URL("https://api.nexadev.my.id"+(tool==="hd"?"/tools/hd/":"/api/upscale1"));
+   endpoint.searchParams.set(tool==="hd"?"image":"url",source);
+   if(tool==="upscale1"){
+    const resolution=String(body.resolusi||"4");
+    if(!["2","4","8"].includes(resolution))throw new Error("Resolusi harus 2, 4, atau 8.");
+    endpoint.searchParams.set("resolusi",resolution);
+   }
+  }else if(tool==="removebg"){
+   endpoint=new URL("https://api.nexadev.my.id/tools/remove/");
+   endpoint.searchParams.set("url",source);
+  }else if(tool==="ttqc"){
+   if(!String(body.name||"").trim()||!String(body.text||"").trim())throw new Error("Nama dan teks komentar wajib diisi.");
+   endpoint=new URL("https://api.nexadev.my.id/ttqc");
+   endpoint.searchParams.set("url",source);add("name",body.name,60);add("text",body.text,500);
+  }else if(tool==="qcwa"){
+   if(!String(body.usn||"").trim()||!String(body.phone||"").trim()||!String(body.text||"").trim())throw new Error("Nama, nomor, dan isi chat wajib diisi.");
+   if(!["light","dark"].includes(String(body.mode||"light")))throw new Error("Mode harus light atau dark.");
+   endpoint=new URL("https://api.nexadev.my.id/qcwa");
+   endpoint.searchParams.set("pp",source);
+   for(const k of ["usn","phone","text","mode","tag"])add(k,body[k],k==="text"?600:150);
+  }else{
+   if(!String(body.name||"").trim()||!String(body.duration||"").trim())throw new Error("Nama dan durasi wajib diisi.");
+   endpoint=new URL("https://api.nexadev.my.id/fakecall");
+   endpoint.searchParams.set("ppurl",source);add("name",body.name,60);add("duration",body.duration,12);
   }
   const response=await fetch(endpoint,{headers:{Accept:"application/json, image/*"},signal:AbortSignal.timeout(90000),cache:"no-store"});
   if(!response.ok)throw new Error("Layanan gambar gagal memproses ("+response.status+").");
   const type=response.headers.get("content-type")||"";
-  if(type.startsWith("image/")||type.includes("octet-stream")){
+  if(type.startsWith("image/")||type.includes("octet-stream")||type==="application/binary"){
    const result=Buffer.from(await response.arrayBuffer());
    if(!result.length||result.length>15*1024*1024)throw new Error("Ukuran hasil gambar terlalu besar atau kosong.");
-   return {status:200,data:{imageBase64:result.toString("base64"),contentType:type.split(";")[0]||"image/png"}};
+   return {status:200,data:{imageBase64:result.toString("base64"),contentType:type.startsWith("image/")?type.split(";")[0]:"image/png"}};
   }
   const payload=await response.json().catch(()=>null);
-  if(!payload||payload.success===false||payload.status===false)throw new Error(payload?.message||"Gambar gagal diproses.");
-  return {status:200,data:payload};
+  if(!payload||payload.success===false||payload.status===false)throw new Error(payload?.message||payload?.error||"Gambar gagal diproses.");
+  if(payload.imageBase64)return {status:200,data:payload};
+  throw new Error(payload.message||"API tidak mengembalikan file gambar.");
  }catch(error){return {status:502,data:{error:error.message||"Gagal memproses gambar."}};}
  finally{if(uploaded){const {error}=await supabase.storage.from(bucket).remove([path]);if(error)console.error("Temporary image cleanup failed:",error.message);}}
 }
