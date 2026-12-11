@@ -2125,15 +2125,32 @@ function submitMetadataTool({formId,tool,statusId,resultId,buttonId,inputId,allo
    const payload=await response.json().catch(()=>null);
    if(!response.ok)throw new Error(payload?.error||"Gagal mengambil informasi ("+response.status+").");
    const data=payload?.data||payload?.result||payload;
-   const title=document.createElement("b");title.textContent=label+" — informasi";
-   const pre=document.createElement("pre");pre.textContent=JSON.stringify(data,null,2).slice(0,10000);
-   const originalLink=document.createElement("a");originalLink.href=url;originalLink.target="_blank";originalLink.rel="noopener noreferrer";originalLink.textContent="Buka postingan asli";
-   box.replaceChildren(title,pre,originalLink);box.hidden=false;status.textContent="Informasi berhasil dimuat.";
+   const title=document.createElement("b");title.textContent=label+" — hasil unduhan";
+   const links=[],seen=new Set();
+   function collect(value,key=""){
+    if(typeof value==="string" && /^https:\/\//i.test(value) && /(url|link|download|video|image|media|original|hd|sd|src|thumbnail)/i.test(key) && !seen.has(value)){seen.add(value);links.push({url:value,label:key||"Media"});}
+    else if(Array.isArray(value))value.forEach(v=>collect(v,key));
+    else if(value&&typeof value==="object")Object.entries(value).forEach(([k,v])=>collect(v,k));
+   }
+   collect(data);
+   const parts=[title];
+   if(links.length){
+    links.forEach(item=>{
+     const wrap=document.createElement("div");wrap.className="pinterest-download-item";
+     if(/image|photo|thumbnail|cover|picture/i.test(item.label)){const img=document.createElement("img");img.src=item.url;img.alt="Pratinjau Pinterest";img.loading="lazy";wrap.appendChild(img);}
+     const link=document.createElement("a");link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.download="";link.textContent="Unduh "+item.label;wrap.appendChild(link);parts.push(wrap);
+    });
+   }else{
+    const pre=document.createElement("pre");pre.textContent=JSON.stringify(data,null,2).slice(0,10000);parts.push(pre);
+    const p=document.createElement("p");p.textContent="Tautan media langsung tidak ditemukan dalam respons API.";parts.push(p);
+   }
+   const originalLink=document.createElement("a");originalLink.href=url;originalLink.target="_blank";originalLink.rel="noopener noreferrer";originalLink.textContent="Buka postingan Pinterest";parts.push(originalLink);
+   box.replaceChildren(...parts);box.hidden=false;status.textContent=links.length?"Media ditemukan. Pilih tautan untuk mengunduh.":"Respons API diterima.";
   }catch(error){status.textContent=error.message||"Terjadi kesalahan.";}
   finally{button.disabled=false;button.textContent=original;}
  });
 }
-submitMetadataTool({formId:"pinterestInfoForm",tool:"pininfo",statusId:"pinterestInfoStatus",resultId:"pinterestInfoResult",buttonId:"pinterestInfoSubmit",inputId:"pinterestPostUrl",allowedHosts:["pinterest.com","pin.it"],label:"Pinterest"});
+submitMetadataTool({formId:"pinterestInfoForm",tool:"pindl",statusId:"pinterestInfoStatus",resultId:"pinterestInfoResult",buttonId:"pinterestInfoSubmit",inputId:"pinterestPostUrl",allowedHosts:["pinterest.com","pin.it"],label:"Pinterest"});
 
 // ==================================================
 // RAKXZ MEDIA TOOLS — NEXA API
