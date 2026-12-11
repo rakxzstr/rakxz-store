@@ -2144,8 +2144,15 @@ if ($("openSyam")) {
 if ($("openNokos")) {
   $("openNokos").onclick = async () => {
     hideStoreClosedMessage();
-    show("nokosView");
-    await loadNokosStock();
+    const stock = await loadNokosStock();
+
+    if (stock === null || stock <= 0) {
+      show("nokosView");
+      showNokosOutOfStock();
+      return;
+    }
+
+    selectProduct("NOKOS", NOKOS_LICENSE);
   };
 }
 
