@@ -942,6 +942,11 @@
         <span class="tool-choice-copy"><b>HD GAMBAR</b><small>Tingkatkan kejernihan dan kualitas gambar</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
+      <button id="openRemoveBackground" class="tool-choice" type="button">
+        <span class="tool-choice-icon">✂</span>
+        <span class="tool-choice-copy"><b>REMOVE BACKGROUND</b><small>Hapus background gambar secara otomatis dengan AI</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
       <button id="openTtqc" class="tool-choice" type="button"><span class="tool-choice-icon">💬</span><span class="tool-choice-copy"><b>TTQC — TIKTOK QUOTE CARD</b><small>Buat quote card bergaya komentar TikTok</small></span><span class="tool-choice-arrow">›</span></button>
       <button id="openBrat" class="tool-choice" type="button"><span class="tool-choice-icon">✳</span><span class="tool-choice-copy"><b>BRAT GENERATE</b><small>Ubah teks menjadi gambar gaya Brat</small></span><span class="tool-choice-arrow">›</span></button>
       <button id="openQcwa" class="tool-choice" type="button"><span class="tool-choice-icon">☏</span><span class="tool-choice-copy"><b>QCWA — QUOTE CARD WHATSAPP</b><small>Buat quote card chat WhatsApp mode terang atau gelap</small></span><span class="tool-choice-arrow">›</span></button>
@@ -1015,6 +1020,19 @@
     </section>
   </section>
 
+  <!-- REMOVE BACKGROUND -->
+  <section id="removeBackgroundView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Remove Background</h2>
+      <p class="game-subtitle">Hapus background gambar secara otomatis dengan deteksi AI tingkat tinggi.</p>
+      <form id="removeBackgroundForm" class="media-tool-form">
+        <label for="removeBackgroundFile">Pilih gambar dari galeri</label><input id="removeBackgroundFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="removeBackgroundPreview" class="media-image-preview" hidden></div>
+        <button id="removeBackgroundSubmit" class="primary" type="submit">Hapus Background</button>
+      </form>
+      <div id="removeBackgroundStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk menghapus background.</div><div id="removeBackgroundResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
   <!-- TTQC -->
   <section id="ttqcView" class="hidden">
     <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
@@ -1022,7 +1040,7 @@
       <p class="eyebrow">RAKXZ TOOLS</p><h2>TTQC — TikTok Quote Card</h2>
       <p class="game-subtitle">Buat quote card bergaya tangkapan layar komentar/chat TikTok. Gunakan gambar milik sendiri atau yang kamu punya izin untuk gunakan.</p>
       <form id="ttqcForm" class="media-tool-form">
-        <label for="ttqcImageUrl">URL Gambar</label><input id="ttqcImageUrl" type="url" maxlength="1500" placeholder="https://..." required>
+        <label for="ttqcImageFile">Pilih gambar dari galeri</label><input id="ttqcImageFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="ttqcImagePreview" class="media-image-preview" hidden></div>
         <label for="ttqcName">Nama</label><input id="ttqcName" type="text" maxlength="60" placeholder="Nama akun" required>
         <label for="ttqcText">Teks komentar</label><textarea id="ttqcText" maxlength="500" rows="3" placeholder="Tulis komentar..." required></textarea>
         <button id="ttqcSubmit" class="primary" type="submit">Buat Quote Card</button>
@@ -1079,7 +1097,7 @@
       <form id="qcwaForm" class="media-tool-form">
         <label for="qcwaUsername">Nama pengguna</label><input id="qcwaUsername" type="text" maxlength="60" placeholder="Nama tampilan" required>
         <label for="qcwaPhone">Nomor telepon</label><input id="qcwaPhone" type="tel" maxlength="20" inputmode="tel" placeholder="628xxxxxxxxxx" required>
-        <label for="qcwaPhoto">URL foto profil</label><input id="qcwaPhoto" type="url" maxlength="1500" placeholder="https://..." required>
+        <label for="qcwaPhotoFile">Pilih foto profil dari galeri</label><input id="qcwaPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="qcwaPhotoPreview" class="media-image-preview" hidden></div>
         <label for="qcwaText">Isi chat</label><textarea id="qcwaText" maxlength="600" rows="3" placeholder="Tulis pesan..." required></textarea>
         <label for="qcwaMode">Mode tampilan</label><select id="qcwaMode"><option value="light">Terang</option><option value="dark">Gelap</option></select>
         <label for="qcwaTag">Tag (opsional)</label><input id="qcwaTag" type="text" maxlength="50" placeholder="Contoh: ara-ara">
@@ -1095,7 +1113,7 @@
       <p class="eyebrow">RAKXZ TOOLS</p><h2>Fake Call</h2>
       <p class="game-subtitle">Buat mockup panggilan masuk untuk hiburan atau desain. Hasilnya simulasi, bukan bukti panggilan nyata.</p>
       <form id="fakeCallForm" class="media-tool-form">
-        <label for="fakeCallPhoto">URL foto profil</label><input id="fakeCallPhoto" type="url" maxlength="1500" placeholder="https://..." required>
+        <label for="fakeCallPhotoFile">Pilih foto profil dari galeri</label><input id="fakeCallPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="fakeCallPhotoPreview" class="media-image-preview" hidden></div>
         <label for="fakeCallName">Nama pemanggil</label><input id="fakeCallName" type="text" maxlength="60" placeholder="Nama" required>
         <label for="fakeCallDuration">Durasi (contoh: 19.45)</label><input id="fakeCallDuration" type="text" maxlength="12" placeholder="19.45" required>
         <button id="fakeCallSubmit" class="primary" type="submit">Buat Mockup</button>
