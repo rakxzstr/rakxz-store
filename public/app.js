@@ -54,6 +54,7 @@ const LAST_PAGE_ALLOWED = [
   "gameCatalogView",
   "gameTopupView",
   "syamView",
+  "syamWhatsappView",
   "nokosView",
   "nokosTipsView",
   "successPanel"
@@ -2191,6 +2192,17 @@ function selectProduct(product, license) {
 
   const isSyam = product === "SYAM";
   const isNokos = product === "NOKOS";
+
+  if (isSyam) {
+    const message = "Halo Admin RAKXZ STORE, saya ingin membeli produk SYAM: " + license + ". Mohon informasi pembeliannya.";
+    const chatButton = $("syamWhatsAppButton");
+    if (chatButton) {
+      chatButton.href = "https://wa.me/6283839008764?text=" + encodeURIComponent(message);
+    }
+    requestData = null;
+    show("syamWhatsappView");
+    return;
+  }
 
   const usernameLabel = $("username")?.closest("label");
   const passwordLabel = $("password")?.closest("label");
