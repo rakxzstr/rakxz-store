@@ -765,26 +765,6 @@
     }
   </script>
 
-<style id="rakxz-screenshot-layout">
-#musicView{display:block}#musicView.hidden{display:none!important}
-#musicView .screenshot-panel{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;padding:24px!important;overflow:visible!important;text-align:left!important;background:#fff!important;color:#0B1220!important}
-#musicView .screenshot-panel>*{visibility:visible!important;opacity:1!important}
-#musicView .screenshot-panel .eyebrow{display:block!important;color:#1D4ED8!important;margin:0 0 8px!important}
-#musicView .screenshot-panel h2{display:block!important;color:#0B1220!important;margin:0 0 9px!important;font-size:24px!important}
-#musicView .screenshot-panel .game-subtitle{display:block!important;color:#64748B!important;margin:0 0 18px!important}
-#musicView .ss-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%!important}
-#musicView .ss-form label{font-size:13px;font-weight:700;color:#111827}
-#musicView .ss-form input,#musicView .ss-form select{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:50px!important;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#111827}
-#musicView .ss-form button{display:block!important;min-height:50px!important;color:#fff!important;background:#1D4ED8!important}
-#musicView .ss-status{display:block!important;margin-top:14px;padding:12px;border-radius:10px;background:#F1F5F9;color:#475569}
-#musicView .ss-result{margin-top:16px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
-#musicView .ss-result img{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain;border-radius:8px;background:#f1f5f9}
-#musicView .ss-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-#musicView .ss-actions a{flex:1;min-width:120px;text-align:center;text-decoration:none;padding:11px;border-radius:9px;background:#1D4ED8;color:#fff!important;font-weight:700}
-#musicView .ss-note{display:block!important;color:#64748B!important;margin-top:16px!important;font-size:10px;line-height:1.6}
-@media(max-width:600px){#musicView .screenshot-panel{padding:22px 16px!important}#musicView .screenshot-panel h2{font-size:22px!important}}
-</style>
-
 <style id="rakxz-compact-payment-layout">
 #paymentPanel,#paymentPanel.panel{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding-bottom:14px!important;margin-bottom:12px!important}
 #paymentPanel>*:last-child,#paymentPanel form>*:last-child{margin-bottom:0!important}
@@ -815,6 +795,23 @@
 .game-price-item.selected b,.game-price-item.selected strong{color:#fff!important}
 @media(max-width:420px){.game-product-tabs{gap:8px}.game-product-tab{min-height:50px;padding:10px 9px;font-size:13px}.game-price-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.game-product-tab,.game-price-item{transition:none}}
+</style>
+<style id="rakxz-media-tools-layout">
+.media-tool-panel{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;padding:23px!important;background:#fff!important;color:#0B1220!important}
+.media-tool-panel h2{margin:0 0 9px!important;color:#0B1220!important;font-size:23px!important}
+.media-tool-panel .game-subtitle{margin:0 0 18px!important;color:#64748B!important;line-height:1.6}
+.media-tool-form{display:grid!important;gap:10px!important;width:100%!important}
+.media-tool-form>label:not(.media-consent){font-size:13px;font-weight:750;color:#334155}
+.media-tool-form input:not([type=checkbox]),.media-tool-form select{box-sizing:border-box!important;width:100%!important;min-height:48px!important;padding:12px!important;border:1px solid #CBD5E1!important;border-radius:10px!important;background:#fff!important;color:#0B1220!important}
+.media-tool-form button{min-height:48px!important;background:#1D4ED8!important;color:#fff!important}
+.media-consent{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #DBEAFE;border-radius:10px;background:#EFF6FF;color:#334155!important;font-size:12px;line-height:1.5}
+.media-consent input{margin-top:2px;flex:0 0 auto}
+.media-tool-status{margin-top:13px;padding:12px;border-radius:10px;background:#F1F5F9;color:#475569;font-size:12px;line-height:1.5}
+.media-tool-result{display:grid;gap:10px;margin-top:14px;padding:13px;border:1px solid #DBEAFE;border-radius:12px;background:#fff;color:#0B1220;overflow-wrap:anywhere}
+.media-tool-result img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:9px}
+.media-tool-result a{display:block;padding:11px;border-radius:9px;background:#1D4ED8;color:#fff!important;text-align:center;text-decoration:none;font-weight:800}
+.media-tool-result pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+@media(max-width:600px){.media-tool-panel{padding:21px 16px!important}}
 </style>
 </head>
 
@@ -899,9 +896,24 @@
       <p class="eyebrow">RAKXZ TOOLS</p>
       <h2>TOOLS</h2>
       <p class="game-subtitle">Pilih tools yang ingin kamu gunakan.</p>
-      <button id="openMusic" class="tool-choice" type="button">
-        <span class="tool-choice-icon">▣</span>
-        <span class="tool-choice-copy"><b>WEBSITE SCREENSHOT</b><small>Ambil gambar tampilan website desktop, mobile, atau tablet</small></span>
+      <button id="openYtDownloader" class="tool-choice" type="button">
+        <span class="tool-choice-icon">▶</span>
+        <span class="tool-choice-copy"><b>YOUTUBE VIDEO DOWNLOADER</b><small>Unduh video atau audio yang kamu miliki atau diizinkan</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openInstagramDownloader" class="tool-choice" type="button">
+        <span class="tool-choice-icon">◎</span>
+        <span class="tool-choice-copy"><b>INSTAGRAM DOWNLOADER</b><small>Unduh foto, video, Reels, atau Carousel yang diizinkan</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openImageUpscale" class="tool-choice" type="button">
+        <span class="tool-choice-icon">↗</span>
+        <span class="tool-choice-copy"><b>IMAGE UPSCALE</b><small>Tingkatkan resolusi gambar hingga beberapa kali lipat</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openHdImage" class="tool-choice" type="button">
+        <span class="tool-choice-icon">✦</span>
+        <span class="tool-choice-copy"><b>HD GAMBAR</b><small>Tingkatkan kejernihan dan kualitas gambar</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
       <button id="openTikTokDownloader" class="tool-choice" type="button">
@@ -912,23 +924,61 @@
 </section>
   </section>
 
-  <!-- WEBSITE SCREENSHOT TOOL -->
-  <section id="musicView" class="hidden">
-    <div class="page-navigation"><button id="backMusicTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button></div>
-    <section class="panel screenshot-panel">
-      <p class="eyebrow">RAKXZ TOOLS</p>
-      <h2>Website Screenshot</h2>
-      <p class="game-subtitle">Ambil screenshot halaman website secara otomatis dalam tampilan desktop, mobile, atau tablet.</p>
-      <form id="ssForm" class="ss-form">
-        <label for="ssUrl">URL Website</label>
-        <input id="ssUrl" type="url" maxlength="2000" autocomplete="url" placeholder="https://contoh.com" required>
-        <label for="ssDevice">Tampilan Perangkat</label>
-        <select id="ssDevice"><option value="desktop">Desktop</option><option value="mobile">Mobile</option><option value="tablet" selected>Tablet</option></select>
-        <button id="ssSubmit" class="primary" type="submit">Ambil Screenshot</button>
+  <!-- YOUTUBE VIDEO DOWNLOADER -->
+  <section id="ytDownloaderView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>YouTube Video Downloader</h2>
+      <p class="game-subtitle">Unduh konten YouTube milik sendiri atau yang kamu punya izin untuk mengunduhnya.</p>
+      <form id="ytDownloaderForm" class="media-tool-form">
+        <label for="ytVideoUrl">URL Video YouTube</label><input id="ytVideoUrl" type="url" placeholder="https://youtu.be/..." required>
+        <label for="ytMediaType">Tipe Media</label><select id="ytMediaType"><option value="video">Video</option><option value="audio">Audio</option></select>
+        <label for="ytQuality">Kualitas Video</label><select id="ytQuality"><option value="360p">360p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option></select>
+        <label class="media-consent"><input id="ytPermission" type="checkbox" required> Saya pemilik konten atau memiliki izin untuk mengunduhnya.</label>
+        <button id="ytSubmit" class="primary" type="submit">Proses YouTube</button>
       </form>
-      <div id="ssStatus" class="ss-status" role="status" aria-live="polite">Masukkan URL website, pilih tampilan, lalu tekan Ambil Screenshot.</div>
-      <div id="ssResult" class="ss-result" hidden></div>
-      <p class="ss-note">Hasil screenshot bergantung pada aksesibilitas situs tujuan dan ketersediaan layanan screenshot.</p>
+      <div id="ytStatus" class="media-tool-status" role="status">Masukkan URL, pilih tipe media dan kualitas.</div><div id="ytResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- INSTAGRAM DOWNLOADER -->
+  <section id="instagramDownloaderView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Instagram Downloader</h2>
+      <p class="game-subtitle">Untuk foto, video, Reels, dan Carousel yang kamu miliki atau mendapat izin untuk mengunduhnya.</p>
+      <form id="instagramDownloaderForm" class="media-tool-form">
+        <label for="instagramUrl">URL Post Instagram</label><input id="instagramUrl" type="url" placeholder="https://www.instagram.com/reel/..." required>
+        <label class="media-consent"><input id="instagramPermission" type="checkbox" required> Saya pemilik konten atau memiliki izin untuk mengunduhnya.</label>
+        <button id="instagramSubmit" class="primary" type="submit">Proses Instagram</button>
+      </form>
+      <div id="instagramStatus" class="media-tool-status" role="status">Tempel tautan postingan Instagram.</div><div id="instagramResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- IMAGE UPSCALE -->
+  <section id="imageUpscaleView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Image Upscale</h2>
+      <p class="game-subtitle">Tingkatkan resolusi gambar dengan AI upscaling.</p>
+      <form id="imageUpscaleForm" class="media-tool-form">
+        <label for="upscaleImageUrl">URL Gambar</label><input id="upscaleImageUrl" type="url" placeholder="https://contoh.com/gambar.jpg" required>
+        <label for="upscaleResolution">Tingkat Perbesaran</label><select id="upscaleResolution"><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
+        <button id="upscaleSubmit" class="primary" type="submit">Upscale Gambar</button>
+      </form>
+      <div id="upscaleStatus" class="media-tool-status" role="status">Masukkan URL gambar publik.</div><div id="upscaleResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- HD GAMBAR -->
+  <section id="hdImageView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>HD Gambar</h2>
+      <p class="game-subtitle">Tingkatkan resolusi dan kualitas gambar secara otomatis menggunakan AI upscaling.</p>
+      <form id="hdImageForm" class="media-tool-form">
+        <label for="hdImageUrl">URL Gambar</label><input id="hdImageUrl" type="url" placeholder="https://contoh.com/gambar.jpg" required>
+        <button id="hdSubmit" class="primary" type="submit">Tingkatkan Kualitas</button>
+      </form>
+      <div id="hdStatus" class="media-tool-status" role="status">Masukkan URL gambar publik.</div><div id="hdResult" class="media-tool-result" hidden></div>
     </section>
   </section>
 
