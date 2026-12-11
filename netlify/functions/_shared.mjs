@@ -115,6 +115,35 @@ export async function isAdmin(event) {
   }
 }
 
+export function getClientIP(event) {
+  const headers = event.headers || {};
+  const ip = headers["x-nf-client-connection-ip"] ||
+    headers["X-Nf-Client-Connection-Ip"] ||
+    headers["x-forwarded-for"]?.split(",")[0]?.trim();
+  if (typeof ip !== "string" || !ip.trim() || ip.length > 64 || ip.includes(",")) return null;
+  return ip.trim();
+}
+
+export async function getIPLocation(ip) {
+  if (!ip) return { province: null, city: null, country: null };
+  try {
+    const response = await fetch("https://ipwho.is/" + encodeURIComponent(ip), {
+      signal: AbortSignal.timeout(2500),
+      headers: { "Accept": "application/json" }
+    });
+    if (!response.ok) throw new Error("IP location lookup failed");
+    const data = await response.json();
+    if (data.success === false) return { province: null, city: null, country: null };
+    return {
+      province: typeof data.region === "string" ? data.region.slice(0,100) : null,
+      city: typeof data.city === "string" ? data.city.slice(0,100) : null,
+      country: typeof data.country === "string" ? data.country.slice(0,100) : null
+    };
+  } catch {
+    return { province: null, city: null, country: null };
+  }
+}
+
 export function json(statusCode, body) {
   return {
     statusCode,
