@@ -98,7 +98,7 @@ export async function handler(event) {
         p_device_id: deviceId, p_device_name: deviceName || "Perangkat Admin", p_token_hash: tokenHash
       }));
     } else {
-      ({ data: registered, error: registerError } = await supabase.rpc("register_admin_device", {
+      ({ data: registered, error: registerError } = await supabase.rpc("register_admin_device_v2", {
         p_device_id: deviceId, p_device_name: deviceName || "Perangkat Admin", p_token_hash: tokenHash
       }));
     }
@@ -127,7 +127,7 @@ export async function handler(event) {
       if (insertError) throw insertError;
       return json(202, {
         pendingApproval: true, requestId, requestSecret,
-        message: "Batas 3 perangkat tercapai. Permintaan login dikirim ke admin untuk disetujui."
+        message: "Perangkat belum memiliki akses aktif atau batas 4 perangkat tercapai. Permintaan persetujuan dikirim ke admin."
       });
     }
 
