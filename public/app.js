@@ -49,7 +49,6 @@ const SESSION_TIMEOUT = 30 * 60 * 1000;
 const LAST_PAGE_ALLOWED = [
   "homeView",
   "toolsView",
-  "musicView",
   "tiktokDownloaderView",
   "gameCatalogView",
   "gameTopupView",
@@ -262,7 +261,6 @@ function show(id) {
   const views = [
     "homeView",
     "toolsView",
-    "musicView",
     "tiktokDownloaderView",
     "gameCatalogView",
     "gameTopupView",
@@ -1947,8 +1945,6 @@ if($("openGameTopup")) $("openGameTopup").addEventListener("click",()=>{
   show("gameCatalogView");
 });
 if($("backToolsHome")) $("backToolsHome").addEventListener("click",()=>{ if(location.pathname === "/tools" || location.pathname === "/tools/") location.href="/dashboard"; else show("homeView"); });
-if($("openMusic")) $("openMusic").addEventListener("click",()=>show("musicView"));
-if($("backMusicTools")) $("backMusicTools").addEventListener("click",()=>show("toolsView"));
 
 if ($("openTikTokDownloader")) {
   $("openTikTokDownloader").addEventListener("click", () => {
@@ -2076,59 +2072,104 @@ if ($("tiktokDownloaderForm")) {
 }
 
 // ==================================================
-// RAKXZ WEBSITE SCREENSHOT — NEXA API
+// RAKXZ MEDIA TOOLS — NEXA API
 // ==================================================
-if ($("ssForm")) $("ssForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const status = $("ssStatus"), resultBox = $("ssResult"), button = $("ssSubmit");
-  const rawUrl = $("ssUrl")?.value.trim() || "";
-  const device = $("ssDevice")?.value || "tablet";
-  let target;
+function mediaUrlValid(value, allowedHosts) {
   try {
-    target = new URL(rawUrl);
-    if (!["http:", "https:"].includes(target.protocol) || target.username || target.password) throw new Error("URL harus menggunakan HTTP/HTTPS yang valid.");
-  } catch (error) {
-    status.textContent = error.message || "Masukkan URL website yang valid.";
-    return;
+    const u=new URL(value);
+    return ["http:","https:"].includes(u.protocol) && !u.username && !u.password &&
+      allowedHosts.some(host=>u.hostname===host || u.hostname.endsWith("."+host));
+  } catch { return false; }
+}
+function renderMediaResponse(box,payload,label) {
+  box.replaceChildren();
+  const data=payload?.data ?? payload?.result ?? payload;
+  const urls=[];
+  const seen=new Set();
+  function scan(value,key="") {
+    if(typeof value==="string") {
+      if(/^https?:\/\//i.test(value) && /(url|link|download|video|audio|image|media|src)/i.test(key) && !seen.has(value)) {seen.add(value);urls.push({url:value,label:key||"Buka hasil"});}
+    } else if(Array.isArray(value)) value.forEach((v)=>scan(v,key));
+    else if(value && typeof value==="object") Object.entries(value).forEach(([k,v])=>scan(v,k));
   }
-  if (!["desktop", "mobile", "tablet"].includes(device)) {
-    status.textContent = "Pilih tampilan perangkat yang tersedia.";
-    return;
+  scan(data);
+  const title=document.createElement("b"); title.textContent=label+" — hasil API"; box.appendChild(title);
+  if(data && typeof data==="object") {
+    const metadata=document.createElement("pre");
+    metadata.textContent=JSON.stringify(data,null,2).slice(0,12000);
+    box.appendChild(metadata);
+  } else if(typeof data==="string" && !/^https?:\/\//i.test(data)) {
+    const p=document.createElement("p");p.textContent=data;box.appendChild(p);
   }
-  button.disabled = true;
-  button.textContent = "Mengambil Screenshot...";
-  status.textContent = "Sedang mengambil screenshot. Mohon tunggu...";
-  resultBox.hidden = true;
-  resultBox.replaceChildren();
-  try {
-    const response = await fetch("/api/ss?url=" + encodeURIComponent(target.toString()) + "&device=" + encodeURIComponent(device), {headers:{Accept:"application/json"},cache:"no-store"});
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || payload?.ok !== true) throw new Error(payload?.error || "Gagal mengambil screenshot (" + response.status + ").");
-    let imageValue = payload.image || payload.image_url || payload.screenshot || payload.url || payload.data?.image || payload.data?.image_url || payload.data?.screenshot || payload.data?.url || payload.data?.result || payload.data?.base64;
-    let imageUrl = "";
-    if (typeof imageValue === "string") {
-      if (imageValue.startsWith("https://") || imageValue.startsWith("http://") || imageValue.startsWith("data:image/")) imageUrl = imageValue;
-      else if (/^[A-Za-z0-9+/=]+$/.test(imageValue)) imageUrl = "data:image/png;base64," + imageValue;
-    } else if (imageValue && typeof imageValue === "object") {
-      const nested = imageValue.url || imageValue.image || imageValue.base64;
-      if (typeof nested === "string") imageUrl = nested.startsWith("http") || nested.startsWith("data:image/") ? nested : "data:image/png;base64," + nested;
-    }
-    if (!imageUrl) throw new Error(payload?.message || "Alamat gambar tidak ditemukan pada respons API.");
-    const heading = document.createElement("h3"); heading.textContent = "Screenshot berhasil dibuat";
-    const caption = document.createElement("p"); caption.textContent = target.toString() + " • " + device.toUpperCase();
-    const image = document.createElement("img"); image.src = imageUrl; image.alt = "Screenshot " + target.hostname + " (" + device + ")";
-    image.onerror = () => { status.textContent = "Gambar screenshot tidak dapat dimuat. Coba ulangi."; resultBox.hidden = true; };
-    const actions = document.createElement("div"); actions.className = "ss-actions";
-    const open = document.createElement("a"); open.href = imageUrl; open.target = "_blank"; open.rel = "noopener noreferrer"; open.textContent = "Lihat Gambar";
-    const download = document.createElement("a"); download.href = imageUrl; download.download = "rakxz-screenshot-" + device + ".png"; download.textContent = "Simpan Screenshot";
-    actions.append(open, download); resultBox.append(heading, caption, image, actions); resultBox.hidden = false;
-    status.textContent = "Screenshot berhasil dibuat.";
-  } catch (error) {
-    console.error("RAKXZ Website Screenshot:", error);
-    status.textContent = error.message || "Terjadi kesalahan saat mengambil screenshot.";
-  } finally {
-    button.disabled = false; button.textContent = "Ambil Screenshot";
+  urls.forEach(item=>{
+    const a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Buka / Unduh "+item.label;box.appendChild(a);
+  });
+  if(!urls.length && (!data || typeof data!=="object")) {
+    const p=document.createElement("p");p.textContent="API merespons, tetapi tautan hasil tidak ditemukan. Periksa detail respons di atas.";box.appendChild(p);
   }
+  box.hidden=false;
+}
+async function submitMediaTool({formId,tool,statusId,resultId,buttonId,fields,validate,label}) {
+  const form=$(formId); if(!form)return;
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const status=$(statusId),box=$(resultId),button=$(buttonId);
+    const values=fields();
+    const problem=validate(values);
+    if(problem){status.textContent=problem;return;}
+    const original=button.textContent;button.disabled=true;button.textContent="Memproses...";
+    status.textContent="Sedang menghubungi layanan. Mohon tunggu...";
+    box.hidden=true;box.replaceChildren();
+    try{
+      const query=new URLSearchParams({tool,...values});
+      const response=await fetch("/api/media-tools?"+query.toString(),{headers:{Accept:"application/json"},cache:"no-store"});
+      const type=response.headers.get("content-type")||"";
+      if(!response.ok) {
+        const err=type.includes("json")?await response.json():null;
+        throw new Error(err?.error||"Permintaan gagal ("+response.status+").");
+      }
+      if(type.startsWith("image/")){
+        const blob=await response.blob(),url=URL.createObjectURL(blob);
+        const img=document.createElement("img");img.src=url;img.alt="Hasil "+label;
+        const link=document.createElement("a");link.href=url;link.download="rakxz-"+tool+"."+((type.split("/")[1]||"png").split(";")[0]);link.textContent="Simpan Gambar";
+        box.replaceChildren(img,link);box.hidden=false;
+      } else {
+        const payload=await response.json();
+        if(payload?.imageBase64){
+          const img=document.createElement("img");img.src="data:"+(payload.contentType||"image/png")+";base64,"+payload.imageBase64;img.alt="Hasil "+label;
+          const link=document.createElement("a");link.href=img.src;link.download="rakxz-"+tool+".png";link.textContent="Simpan Gambar";box.replaceChildren(img,link);box.hidden=false;
+        } else renderMediaResponse(box,payload,label);
+      }
+      status.textContent="Permintaan selesai. Periksa hasil di bawah.";
+    }catch(error){status.textContent=error.message||"Terjadi kesalahan saat memproses."; }
+    finally{button.disabled=false;button.textContent=original;}
+  });
+}
+function openMediaView(buttonId,viewId){$(buttonId)?.addEventListener("click",()=>show(viewId));}
+openMediaView("openYtDownloader","ytDownloaderView");
+openMediaView("openInstagramDownloader","instagramDownloaderView");
+openMediaView("openImageUpscale","imageUpscaleView");
+openMediaView("openHdImage","hdImageView");
+document.querySelectorAll(".backMediaTools").forEach(button=>button.addEventListener("click",()=>show("toolsView")));
+submitMediaTool({
+ formId:"ytDownloaderForm",tool:"ytmp4",statusId:"ytStatus",resultId:"ytResult",buttonId:"ytSubmit",label:"YouTube",
+ fields:()=>({url:$("ytVideoUrl").value.trim(),type:$("ytMediaType").value,quality:$("ytQuality").value}),
+ validate:v=>!mediaUrlValid(v.url,["youtube.com","youtu.be"] )?"Masukkan link YouTube yang valid.":!$("ytPermission").checked?"Konfirmasi bahwa kamu memiliki hak atau izin untuk mengunduh konten.":null
+});
+submitMediaTool({
+ formId:"instagramDownloaderForm",tool:"ig",statusId:"instagramStatus",resultId:"instagramResult",buttonId:"instagramSubmit",label:"Instagram",
+ fields:()=>({url:$("instagramUrl").value.trim()}),
+ validate:v=>!mediaUrlValid(v.url,["instagram.com"])?"Masukkan link Instagram yang valid.":!$("instagramPermission").checked?"Konfirmasi bahwa kamu memiliki hak atau izin untuk mengunduh konten.":null
+});
+submitMediaTool({
+ formId:"imageUpscaleForm",tool:"upscale1",statusId:"upscaleStatus",resultId:"upscaleResult",buttonId:"upscaleSubmit",label:"Image Upscale",
+ fields:()=>({url:$("upscaleImageUrl").value.trim(),resolusi:$("upscaleResolution").value}),
+ validate:v=>!mediaUrlValid(v.url,[])?"Masukkan URL gambar HTTP/HTTPS yang valid.":null
+});
+submitMediaTool({
+ formId:"hdImageForm",tool:"hd",statusId:"hdStatus",resultId:"hdResult",buttonId:"hdSubmit",label:"HD Gambar",
+ fields:()=>({image:$("hdImageUrl").value.trim()}),
+ validate:v=>!mediaUrlValid(v.image,[])?"Masukkan URL gambar HTTP/HTTPS yang valid.":null
 });
 
 if($("backGameHome")) $("backGameHome").addEventListener("click",()=>show("homeView"));
