@@ -55,6 +55,7 @@ const LAST_PAGE_ALLOWED = [
   "gameTopupView",
   "syamView",
   "syamWhatsappView",
+  "nokosWhatsappView",
   "nokosView",
   "nokosTipsView",
   "successPanel"
@@ -267,6 +268,7 @@ function show(id) {
     "gameTopupView",
     "syamView",
     "syamWhatsappView",
+    "nokosWhatsappView",
     "nokosView",
     "nokosTipsView",
     "whatsappServiceView",
@@ -2179,6 +2181,10 @@ if ($("backSyamWhatsapp")) {
   $("backSyamWhatsapp").addEventListener("click", () => show("syamView"));
 }
 
+if ($("backNokosWhatsapp")) {
+  $("backNokosWhatsapp").addEventListener("click", () => show("nokosView"));
+}
+
 function selectProduct(product, license) {
   selected = {
     product,
@@ -2206,6 +2212,17 @@ function selectProduct(product, license) {
     }
     requestData = null;
     show("syamWhatsappView");
+    return;
+  }
+
+  if (isNokos) {
+    const message = "Halo Admin RAKXZ STORE, saya ingin membeli " + license + " (NOKOS). Mohon konfirmasi ketersediaan nomor, harga, dan instruksi pembayaran.";
+    const chatButton = $("nokosWhatsAppButton");
+    if (chatButton) {
+      chatButton.href = "https://wa.me/6283839008764?text=" + encodeURIComponent(message);
+    }
+    requestData = null;
+    show("nokosWhatsappView");
     return;
   }
 
