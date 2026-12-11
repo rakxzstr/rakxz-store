@@ -1950,7 +1950,7 @@ if ($("openTikTokDownloader")) {
   $("openTikTokDownloader").addEventListener("click", () => {
     const status = $("tiktokDownloaderStatus");
     if (status) {
-      status.textContent = "Tempel tautan video TikTok publik yang kamu miliki atau diizinkan untuk diunduh.";
+      status.textContent = "Tempel tautan video TikTok yang ingin kamu unduh";
     }
     show("tiktokDownloaderView");
   });
