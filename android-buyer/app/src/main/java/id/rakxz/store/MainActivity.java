@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
     private GridLayout dashboardMenuGrid;
     private String currentPage = "Dashboard";
     private boolean dark = false;
-    private static final String API_BASE = "https://rakxzstore.web.id/api/";
+    private static final String API_BASE = "https://rakxzstore.my.id/api/";
     private static final String PREFS = "rakxz_buyer_session";
     private final ExecutorService network = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
