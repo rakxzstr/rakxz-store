@@ -77,21 +77,35 @@ export async function handler(event){
     ig:{path:"/api/ig",hosts:HOSTS.ig},
     ttqc:{path:"/ttqc",hosts:null},
     brat:{path:"/api/canvas/brat",hosts:null},
-    spotify:{path:"/api/spotify",hosts:["open.spotify.com"]},
-    pininfo:{path:"/api/pin",hosts:["pinterest.com","pin.it"]}
+    pininfo:{path:"/api/pin",hosts:["pinterest.com","pin.it"]},
+    qcwa:{path:"/qcwa",hosts:null},
+    fakecall:{path:"/fakecall",hosts:null},
+    iqc:{path:"/api/canvas/iqc",hosts:null},
+    nokia:{path:"/nokia",hosts:null}
   };
   const route=routes[tool];
   if(!route)return json(400,{error:"Tools tidak dikenal."});
   const source=String(q.url||"");
   if(["ytmp4","ig","spotify","pininfo"].includes(tool)&&!validUrl(source,route.hosts))return json(400,{error:"URL tidak valid untuk tools ini."});
   if(tool==="ttqc"&&!validUrl(source))return json(400,{error:"URL gambar tidak valid."});
+  if(tool==="qcwa"&&(!String(q.usn||"").trim()||!String(q.phone||"").trim()||!validUrl(String(q.pp||""))||!String(q.text||"").trim()))return json(400,{error:"Nama, nomor, URL foto profil, dan teks wajib diisi."});
+  if(tool==="fakecall"&&(!validUrl(String(q.ppurl||""))||!String(q.name||"").trim()||!String(q.duration||"").trim()))return json(400,{error:"Foto profil, nama, dan durasi wajib diisi."});
+  if(tool==="iqc"&&(!String(q.text||"").trim()||String(q.text).length>500))return json(400,{error:"Teks wajib diisi dan maksimal 500 karakter."});
+  if(tool==="nokia"&&(!String(q.text||"").trim()||!String(q.from||"").trim()))return json(400,{error:"Isi SMS dan pengirim wajib diisi."});
   if(tool==="brat"&&(!String(q.text||"").trim()||String(q.text).length>250))return json(400,{error:"Teks wajib diisi dan maksimal 250 karakter."});
   if(tool==="ttqc"&&(!String(q.name||"").trim()||!String(q.text||"").trim()))return json(400,{error:"Nama dan teks wajib diisi."});
   const endpoint=new URL("https://api.nexadev.my.id"+route.path);
   if(tool==="ttqc"){
     endpoint.searchParams.set("url",source);endpoint.searchParams.set("name",String(q.name).slice(0,60));endpoint.searchParams.set("text",String(q.text).slice(0,500));
-  }else if(tool==="brat"){
-    endpoint.searchParams.set("text",String(q.text).slice(0,250));
+  }else if(tool==="brat"||tool==="iqc"){
+    endpoint.searchParams.set("text",String(q.text).slice(0,tool==="brat"?250:500));
+  }else if(tool==="qcwa"){
+    for(const key of ["usn","phone","pp","text","mode","tag"])if(String(q[key]||"").trim())endpoint.searchParams.set(key,String(q[key]).slice(0,key==="text"?600:1500));
+    if(!["light","dark"].includes(String(q.mode||"light")))return json(400,{error:"Mode harus light atau dark."});
+  }else if(tool==="fakecall"){
+    for(const key of ["ppurl","name","duration"])endpoint.searchParams.set(key,String(q[key]).slice(0,1500));
+  }else if(tool==="nokia"){
+    for(const key of ["text","from","date","time","title"])if(String(q[key]||"").trim())endpoint.searchParams.set(key,String(q[key]).slice(0,600));
   }else endpoint.searchParams.set("url",source);
   if(tool==="ytmp4"){
     const type=String(q.type||"video"),quality=String(q.quality||"720p");
@@ -103,7 +117,7 @@ export async function handler(event){
     const response=await fetch(endpoint.toString(),{headers:{Accept:"application/json, image/*"},cache:"no-store",signal:AbortSignal.timeout(90000)});
     if(!response.ok)return json(response.status===429?429:502,{error:"Layanan Nexa gagal memproses ("+response.status+")."});
     const contentType=response.headers.get("content-type")||"";
-    if(["ttqc","brat"].includes(tool)&&(contentType.startsWith("image/")||contentType.includes("octet-stream"))){
+    if(["ttqc","brat","qcwa","fakecall","iqc","nokia"].includes(tool)&&(contentType.startsWith("image/")||contentType.includes("octet-stream")||contentType==="application/binary")){
       const bytes=Buffer.from(await response.arrayBuffer());
       if(!bytes.length||bytes.length>12*1024*1024)return json(502,{error:"Hasil gambar kosong atau terlalu besar."});
       return json(200,{imageBase64:bytes.toString("base64"),contentType:contentType.startsWith("image/")?contentType.split(";")[0]:"image/png"});
