@@ -1,115 +1,47 @@
-
 import { db, json, isAdmin } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") {
-    return json(405, {
-      error: "Method tidak diizinkan."
-    });
+    return json(405, { ok: false, error: "Method tidak diizinkan." });
   }
 
   if (!(await isAdmin(event))) {
     return json(401, {
+      ok: false,
       error: "Sesi admin tidak valid atau sudah berakhir."
     });
   }
 
   try {
     const body = JSON.parse(event.body || "{}");
-
-    if (!Array.isArray(body.codes)) {
+    if (typeof body.available !== "boolean") {
       return json(400, {
-        error: "Daftar nomor NOKOS tidak valid."
+        ok: false,
+        error: "Status ketersediaan NOKOS tidak valid."
       });
     }
-
-    const inputCodes = body.codes
-      .filter(code => typeof code === "string")
-      .map(code => code.trim())
-      .filter(Boolean);
-
-    if (!inputCodes.length) {
-      return json(400, {
-        error: "Masukkan minimal satu nomor NOKOS."
-      });
-    }
-
-    if (inputCodes.length > 500) {
-      return json(400, {
-        error: "Maksimal 500 nomor NOKOS dalam satu kali penambahan."
-      });
-    }
-
-    const invalid = inputCodes.find(code => code.length > 200);
-
-    if (invalid) {
-      return json(400, {
-        error: "Setiap nomor NOKOS maksimal 200 karakter."
-      });
-    }
-
-    const uniqueCodes = [...new Set(inputCodes)];
 
     const supabase = db();
+    const { data, error } = await supabase
+      .from("store_settings")
+      .update({ nokos_stock: body.available ? 1 : 0 })
+      .eq("id", 1)
+      .select("nokos_stock")
+      .single();
+    if (error) throw error;
 
-    const { data: existing, error: lookupError } = await supabase
-      .from("nokos_coupons")
-      .select("coupon_code")
-      .in("coupon_code", uniqueCodes);
-
-    if (lookupError) throw lookupError;
-
-    const existingSet = new Set(
-      (existing || []).map(row => row.coupon_code)
-    );
-
-    const newCodes = uniqueCodes.filter(
-      code => !existingSet.has(code)
-    );
-
-    if (!newCodes.length) {
-      return json(409, {
-        error: "Semua nomor NOKOS yang dimasukkan sudah ada di database."
-      });
-    }
-
-    const rows = newCodes.map(coupon_code => ({
-      coupon_code,
-      status: "available",
-      order_id: null
-    }));
-
-    const { data: inserted, error: insertError } = await supabase
-      .from("nokos_coupons")
-      .insert(rows)
-      .select("id");
-
-    if (insertError) throw insertError;
-
-    const { count, error: countError } = await supabase
-      .from("nokos_coupons")
-      .select("id", {
-        count: "exact",
-        head: true
-      })
-      .eq("status", "available");
-
-    if (countError) throw countError;
-
-    const added = inserted?.length || 0;
-
+    const available = Number(data?.nokos_stock || 0) > 0;
     return json(200, {
       ok: true,
-      added,
-      stock: count || 0,
-      message: `${added} nomor NOKOS berhasil ditambahkan.`
+      available,
+      stock: available ? 1 : 0,
+      message: available ? "Status NOKOS berhasil diubah menjadi TERSEDIA." : "Status NOKOS berhasil diubah menjadi HABIS."
     });
-
   } catch (error) {
-    console.error("UPDATE NOKOS STOCK ERROR:", error);
-
+    console.error("UPDATE NOKOS AVAILABILITY ERROR:", error);
     return json(500, {
-      error: "Gagal menambahkan nomor NOKOS. Periksa log fungsi Netlify untuk detailnya."
+      ok: false,
+      error: "Gagal mengubah status ketersediaan NOKOS."
     });
   }
 }
