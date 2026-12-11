@@ -2088,14 +2088,38 @@ function renderMediaResponse(box,payload,label) {
   const data=payload?.data ?? payload?.result ?? payload;
   const urls=[];
   const seen=new Set();
+  let nestedImageBase64=null;
   function scan(value,key="") {
     if(typeof value==="string") {
-      if(/^https?:\/\//i.test(value) && /(url|link|download|video|audio|image|media|src)/i.test(key) && !seen.has(value)) {seen.add(value);urls.push({url:value,label:key||"Buka hasil"});}
+      if(/^https?:\/\//i.test(value) && !seen.has(value)) {
+        const imageTool=/upscale|hd gambar/i.test(label);
+        const imageLike=/(image|img|photo|picture|src|output|result|url|link)/i.test(key);
+        if(imageLike || (imageTool && !/(original|source|input)/i.test(key))) {
+          seen.add(value);urls.push({url:value,label:key||"Hasil gambar"});
+        }
+      } else if(/base64/i.test(key) && value.length>100) {
+        nestedImageBase64=value;
+      }
     } else if(Array.isArray(value)) value.forEach((v)=>scan(v,key));
     else if(value && typeof value==="object") Object.entries(value).forEach(([k,v])=>scan(v,k));
   }
   scan(data);
+  const imageTool=/upscale|hd gambar/i.test(label);
+  if(imageTool && nestedImageBase64) {
+    const src="data:image/png;base64,"+nestedImageBase64;
+    const img=document.createElement("img");img.src=src;img.alt="Hasil "+label;
+    const link=document.createElement("a");link.href=src;link.download="rakxz-hasil-gambar.png";link.textContent="Simpan Gambar";
+    box.replaceChildren(img,link);box.hidden=false;return;
+  }
   const title=document.createElement("b"); title.textContent=label+" — hasil API"; box.appendChild(title);
+  if(imageTool && urls.length) {
+    const img=document.createElement("img");img.src=urls[0].url;img.alt="Hasil "+label;img.loading="lazy";
+    img.onerror=()=>{img.remove();};
+    const link=document.createElement("a");link.href=urls[0].url;link.target="_blank";link.rel="noopener noreferrer";link.download="rakxz-hasil-gambar";
+    link.textContent="Buka / Simpan Hasil Gambar";
+    box.append(img,link);
+    box.hidden=false;return;
+  }
   if(data && typeof data==="object") {
     const metadata=document.createElement("pre");
     metadata.textContent=JSON.stringify(data,null,2).slice(0,12000);
@@ -2156,12 +2180,12 @@ document.querySelectorAll(".backMediaTools").forEach(button=>button.addEventList
 submitMediaTool({
  formId:"ytDownloaderForm",tool:"ytmp4",statusId:"ytStatus",resultId:"ytResult",buttonId:"ytSubmit",label:"YouTube",
  fields:()=>({url:$("ytVideoUrl").value.trim(),type:$("ytMediaType").value,quality:$("ytQuality").value}),
- validate:v=>!mediaUrlValid(v.url,["youtube.com","youtu.be"] )?"Masukkan link YouTube yang valid.":!$("ytPermission").checked?"Konfirmasi bahwa kamu memiliki hak atau izin untuk mengunduh konten.":null
+ validate:v=>!mediaUrlValid(v.url,["youtube.com","youtu.be"] )?"Masukkan link YouTube yang valid.":null
 });
 submitMediaTool({
  formId:"instagramDownloaderForm",tool:"ig",statusId:"instagramStatus",resultId:"instagramResult",buttonId:"instagramSubmit",label:"Instagram",
  fields:()=>({url:$("instagramUrl").value.trim()}),
- validate:v=>!mediaUrlValid(v.url,["instagram.com"])?"Masukkan link Instagram yang valid.":!$("instagramPermission").checked?"Konfirmasi bahwa kamu memiliki hak atau izin untuk mengunduh konten.":null
+ validate:v=>!mediaUrlValid(v.url,["instagram.com"])?"Masukkan link Instagram yang valid.":null
 });
 function previewGalleryImage(inputId,previewId){
  const input=$(inputId),preview=$(previewId); if(!input||!preview)return;
