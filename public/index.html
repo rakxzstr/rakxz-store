@@ -924,12 +924,12 @@
       <div class="tool-grid">
       <button id="openYtDownloader" class="tool-choice" type="button">
         <span class="tool-choice-icon">▶</span>
-        <span class="tool-choice-copy"><b>YOUTUBE VIDEO DOWNLOADER</b><small>Unduh video atau audio yang kamu miliki atau diizinkan</small></span>
+        <span class="tool-choice-copy"><b>YOUTUBE VIDEO DOWNLOADER</b><small>Unduh video atau audio dari YouTube</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
       <button id="openInstagramDownloader" class="tool-choice" type="button">
         <span class="tool-choice-icon">◎</span>
-        <span class="tool-choice-copy"><b>INSTAGRAM DOWNLOADER</b><small>Unduh foto, video, Reels, atau Carousel yang diizinkan</small></span>
+        <span class="tool-choice-copy"><b>INSTAGRAM DOWNLOADER</b><small>Unduh foto, video, Reels, atau Carousel</small></span>
         <span class="tool-choice-arrow">›</span>
       </button>
       <button id="openImageUpscale" class="tool-choice" type="button">
@@ -956,12 +956,11 @@
     <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
     <section class="panel media-tool-panel">
       <p class="eyebrow">RAKXZ TOOLS</p><h2>YouTube Video Downloader</h2>
-      <p class="game-subtitle">Unduh konten YouTube milik sendiri atau yang kamu punya izin untuk mengunduhnya.</p>
+      <p class="game-subtitle">Unduh video atau audio dari YouTube.</p>
       <form id="ytDownloaderForm" class="media-tool-form">
         <label for="ytVideoUrl">URL Video YouTube</label><input id="ytVideoUrl" type="url" placeholder="https://youtu.be/..." required>
         <label for="ytMediaType">Tipe Media</label><select id="ytMediaType"><option value="video">Video</option><option value="audio">Audio</option></select>
         <label for="ytQuality">Kualitas Video</label><select id="ytQuality"><option value="360p">360p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option></select>
-        <label class="media-consent"><input id="ytPermission" type="checkbox" required> Saya pemilik konten atau memiliki izin untuk mengunduhnya.</label>
         <button id="ytSubmit" class="primary" type="submit">Proses YouTube</button>
       </form>
       <div id="ytStatus" class="media-tool-status" role="status">Masukkan URL, pilih tipe media dan kualitas.</div><div id="ytResult" class="media-tool-result" hidden></div>
@@ -972,10 +971,9 @@
     <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
     <section class="panel media-tool-panel">
       <p class="eyebrow">RAKXZ TOOLS</p><h2>Instagram Downloader</h2>
-      <p class="game-subtitle">Untuk foto, video, Reels, dan Carousel yang kamu miliki atau mendapat izin untuk mengunduhnya.</p>
+      <p class="game-subtitle">Unduh foto, video, Reels, dan Carousel dari Instagram.</p>
       <form id="instagramDownloaderForm" class="media-tool-form">
         <label for="instagramUrl">URL Post Instagram</label><input id="instagramUrl" type="url" placeholder="https://www.instagram.com/reel/..." required>
-        <label class="media-consent"><input id="instagramPermission" type="checkbox" required> Saya pemilik konten atau memiliki izin untuk mengunduhnya.</label>
         <button id="instagramSubmit" class="primary" type="submit">Proses Instagram</button>
       </form>
       <div id="instagramStatus" class="media-tool-status" role="status">Tempel tautan postingan Instagram.</div><div id="instagramResult" class="media-tool-result" hidden></div>
