@@ -8,6 +8,7 @@ import {
 const MAX_ATTEMPTS = 5;
 const WINDOW_SECONDS = 15 * 60;
 const BLOCK_SECONDS = 15 * 60;
+const MAX_DEVICES = 4;
 
 function createIPHash(ip, secret) {
   return createHmac("sha256", secret).update("rakxz-admin-login:").update(ip).digest("hex");
@@ -24,6 +25,32 @@ async function updateRateLimit(supabase, ipHash, success) {
     throw new Error("RATE_LIMIT_DATABASE_ERROR");
   }
   return data;
+}
+
+async function createApprovalRequest(supabase, {
+  deviceId, deviceName, ip, location
+}) {
+  const requestId = randomBytes(16).toString("hex");
+  const requestSecret = randomBytes(32).toString("hex");
+  const requestSecretHash = createHash("sha256").update(requestSecret).digest("hex");
+  const { error } = await supabase.from("admin_device_login_requests").insert({
+    request_id: requestId,
+    request_secret_hash: requestSecretHash,
+    device_id: deviceId,
+    device_name: deviceName || "Perangkat Admin",
+    ip_address: ip,
+    province: location.province,
+    city: location.city,
+    country: location.country,
+    status: "pending"
+  });
+  if (error) throw error;
+  return {
+    pendingApproval: true,
+    requestId,
+    requestSecret,
+    message: "Perangkat ini pernah dicabut aksesnya. Menunggu persetujuan admin untuk masuk kembali."
+  };
 }
 
 export async function handler(event) {
@@ -88,6 +115,35 @@ export async function handler(event) {
       approved = true;
     }
 
+    // Hanya perangkat yang sebelumnya dicabut yang wajib meminta persetujuan.
+    const { data: existingDevice, error: deviceLookupError } = await supabase
+      .from("admin_devices")
+      .select("is_active")
+      .eq("device_id", deviceId)
+      .maybeSingle();
+    if (deviceLookupError) throw deviceLookupError;
+
+    if (!approved && existingDevice && existingDevice.is_active !== true) {
+      const pending = await createApprovalRequest(supabase, {
+        deviceId, deviceName, ip, location
+      });
+      return json(202, pending);
+    }
+
+    // Perangkat baru tanpa riwayat pencabutan boleh masuk langsung selama slot tersedia.
+    if (!approved && !existingDevice) {
+      const { count, error: countError } = await supabase
+        .from("admin_devices")
+        .select("id", { count: "exact", head: true })
+        .eq("is_active", true);
+      if (countError) throw countError;
+      if ((count || 0) >= MAX_DEVICES) {
+        return json(403, {
+          error: "Maksimal 4 perangkat admin sudah aktif. Cabut akses salah satu perangkat terlebih dahulu."
+        });
+      }
+    }
+
     const rawToken = randomBytes(32).toString("hex");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
 
@@ -108,26 +164,11 @@ export async function handler(event) {
     }
 
     if (registered !== true) {
-      if (approvalRequestId) return json(403, { error: "Persetujuan perangkat tidak dapat digunakan." });
-
-      const requestId = randomBytes(16).toString("hex");
-      const requestSecret = randomBytes(32).toString("hex");
-      const requestSecretHash = createHash("sha256").update(requestSecret).digest("hex");
-      const { error: insertError } = await supabase.from("admin_device_login_requests").insert({
-        request_id: requestId,
-        request_secret_hash: requestSecretHash,
-        device_id: deviceId,
-        device_name: deviceName || "Perangkat Admin",
-        ip_address: ip,
-        province: location.province,
-        city: location.city,
-        country: location.country,
-        status: "pending"
+      if (approvalRequestId) return json(403, {
+        error: "Slot perangkat penuh atau persetujuan tidak dapat digunakan. Cabut akses perangkat lain terlebih dahulu."
       });
-      if (insertError) throw insertError;
-      return json(202, {
-        pendingApproval: true, requestId, requestSecret,
-        message: "Perangkat belum memiliki akses aktif atau batas 4 perangkat tercapai. Permintaan persetujuan dikirim ke admin."
+      return json(403, {
+        error: "Perangkat tidak dapat didaftarkan. Periksa batas maksimal 4 perangkat aktif."
       });
     }
 
