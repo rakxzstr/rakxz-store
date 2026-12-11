@@ -1,4 +1,4 @@
-import { db, json, isAdmin } from "./_shared.mjs";
+import { db, json } from "./_shared.mjs";
 
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
