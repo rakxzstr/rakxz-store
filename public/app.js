@@ -2073,6 +2073,64 @@ if ($("tiktokDownloaderForm")) {
   });
 }
 
+
+// ==================================================
+// RAKXZ TOOLS — TTQC, BRAT, SPOTIFY INFO, PINTEREST INFO
+// ==================================================
+["openTtqc","openBrat","openSpotifyInfo","openPinterestInfo"].forEach((id,i)=>{
+ const views=["ttqcView","bratView","spotifyInfoView","pinterestInfoView"];
+ $(id)?.addEventListener("click",()=>show(views[i]));
+});
+function submitBinaryImage({formId,tool,statusId,resultId,buttonId,fields,label}){
+ const form=$(formId);if(!form)return;
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const status=$(statusId),box=$(resultId),button=$(buttonId),original=button.textContent;
+  const values=fields();
+  button.disabled=true;button.textContent="Memproses...";
+  status.textContent="Sedang membuat gambar. Mohon tunggu...";
+  box.hidden=true;box.replaceChildren();
+  try{
+   const query=new URLSearchParams({tool,...values});
+   const response=await fetch("/api/media-tools?"+query.toString(),{headers:{Accept:"application/json"},cache:"no-store"});
+   const payload=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(payload?.error||"Gagal memproses ("+response.status+").");
+   if(!payload?.imageBase64)throw new Error(payload?.error||"Hasil gambar tidak ditemukan.");
+   const src="data:"+(payload.contentType||"image/png")+";base64,"+payload.imageBase64;
+   const img=document.createElement("img");img.src=src;img.alt="Hasil "+label;
+   const link=document.createElement("a");link.href=src;link.download="rakxz-"+tool+".png";link.textContent="Simpan Gambar";
+   box.replaceChildren(img,link);box.hidden=false;status.textContent="Berhasil! Gambar "+label+" sudah dibuat.";
+  }catch(error){status.textContent=error.message||"Terjadi kesalahan.";}
+  finally{button.disabled=false;button.textContent=original;}
+ });
+}
+submitBinaryImage({formId:"ttqcForm",tool:"ttqc",statusId:"ttqcStatus",resultId:"ttqcResult",buttonId:"ttqcSubmit",label:"TTQC",fields:()=>({url:$("ttqcImageUrl").value.trim(),name:$("ttqcName").value.trim(),text:$("ttqcText").value.trim()})});
+submitBinaryImage({formId:"bratForm",tool:"brat",statusId:"bratStatus",resultId:"bratResult",buttonId:"bratSubmit",label:"Brat",fields:()=>({text:$("bratText").value.trim()})});
+function submitMetadataTool({formId,tool,statusId,resultId,buttonId,inputId,allowedHosts,label}){
+ const form=$(formId);if(!form)return;
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const status=$(statusId),box=$(resultId),button=$(buttonId),url=$(inputId).value.trim(),original=button.textContent;
+  if(!mediaUrlValid(url,allowedHosts)){status.textContent="Masukkan tautan "+label+" yang valid.";return;}
+  button.disabled=true;button.textContent="Memeriksa...";
+  status.textContent="Mengambil informasi postingan...";
+  box.hidden=true;box.replaceChildren();
+  try{
+   const response=await fetch("/api/media-tools?"+new URLSearchParams({tool,url}),{headers:{Accept:"application/json"},cache:"no-store"});
+   const payload=await response.json().catch(()=>null);
+   if(!response.ok)throw new Error(payload?.error||"Gagal mengambil informasi ("+response.status+").");
+   const data=payload?.data||payload?.result||payload;
+   const title=document.createElement("b");title.textContent=label+" — informasi";
+   const pre=document.createElement("pre");pre.textContent=JSON.stringify(data,null,2).slice(0,10000);
+   const originalLink=document.createElement("a");originalLink.href=url;originalLink.target="_blank";originalLink.rel="noopener noreferrer";originalLink.textContent="Buka postingan asli";
+   box.replaceChildren(title,pre,originalLink);box.hidden=false;status.textContent="Informasi berhasil dimuat.";
+  }catch(error){status.textContent=error.message||"Terjadi kesalahan.";}
+  finally{button.disabled=false;button.textContent=original;}
+ });
+}
+submitMetadataTool({formId:"spotifyInfoForm",tool:"spotify",statusId:"spotifyInfoStatus",resultId:"spotifyInfoResult",buttonId:"spotifyInfoSubmit",inputId:"spotifyTrackUrl",allowedHosts:["open.spotify.com"],label:"Spotify"});
+submitMetadataTool({formId:"pinterestInfoForm",tool:"pininfo",statusId:"pinterestInfoStatus",resultId:"pinterestInfoResult",buttonId:"pinterestInfoSubmit",inputId:"pinterestPostUrl",allowedHosts:["pinterest.com","pin.it"],label:"Pinterest"});
+
 // ==================================================
 // RAKXZ MEDIA TOOLS — NEXA API
 // ==================================================
