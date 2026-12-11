@@ -260,6 +260,10 @@ function show(id) {
   const views = [
     "homeView",
     "toolsView",
+    "ytDownloaderView",
+    "instagramDownloaderView",
+    "imageUpscaleView",
+    "hdImageView",
     "tiktokDownloaderView",
     "gameCatalogView",
     "gameTopupView",
