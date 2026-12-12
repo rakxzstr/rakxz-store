@@ -268,3 +268,76 @@ hr,.divider{border-color:#E5EAF3!important;background:#E5EAF3!important}
   .panel,.auth-card,.deposit-card{border-radius:16px!important}
   .hero-panel,.hero-art,.cta,.dash-welcome,.dash-balance{border-radius:18px!important}
 }
+
+
+/* BASIC BLUE — flat blue and white surfaces, no dark/3D backgrounds */
+:root{
+ --bg:#F3F7FD;--panel:#FFFFFF;--line:#D7E2F1;
+ --text:#172B4D;--muted:#5F6F86;--blue:#2563EB;
+ --blue-dark:#1D4ED8;--navy:#17315C;--ice:#EAF2FF;
+ --shadow:0 5px 18px rgba(23,49,92,.07);
+ --shadow-hover:0 9px 22px rgba(23,49,92,.11);
+ color-scheme:light;
+}
+html,body{background:#F3F7FD!important;color:#172B4D!important}
+body *{background-image:none!important}
+header,.top{background:#FFFFFF!important;color:#17315C!important;border-bottom:1px solid #D7E2F1!important;box-shadow:0 3px 12px rgba(23,49,92,.06)!important}
+header .brand,.top .brand,.brand{color:#17315C!important}
+header .brand span,.top .brand span,.brand span{color:#2563EB!important}
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,
+.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,
+.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,
+.tool-choice,.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,
+.islamic-wrap .card,.islamic-wrap .panel,.hero,#catalog,
+#requestPanel,#paymentPanel,#successPanel,.nokos-result-card,.music-panel,
+#syamWhatsappView .syam-whatsapp-panel,#nokosWhatsappView .syam-whatsapp-panel{
+ background:#FFFFFF!important;background-image:none!important;
+ color:#172B4D!important;border-color:#D7E2F1!important;
+ box-shadow:var(--shadow)!important;
+}
+.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,
+.chat-header,.admin-wrap>.hero,.hero-islamic{
+ background:#EAF2FF!important;background-image:none!important;
+ color:#17315C!important;border:1px solid #D7E2F1!important;box-shadow:none!important;
+}
+.hero h1,.hero h2,.hero h3,.section-head h2,.panel h1,.panel h2,.panel h3,
+.card h1,.card h2,.card h3,.auth-card h1,.auth-card h2{color:#17315C!important}
+p,small,label,li,.muted,.hint,.subtitle,.description{color:#5F6F86}
+.primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,
+.game-purchase-button,.dash-deposit-btn,.payment button,.confirm-actions button,
+.city-btn,.islamic-wrap .tab.active{
+ background:#2563EB!important;background-image:none!important;
+ color:#FFFFFF!important;border-color:#2563EB!important;
+ box-shadow:none!important;
+}
+.secondary,.btn-outline,.reset-back,.history-link,.icon-button,
+.page-back-arrow,.back,.google-button{
+ background:#EFF5FF!important;background-image:none!important;
+ color:#1D4ED8!important;border:1px solid #D7E5FA!important;box-shadow:none!important;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+textarea,select{background-color:#FFFFFF!important;color:#172B4D!important;border-color:#CBD8EA!important}
+.balance,.order-summary,.order-id,.nokos-stock-notice,.qris-notice,
+.payment-status,.countdown-box,.reset-panel,.dash-store,.wa-limits,
+.islamic-wrap .tabs,.islamic-wrap .doa-toolbar,.prayer-date{
+ background:#EFF5FF!important;background-image:none!important;color:#17315C!important;
+ border-color:#D7E5FA!important;box-shadow:none!important;
+}
+.success-mark{background:#E8F6EE!important;color:#17633C!important}
+.wa-example-visual{background:#EFF5FF!important;color:#17315C!important;border-color:#D7E2F1!important}
+.wa-visual-notice,.wa-visual-channel{background:#EAF2FF!important;color:#17315C!important}
+.wa-visual-message{background:#DBEAFE!important;color:#17315C!important}
+#syamWhatsappView .syam-payment-info,#nokosWhatsappView .syam-payment-info{
+ background:#2563EB!important;background-image:none!important;
+ box-shadow:none!important;transform:none!important;
+}
+#syamWhatsappView .syam-whatsapp-panel:before,
+#nokosWhatsappView .syam-whatsapp-panel:before{display:none!important;content:none!important}
+#syamWhatsappView .syam-whatsapp-button,#nokosWhatsappView .syam-whatsapp-button{
+ background:#2563EB!important;background-image:none!important;
+ box-shadow:none!important;transform:none!important;
+}
+#toolsView,#musicView{background:transparent!important;color:#17315C!important}
+#toolsView :is(h1,h2,h3,h4,p,span,b,strong,small,label,a,button,li),
+#musicView :is(h1,h2,h3,h4,p,span,b,strong,small,label,a,button,li){color:inherit}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
