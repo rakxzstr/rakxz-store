@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:crypto/crypto.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 const ink = Color(0xFF202020);
 const yellow = Color(0xFFFFD43B);
@@ -13,9 +14,16 @@ const red = Color(0xFFD94B43);
 final money = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 final dates = DateFormat('dd MMM yyyy', 'id_ID');
 
+const supabaseUrl = 'https://vwlhdfuebpmvrdpogeri.supabase.co';
+const supabasePublishableKey = 'sb_publishable_935uq6eLJQDggFRxOiJbHg_6LzHJGyc';
+const usernameEmailDomain = 'toko-raka.invalid';
+String authEmailForUsername(String username) => '$username@$usernameEmailDomain';
+final supabase = Supabase.instance.client;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID', null);
+  await Supabase.initialize(url: supabaseUrl, publishableKey: supabasePublishableKey);
   runApp(const WarungRakaApp());
 }
 
@@ -57,23 +65,24 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     setState(() { busy = true; error = null; });
-    bool valid = username == 'warungraka' && password == 'warungraka_2159';
-    if (!valid) {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('wr_accounts');
-      if (raw != null) {
-        try {
-          final accounts = Map<String, dynamic>.from(jsonDecode(raw));
-          valid = accounts[username] == sha256.convert(utf8.encode(password)).toString();
-        } catch (_) { valid = false; }
-      }
-    }
-    if (!mounted) return;
-    setState(() => busy = false);
-    if (valid) {
+    try {
+      await supabase.auth.signInWithPassword(email: authEmailForUsername(username), password: password);
+      if (!mounted) return;
+      setState(() => busy = false);
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HomePage(username: username)));
-    } else {
-      setState(() => error = 'Username atau password tidak sesuai.');
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        error = e.message.contains('Invalid login credentials')
+            ? 'Username atau password tidak sesuai.' : e.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        error = 'Tidak dapat terhubung. Periksa koneksi internet lalu coba lagi.';
+      });
     }
   }
 
@@ -102,7 +111,7 @@ class _LoginPageState extends State<LoginPage> {
           TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage())), child: const Text('Belum punya akun? Daftar akun')),
         ]))),
         const SizedBox(height: 18),
-        const Text('Akun dan data tersimpan di perangkat ini', style: TextStyle(color: Colors.black54, fontSize: 12)),
+        const Text('Akun dan transaksi tersinkronisasi secara online', style: TextStyle(color: Colors.black54, fontSize: 12)),
       ],
     )))),
   );
@@ -126,25 +135,33 @@ class _RegisterPageState extends State<RegisterPage> {
     }
     if (pw.length < 6) { setState(() => error = 'Password minimal 6 karakter.'); return; }
     if (pw != confirm.text) { setState(() => error = 'Konfirmasi password tidak sama.'); return; }
-    if (name == 'warungraka') { setState(() => error = 'Username tersebut sudah digunakan.'); return; }
-
     setState(() { busy = true; error = null; });
-    final prefs = await SharedPreferences.getInstance();
-    Map<String, dynamic> accounts = {};
-    final raw = prefs.getString('wr_accounts');
-    if (raw != null) {
-      try { accounts = Map<String, dynamic>.from(jsonDecode(raw)); } catch (_) {}
+    try {
+      final response = await supabase.auth.signUp(
+        email: authEmailForUsername(name),
+        password: pw,
+        data: {'username': name},
+      );
+      final newUser = response.user;
+      if (newUser == null) throw const AuthException('Pendaftaran belum berhasil. Coba lagi.');
+      await supabase.from('profiles').insert({'id': newUser.id, 'username': name});
+      if (!mounted) return;
+      setState(() => busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akun berhasil dibuat. Silakan masuk.')));
+      Navigator.pop(context);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() { busy = false; error = e.message; });
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        busy = false;
+        error = e.code == '23505' ? 'Username sudah digunakan.' : 'Akun dibuat, tetapi profil gagal disimpan.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { busy = false; error = 'Pendaftaran gagal. Periksa koneksi internet dan pengaturan Supabase.'; });
     }
-    if (accounts.containsKey(name)) {
-      if (mounted) setState(() { busy = false; error = 'Username sudah terdaftar.'; });
-      return;
-    }
-    accounts[name] = sha256.convert(utf8.encode(pw)).toString();
-    await prefs.setString('wr_accounts', jsonEncode(accounts));
-    if (!mounted) return;
-    setState(() => busy = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akun berhasil dibuat. Silakan masuk.')));
-    Navigator.pop(context);
   }
 
   @override
@@ -167,7 +184,7 @@ class _RegisterPageState extends State<RegisterPage> {
       const SizedBox(height: 22),
       FilledButton(onPressed: busy ? null : register, style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: ink, padding: const EdgeInsets.all(16)), child: busy ? const CircularProgressIndicator() : const Text('BUAT AKUN', style: TextStyle(fontWeight: FontWeight.w900))),
       const SizedBox(height: 12),
-      const Text('Akun disimpan hanya di perangkat ini. Menghapus data aplikasi dapat menghapus akun.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, fontSize: 12)),
+      const Text('Akun tersimpan online dan dapat digunakan di perangkat lain.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, fontSize: 12)),
     ])),
   );
 }
@@ -550,18 +567,85 @@ class _HomePageState extends State<HomePage> {
   int selectedSalesYear = DateTime.now().year;
   @override void initState() { super.initState(); load(); }
   Future<void> load() async {
-    final p = await SharedPreferences.getInstance();
-    final raw = p.getString('wr_transactions_${widget.username}') ?? (widget.username == 'warungraka' ? p.getString('wr_transactions') : null);
+    final prefs = await SharedPreferences.getInstance();
+    final localKey = 'wr_transactions_${widget.username}';
+    final raw = prefs.getString(localKey);
+    List<Tx> localItems = [];
     if (raw != null) {
-      try { items = (jsonDecode(raw) as List).map((e) => Tx.fromJson(Map<String,dynamic>.from(e))).toList(); } catch (_) { items = []; }
+      try {
+        localItems = (jsonDecode(raw) as List)
+            .map((e) => Tx.fromJson(Map<String,dynamic>.from(e))).toList();
+      } catch (_) {}
+    }
+    try {
+      final userId = supabase.auth.currentUser?.id;
+      if (userId == null) throw const AuthException('Sesi akun berakhir. Silakan masuk kembali.');
+      final rows = await supabase.from('transactions').select()
+          .eq('user_id', userId).order('transaction_date', ascending: false);
+      final remoteItems = rows.map<Tx>((row) => Tx(
+        id: row['id'].toString(),
+        type: row['type'],
+        note: row['note'] ?? '',
+        method: row['method'] ?? '-',
+        status: row['status'] ?? 'Lunas',
+        product: row['product'] ?? '',
+        amount: (row['amount'] as num).toInt(),
+        qty: (row['qty'] as num?)?.toInt() ?? 1,
+        date: DateTime.parse(row['transaction_date']).toLocal(),
+      )).toList();
+      if (remoteItems.isEmpty && localItems.isNotEmpty) {
+        items = localItems;
+        await syncAllToCloud(userId);
+      } else {
+        items = remoteItems;
+        await prefs.setString(localKey, jsonEncode(items.map((e) => e.toJson()).toList()));
+      }
+    } catch (e) {
+      items = localItems;
+      if (mounted) {
+        final message = e is AuthException ? e.message :
+            'Sinkronisasi gagal. Data lokal tetap ditampilkan; periksa internet.';
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      }
     }
     if (mounted) setState(() => loading = false);
   }
+
+  Map<String, dynamic> txToCloud(Tx tx, String userId) => {
+    'id': tx.id,
+    'user_id': userId,
+    'type': tx.type,
+    'note': tx.note,
+    'method': tx.method,
+    'status': tx.status,
+    'product': tx.product,
+    'amount': tx.amount,
+    'qty': tx.qty,
+    'transaction_date': tx.date.toUtc().toIso8601String(),
+  };
+
+  Future<void> syncAllToCloud(String userId) async {
+    if (items.isEmpty) return;
+    await supabase.from('transactions').upsert(
+      items.map((tx) => txToCloud(tx, userId)).toList(),
+      onConflict: 'id',
+    );
+  }
+
   Future<void> save() async {
-    final p = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(items.map((e) => e.toJson()).toList());
-    await p.setString('wr_transactions_${widget.username}', encoded);
-    if (widget.username == 'warungraka') await p.setString('wr_transactions', encoded);
+    await prefs.setString('wr_transactions_${widget.username}', encoded);
+    try {
+      final userId = supabase.auth.currentUser?.id;
+      if (userId != null) await syncAllToCloud(userId);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Data tersimpan di HP, tetapi sinkronisasi online gagal. Coba lagi saat internet stabil.'),
+        ));
+      }
+    }
     if (mounted) setState(() {});
   }
   int get income => items.where((e) => e.type != 'expense' && e.status == 'Lunas').fold(0,(s,e)=>s+e.amount);
@@ -575,11 +659,34 @@ class _HomePageState extends State<HomePage> {
   Future<void> deleteTx(Tx tx) async {
     setState(() => items.removeWhere((e)=>e.id==tx.id));
     await save();
+    try {
+      final userId = supabase.auth.currentUser?.id;
+      if (userId != null) {
+        await supabase.from('transactions').delete().eq('id', tx.id).eq('user_id', userId);
+      }
+    } catch (_) {}
   }
   Future<void> reset() async {
     final ok = await showDialog<bool>(context: context,builder: (c)=>AlertDialog(title: const Text('Reset seluruh data?'),content: const Text('Semua riwayat transaksi di perangkat ini akan dihapus. Tindakan ini tidak dapat dibatalkan.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Batal')),FilledButton(onPressed:()=>Navigator.pop(c,true),style:FilledButton.styleFrom(backgroundColor:red),child:const Text('Hapus semua'))]));
-    if (ok == true) { items.clear(); await save(); }
+    if (ok == true) {
+      items.clear();
+      await save();
+      try {
+        final userId = supabase.auth.currentUser?.id;
+        if (userId != null) await supabase.from('transactions').delete().eq('user_id', userId);
+      } catch (_) {}
+    }
   }
+  Future<void> logout() async {
+    await supabase.auth.signOut();
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (_) => false,
+    );
+  }
+
   @override Widget build(BuildContext context) {
     final pages = [
       dashboard(), history(),
@@ -587,7 +694,7 @@ class _HomePageState extends State<HomePage> {
       reports(),
     ];
     return Scaffold(
-      appBar: AppBar(title: Row(children:[Container(padding:const EdgeInsets.all(7),decoration:BoxDecoration(color:yellow,borderRadius:BorderRadius.circular(10)),child:const Icon(Icons.storefront,color:ink)),const SizedBox(width:10),const Text('Toko Raka',style:TextStyle(fontWeight:FontWeight.w900))]), actions:[IconButton(onPressed:()=>setState(()=>tab=3),icon:const Icon(Icons.bar_chart))]),
+      appBar: AppBar(title: Row(children:[Container(padding:const EdgeInsets.all(7),decoration:BoxDecoration(color:yellow,borderRadius:BorderRadius.circular(10)),child:const Icon(Icons.storefront,color:ink)),const SizedBox(width:10),const Text('Toko Raka',style:TextStyle(fontWeight:FontWeight.w900))]), actions:[IconButton(onPressed:()=>setState(()=>tab=3),icon:const Icon(Icons.bar_chart)),IconButton(tooltip:'Keluar akun',onPressed:logout,icon:const Icon(Icons.logout))]),
       body: loading ? const Center(child:CircularProgressIndicator()) : IndexedStack(index:tab,children:pages),
       floatingActionButton: tab==0 || tab==1 || tab==2 ? FloatingActionButton.extended(onPressed:openAdd,backgroundColor:yellow,foregroundColor:ink,icon:const Icon(Icons.add),label:const Text('Tambah transaksi',style:TextStyle(fontWeight:FontWeight.bold))) : null,
       bottomNavigationBar: NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v), destinations:const [
