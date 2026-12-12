@@ -323,3 +323,44 @@ input:focus,textarea:focus,select:focus{border-color:#7DB7FF!important;box-shado
 .islamic-wrap .surah-list *,.islamic-wrap .prayer-list *,.islamic-wrap .doa-list *{
  color:#14532D!important
 }
+
+
+/* CORRECTION: light-blue page background, deep-blue cards */
+html,body,body #homeView,body #homeView #catalog,body #catalog,
+body #toolsView,body #musicView,.dashboard-wrap,.admin-wrap,.wrap{
+ background:#B9D9FF!important;color:#12345B!important;
+}
+body{background-color:#B9D9FF!important}
+#homeView #catalog{background:#B9D9FF!important}
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,
+.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,
+.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,
+.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,
+.admin-view>.panel,#dashboard,.chat-login,.chat-messages,.chat-compose,
+#homeView #catalog .category-grid>button.category-bar,.dash-welcome,.dash-store{
+ background:#1558A6!important;color:#FFFFFF!important;border-color:#3978B9!important;
+}
+#homeView #catalog .category-grid>button.category-bar:nth-child(even),
+.cards .card:nth-child(even),.dash-grid .dash-link:nth-child(even){background:#1B65B8!important}
+.panel *, .card *, .auth-card *, .deposit-card *, .tools-panel *,
+.order-card *, .plan *, .product-choice *, .tool-choice *, .dash-stat *,
+.dash-link *, .device-card *, .buyer-card *, .music-panel *{color:#FFFFFF!important}
+.panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,
+.card li,.order-card p,.device-card p,.buyer-card p,.dash-link small,
+.dash-stat small{color:#D6E7FA!important}
+.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,
+.chat-header,.admin-wrap>.hero,#homeView .hero,#homeView .rakxz-home-hero{
+ background:#2378E8!important;color:#FFFFFF!important;border-color:#4B96F4!important;
+}
+#homeView .rakxz-home-hero *,.dash-balance *{color:#FFFFFF!important}
+.dash-balance{background:#1558C0!important;color:#FFFFFF!important}
+.dash-balance-label{color:#FFFFFF!important}
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+textarea,select{background:#08264D!important;color:#FFFFFF!important;border-color:#3978B9!important}
+input::placeholder,textarea::placeholder{color:#B8D2F0!important}
+#homeView .rakxz-home-hero .rakxz-hero-topline,
+#homeView .rakxz-home-hero .rakxz-hero-points span,
+.eyebrow,.kicker,.badge,.pill{
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:0!important;color:#DCEBFF!important;
+}
