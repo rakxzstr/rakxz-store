@@ -2534,12 +2534,11 @@ function selectProduct(product, license) {
 
 async function purchaseVorcelightWithWallet(button, license) {
   const message = $("vorcelightPurchaseMessage");
-  const originalText = button.textContent;
 
   document.querySelectorAll('#vorcelightCatalog .plan[data-product="VORCELIGHT"]').forEach(item => {
     item.disabled = true;
   });
-  button.textContent = "MEMPROSES...";
+  button.setAttribute("aria-busy", "true");
 
   if (message) message.textContent = "Memeriksa akun, status toko, dan saldo wallet...";
 
@@ -2629,7 +2628,7 @@ async function purchaseVorcelightWithWallet(button, license) {
     document.querySelectorAll('#vorcelightCatalog .plan[data-product="VORCELIGHT"]').forEach(item => {
       item.disabled = false;
     });
-    button.textContent = originalText;
+    button.removeAttribute("aria-busy");
   }
 }
 
