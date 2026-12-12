@@ -8,10 +8,25 @@
   <meta name="description" content="Panel administrasi RAKXZ STORE.">
   <title>Admin — RAKXZ STORE</title>
 
+  <script>
+    /* Tampilkan kerangka dashboard sebelum admin.js selesai dimuat. */
+    try {
+      if (
+        localStorage.getItem("rakxz_admin_device_token") &&
+        localStorage.getItem("rakxz_admin_device_id")
+      ) {
+        document.documentElement.classList.add("admin-session-hint");
+      }
+    } catch (_) {}
+  </script>
+
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/digital-theme.css">
 
   <style>
+    html.admin-session-hint #loginPanel { display: none !important; }
+    html.admin-session-hint #dashboard { display: block !important; }
+
     /* ==================================
        ADMIN DIGITAL DASHBOARD
     ================================== */
