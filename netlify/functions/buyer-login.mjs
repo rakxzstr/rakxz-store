@@ -95,6 +95,50 @@ export async function handler(event) {
       });
     }
 
+    const turnstileToken = String(body.turnstileToken || "");
+    const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+
+    if (!turnstileSecret) {
+      console.error("TURNSTILE_SECRET_KEY belum dikonfigurasi.");
+      return json(503, {
+        error: "Verifikasi keamanan belum dikonfigurasi. Silakan hubungi admin."
+      });
+    }
+
+    if (!turnstileToken || turnstileToken.length > 2048) {
+      return json(400, {
+        error: "Silakan selesaikan verifikasi keamanan terlebih dahulu."
+      });
+    }
+
+    const turnstileResponse = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams({
+          secret: turnstileSecret,
+          response: turnstileToken
+        })
+      }
+    );
+
+    if (!turnstileResponse.ok) {
+      return json(503, {
+        error: "Layanan verifikasi keamanan sedang tidak tersedia. Coba lagi."
+      });
+    }
+
+    const turnstileResult = await turnstileResponse.json();
+
+    if (!turnstileResult.success) {
+      return json(403, {
+        error: "Verifikasi keamanan gagal atau kedaluwarsa. Silakan coba lagi."
+      });
+    }
+
     const identity = String(body.identity || "")
       .trim()
       .toLowerCase();
