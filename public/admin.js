@@ -746,6 +746,28 @@ $("setNokosUnavailable")?.addEventListener("click", () => setNokosAvailability(f
 // PENGELOLAAN PERANGKAT ADMIN
 // ========================================
 
+// Menandai perangkat yang baru saja berhasil disetujui.
+const recentlyApprovedDeviceIds = new Set();
+
+async function waitUntilDeviceIsActive(deviceId, timeoutMs = 30000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const response = await fetch("/api/admin-device-list", {
+      method: "GET",
+      headers: authHeaders(),
+      cache: "no-store"
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Gagal memeriksa status perangkat.");
+    const active = (data.devices || []).find(device =>
+      device.device_id === deviceId && device.is_active === true
+    );
+    if (active) return active;
+    await new Promise(resolve => setTimeout(resolve, 1500));
+  }
+  return null;
+}
+
 // Delegasi klik global agar tombol yang dibuat secara dinamis selalu tertangani.
 if (!window.__rkzDeviceDecisionListenerBound) {
   window.__rkzDeviceDecisionListenerBound = true;
@@ -783,7 +805,28 @@ if (!window.__rkzDeviceDecisionListenerBound) {
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Server gagal memproses permintaan (" + response.status + ").");
-      if (message) message.textContent = result.message || "Permintaan berhasil diproses.";
+
+      // Tampilkan hasil langsung pada tombol yang diklik.
+      const clickedLabel = decision === "approved" ? "Berhasil ✓" : "Ditolak ✓";
+      button.textContent = clickedLabel;
+      if (message) message.textContent = decision === "approved"
+        ? "Persetujuan tersimpan. Menunggu perangkat menyelesaikan login..."
+        : "Permintaan perangkat berhasil ditolak.";
+
+      if (decision === "approved") {
+        // Perangkat baru masuk ke tabel aktif setelah perangkat tujuan menerima
+        // status approved dan menyelesaikan proses login/token.
+        const activated = await waitUntilDeviceIsActive(
+          button.closest(".device-card")?.dataset.deviceId || "",
+          30000
+        );
+        if (activated) {
+          recentlyApprovedDeviceIds.add(activated.device_id);
+          if (message) message.textContent = "Berhasil! Perangkat sekarang terdaftar dan berstatus Aktif.";
+        } else if (message) {
+          message.textContent = "Persetujuan berhasil disimpan. Perangkat belum menyelesaikan login; daftar akan diperbarui saat perangkat aktif.";
+        }
+      }
       await loadAdminDevices();
     } catch (error) {
       if (message) message.textContent = error.message || "Tombol gagal memproses permintaan.";
@@ -837,6 +880,15 @@ async function loadAdminDevices() {
       lastSeen.className = "hint";
       lastSeen.textContent = "Terakhir digunakan: " + formatDate(device.last_seen_at);
       card.append(name,status,created,lastSeen);
+      if (recentlyApprovedDeviceIds.has(device.device_id)) {
+        const approvedMark = document.createElement("button");
+        approvedMark.type = "button";
+        approvedMark.disabled = true;
+        approvedMark.className = "primary small";
+        approvedMark.textContent = "Berhasil ✓";
+        approvedMark.setAttribute("aria-label", "Persetujuan perangkat berhasil");
+        card.appendChild(approvedMark);
+      }
       const current = device.device_id === adminDeviceId;
       if (current) {
         const p=document.createElement("p"); p.className="hint";
@@ -869,6 +921,7 @@ async function loadAdminDevices() {
     }
     requests.forEach(request=>{
       const card=document.createElement("article"); card.className="device-card";
+      card.dataset.deviceId = String(request.device_id || "");
       const title=document.createElement("h3"); title.textContent=request.device_name||"Perangkat baru";
       const details=document.createElement("p");
       details.textContent="IP: "+(request.ip_address||"Tidak tersedia")+
