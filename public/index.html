@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/digital-theme.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#1D4ED8;--blue-dark:#1E40AF;--ink:#0B1220;--muted:#64748B;--line:#CBD5E1;--pale:#EFF6FF;--paper:#F8FAFC}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
@@ -26,6 +26,85 @@ footer{padding:24px 0;border-top:1px solid #DBEAFE;background:#fff;color:var(--m
 @media(max-width:800px){.links{display:none}.menu{display:block;border:1px solid #BFDBFE;background:#fff;color:var(--blue);border-radius:9px;padding:9px 11px}.hero-panel{grid-template-columns:1fr;padding:25px;gap:25px}.hero-art{max-width:560px;width:100%;margin:auto}.cards{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr}.cta{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.wrap{width:calc(100% - 28px)}header{height:65px}.brand{font-size:16px}.actions .btn{padding:9px 10px;font-size:10px}.hero{padding:35px 0}.hero-panel{padding:20px}.hero h1{font-size:41px;letter-spacing:-2.3px}.hero-copy{font-size:12px}.art-main{padding:17px}.cards{grid-template-columns:1fr}.tools{grid-template-columns:repeat(2,1fr)}section.content{padding:52px 0}.section-head h2{font-size:31px}.cta{padding:22px}.cta-actions{width:100%}.cta-actions .btn{flex:1}.foot{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.card,.btn{transition:none}}
+
+/* ========================================
+   TYPOGRAPHY & SPACING REFINEMENT
+   Homepage only — clearer hierarchy, no collisions
+======================================== */
+body{font-family:"DM Sans",Arial,sans-serif;line-height:1.65}
+h1,h2,h3,h4,.brand,.kicker,.eyebrow,.hero-note,.art-top,.art-main small{
+  font-family:"Manrope","DM Sans",Arial,sans-serif;
+}
+.hero-panel,.hero-panel>*,.about-grid>*,.about-copy,.section-head,.card,.tool,.point,.cta>div{min-width:0}
+.hero h1{line-height:1.12;letter-spacing:-2.5px;margin:22px 0 20px;max-width:650px}
+.hero-copy{line-height:1.9;font-size:14px;max-width:58ch}
+.hero-note{margin-top:25px;line-height:1.6;letter-spacing:1.6px}
+.hero-actions{margin-top:28px;gap:12px}
+.hero-art{align-self:center}
+.art-main h3{line-height:1.25;margin:12px 0 10px}
+.art-main p{line-height:1.8}
+section.content{padding:76px 0}
+.section-head{margin-bottom:32px;max-width:700px}
+.kicker{display:block;font-size:10px;line-height:1.5;letter-spacing:1.9px;margin:0 0 15px;color:var(--blue);font-weight:900}
+.section-head h2{line-height:1.2;letter-spacing:-1.2px;margin:0 0 15px;max-width:650px}
+.section-head p{line-height:1.85;margin:0;max-width:65ch}
+.cards{gap:18px}
+.card{padding:24px}
+.card h3{line-height:1.35;margin:19px 0 11px;letter-spacing:-.25px}
+.card p{line-height:1.85;margin:0}
+.card-link{margin-top:19px;line-height:1.5}
+.tools{gap:14px}
+.tool{padding:18px;line-height:1.7}
+.tool b{line-height:1.45;margin-bottom:9px}
+.tool span{display:block;line-height:1.75}
+.about-grid{gap:36px;align-items:center}
+.about-box{padding:30px;min-width:0}
+.about-box p{line-height:1.9;margin:16px 0 0}
+.about-copy{padding:8px 0}
+.about-copy .kicker{margin:0 0 16px}
+.about-copy h3{font-size:clamp(21px,3vw,27px);line-height:1.3;letter-spacing:-.7px;margin:0 0 16px}
+.about-copy>p{line-height:1.9;margin:0 0 24px;max-width:64ch}
+.points{gap:13px}
+.point{padding:16px;min-width:0}
+.point b{line-height:1.5;margin-bottom:8px}
+.point span{display:block;line-height:1.75;overflow-wrap:anywhere}
+.cta{padding:34px;gap:26px}
+.cta h2{line-height:1.25;margin:0 0 12px}
+.cta p{line-height:1.85;max-width:60ch}
+footer{line-height:1.7}
+.foot{gap:20px;flex-wrap:wrap}
+.reveal{will-change:opacity,transform}
+@media(max-width:800px){
+  section.content{padding:62px 0}
+  .section-head{margin-bottom:25px}
+  .about-grid{gap:25px}
+}
+@media(max-width:520px){
+  .hero h1{line-height:1.13;letter-spacing:-1.8px;margin:18px 0 16px}
+  .hero-copy{font-size:13px;line-height:1.85}
+  .hero-note{margin-top:21px}
+  section.content{padding:56px 0}
+  .section-head{margin-bottom:23px}
+  .kicker{margin-bottom:13px;letter-spacing:1.5px}
+  .section-head h2{line-height:1.22;margin-bottom:12px}
+  .section-head p{line-height:1.8}
+  .card{padding:21px}
+  .card h3{margin:16px 0 9px}
+  .tools{gap:10px}
+  .tool{padding:14px}
+  .about-box{padding:23px}
+  .about-grid{gap:22px}
+  .about-copy{padding:0}
+  .about-copy .kicker{margin-bottom:13px}
+  .about-copy h3{margin-bottom:13px}
+  .about-copy>p{margin-bottom:19px;line-height:1.85}
+  .points{gap:9px}
+  .point{padding:13px}
+  .point b{margin-bottom:6px}
+  .cta{padding:23px;gap:19px}
+  .foot{gap:8px}
+}
+
 </style>
 </head>
 <body>
