@@ -6,7 +6,7 @@ export async function handler(event) {
     const q=event.queryStringParameters||{};
     const requestId=String(q.requestId||"");
     const requestSecret=String(q.requestSecret||"");
-    if(!/^[a-f0-9]{32}$/i.test(requestId)||!/^[a-f0-9]{64}$/i.test(requestSecret))
+    if(!/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(requestId)||!/^[a-f0-9]{64}$/i.test(requestSecret))
       return json(400,{error:"Data permintaan tidak valid."});
     const supabase=db();
     const {data,error}=await supabase.from("admin_device_login_requests")
