@@ -759,7 +759,7 @@ async function loadAdminDevices() {
     if (!response.ok) throw new Error(data.error || "Gagal mengambil daftar perangkat.");
     const devices = data.devices || [];
     const requests = data.pendingRequests || [];
-    count.textContent = String(data.activeCount ?? 0) + "/" + String(data.maxDevices ?? 4);
+    count.textContent = String(data.activeCount ?? 0) + "/" + String(data.maxDevices ?? 3);
     root.replaceChildren();
 
     const activeHeading = document.createElement("h3");
