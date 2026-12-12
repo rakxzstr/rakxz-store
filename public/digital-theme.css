@@ -1137,3 +1137,37 @@ html body [style*="rgb(29, 78, 216)" i] {
   color: #17120F !important;
   box-shadow: 0 5px 0 #17120F !important;
 }
+
+
+/* Final sweep for page-specific cards and dashboard tiles that used
+   uncommon class names in older HTML files. */
+body :where(
+  [class*="card" i], [class*="panel" i], [class*="stat" i],
+  [class*="notice" i], [class*="info" i],
+  .dash-welcome, .dash-stat, .dash-link, .dash-deposit-btn,
+  .dash-balance, .dash-link-title
+) {
+  border: 2px solid #17120F !important;
+  border-radius: 15px !important;
+  box-shadow: 0 5px 0 #17120F !important;
+  color: #17120F !important;
+}
+body :where(
+  [class*="card" i], [class*="panel" i], [class*="stat" i],
+  [class*="notice" i], [class*="info" i],
+  .dash-welcome, .dash-stat, .dash-link, .dash-deposit-btn,
+  .dash-link-title
+) {
+  background-color: #FFFDF5 !important;
+  background-image: none !important;
+}
+body .dash-balance,
+body .dash-balance :where(*) {
+  background-color: #FFDF45 !important;
+  background-image: none !important;
+  color: #17120F !important;
+  border-color: #17120F !important;
+}
+body .dash-balance {
+  box-shadow: 0 6px 0 #17120F !important;
+}
