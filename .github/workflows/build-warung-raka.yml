@@ -75,7 +75,7 @@ jobs:
           if 'create("release")' not in s:
               s = s.replace(marker, signing + marker, 1)
           old = 'signingConfig = signingConfigs.getByName("debug")'
-          new = 'signingConfig = if (System.getenv("ANDROID_KEYSTORE_BASE64") != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")'
+          new = 'signingConfig = if (!System.getenv("ANDROID_KEYSTORE_BASE64").isNullOrBlank()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")'
           if old not in s:
               raise SystemExit("Tidak menemukan konfigurasi signing release bawaan Flutter.")
           s = s.replace(old, new, 1)
