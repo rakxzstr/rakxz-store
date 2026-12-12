@@ -333,3 +333,27 @@ button,a,input,select,textarea{max-width:100%;min-width:0}
  #waServiceForm .wa-fields-row{grid-template-columns:1fr!important}
  #waServiceForm .wa-total-price{min-height:52px!important}
 }
+
+
+/* RAKXZ DIGITAL BLUE — BRIGHT BLUE BACKGROUND (not navy, not pale blue) */
+:root{
+  --bg:#1769E8;
+  --panel:#FFFFFF;
+  --line:#B9D2F5;
+  --text:#102746;
+  --muted:#526984;
+  --accent:#0757D5;
+  --accent2:#62A8FF;
+  --navy:#0B3D91;
+}
+html,body,body.islamic,.islamic,.islamic-wrap,
+#toolsView,#musicView,#homeView,#catalog,
+main,main>section,.page,.page-wrap,.store-page{
+  background-color:#1769E8!important;
+  background-image:none!important;
+}
+body{color:#102746!important}
+footer,.foot{color:#EAF3FF!important}
+@media(max-width:700px){
+  html,body{background:#1769E8!important}
+}
