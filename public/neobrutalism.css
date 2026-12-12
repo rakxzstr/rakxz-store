@@ -1,0 +1,16 @@
+/* RAKXZ STORE — Neobrutalism UI layer; visual-only overrides */
+:root{--neo-ink:#101010;--neo-blue:#b9d9ff;--neo-blue-card:#1558a6;--neo-yellow:#ffe45c;--neo-red:#ff6b5f;--neo-green:#b7ef9b;--neo-shadow:6px 6px 0 var(--neo-ink);--neo-shadow-small:4px 4px 0 var(--neo-ink)}
+html{scroll-behavior:smooth}
+body{font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important}
+button,.btn,[role="button"],input[type="button"],input[type="submit"],a.button,.button{border:2px solid var(--neo-ink)!important;border-radius:7px!important;box-shadow:var(--neo-shadow-small)!important;font-weight:800!important;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease!important}
+button:hover,.btn:hover,[role="button"]:hover,input[type="button"]:hover,input[type="submit"]:hover,a.button:hover,.button:hover{transform:translate(-2px,-2px)!important;box-shadow:6px 6px 0 var(--neo-ink)!important;filter:saturate(1.12)}
+button:active,.btn:active,[role="button"]:active,input[type="button"]:active,input[type="submit"]:active,a.button:active,.button:active{transform:translate(3px,3px)!important;box-shadow:1px 1px 0 var(--neo-ink)!important}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea{border:2px solid var(--neo-ink)!important;border-radius:6px!important;box-shadow:3px 3px 0 var(--neo-ink)!important;font-weight:700!important}
+.card,.panel,.modal,.modal-content,.product-card,.category-card,.stat-card,.balance-card,[class*="card"],[class*="Card"],[class*="panel"],[class*="Panel"],[class*="modal"]{border:2px solid var(--neo-ink)!important;border-radius:9px!important;box-shadow:var(--neo-shadow-small)!important}
+nav,.navbar,.topbar,.bottom-nav,.sidebar,.header,.site-header{border-color:var(--neo-ink)!important}
+table,th,td{border-color:var(--neo-ink)!important}
+hr{border:0!important;border-top:2px solid var(--neo-ink)!important;opacity:1!important}
+.badge,.chip,.tag,[class*="badge"],[class*="Badge"]{border:2px solid var(--neo-ink)!important;border-radius:5px!important;font-weight:800!important}
+:focus-visible{outline:3px solid var(--neo-red)!important;outline-offset:3px!important}
+@media(max-width:640px){:root{--neo-shadow:4px 4px 0 var(--neo-ink);--neo-shadow-small:3px 3px 0 var(--neo-ink)}button,.btn,[role="button"],input[type="button"],input[type="submit"],a.button,.button{min-height:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
