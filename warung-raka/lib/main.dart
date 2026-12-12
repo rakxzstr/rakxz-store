@@ -569,6 +569,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final localKey = 'wr_transactions_${widget.username}';
+    final deletedKey = 'wr_deleted_transactions_${widget.username}';
     final raw = prefs.getString(localKey);
     List<Tx> localItems = [];
     if (raw != null) {
@@ -577,9 +578,13 @@ class _HomePageState extends State<HomePage> {
             .map((e) => Tx.fromJson(Map<String,dynamic>.from(e))).toList();
       } catch (_) {}
     }
+
     try {
       final userId = supabase.auth.currentUser?.id;
-      if (userId == null) throw const AuthException('Sesi akun berakhir. Silakan masuk kembali.');
+      if (userId == null) {
+        throw const AuthException('Sesi akun berakhir. Silakan masuk kembali.');
+      }
+
       final rows = await supabase.from('transactions').select()
           .eq('user_id', userId).order('transaction_date', ascending: false);
       final remoteItems = rows.map<Tx>((row) => Tx(
@@ -593,21 +598,38 @@ class _HomePageState extends State<HomePage> {
         qty: (row['qty'] as num?)?.toInt() ?? 1,
         date: DateTime.parse(row['transaction_date']).toLocal(),
       )).toList();
-      if (remoteItems.isEmpty && localItems.isNotEmpty) {
-        items = localItems;
-        await syncAllToCloud(userId);
-      } else {
-        items = remoteItems;
-        await prefs.setString(localKey, jsonEncode(items.map((e) => e.toJson()).toList()));
+
+      // Gabungkan data cloud dan lokal. Data lokal yang belum terunggah
+      // tidak akan hilang hanya karena cloud sudah berisi transaksi lain.
+      final deletedIds = (prefs.getStringList(deletedKey) ?? []).toSet();
+      final merged = <String, Tx>{};
+      for (final tx in remoteItems) {
+        if (!deletedIds.contains(tx.id)) merged[tx.id] = tx;
       }
+      for (final tx in localItems) {
+        if (!deletedIds.contains(tx.id)) merged[tx.id] = tx;
+      }
+
+      items = merged.values.toList()
+        ..sort((a, b) => b.date.compareTo(a.date));
+
+      // Simpan gabungan secara lokal terlebih dahulu, lalu kirim ke cloud.
+      await prefs.setString(
+        localKey,
+        jsonEncode(items.map((e) => e.toJson()).toList()),
+      );
+      await syncAllToCloud(userId);
     } catch (e) {
-      items = localItems;
+      final deletedIds = (prefs.getStringList(deletedKey) ?? []).toSet();
+      items = localItems.where((tx) => !deletedIds.contains(tx.id)).toList();
       if (mounted) {
-        final message = e is AuthException ? e.message :
-            'Sinkronisasi gagal. Data lokal tetap ditampilkan; periksa internet.';
+        final message = e is AuthException
+            ? e.message
+            : 'Sinkronisasi gagal. Data lokal tetap aman; coba lagi saat internet stabil.';
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
       }
     }
+
     if (mounted) setState(() => loading = false);
   }
 
@@ -625,11 +647,29 @@ class _HomePageState extends State<HomePage> {
   };
 
   Future<void> syncAllToCloud(String userId) async {
-    if (items.isEmpty) return;
-    await supabase.from('transactions').upsert(
-      items.map((tx) => txToCloud(tx, userId)).toList(),
-      onConflict: 'id',
-    );
+    final prefs = await SharedPreferences.getInstance();
+    final deletedKey = 'wr_deleted_transactions_${widget.username}';
+    final deletedIds = prefs.getStringList(deletedKey) ?? [];
+
+    // Hapus transaksi yang memang dihapus pengguna sebelum mengunggah sisanya.
+    if (deletedIds.isNotEmpty) {
+      await supabase.from('transactions')
+          .delete()
+          .eq('user_id', userId)
+          .inFilter('id', deletedIds);
+    }
+
+    if (items.isNotEmpty) {
+      await supabase.from('transactions').upsert(
+        items.map((tx) => txToCloud(tx, userId)).toList(),
+        onConflict: 'id',
+      );
+    }
+
+    // Hapus antrean penghapusan hanya setelah operasi cloud berhasil.
+    if (deletedIds.isNotEmpty) {
+      await prefs.remove(deletedKey);
+    }
   }
 
   Future<void> save() async {
@@ -657,15 +697,17 @@ class _HomePageState extends State<HomePage> {
     await save();
   }
   Future<void> deleteTx(Tx tx) async {
-    setState(() => items.removeWhere((e)=>e.id==tx.id));
+    final prefs = await SharedPreferences.getInstance();
+    final deletedKey = 'wr_deleted_transactions_${widget.username}';
+    final deletedIds = prefs.getStringList(deletedKey) ?? [];
+    if (!deletedIds.contains(tx.id)) {
+      deletedIds.add(tx.id);
+      await prefs.setStringList(deletedKey, deletedIds);
+    }
+    setState(() => items.removeWhere((e) => e.id == tx.id));
     await save();
-    try {
-      final userId = supabase.auth.currentUser?.id;
-      if (userId != null) {
-        await supabase.from('transactions').delete().eq('id', tx.id).eq('user_id', userId);
-      }
-    } catch (_) {}
   }
+
   Future<void> reset() async {
     final ok = await showDialog<bool>(context: context,builder: (c)=>AlertDialog(title: const Text('Reset seluruh data?'),content: const Text('Semua riwayat transaksi di perangkat ini akan dihapus. Tindakan ini tidak dapat dibatalkan.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Batal')),FilledButton(onPressed:()=>Navigator.pop(c,true),style:FilledButton.styleFrom(backgroundColor:red),child:const Text('Hapus semua'))]));
     if (ok == true) {
