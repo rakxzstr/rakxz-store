@@ -191,3 +191,30 @@ input::placeholder,textarea::placeholder{color:#71839D!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:700px){.hero-panel{grid-template-columns:1fr!important;padding:22px!important}.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){.dash-stats,.admin-menu{grid-template-columns:1fr!important}.panel,.auth-card,.deposit-card{padding:17px!important}}
+
+
+/* FINAL BRAND BLUE — permukaan dan teks dibedakan dengan jelas */
+html,body{background:#F3F7FF!important;color:#172B4D!important}
+#homeView .rakxz-home-hero{
+ background:#1558C0!important;color:#FFFFFF!important;
+ border:1px solid #1558C0!important;
+}
+#homeView .rakxz-home-hero h1,
+#homeView .rakxz-home-hero h1 span,
+#homeView .rakxz-home-hero .eyebrow,
+#homeView .rakxz-home-hero .rakxz-hero-description,
+#homeView .rakxz-home-hero .rakxz-hero-slogan{color:#FFFFFF!important}
+#homeView .rakxz-home-hero .rakxz-hero-topline,
+#homeView .rakxz-home-hero .rakxz-hero-points span{
+ display:inline!important;padding:0!important;margin:0!important;
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#EAF2FF!important;
+}
+#homeView .rakxz-home-hero .rakxz-hero-topline{font-size:11px!important;letter-spacing:1.2px!important;font-weight:800!important}
+#homeView .rakxz-home-hero .rakxz-hero-points{gap:12px!important}
+#homeView .rakxz-home-hero .rakxz-hero-points span{font-size:11px!important}
+.dash-balance{
+ background:#1558C0!important;color:#FFFFFF!important;border-color:#1558C0!important;
+}
+.dash-balance *,.dash-balance .dash-balance-label,.dash-balance .dash-balance-value{color:#FFFFFF!important}
