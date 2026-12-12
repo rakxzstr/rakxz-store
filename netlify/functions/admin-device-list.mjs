@@ -5,7 +5,7 @@ export async function handler(event) {
   try {
     const supabase=db();
     const [{data:devices,error:deviceError},{data:requests,error:requestError}] = await Promise.all([
-      supabase.from("admin_devices").select("id,device_id,device_name,is_active,created_at,last_seen_at").order("created_at",{ascending:true}),
+      supabase.from("admin_devices").select("id,device_id,device_name,is_active,created_at,last_seen_at").eq("is_active",true).order("created_at",{ascending:true}),
       supabase.from("admin_device_login_requests").select("request_id,device_id,device_name,ip_address,province,city,country,requested_at,status").eq("status","pending").order("requested_at",{ascending:false}).limit(50)
     ]);
     if(deviceError) throw deviceError;
