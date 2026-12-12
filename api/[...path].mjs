@@ -16,6 +16,7 @@ import * as chatUpload from "../netlify/functions/chat-upload.mjs";
 import * as createOrder from "../netlify/functions/create-order.mjs";
 import * as createGameTopupOrder from "../netlify/functions/create-game-topup-order.mjs";
 import * as createSyamInvoice from "../netlify/functions/create-syam-invoice.mjs";
+import * as createVorcelightWalletOrder from "../netlify/functions/create-vorcelight-wallet-order.mjs";
 import * as createWalletDeposit from "../netlify/functions/create-wallet-deposit.mjs";
 import * as createWhatsappServiceOrder from "../netlify/functions/create-whatsapp-service-order.mjs";
 import * as deleteNokosStock from "../netlify/functions/delete-nokos-stock.mjs";
@@ -71,6 +72,7 @@ const functions = {
   "create-order": createOrder.handler,
   "create-game-topup-order": createGameTopupOrder.handler,
   "create-syam-invoice": createSyamInvoice.handler,
+  "create-vorcelight-wallet-order": createVorcelightWalletOrder.handler,
   "create-wallet-deposit": createWalletDeposit.handler,
   "create-whatsapp-service-order": createWhatsappServiceOrder.handler,
 
