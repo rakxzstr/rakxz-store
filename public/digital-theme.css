@@ -1,366 +1,77 @@
-/* RAKXZ STORE — FLAT DIGITAL THEME */
-:root{color-scheme:light;--bg:#F3F6FC;--panel:#FFFFFF;--line:#D8E1EE;--text:#111827;--muted:#596579;--blue:#2563EB;--blue-dark:#1D4ED8;--navy:#101B2D;--ice:#EAF1FC;--shadow:0 5px 18px rgba(16,27,45,.07);--shadow-hover:0 8px 22px rgba(16,27,45,.11)}
-*{box-sizing:border-box;text-shadow:none!important}
-html{background:var(--bg)!important;scroll-behavior:smooth}
-body{background:var(--bg)!important;background-image:none!important;color:var(--text)!important;font-family:Inter,"DM Sans","Segoe UI",Arial,sans-serif}
-body *{background-image:none!important}
-h1,h2,h3,h4,h5,h6,strong,b,legend{color:var(--navy)}
+/* RAKXZ STORE — ONE BRAND SYSTEM (cream / red / yellow) */
+:root{
+ color-scheme:light;
+ --bg:#FBF3DE;--panel:#FFFDF5;--line:#E8DDBF;--text:#211B16;--muted:#655B50;
+ --accent:#E63B2E;--accent2:#FFD93D;--navy:#211B16;
+ --shadow:0 8px 24px rgba(75,52,20,.08);--shadow-hover:0 12px 28px rgba(75,52,20,.13);
+}
+html{background:var(--bg)!important;color:var(--text)!important;scroll-behavior:smooth}
+body{background:var(--bg)!important;color:var(--text)!important;font-family:Inter,"DM Sans","Segoe UI",Arial,sans-serif!important}
+body *{text-shadow:none}
+h1,h2,h3,h4,h5,h6,strong,b,legend{color:var(--text)}
 p,small,label,li,.muted,.hint,.subtitle,.description{color:var(--muted)}
-a{color:var(--blue)}button{font-family:inherit}button:disabled{opacity:.58;cursor:not-allowed}
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),textarea,select{background-color:#fff!important;color:var(--text)!important;border:1px solid #C7D3E3!important;border-radius:12px!important;box-shadow:inset 0 1px 2px rgba(16,27,45,.035)!important}
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]){padding-left:42px!important;background-repeat:no-repeat!important;background-position:13px center!important;background-size:18px 18px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M5 21v-2a7 7 0 0 1 14 0v2'/%3E%3C/svg%3E")!important}
-input[type=email],input[name*=email i],input[id*=email i]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E")!important}
-input[type=password],input[name*=password i],input[id*=password i]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='11' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E")!important}
-input[type=tel],input[name*=phone i],input[id*=phone i],input[name*=nomor i]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='2' width='12' height='20' rx='2'/%3E%3Cpath d='M11 18h2'/%3E%3C/svg%3E")!important}
-input[type=number],input[name*=amount i],input[id*=amount i],input[name*=harga i]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'/%3E%3C/svg%3E")!important}
-input[type=search],input[placeholder*=cari i],input[placeholder*=search i]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E")!important}
-textarea{padding:13px 13px 13px 42px!important;background-repeat:no-repeat!important;background-position:13px 14px!important;background-size:18px 18px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z'/%3E%3C/svg%3E")!important}
-select{padding-left:40px!important;background-repeat:no-repeat!important;background-position:12px center, right 12px center!important;background-size:17px 17px,14px 14px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23647791' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important}
-input::placeholder,textarea::placeholder{color:#7B8798!important;opacity:1}
-input:focus,textarea:focus,select:focus{border-color:#60A5FA!important;outline:0!important;box-shadow:0 0 0 3px rgba(37,99,235,.12)!important}
-input[type=checkbox],input[type=radio]{accent-color:var(--blue)}
-hr,.divider{border-color:var(--line)!important;background:var(--line)!important}
-.top,header{background:#111C2E!important;color:#fff!important;border-bottom:1px solid #26364D!important;box-shadow:0 3px 12px rgba(16,27,45,.09)!important;backdrop-filter:none!important}
-.top .brand,header .brand,.brand{color:#fff!important}.brand span,.brand strong{color:#7DD3FC!important}
-.top .tag{background:#1E3555!important;color:#BAE6FD!important;border:1px solid #365578!important;box-shadow:none!important}
-.links{color:#D5DFEC!important}.links a{color:#D5DFEC!important}.links a:hover{color:#7DD3FC!important}
-.menu-toggle,.admin-menu-button{background:var(--blue)!important;color:#fff!important;border:1px solid var(--blue)!important;border-radius:12px!important;box-shadow:none!important}
-.menu-toggle span{background:#fff!important}.side-menu{background:#fff!important;border:1px solid var(--line)!important;border-radius:15px!important;box-shadow:var(--shadow)!important}
-.side-menu a{background:#F0F5FD!important;color:#1D4ED8!important;border:1px solid #D6E3F4!important;box-shadow:none!important}
-.side-menu a:hover{background:#2563EB!important;color:#fff!important}.menu-icon{background:#E2ECFA!important;color:#2563EB!important;border:1px solid #C9D9EF!important}
-.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,.islamic-wrap .card,.islamic-wrap .panel{background:#fff!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--shadow)!important}
-.panel h1,.panel h2,.panel h3,.card h1,.card h2,.card h3,.order-card h3,.dash-stat strong{color:var(--navy)!important}
-.panel p,.panel small,.card p,.card small,.order-card p{color:#596579!important}
-.panel:hover,.card:hover,.order-card:hover,.dash-link:hover,.plan:hover,.tool-choice:hover{box-shadow:var(--shadow-hover)!important;border-color:#B8C9DF!important}
-.wrap{color:var(--text)}.hero h1,.hero h1 span{color:var(--navy)!important}
-.eyebrow,.kicker,.tag{background:#E5EDF9!important;color:#1E40AF!important;border:1px solid #C9D9EF!important;border-radius:999px!important}
-.muted,.hint,.hero-copy,.subtitle{color:#596579!important}
-.primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,.game-purchase-button,.dash-deposit-btn,.payment button,.confirm-actions button{background:#2563EB!important;color:#fff!important;border:1px solid #2563EB!important;border-radius:11px!important;box-shadow:none!important}
-.primary:hover,.btn-blue:hover,.choose:hover,.syam-whatsapp-button:hover,.wa-buy-button:hover,.game-purchase-button:hover,.dash-deposit-btn:hover{background:#1D4ED8!important;color:#fff!important;transform:translateY(-1px);box-shadow:none!important}
-.secondary,.btn-outline,.reset-back,.history-link,.icon-button,.page-back-arrow,.back{background:#EAF1FC!important;color:#1D4ED8!important;border:1px solid #C9D9EF!important;border-radius:11px!important;box-shadow:none!important}
-.secondary:hover,.btn-outline:hover,.icon-button:hover,.page-back-arrow:hover,.back:hover{background:#DCE8F8!important;color:#1D4ED8!important}
-.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,.chat-header,.admin-wrap>.hero,.hero-islamic{background:#EAF1FC!important;color:var(--navy)!important;border:1px solid #D5E1F0!important;box-shadow:none!important;border-radius:18px!important}
-.hero-panel *,.hero-art *,.cta *,.category-bar *,.dash-welcome *,.dash-balance *,.chat-header *,.admin-wrap>.hero *,.hero-islamic *{color:var(--navy)!important}
-.hero-panel h1,.hero-panel h2,.hero-art h1,.hero-art h2,.cta h1,.cta h2,.category-bar h1,.category-bar h2,.dash-welcome h1,.dash-welcome h2,.dash-balance strong,.chat-header h1,.chat-header h2,.admin-wrap>.hero h1,.admin-wrap>.hero h2,.hero-islamic h1,.hero-islamic h2{color:#101B2D!important}
-.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon{background:#DCE8F8!important;color:#1D4ED8!important;border:1px solid #C5D7EF!important;box-shadow:none!important}
-.cards .card,.tool{background:#fff!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
-.soft-section{background:#EAF1FC!important;color:var(--text)!important}
-.foot,footer{color:#596579!important}
-.history-home{background:#fff!important;color:var(--navy)!important}.history-home *{color:var(--navy)!important}.history-home small{color:#64748B!important}
-.plan,.product-choice{background:#fff!important;color:var(--text)!important}.plan b,.status,.live,.price,.game-price-selected{color:#1D4ED8!important}
-.game-price-selected,.product-choice.selected{background:#E5EDF9!important;border-color:#60A5FA!important}
-.order-summary,.order-id,.nokos-stock-notice,.qris-notice{background:#EFF5FD!important;color:var(--navy)!important;border:1px solid #C9D9EF!important;box-shadow:none!important}
-.order-summary *,.order-id *,.nokos-stock-notice span{color:var(--navy)!important}
-.success-mark{background:#DCFCE7!important;color:#166534!important;border:1px solid #BBF7D0!important;box-shadow:none!important}
-.wa-service-panel{background:#fff!important;color:var(--navy)!important}.wa-service-panel h1,.wa-service-panel h2,.wa-service-panel h3,.wa-service-panel p,.wa-service-panel label{color:var(--navy)!important}
-.wa-total-price,.wa-buy-button{background:#2563EB!important;color:#fff!important}.wa-total-price *,.wa-buy-button *{color:#fff!important}
-.wa-limits{background:#EFF5FD!important;color:var(--navy)!important;border:1px dashed #A8BCD7!important}.wa-limits *{color:var(--navy)!important}
-.dashboard-wrap{color:var(--text)!important}
-.dash-stat{background:#fff!important;color:var(--navy)!important}.dash-stat *{color:var(--navy)!important}.dash-stat small{color:#64748B!important}
-.dash-link{background:#fff!important;color:var(--navy)!important}.dash-link-title{color:var(--navy)!important}.dash-link small{color:#64748B!important}
-.dash-icon svg{fill:none;stroke:currentColor}
-.dash-store{background:#EFF5FD!important;color:var(--navy)!important}.dash-store *{color:var(--navy)!important}
-.auth-card{background:#fff!important;color:var(--navy)!important}.auth-card h1,.auth-card h2,.auth-card h3,.auth-card label{color:var(--navy)!important}
-.auth-description,.auth-message,.auth-links,.forgot-row{color:#596579!important}
-.google-button{background:#fff!important;color:#334155!important;border:1px solid #CBD5E1!important;box-shadow:none!important}
-.auth-divider{color:#64748B!important}.reset-panel{background:#EFF5FD!important;color:var(--navy)!important}
-.deposit-card,.payment,.confirm-modal{background:#fff!important;color:var(--navy)!important}
-.deposit-card h1,.deposit-card h2,.deposit-card h3,.deposit-card label{color:var(--navy)!important}
-.balance{background:#E5EDF9!important;color:#1D4ED8!important;border:1px solid #C9D9EF!important;border-radius:14px!important}.balance *{color:#1D4ED8!important}
-.payment-status,.countdown-box{background:#EFF5FD!important;color:var(--navy)!important;border:1px solid #D7E1EE!important}.payment-status *,.countdown-box *{color:var(--navy)!important}
-.pay-total{color:#1D4ED8!important}.confirm-overlay{background:rgba(11,18,32,.58)!important}.confirm-modal{box-shadow:0 12px 35px rgba(16,27,45,.16)!important}
-.chat-page{color:var(--navy)!important}
-.chat-header{border-radius:16px 16px 0 0!important}
-.chat-box,.chat-login{background:#fff!important;color:var(--navy)!important;border:1px solid var(--line)!important}
-.chat-messages{background:#F3F6FC!important}.chat-compose{background:#fff!important;border-top:1px solid var(--line)!important}
-.chat-file-button{background:#E5EDF9!important;color:#1D4ED8!important;border:1px solid #C9D9EF!important}.chat-status{color:#64748B!important}
-.admin-wrap{color:var(--navy)!important}
-.admin-toolbar h2,.admin-view h2,.admin-view h3{color:var(--navy)!important}
-.admin-menu{background:#EFF5FD!important;border:1px solid #D7E1EE!important;box-shadow:none!important}
-.admin-menu button{background:#fff!important;color:#334155!important;border:1px solid #D7E1EE!important;box-shadow:none!important}
-.admin-menu button:hover,.admin-menu button.active{background:#E5EDF9!important;color:#1D4ED8!important;border-color:#AFC4E0!important}
-.admin-nav-icon{background:#E5EDF9!important;color:#1D4ED8!important}.admin-nav-icon svg{stroke:currentColor!important}
-.admin-view>.panel,#dashboard{background:#fff!important;color:var(--navy)!important}
-.order-card,.device-card,.buyer-card{background:#fff!important;color:var(--navy)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
-.order-card h3,.device-card h3,.buyer-card h3{color:var(--navy)!important}.order-card p,.device-card p,.buyer-card p{color:#596579!important}
-#orderNotificationPanel{background:#E5EDF9!important;color:var(--navy)!important;border:1px solid #C9D9EF!important}#orderNotificationPanel *{color:var(--navy)!important}
-#newOrderCount{background:#E5EDF9!important;color:#1D4ED8!important}.buyer-balance,#nokosStock,#deleteStockCount,#adminDeviceCount{color:#1D4ED8!important}
-.islamic-wrap{color:var(--navy)!important}
-.hero-islamic{border-radius:18px!important}
-.islamic-wrap .tabs,.islamic-wrap .doa-toolbar{background:#EFF5FD!important;border:1px solid #D7E1EE!important;border-radius:12px!important}
-.islamic-wrap .tab,.islamic-wrap .back{color:#1D4ED8!important}
-.islamic-wrap .tab.active,.islamic-wrap .city-btn{background:#2563EB!important;color:#fff!important}
-.islamic-wrap .panel,.islamic-wrap .card,.islamic-wrap .reader,.islamic-wrap .surah-list,.islamic-wrap .prayer-list,.islamic-wrap .doa-list{background:#fff!important;color:var(--navy)!important;border:1px solid var(--line)!important}
-.islamic-wrap input{background-color:#fff!important;color:var(--navy)!important}
-:focus-visible{outline:3px solid rgba(37,99,235,.35)!important;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-@media(max-width:700px){.hero-panel{grid-template-columns:1fr!important;padding:22px!important}.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:480px){.dash-stats,.admin-menu{grid-template-columns:1fr!important}.panel,.auth-card,.deposit-card{padding:17px!important}}
-
-
-
-
-
-/* DIGITAL BLUE — latar putih kebiruan, kartu terang, teks kontras per permukaan */
-:root{
- --bg:#F3F7FF;--panel:#FFFFFF;--line:#D7E3F4;--text:#172B4D;
- --muted:#647895;--blue:#1558C0;--blue-dark:#10469D;
- --navy:#0A2045;--ice:#EAF2FF;
+a{color:var(--accent)}
+header,.top,.navbar,.site-header{background:var(--panel)!important;color:var(--text)!important;border:0!important;border-bottom:2px solid var(--text)!important;box-shadow:0 4px 0 rgba(75,52,20,.07)!important;backdrop-filter:none!important}
+header *, .top *{color:var(--text)}
+.brand{color:var(--text)!important;font-weight:900!important}.brand span{color:var(--accent)!important}
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,.admin-view>.panel,#dashboard,.chat-login,.chat-messages,.chat-compose,.visual,.visual-main,.stat,.mini,.tool,.feature{
+ background:var(--panel)!important;color:var(--text)!important;border:1.5px solid #E5D8B8!important;border-radius:16px!important;box-shadow:var(--shadow)!important
 }
-html,body{background:#F3F7FF!important;background-image:none!important;color:#172B4D!important}
-body{color:#172B4D!important}
-body,body *{text-shadow:none!important}
-body *{background-image:none!important}
-
-/* Header dan area utama */
-header,.top{background:#FFFFFF!important;color:#17315C!important;border:0!important;border-bottom:1px solid #D7E3F4!important;box-shadow:0 2px 10px rgba(24,55,100,.06)!important;backdrop-filter:none!important}
-header *, .top *{color:#17315C!important}
-#homeView,#homeView #catalog,#catalog,#toolsView,#musicView{background:#F3F7FF!important;color:#172B4D!important}
-
-/* Kartu dan kolom standar: putih dengan teks gelap */
-.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,.nokos-tips-card,.order-card,.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,
-.admin-view>.panel,#dashboard,.chat-login,.chat-messages,.chat-compose{
- background:#FFFFFF!important;color:#172B4D!important;
- border:1px solid #D7E3F4!important;border-radius:16px!important;
- box-shadow:0 4px 14px rgba(24,55,100,.06)!important
+.panel *, .card *, .auth-card *, .deposit-card *, .tools-panel *, .order-card *, .plan *, .product-choice *, .tool-choice *, .dash-stat *, .dash-link *, .device-card *, .buyer-card *, .music-panel *,.visual *, .tool *, .feature *{text-shadow:none}
+.panel h1,.panel h2,.panel h3,.card h1,.card h2,.card h3,.auth-card h1,.auth-card h2,.order-card h3,.dash-stat strong,.device-card h3,.buyer-card h3{color:var(--text)!important}
+.panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,.card li,.order-card p,.device-card p,.buyer-card p{color:var(--muted)!important}
+.panel:hover,.card:hover,.order-card:hover,.dash-link:hover,.plan:hover,.tool-choice:hover,.feature:hover{box-shadow:var(--shadow-hover)!important;border-color:#E9B9A9!important}
+.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,.chat-header,.admin-wrap>.hero,.hero,.rakxz-home-hero{
+ background:var(--accent2)!important;color:var(--text)!important;border:2px solid var(--text)!important;box-shadow:0 6px 0 #D6B52F!important;border-radius:18px!important
 }
-.panel h1,.panel h2,.panel h3,.panel h4,.card h1,.card h2,.card h3,.card h4,
-.auth-card h1,.auth-card h2,.order-card h3,.dash-stat strong,.device-card h3,.buyer-card h3,
-.admin-toolbar h2,.admin-view h2,.admin-view h3{color:#102B52!important}
-.panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,.card li,
-.order-card p,.device-card p,.buyer-card p{color:#526783!important}
-
-/* Area biru tua hanya memakai teks putih */
-.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,.chat-header,.admin-wrap>.hero,
-#homeView .hero,#homeView .rakxz-home-hero{
- background:#17417E!important;color:#FFFFFF!important;
- border:1px solid #3568A9!important;box-shadow:none!important;border-radius:18px!important
-}
-.hero-panel *, .hero-art *, .cta *, .dash-welcome *, .dash-balance *, .chat-header *, .admin-wrap>.hero *,
-#homeView .hero *,#homeView .rakxz-home-hero *{color:#FFFFFF!important}
-#homeView .rakxz-home-hero{background:#EAF2FF!important;color:#17315C!important;border-color:#D7E2F1!important}
-#homeView .rakxz-home-hero *{color:inherit}
-#homeView .rakxz-home-hero h1,#homeView .rakxz-home-hero .eyebrow{color:#17315C!important}
-#homeView .rakxz-home-hero .rakxz-hero-description{color:#53647B!important}
-#homeView .rakxz-home-hero h1 span{color:#2563EB!important}
-
-/* Kartu pilihan dan ikon */
-.cards .card,.tool,.tool-grid .tool-choice,#toolsView .tool-grid .tool-choice{
- background:#FFFFFF!important;color:#17315C!important;border:1px solid #D7E3F4!important;
- box-shadow:0 4px 14px rgba(24,55,100,.05)!important
-}
-.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,.admin-nav-icon{
- background:#EAF2FF!important;color:#1D4ED8!important;border:1px solid #C7D9F2!important;box-shadow:none!important
-}
-.art-item *, .card-icon *, .tool .tool-icon *, .category-icon *, .history-icon *, .dash-icon *, .admin-nav-icon *{color:#1D4ED8!important}
-
-/* Tombol utama dan tombol sekunder */
+.hero-panel *, .hero-art *, .cta *, .category-bar *, .dash-welcome *, .dash-balance *, .chat-header *, .admin-wrap>.hero *, .hero *, .rakxz-home-hero *{color:var(--text)!important}
+.hero h1,.hero h2,.hero h3,.hero p,.hero span{color:var(--text)!important}
+.eyebrow,.kicker,.tag,.badge,.pill{background:#FFF1BD!important;color:#8D2C20!important;border:1px solid #E9D58F!important;border-radius:999px!important}
 .primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,.game-purchase-button,.dash-deposit-btn,.payment button,.confirm-actions button,.city-btn{
- background:#1558C0!important;color:#FFFFFF!important;border:1px solid #1558C0!important;box-shadow:none!important
+ background:var(--accent)!important;color:#fff!important;border:2px solid var(--text)!important;border-radius:11px!important;box-shadow:0 4px 0 #A92820!important
 }
+.primary:hover,.btn-blue:hover,.choose:hover,.syam-whatsapp-button:hover,.wa-buy-button:hover,.game-purchase-button:hover,.dash-deposit-btn:hover{background:#C92F25!important;color:#fff!important;transform:translateY(-1px)}
 .secondary,.btn-outline,.reset-back,.history-link,.icon-button,.page-back-arrow,.back,.google-button{
- background:#EAF2FF!important;color:#174A91!important;border:1px solid #C7D9F2!important;box-shadow:none!important
+ background:var(--accent2)!important;color:var(--text)!important;border:2px solid var(--text)!important;border-radius:11px!important;box-shadow:0 4px 0 #D6B52F!important
 }
-
-/* Input: kolom putih, tulisan gelap */
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
-textarea,select{background:#FFFFFF!important;color:#172B4D!important;border:1px solid #C7D7EC!important}
-input::placeholder,textarea::placeholder{color:#71839D!important}
-
-/* Informasi, saldo, ringkasan dan status */
-.balance,.order-summary,.order-id,.nokos-stock-notice,.qris-notice,.payment-status,.countdown-box,.reset-panel,.dash-store,.wa-limits,
-#orderNotificationPanel,.admin-menu{
- background:#EAF2FF!important;color:#17315C!important;border:1px solid #C7D9F2!important;box-shadow:none!important
+.menu-toggle,.admin-menu-button{background:var(--accent2)!important;color:var(--text)!important;border:2px solid var(--text)!important;box-shadow:0 4px 0 #D6B52F!important}
+.menu-toggle span{background:var(--text)!important}
+.side-menu{background:var(--panel)!important;border:2px solid var(--text)!important;border-radius:15px!important;box-shadow:0 6px 0 rgba(0,0,0,.12)!important}
+.side-menu a{background:#FFF1BD!important;color:var(--text)!important;border:1.5px solid var(--text)!important;box-shadow:none!important}
+.side-menu a:hover{background:var(--accent)!important;color:#fff!important}
+.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,.admin-nav-icon{background:#FFF1BD!important;color:var(--accent)!important;border:1.5px solid var(--text)!important;box-shadow:none!important}
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),textarea,select{background:#fff!important;color:var(--text)!important;border:1.5px solid #B9AA8C!important;border-radius:10px!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.035)!important}
+input::placeholder,textarea::placeholder{color:#8B8174!important;opacity:1}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)!important;outline:0!important;box-shadow:0 0 0 3px rgba(230,59,46,.13)!important}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+.balance,.order-id,.nokos-stock-notice,.qris-notice,.payment-status,.countdown-box,.reset-panel,.dash-store,.wa-limits,#orderNotificationPanel,.admin-menu,.order-summary{
+ background:#FFF5D8!important;color:var(--text)!important;border:1.5px solid #E5CF8B!important;box-shadow:none!important
 }
-.balance *, .order-summary *, .order-id *, .nokos-stock-notice *, .qris-notice *,
-.payment-status *, .countdown-box *, .reset-panel *, .dash-store *, .wa-limits *,
-#orderNotificationPanel *{color:#17315C!important}
-.balance strong,.buyer-balance,#nokosStock,#deleteStockCount,#adminDeviceCount{color:#1D4ED8!important}
-
-/* Halaman kategori dan alat */
-#homeView #catalog{background:#FFFFFF!important;color:#17315C!important}
-#homeView #catalog .category-grid>button.category-bar{background:#FFFFFF!important;color:#17315C!important;border:1px solid #D7E2F1!important;box-shadow:none!important}
-#homeView #catalog .category-grid .category-name{color:#17315C!important}
-#homeView #catalog .category-grid .category-description{color:#64748B!important}
-#homeView #catalog .category-grid .category-icon{background:#EAF2FF!important;color:#1D4ED8!important}
-#toolsView .tools-panel,#musicView .music-panel{background:#FFFFFF!important;color:#172B4D!important;border-color:#D7E3F4!important}
-#toolsView .tool-grid .tool-choice{background:#FFFFFF!important;color:#17315C!important;border-color:#D7E3F4!important}
-#toolsView .tool-grid .tool-choice *{color:#17315C!important}
-
-:focus-visible{outline:3px solid rgba(37,99,235,.35)!important;outline-offset:2px}
+.balance *, .order-summary *, .order-id *, .nokos-stock-notice *, .qris-notice *,.payment-status *,.countdown-box *,.reset-panel *,.dash-store *,.wa-limits *,#orderNotificationPanel *{color:var(--text)!important}
+.success-mark{background:#E4F4D9!important;color:#28612B!important;border:1px solid #B7D9A6!important}
+.top .tag{background:#FFF1BD!important;color:#8D2C20!important}
+.links,.links a{color:var(--text)!important}
+.history-home{background:var(--panel)!important;color:var(--text)!important;border:1.5px solid var(--text)!important}
+.history-home *{color:var(--text)!important}.history-home:hover{background:var(--accent2)!important}
+.plan b,.status,.live,.price,.game-price-selected{color:var(--accent)!important}
+.admin-menu{background:#FFF5D8!important}
+.admin-menu button{background:var(--panel)!important;color:var(--text)!important;border:1px solid #E5D8B8!important}
+.admin-menu button.active,.admin-menu button:hover{background:var(--accent2)!important;color:var(--text)!important}
+.chat-messages{background:#FFF9E9!important}.chat-compose{background:var(--panel)!important}
+footer,.foot{background:transparent!important;color:var(--muted)!important}
+footer a{color:var(--accent)!important}
+.islamic,.islamic-wrap{background:var(--bg)!important;color:var(--text)!important}
+.islamic .kicker{color:var(--accent)!important}
+.islamic .icon,.islamic-wrap .surah-num,.islamic-wrap .prayer-date,.islamic-wrap .ayah-num{background:#FFF1BD!important;color:#8D2C20!important}
+.islamic-wrap .hero-islamic{background:var(--accent2)!important;color:var(--text)!important;border:2px solid var(--text)!important;box-shadow:0 6px 0 #D6B52F!important}
+.islamic-wrap .hero-islamic h1,.islamic-wrap .hero-islamic p,.islamic-wrap .hero-islamic .eyebrow{color:var(--text)!important}
+.islamic-wrap .tab.active,.islamic-wrap .city-btn{background:var(--accent)!important;color:#fff!important;border:1px solid var(--text)!important}
+.islamic-wrap .tabs,.islamic-wrap .doa-toolbar{background:#FFF5D8!important;border:1px solid #E5D8B8!important}
+.islamic-wrap .panel,.islamic-wrap .card,.islamic-wrap .reader,.islamic-wrap .surah-list,.islamic-wrap .prayer-list,.islamic-wrap .doa-list{background:var(--panel)!important;color:var(--text)!important;border:1px solid #E5D8B8!important}
+.islamic-wrap .panel *,.islamic-wrap .card *,.islamic-wrap .reader *,.islamic-wrap .surah-list *,.islamic-wrap .prayer-list *,.islamic-wrap .doa-list *{color:var(--text)}
+.islamic-wrap .ayah-translation,.islamic-wrap .head p,.islamic-wrap .footnote,.islamic-wrap .hint{color:var(--muted)!important}
+.islamic-wrap .ayah-arabic{color:#211B16!important}
+:focus-visible{outline:3px solid rgba(230,59,46,.35)!important;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:700px){.hero-panel{grid-template-columns:1fr!important;padding:22px!important}.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){.dash-stats,.admin-menu{grid-template-columns:1fr!important}.panel,.auth-card,.deposit-card{padding:17px!important}}
-
-
-/* FINAL BRAND BLUE — permukaan dan teks dibedakan dengan jelas */
-html,body{background:#F3F7FF!important;color:#172B4D!important}
-#homeView .rakxz-home-hero{
- background:#1558C0!important;color:#FFFFFF!important;
- border:1px solid #1558C0!important;
-}
-#homeView .rakxz-home-hero h1,
-#homeView .rakxz-home-hero h1 span,
-#homeView .rakxz-home-hero .eyebrow,
-#homeView .rakxz-home-hero .rakxz-hero-description,
-#homeView .rakxz-home-hero .rakxz-hero-slogan{color:#FFFFFF!important}
-#homeView .rakxz-home-hero .rakxz-hero-topline,
-#homeView .rakxz-home-hero .rakxz-hero-points span{
- display:inline!important;padding:0!important;margin:0!important;
- background:transparent!important;background-color:transparent!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- color:#EAF2FF!important;
-}
-#homeView .rakxz-home-hero .rakxz-hero-topline{font-size:11px!important;letter-spacing:1.2px!important;font-weight:800!important}
-#homeView .rakxz-home-hero .rakxz-hero-points{gap:12px!important}
-#homeView .rakxz-home-hero .rakxz-hero-points span{font-size:11px!important}
-.dash-balance{
- background:#1558C0!important;color:#FFFFFF!important;border-color:#1558C0!important;
-}
-.dash-balance *,.dash-balance .dash-balance-label,.dash-balance .dash-balance-value{color:#FFFFFF!important}
-
-
-/* RAKXZ DEEP BLUE THEME — final override */
-:root{
- --bg:#08264D;--panel:#1558A6;--line:#3978B9;--text:#FFFFFF;
- --muted:#D6E7FA;--blue:#2378E8;--blue-dark:#1558C0;--navy:#FFFFFF;--ice:#174F91;
-}
-html,body{background:#08264D!important;color:#FFFFFF!important}
-body{background-color:#08264D!important}
-body *{text-shadow:none!important}
-.top,header{background:#061D3B!important;color:#FFFFFF!important;border-color:#174477!important}
-.top *,header *{color:#FFFFFF!important}
-#homeView,#homeView #catalog,#catalog,#toolsView,#musicView,
-.dashboard-wrap,.admin-wrap,.wrap,.deposit-wrap,.history-wrap,.profile-wrap{
- background:#08264D!important;color:#FFFFFF!important
-}
-/* Blue surfaces for cards and panels */
-.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,
-.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,
-.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,
-.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,
-.admin-view>.panel,#dashboard,.chat-login,.chat-messages,.chat-compose,
-#homeView #catalog .category-grid>button.category-bar,
-#homeView .history-home,.dash-welcome,.dash-store{
- background:#1558A6!important;color:#FFFFFF!important;
- border:1px solid #3978B9!important;box-shadow:0 5px 16px rgba(0,0,0,.16)!important;
-}
-.cards .card:nth-child(even),.dash-grid .dash-link:nth-child(even),
-#homeView #catalog .category-grid>button.category-bar:nth-child(even){
- background:#1B65B8!important
-}
-.panel *, .card *, .auth-card *, .deposit-card *, .tools-panel *,
-.order-card *, .plan *, .product-choice *, .tool-choice *, .dash-stat *,
-.dash-link *, .device-card *, .buyer-card *, .music-panel *{
- color:#FFFFFF!important
-}
-.panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,
-.card li,.order-card p,.device-card p,.buyer-card p,.dash-link small,
-.dash-stat small{color:#D6E7FA!important}
-h1,h2,h3,h4,h5,h6,strong,b,legend,.dash-section-title{color:#FFFFFF!important}
-p,small,label,li,.muted,.hint,.subtitle,.description{color:#D6E7FA!important}
-/* Hero, saldo, and highlighted blue areas */
-.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,
-.chat-header,.admin-wrap>.hero,#homeView .hero,#homeView .rakxz-home-hero{
- background:#2378E8!important;color:#FFFFFF!important;border:1px solid #4B96F4!important;
-}
-.hero-panel *, .hero-art *, .cta *, .dash-welcome *, .dash-balance *,
-.chat-header *, .admin-wrap>.hero *,#homeView .hero *,#homeView .rakxz-home-hero *{
- color:#FFFFFF!important
-}
-#homeView .rakxz-home-hero{background:#1558C0!important;color:#FFFFFF!important}
-#homeView .rakxz-home-hero .rakxz-hero-topline,
-#homeView .rakxz-home-hero .rakxz-hero-points span,
-.eyebrow,.kicker,.badge,.pill,.live{
- background:transparent!important;background-color:transparent!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- color:#DCEBFF!important;padding:0!important
-}
-#homeView .rakxz-home-hero .rakxz-hero-points{gap:12px!important}
-#homeView #catalog .category-grid .category-name{color:#FFFFFF!important}
-#homeView #catalog .category-grid .category-description{color:#D6E7FA!important}
-/* Inputs use deep blue surfaces */
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
-textarea,select{
- background:#08264D!important;color:#FFFFFF!important;border:1px solid #3978B9!important;
- box-shadow:none!important
-}
-input::placeholder,textarea::placeholder{color:#B8D2F0!important}
-input:focus,textarea:focus,select:focus{border-color:#7DB7FF!important;box-shadow:0 0 0 3px rgba(125,183,255,.18)!important}
-/* Buttons */
-.primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,
-.game-purchase-button,.dash-deposit-btn,.payment button,.confirm-actions button,.city-btn{
- background:#2378E8!important;color:#FFFFFF!important;border:1px solid #65A8F8!important
-}
-.secondary,.btn-outline,.reset-back,.history-link,.icon-button,.page-back-arrow,.back,.google-button{
- background:#0B3970!important;color:#FFFFFF!important;border:1px solid #3978B9!important
-}
-/* Icons and status panels */
-.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,.admin-nav-icon{
- background:#0B3970!important;color:#FFFFFF!important;border:1px solid #3978B9!important
-}
-.art-item *, .card-icon *, .tool .tool-icon *, .category-icon *, .history-icon *,
-.dash-icon *, .admin-nav-icon *{color:#FFFFFF!important}
-.balance,.order-id,.nokos-stock-notice,.qris-notice,.payment-status,.countdown-box,
-.reset-panel,.wa-limits,#orderNotificationPanel,.admin-menu{
- background:#0B3970!important;color:#FFFFFF!important;border:1px solid #3978B9!important
-}
-.balance *, .order-id *, .nokos-stock-notice *, .qris-notice *, .payment-status *,
-.countdown-box *, .reset-panel *, .wa-limits *,#orderNotificationPanel *{color:#FFFFFF!important}
-.dash-balance{background:#1558C0!important;color:#FFFFFF!important;border-color:#65A8F8!important}
-.dash-balance-label{color:#FFFFFF!important}
-.dash-balance-value{color:#FFFFFF!important}
-.dash-deposit-btn{background:#FFFFFF!important;color:#1558C0!important;border-color:#FFFFFF!important}
-.dash-store{color:#FFFFFF!important}
-.dash-store *{color:#FFFFFF!important}
-/* Keep Islamic tools green; this stylesheet does not recolor their page */
-.islamic-wrap,.islamic-wrap body{background:#F0FDF4!important;color:#14532D!important}
-.islamic-wrap .panel,.islamic-wrap .card,.islamic-wrap .reader,
-.islamic-wrap .surah-list,.islamic-wrap .prayer-list,.islamic-wrap .doa-list{
- background:#FFFFFF!important;color:#14532D!important;border-color:#BBF7D0!important
-}
-.islamic-wrap .panel *,.islamic-wrap .card *,.islamic-wrap .reader *,
-.islamic-wrap .surah-list *,.islamic-wrap .prayer-list *,.islamic-wrap .doa-list *{
- color:#14532D!important
-}
-
-
-/* CORRECTION: light-blue page background, deep-blue cards */
-html,body,body #homeView,body #homeView #catalog,body #catalog,
-body #toolsView,body #musicView,.dashboard-wrap,.admin-wrap,.wrap{
- background:#B9D9FF!important;color:#12345B!important;
-}
-body{background-color:#B9D9FF!important}
-#homeView #catalog{background:#B9D9FF!important}
-.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,
-.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,
-.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,
-.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,
-.admin-view>.panel,#dashboard,.chat-login,.chat-messages,.chat-compose,
-#homeView #catalog .category-grid>button.category-bar,.dash-welcome,.dash-store{
- background:#1558A6!important;color:#FFFFFF!important;border-color:#3978B9!important;
-}
-#homeView #catalog .category-grid>button.category-bar:nth-child(even),
-.cards .card:nth-child(even),.dash-grid .dash-link:nth-child(even){background:#1B65B8!important}
-.panel *, .card *, .auth-card *, .deposit-card *, .tools-panel *,
-.order-card *, .plan *, .product-choice *, .tool-choice *, .dash-stat *,
-.dash-link *, .device-card *, .buyer-card *, .music-panel *{color:#FFFFFF!important}
-.panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,
-.card li,.order-card p,.device-card p,.buyer-card p,.dash-link small,
-.dash-stat small{color:#D6E7FA!important}
-.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,
-.chat-header,.admin-wrap>.hero,#homeView .hero,#homeView .rakxz-home-hero{
- background:#2378E8!important;color:#FFFFFF!important;border-color:#4B96F4!important;
-}
-#homeView .rakxz-home-hero *,.dash-balance *{color:#FFFFFF!important}
-.dash-balance{background:#1558C0!important;color:#FFFFFF!important}
-.dash-balance-label{color:#FFFFFF!important}
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
-textarea,select{background:#08264D!important;color:#FFFFFF!important;border-color:#3978B9!important}
-input::placeholder,textarea::placeholder{color:#B8D2F0!important}
-#homeView .rakxz-home-hero .rakxz-hero-topline,
-#homeView .rakxz-home-hero .rakxz-hero-points span,
-.eyebrow,.kicker,.badge,.pill{
- background:transparent!important;border:0!important;border-radius:0!important;
- box-shadow:none!important;padding:0!important;color:#DCEBFF!important;
-}
