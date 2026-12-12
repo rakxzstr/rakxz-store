@@ -79,6 +79,13 @@
       text-decoration: underline;
     }
 
+    .turnstile-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+      min-height: 65px;
+    }
+
     .forgot-row {
       display: flex;
       justify-content: flex-end;
@@ -240,6 +247,10 @@
             placeholder="Masukkan password"
           >
 
+          <div class="turnstile-container">
+            <div id="turnstileWidget"></div>
+          </div>
+
           <div class="forgot-row">
             <a href="#" class="forgot-link" id="forgotLink">
               Lupa sandi?
@@ -379,6 +390,12 @@
   </main>
 
   <script src="/supabase-config.js"></script>
+  <script>
+    window.addEventListener("turnstile-ready", function () {
+      window.dispatchEvent(new Event("rakxz-turnstile-load"));
+    });
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script type="module" src="/auth.js"></script>
 </body>
 </html>
