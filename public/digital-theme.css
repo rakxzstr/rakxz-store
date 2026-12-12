@@ -101,9 +101,9 @@ hr,.divider{border-color:var(--line)!important;background:var(--line)!important}
 
 
 
-/* DIGITAL BLUE — latar putih kebiruan, kartu biru tua, teks kontras */
+/* DIGITAL BLUE — latar putih kebiruan, kartu terang, teks kontras per permukaan */
 :root{
- --bg:#F3F7FF;--panel:#0D2B5C;--line:#28518C;--text:#172B4D;
+ --bg:#F3F7FF;--panel:#FFFFFF;--line:#D7E3F4;--text:#172B4D;
  --muted:#647895;--blue:#1558C0;--blue-dark:#10469D;
  --navy:#0A2045;--ice:#EAF2FF;
 }
@@ -111,51 +111,83 @@ html,body{background:#F3F7FF!important;background-image:none!important;color:#17
 body{color:#172B4D!important}
 body,body *{text-shadow:none!important}
 body *{background-image:none!important}
+
+/* Header dan area utama */
 header,.top{background:#FFFFFF!important;color:#17315C!important;border:0!important;border-bottom:1px solid #D7E3F4!important;box-shadow:0 2px 10px rgba(24,55,100,.06)!important;backdrop-filter:none!important}
 header *, .top *{color:#17315C!important}
-.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,.nokos-tips-card,.order-card,.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel{
- background:#0D2B5C!important;background-image:none!important;color:#F4F7FF!important;
- border:1px solid #28518C!important;border-radius:16px!important;
- box-shadow:0 7px 20px rgba(16,48,94,.12)!important
+#homeView,#homeView #catalog,#catalog,#toolsView,#musicView{background:#F3F7FF!important;color:#172B4D!important}
+
+/* Kartu dan kolom standar: putih dengan teks gelap */
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,.nokos-tips-card,.order-card,.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,
+.admin-view>.panel,#dashboard,.chat-login,.chat-messages,.chat-compose{
+ background:#FFFFFF!important;color:#172B4D!important;
+ border:1px solid #D7E3F4!important;border-radius:16px!important;
+ box-shadow:0 4px 14px rgba(24,55,100,.06)!important
 }
 .panel h1,.panel h2,.panel h3,.panel h4,.card h1,.card h2,.card h3,.card h4,
-.auth-card h1,.auth-card h2,.order-card h3,.dash-stat strong,.device-card h3,.buyer-card h3{color:#FFFFFF!important}
+.auth-card h1,.auth-card h2,.order-card h3,.dash-stat strong,.device-card h3,.buyer-card h3,
+.admin-toolbar h2,.admin-view h2,.admin-view h3{color:#102B52!important}
 .panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,.card li,
-.order-card p,.device-card p,.buyer-card p{color:#D5E3F8!important}
-.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,.chat-header,.admin-wrap>.hero{
- background:#17417E!important;background-image:none!important;color:#FFFFFF!important;
+.order-card p,.device-card p,.buyer-card p{color:#526783!important}
+
+/* Area biru tua hanya memakai teks putih */
+.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,.chat-header,.admin-wrap>.hero,
+#homeView .hero,#homeView .rakxz-home-hero{
+ background:#17417E!important;color:#FFFFFF!important;
  border:1px solid #3568A9!important;box-shadow:none!important;border-radius:18px!important
 }
-.hero-panel *, .hero-art *, .cta *, .category-bar *, .dash-welcome *, .dash-balance *, .chat-header *, .admin-wrap>.hero *{color:#FFFFFF!important}
-.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,.admin-nav-icon{
- background:#1C4C91!important;color:#FFFFFF!important;border:1px solid #4778B8!important;box-shadow:none!important
-}
+.hero-panel *, .hero-art *, .cta *, .dash-welcome *, .dash-balance *, .chat-header *, .admin-wrap>.hero *,
+#homeView .hero *,#homeView .rakxz-home-hero *{color:#FFFFFF!important}
+#homeView .rakxz-home-hero{background:#EAF2FF!important;color:#17315C!important;border-color:#D7E2F1!important}
+#homeView .rakxz-home-hero *{color:inherit}
+#homeView .rakxz-home-hero h1,#homeView .rakxz-home-hero .eyebrow{color:#17315C!important}
+#homeView .rakxz-home-hero .rakxz-hero-description{color:#53647B!important}
+#homeView .rakxz-home-hero h1 span{color:#2563EB!important}
+
+/* Kartu pilihan dan ikon */
 .cards .card,.tool,.tool-grid .tool-choice,#toolsView .tool-grid .tool-choice{
- background:#12366F!important;background-image:none!important;border:1px solid #315F9E!important;
- color:#FFFFFF!important;box-shadow:0 7px 18px rgba(16,48,94,.12)!important
+ background:#FFFFFF!important;color:#17315C!important;border:1px solid #D7E3F4!important;
+ box-shadow:0 4px 14px rgba(24,55,100,.05)!important
 }
+.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,.admin-nav-icon{
+ background:#EAF2FF!important;color:#1D4ED8!important;border:1px solid #C7D9F2!important;box-shadow:none!important
+}
+.art-item *, .card-icon *, .tool .tool-icon *, .category-icon *, .history-icon *, .dash-icon *, .admin-nav-icon *{color:#1D4ED8!important}
+
+/* Tombol utama dan tombol sekunder */
 .primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,.game-purchase-button,.dash-deposit-btn,.payment button,.confirm-actions button,.city-btn{
- background:#1558C0!important;background-image:none!important;color:#FFFFFF!important;
- border:1px solid #1558C0!important;box-shadow:none!important
+ background:#1558C0!important;color:#FFFFFF!important;border:1px solid #1558C0!important;box-shadow:none!important
 }
 .secondary,.btn-outline,.reset-back,.history-link,.icon-button,.page-back-arrow,.back,.google-button{
- background:#EAF2FF!important;background-image:none!important;color:#174A91!important;
- border:1px solid #C7D9F2!important;box-shadow:none!important
+ background:#EAF2FF!important;color:#174A91!important;border:1px solid #C7D9F2!important;box-shadow:none!important
 }
+
+/* Input: kolom putih, tulisan gelap */
 input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
 textarea,select{background:#FFFFFF!important;color:#172B4D!important;border:1px solid #C7D7EC!important}
 input::placeholder,textarea::placeholder{color:#71839D!important}
-.balance,.order-summary,.order-id,.nokos-stock-notice,.qris-notice,.payment-status,.countdown-box,.reset-panel,.dash-store,.wa-limits{
- background:#EAF2FF!important;background-image:none!important;color:#17315C!important;
- border-color:#C7D9F2!important;box-shadow:none!important
+
+/* Informasi, saldo, ringkasan dan status */
+.balance,.order-summary,.order-id,.nokos-stock-notice,.qris-notice,.payment-status,.countdown-box,.reset-panel,.dash-store,.wa-limits,
+#orderNotificationPanel,.admin-menu{
+ background:#EAF2FF!important;color:#17315C!important;border:1px solid #C7D9F2!important;box-shadow:none!important
 }
 .balance *, .order-summary *, .order-id *, .nokos-stock-notice *, .qris-notice *,
-.payment-status *, .countdown-box *, .reset-panel *, .dash-store *, .wa-limits *{color:#17315C!important}
-#homeView,#homeView #catalog,#catalog{background:#F3F7FF!important;background-image:none!important;color:#172B4D!important}
-#homeView .hero,#homeView .rakxz-home-hero{background:#17417E!important;background-image:none!important;color:#FFFFFF!important}
-#homeView .hero *,#homeView .rakxz-home-hero *{color:#FFFFFF!important}
-#homeView .rakxz-hero-points span{background:#EAF2FF!important;color:#17417E!important;border-color:#C7D9F2!important}
-#syamWhatsappView .syam-payment-info,#nokosWhatsappView .syam-payment-info{background:#1558C0!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important;transform:none!important}
-#syamWhatsappView .syam-whatsapp-panel:before,#nokosWhatsappView .syam-whatsapp-panel:before{display:none!important;content:none!important}
-#toolsView .tools-panel,#musicView .music-panel{background:#0D2B5C!important;border-color:#28518C!important;color:#FFFFFF!important}
-#toolsView .tool-grid .tool-choice{background:#12366F!important;border-color:#315F9E!important;color:#FFFFFF!important}
+.payment-status *, .countdown-box *, .reset-panel *, .dash-store *, .wa-limits *,
+#orderNotificationPanel *{color:#17315C!important}
+.balance strong,.buyer-balance,#nokosStock,#deleteStockCount,#adminDeviceCount{color:#1D4ED8!important}
+
+/* Halaman kategori dan alat */
+#homeView #catalog{background:#FFFFFF!important;color:#17315C!important}
+#homeView #catalog .category-grid>button.category-bar{background:#FFFFFF!important;color:#17315C!important;border:1px solid #D7E2F1!important;box-shadow:none!important}
+#homeView #catalog .category-grid .category-name{color:#17315C!important}
+#homeView #catalog .category-grid .category-description{color:#64748B!important}
+#homeView #catalog .category-grid .category-icon{background:#EAF2FF!important;color:#1D4ED8!important}
+#toolsView .tools-panel,#musicView .music-panel{background:#FFFFFF!important;color:#172B4D!important;border-color:#D7E3F4!important}
+#toolsView .tool-grid .tool-choice{background:#FFFFFF!important;color:#17315C!important;border-color:#D7E3F4!important}
+#toolsView .tool-grid .tool-choice *{color:#17315C!important}
+
+:focus-visible{outline:3px solid rgba(37,99,235,.35)!important;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:700px){.hero-panel{grid-template-columns:1fr!important;padding:22px!important}.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:480px){.dash-stats,.admin-menu{grid-template-columns:1fr!important}.panel,.auth-card,.deposit-card{padding:17px!important}}
