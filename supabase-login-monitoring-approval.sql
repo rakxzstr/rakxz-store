@@ -66,7 +66,7 @@ alter table public.admin_devices enable row level security;
 revoke all on public.admin_devices from anon, authenticated;
 grant all on public.admin_devices to service_role;
 
--- Persetujuan admin tidak melewati batas: perangkat hanya aktif jika slot dari 4 masih tersedia.
+-- Persetujuan admin tidak melewati batas: perangkat hanya aktif jika slot dari 3 masih tersedia.
 
 
 -- Data IP dan lokasi adalah data pribadi: akses hanya melalui backend admin.
@@ -74,7 +74,7 @@ grant all on public.admin_devices to service_role;
 -- secara berkala sesuai kebijakan privasi situs.
 
 
--- Batas perangkat admin: maksimal 4 perangkat aktif.
+-- Batas perangkat admin: maksimal 3 perangkat aktif.
 -- Perangkat yang sudah dicabut (is_active=false) tidak dapat mendaftar ulang
 -- lewat jalur biasa; perangkat tersebut wajib melalui persetujuan admin.
 
@@ -124,7 +124,7 @@ begin
   from public.admin_devices
   where is_active = true;
 
-  if active_count >= 4 then
+  if active_count >= 3 then
     return false;
   end if;
 
@@ -184,7 +184,7 @@ begin
   from public.admin_devices
   where is_active = true;
 
-  if active_count >= 4 then
+  if active_count >= 3 then
     return false;
   end if;
 
