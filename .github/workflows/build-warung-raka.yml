@@ -1,4 +1,4 @@
-name: Build Warung Raka APK
+name: Build Toko Raka APK
 
 on:
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
         working-directory: warung-raka
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/android:label="[^"]*"/android:label="Warung Raka"/' "$MANIFEST"
+          sed -i 's/android:label="[^"]*"/android:label="Toko Raka"/' "$MANIFEST"
           sed -i 's|android:icon="@mipmap/ic_launcher"|android:icon="@drawable/ic_launcher"|' "$MANIFEST"
           mkdir -p android/app/src/main/res/drawable-nodpi
           curl --fail --location --retry 3 "https://sanimgcdn.com/u/976f636b28c218a0b553c7a3b17b767a.png" -o android/app/src/main/res/drawable-nodpi/ic_launcher.png
@@ -102,6 +102,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Warung-Raka-APK
+          name: Toko-Raka-APK
           path: warung-raka/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
