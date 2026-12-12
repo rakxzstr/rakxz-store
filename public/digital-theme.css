@@ -692,3 +692,231 @@ button:active,.btn:active,.primary:active,.secondary:active,.plan:active,
   transform:translateY(2px)!important;
   box-shadow:0 2px 0 #17120f!important;
 }
+
+
+/* =========================================================
+   RAKXZ STORE — COMIC 3D GLOBAL THEME (FINAL OVERRIDE)
+   Palette: cream, ivory, coral red, bright yellow, ink black.
+   This block intentionally sits last to override legacy blue UI.
+========================================================= */
+:root {
+  color-scheme: light;
+  --bg: #FFF4D6 !important;
+  --panel: #FFFDF5 !important;
+  --line: #17120F !important;
+  --text: #17120F !important;
+  --muted: #51483D !important;
+  --accent: #EF4938 !important;
+  --accent2: #FFDF45 !important;
+  --ice: #FFF4D6 !important;
+  --midnight: #17120F !important;
+  --ink: #17120F !important;
+  --paper: #FFF4D6 !important;
+  --white: #FFFDF5 !important;
+  --blue: #EF4938 !important;
+  --blue2: #FFDF45 !important;
+  --shadow: 0 5px 0 #17120F !important;
+  --shadow-hover: 0 8px 0 #17120F !important;
+}
+
+html, body {
+  background-color: #FFF4D6 !important;
+  background-image: radial-gradient(rgba(23,18,15,.10) 1px, transparent 1px) !important;
+  background-size: 14px 14px !important;
+  color: #17120F !important;
+  font-family: "Trebuchet MS", "Comic Sans MS", system-ui, sans-serif !important;
+}
+
+body :is(h1,h2,h3,h4,h5,h6,strong,b,label,legend,.brand,.category-name,.category-arrow) {
+  color: #17120F !important;
+}
+
+body :is(p,small,.muted,.hint,.hero-copy,.section-head p,.card p,.tool span,.tool small) {
+  color: #51483D !important;
+}
+
+body :is(a,.eyebrow,.kicker,.tag,.visual-tag,.brand span,.card-link,.service-label) {
+  color: #EF4938 !important;
+}
+
+body :is(header,.top,.hero,.hero-panel,.visual,.visual-main,.panel,.card,.tool,.feature,
+.stat,.mini,.point,.cta,.about-box,.about-copy,.order-card,.side-menu,.chat-box,
+.chat-header,.chat-compose,.category-bar,.history-home,.plan,.modal,.dialog,.dropdown,
+.table-wrap,.table-container,.admin-card,.admin-panel,.dashboard-card,.wallet-card,
+.profile-card,.history-card,.deposit-card,.auth-card,.form-card,.content-card) {
+  background-color: #FFFDF5 !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 0 #17120F !important;
+}
+
+body :is(.soft-section,.services,.islamic,.section-alt,.section-light) {
+  background: #FFE9A6 !important;
+  border-color: #17120F !important;
+}
+
+body :is(.hero-art,.art-main,.visual-main,.about-box,.cta,.category-icon,.history-icon,
+.menu-icon,.icon,.card-icon,.art-item,.eyebrow,.tag,.service-label) {
+  border: 2px solid #17120F !important;
+  box-shadow: 0 4px 0 #17120F !important;
+}
+
+body :is(.art-main,.about-box,.cta) {
+  background: #EF4938 !important;
+  color: #FFFDF5 !important;
+}
+
+body :is(.art-main h3,.art-main p,.art-main small,.about-box p,.about-logo,.about-logo span,
+.cta h2,.cta p,.cta .btn) {
+  color: #FFFDF5 !important;
+}
+
+body :is(.btn,.btn-blue,.btn-outline,.btn-dark,.primary,.secondary,.choose,
+.menu-toggle,.menu,.menu-button,.submit-button,.action-button,.tab-button,
+button:not(.chat-file-button):not(.close-button):not(.icon-only)) {
+  background: #FFDF45 !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 0 #17120F !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+
+body :is(.btn-blue,.primary,.choose,.submit-button,.action-button,.menu-toggle) {
+  background: #EF4938 !important;
+  color: #FFFDF5 !important;
+}
+
+body :is(.btn:hover,.primary:hover,.secondary:hover,.choose:hover,
+button:not(.chat-file-button):hover,.card:hover,.tool:hover,.feature:hover,
+.plan:hover,.category-bar:hover,.history-home:hover) {
+  border-color: #17120F !important;
+  box-shadow: 0 7px 0 #17120F !important;
+  transform: translateY(-2px) !important;
+}
+
+body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),
+textarea,select,.chat-compose input[type=text]) {
+  background: #FFFDF5 !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  border-radius: 11px !important;
+  box-shadow: inset 0 2px 0 rgba(23,18,15,.06) !important;
+}
+
+body :is(input,textarea,select):focus {
+  outline: 3px solid rgba(239,73,56,.22) !important;
+  border-color: #EF4938 !important;
+}
+
+body :is(input::placeholder,textarea::placeholder) {
+  color: #817466 !important;
+  opacity: 1 !important;
+}
+
+body :is(.menu-toggle span,.hamburger span) {
+  background: #FFFDF5 !important;
+}
+
+body :is(.side-menu a,.history-home,.plan,.category-bar,.art-item,.point,.tool,.feature) {
+  border: 2px solid #17120F !important;
+}
+
+body :is(.side-menu a:hover,.history-home:hover,.plan:hover,.category-bar:hover) {
+  background: #FFDF45 !important;
+  color: #17120F !important;
+}
+
+body :is(.category-icon,.history-icon,.card-icon,.icon,.menu-icon) {
+  background: #EF4938 !important;
+  color: #FFFDF5 !important;
+}
+
+body :is(.plan b,.price,.amount,.wallet-balance,.balance-value) {
+  color: #EF4938 !important;
+}
+
+body :is(.chat-message.buyer) {
+  background: #FFDF45 !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  box-shadow: 0 3px 0 #17120F !important;
+}
+
+body :is(.chat-message.admin) {
+  background: #FFFDF5 !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  box-shadow: 0 3px 0 #17120F !important;
+}
+
+body :is(.chat-message a,.chat-compose a) {
+  color: #EF4938 !important;
+}
+
+body :is(.chat-compose) {
+  background: #FFFDF5 !important;
+  border: 2px solid #17120F !important;
+  box-shadow: 0 4px 0 #17120F !important;
+}
+
+body :is(.chat-compose .chat-file-button) {
+  background: #FFDF45 !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  box-shadow: 0 3px 0 #17120F !important;
+}
+
+body :is(.status,.live,.status-badge,.badge,.pill,.chip) {
+  background-color: #FFDF45 !important;
+  color: #17120F !important;
+  border-color: #17120F !important;
+}
+
+body :is(.success,.success-message,.status-success,.paid,.completed,.is-success) {
+  background-color: #FFF0B8 !important;
+  color: #17120F !important;
+  border-color: #17120F !important;
+}
+
+body :is(.danger,.error,.error-message,.status-error,.rejected,.is-danger) {
+  background-color: #FCE0DA !important;
+  color: #9D241A !important;
+  border-color: #17120F !important;
+}
+
+body :is(.warning,.status-warning,.pending,.is-warning) {
+  background-color: #FFDF45 !important;
+  color: #17120F !important;
+  border-color: #17120F !important;
+}
+
+body :is(table,th,td) {
+  border-color: #17120F !important;
+  color: #17120F !important;
+}
+
+body :is(th) {
+  background: #FFDF45 !important;
+  color: #17120F !important;
+}
+
+body :is(tr:nth-child(even) td) {
+  background: #FFF4D6 !important;
+}
+
+body :is(.reveal.visible,.reveal.is-visible) {
+  opacity: 1 !important;
+}
+
+body :is(a:hover) {
+  color: #B92D22 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body :is(.card,.tool,.feature,.plan,.category-bar,.history-home,.btn,button) {
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease !important;
+  }
+}
