@@ -11,7 +11,7 @@ export async function handler(event) {
     if(deviceError) throw deviceError;
     if(requestError) throw requestError;
     return json(200,{ok:true,devices:devices||[],pendingRequests:requests||[],
-      activeCount:(devices||[]).filter(d=>d.is_active).length,maxDevices:4});
+      activeCount:(devices||[]).filter(d=>d.is_active).length,maxDevices:3});
   } catch(error) {
     console.error("Admin device list error:",error);
     return json(500,{error:"Gagal mengambil daftar perangkat admin."});
