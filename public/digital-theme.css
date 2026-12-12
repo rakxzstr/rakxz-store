@@ -309,3 +309,27 @@ button,a,input,select,textarea{max-width:100%;min-width:0}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;
  animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Fix form columns and floating chat overlap on small screens */
+#waServiceForm{display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0!important}
+#waServiceForm .wa-fields-row{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ align-items:end!important;gap:12px!important;width:100%!important;min-width:0!important;
+}
+#waServiceForm .wa-fields-row>*{min-width:0!important;width:100%!important;margin:0!important}
+#waServiceForm .wa-total-wrap{display:flex!important;flex-direction:column!important;gap:7px!important}
+#waServiceForm .wa-total-price{
+ display:flex!important;align-items:center!important;min-height:58px!important;
+ width:100%!important;max-width:100%!important;padding:12px!important;
+ border-radius:13px!important;overflow-wrap:anywhere!important;
+}
+#waServiceForm .wa-link-input{width:100%!important;max-width:100%!important}
+#waServiceForm .wa-buy-button{width:100%!important;margin-top:10px!important}
+#waServiceForm .wa-limits{width:100%!important;text-align:center!important;line-height:1.5!important}
+#waServiceForm .wa-example-actions{max-width:100%!important}
+#waServiceForm .wa-example-trigger{max-width:100%!important;white-space:normal!important}
+@media(max-width:420px){
+ #waServiceForm .wa-fields-row{grid-template-columns:1fr!important}
+ #waServiceForm .wa-total-price{min-height:52px!important}
+}
