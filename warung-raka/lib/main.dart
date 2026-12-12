@@ -725,9 +725,30 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
         optionsBuilder:(value){
           final q=value.text.trim().toLowerCase();
           if(q.isEmpty)return const Iterable<String>.empty();
-          final matches=websiteProducts.where((name)=>name.toLowerCase().contains(q)).toList();
-          matches.sort((a,b)=>(a.toLowerCase().startsWith(q)?0:1).compareTo(b.toLowerCase().startsWith(q)?0:1));
-          return matches.take(8);
+
+          // Semua kata/fragmen yang diketik harus ditemukan di nama produk.
+          // Contoh: "fire 50" cocok dengan "Free Fire 50 Diamond".
+          final terms=q.split(RegExp(r'\\s+')).where((term)=>term.isNotEmpty).toList();
+          final matches=websiteProducts.where((name){
+            final lower=name.toLowerCase();
+            return terms.every((term)=>lower.contains(term));
+          }).toList();
+
+          // Prioritaskan nama yang diawali seluruh query, lalu yang diawali
+          // salah satu kata pencarian, kemudian kecocokan di bagian tengah.
+          matches.sort((a,b){
+            final al=a.toLowerCase(), bl=b.toLowerCase();
+            int score(String name){
+              if(name.startsWith(q))return 0;
+              if(terms.any((term)=>name.startsWith(term)))return 1;
+              if(name.contains(q))return 2;
+              return 3;
+            }
+            return score(al).compareTo(score(bl));
+          });
+
+          // Tampilkan hingga 30 rekomendasi agar pilihan lebih banyak.
+          return matches.take(30);
         },
         onSelected:(value){final price=websiteProductPrices[value];if(price!=null)amount.text=price.toString();},
         fieldViewBuilder:(context,controller,focusNode,onSubmitted)=>TextField(controller:controller,focusNode:focusNode,decoration:const InputDecoration(labelText:'Cari dan pilih produk website',hintText:'Contoh: Free Fire, SYAM, VORCELIGHT',prefixIcon:Icon(Icons.search))),
