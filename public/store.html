@@ -860,13 +860,13 @@
       </div>
 
       <div class="category-grid">
-        <button id="openSyam" class="category-bar" type="button" aria-label="Buka kategori SYAM">
+        <button id="openSyam" class="category-bar" type="button" aria-label="Buka kategori APK BUG">
           <span class="category-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </span>
           <span class="category-content">
-            <b class="category-name">SYAM</b>
-            <small class="category-description">Lisensi aplikasi dan akses akun digital</small>
+            <b class="category-name">APK BUG</b>
+            <small class="category-description">Pilih produk SYAM atau VORCELIGHT</small>
           </span>
         </button>
 
@@ -1261,6 +1261,17 @@
     </section>
   </section>
 
+  <!-- SUBKATEGORI APK BUG -->
+  <section id="apkBugView" class="hidden">
+    <div class="page-navigation"><button id="backApkBugHome" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button></div>
+    <section class="panel"><p class="eyebrow">KATEGORI APK BUG</p><h2>Pilih Produk</h2>
+      <div class="plans product-choice-grid">
+        <button id="chooseSyam" class="plan product-choice" type="button"><span>SYAM</span><b>LIHAT PAKET</b><small>Pilihan lisensi SYAM</small></button>
+        <button id="chooseVorcelight" class="plan product-choice" type="button"><span>VORCELIGHT</span><b>LIHAT PAKET</b><small>Pilihan lisensi VORCELIGHT</small></button>
+      </div>
+    </section>
+  </section>
+
   <!-- HALAMAN SYAM -->
   <section id="syamView" class="hidden">
     <div class="page-navigation">
@@ -1319,6 +1330,17 @@
     </section>
   </section>
 
+  <!-- HALAMAN PAKET VORCELIGHT -->
+  <section id="vorcelightView" class="hidden">
+    <div class="page-navigation"><button id="backVorcelight" class="icon-button" type="button" aria-label="Kembali ke pilihan produk APK BUG">←</button></div>
+    <section class="panel" id="vorcelightCatalog"><p class="eyebrow">KATEGORI PRODUK</p><h2>Lisensi akses VORCELIGHT</h2>
+      <div class="plans">
+        <button class="plan" data-product="VORCELIGHT" data-license="Member 30 Hari" data-price="20000"><span>MEMBER 30 HARI</span><b>Rp20.000</b><small>Akses 30 hari</small></button>
+        <button class="plan full" data-product="VORCELIGHT" data-license="FULL UP PERMANEN" data-price="30000"><span>FULL UP PERMANEN</span><b>Rp30.000</b><small>Akses permanen / selamanya</small></button>
+      </div>
+    </section>
+  </section>
+
   <!-- HALAMAN CHAT WHATSAPP ADMIN SYAM -->
   <section id="syamWhatsappView" class="hidden">
     <div class="page-navigation">
@@ -1326,13 +1348,13 @@
         aria-label="Kembali ke kategori SYAM">←</button>
     </div>
     <section class="panel syam-whatsapp-panel">
-      <p class="eyebrow">PEMBAYARAN SYAM</p>
+      <p class="eyebrow" id="syamWhatsappEyebrow">PEMBAYARAN SYAM</p>
       <h2>Chat WhatsApp Admin</h2>
-      <p class="muted payment-intro">Pilih paket SYAM, konfirmasi detailnya bersama admin, lalu selesaikan pembayaran dengan panduan langsung.</p>
+      <p class="muted payment-intro" id="syamWhatsappIntro">Pilih paket SYAM, konfirmasi detailnya bersama admin, lalu selesaikan pembayaran dengan panduan langsung.</p>
 
       <div class="syam-payment-info">
-        <div class="payment-info-heading"><span class="payment-info-icon" aria-hidden="true"></span><h3>Pembayaran SYAM</h3></div>
-        <p>Konfirmasi paket dan harga langsung dengan admin. Setelah mendapat instruksi, lakukan pembayaran dan kirim bukti transfer untuk diproses.</p>
+        <div class="payment-info-heading"><span class="payment-info-icon" aria-hidden="true"></span><h3 id="syamWhatsappInfoTitle">Pembayaran SYAM</h3></div>
+        <p id="syamWhatsappInfoText">Konfirmasi paket dan harga langsung dengan admin. Setelah mendapat instruksi, lakukan pembayaran dan kirim bukti transfer untuk diproses.</p>
         <div class="payment-steps"><span>01 · Pilih paket</span><span>02 · Konfirmasi & bayar</span><span>03 · Kirim bukti</span></div>
       </div>
 
@@ -1905,6 +1927,17 @@
 @media(max-width:600px){#homeView .rakxz-home-hero h1{font-size:clamp(25px,7vw,34px)!important;line-height:1.16!important}}
 </style>
 
+<style id="rakxz-comic-3d-theme">
+:root{--comic-ink:#17120f}
+html,body{font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif!important;background-color:#fff4d6!important;background-image:radial-gradient(rgba(23,18,15,.09) 1px,transparent 1px)!important;background-size:13px 13px!important}
+#homeView .panel,#catalog,.panel,.plan,.category-bar,.history-home,.syam-whatsapp-panel,.nokos-tips-card{border:2px solid #17120f!important;border-radius:17px!important;box-shadow:0 5px 0 #17120f!important}
+h1,h2,h3,.brand,.category-name,.plan span,.plan b,button{font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif!important;font-weight:1000!important}
+#apkBugView .product-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#apkBugView .product-choice{min-height:135px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+#apkBugView .product-choice span{font-size:19px}#apkBugView .product-choice b{font-size:12px}
+#vorcelightCatalog .plans{grid-template-columns:repeat(2,minmax(0,1fr))}#vorcelightCatalog .plan{min-height:125px}
+@media(max-width:480px){#apkBugView .product-choice-grid,#vorcelightCatalog .plans{grid-template-columns:1fr}}
+</style>
 </body>
 </html>
 
