@@ -52,7 +52,9 @@ const LAST_PAGE_ALLOWED = [
   "tiktokDownloaderView",
   "gameCatalogView",
   "gameTopupView",
+  "apkBugView",
   "syamView",
+  "vorcelightView",
   "syamWhatsappView",
   "nokosWhatsappView",
   "nokosTipsView",
@@ -276,7 +278,9 @@ function show(id) {
     "tiktokDownloaderView",
     "gameCatalogView",
     "gameTopupView",
+    "apkBugView",
     "syamView",
+    "vorcelightView",
     "syamWhatsappView",
     "nokosWhatsappView",
     "nokosTipsView",
@@ -2369,11 +2373,12 @@ if($("backGameHome")) $("backGameHome").addEventListener("click",()=>show("homeV
 if($("backGameCatalog")) $("backGameCatalog").addEventListener("click",()=>show("gameCatalogView"));
 
 if ($("openSyam")) {
-  $("openSyam").onclick = () => {
-    hideStoreClosedMessage();
-    show("syamView");
-  };
+  $("openSyam").onclick = () => { hideStoreClosedMessage(); show("apkBugView"); };
 }
+if ($("backApkBugHome")) $("backApkBugHome").onclick = () => show("homeView");
+if ($("chooseSyam")) $("chooseSyam").onclick = () => show("syamView");
+if ($("chooseVorcelight")) $("chooseVorcelight").onclick = () => show("vorcelightView");
+if ($("backVorcelight")) $("backVorcelight").onclick = () => show("apkBugView");
 
 if ($("openNokos")) {
   $("openNokos").onclick = async () => {
@@ -2403,7 +2408,7 @@ if ($("openNokos")) {
 }
 
 if ($("backHome")) {
-  $("backHome").onclick = () => show("homeView");
+  $("backHome").onclick = () => show("apkBugView");
 }
 
 // ==================================================
@@ -2427,7 +2432,7 @@ if ($("backNokosTips")) {
 // ==================================================
 
 if ($("backSyamWhatsapp")) {
-  $("backSyamWhatsapp").addEventListener("click", () => show("syamView"));
+  $("backSyamWhatsapp").addEventListener("click", () => show(selected?.product === "VORCELIGHT" ? "vorcelightView" : "syamView"));
 }
 
 if ($("backNokosWhatsapp")) {
@@ -2451,14 +2456,18 @@ function selectProduct(product, license) {
   }
 
   const isSyam = product === "SYAM";
+  const isVorcelight = product === "VORCELIGHT";
   const isNokos = product === "NOKOS";
 
-  if (isSyam) {
-    const message = "Halo Admin RAKXZ STORE, saya ingin membeli produk SYAM: " + license + ". Mohon informasi pembeliannya.";
+  if (isSyam || isVorcelight) {
+    const productName = isVorcelight ? "VORCELIGHT" : "SYAM";
+    const message = "Halo Admin RAKXZ STORE, saya ingin membeli produk " + productName + ": " + license + ". Mohon informasi pembeliannya.";
     const chatButton = $("syamWhatsAppButton");
-    if (chatButton) {
-      chatButton.href = "https://wa.me/6283839008764?text=" + encodeURIComponent(message);
-    }
+    if (chatButton) chatButton.href = "https://wa.me/6283839008764?text=" + encodeURIComponent(message);
+    if ($("syamWhatsappEyebrow")) $("syamWhatsappEyebrow").textContent = "PEMBAYARAN " + productName;
+    if ($("syamWhatsappIntro")) $("syamWhatsappIntro").textContent = "Pilih paket " + productName + ", konfirmasi detailnya bersama admin, lalu selesaikan pembayaran dengan panduan langsung.";
+    if ($("syamWhatsappInfoTitle")) $("syamWhatsappInfoTitle").textContent = "Pembayaran " + productName;
+    if ($("syamWhatsappInfoText")) $("syamWhatsappInfoText").textContent = "Konfirmasi paket " + productName + " dan harga langsung dengan admin. Setelah mendapat instruksi, lakukan pembayaran dan kirim bukti transfer untuk diproses.";
     requestData = null;
     show("syamWhatsappView");
     return;
@@ -2531,7 +2540,7 @@ document.querySelectorAll(
 
     if (!license) return;
 
-    selectProduct("SYAM", license);
+    selectProduct(button.dataset.product || "SYAM", license);
   });
 });
 
