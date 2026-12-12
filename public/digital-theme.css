@@ -96,3 +96,175 @@ hr,.divider{border-color:var(--line)!important;background:var(--line)!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:700px){.hero-panel{grid-template-columns:1fr!important;padding:22px!important}.dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){.dash-stats,.admin-menu{grid-template-columns:1fr!important}.panel,.auth-card,.deposit-card{padding:17px!important}}
+
+
+/* ========================================
+   SOFT MODERN — RAKXZ STORE
+   Lapisan penyempurnaan visual lintas halaman
+   ======================================== */
+:root{
+  color-scheme:light;
+  --bg:#F4F7FC;
+  --panel:#FFFFFF;
+  --line:#E2E8F2;
+  --text:#243247;
+  --muted:#68778D;
+  --blue:#5278D8;
+  --blue-dark:#3F64C4;
+  --navy:#26364F;
+  --ice:#EDF3FF;
+  --shadow:0 4px 16px rgba(38,54,79,.055);
+  --shadow-hover:0 10px 26px rgba(38,54,79,.10);
+}
+html,body{background:#F4F7FC!important;color:#243247!important}
+body{font-family:"DM Sans","Segoe UI",Arial,sans-serif!important;line-height:1.65}
+h1,h2,h3,h4,h5,h6,strong,b,legend{color:#26364F}
+p,small,label,li,.muted,.hint,.subtitle,.description{color:#68778D}
+a{color:#5278D8}
+header,.top{
+  background:rgba(255,255,255,.97)!important;
+  color:#26364F!important;
+  border:0!important;
+  border-bottom:1px solid #E5EAF3!important;
+  box-shadow:0 3px 14px rgba(38,54,79,.045)!important;
+  backdrop-filter:blur(10px)!important;
+}
+header *, .top *{color:inherit}
+header .brand,.top .brand,.brand{color:#26364F!important}
+header .brand span,.top .brand span,.brand span{color:#5278D8!important}
+.links,.links a{color:#65748A!important}
+.links a:hover{color:#5278D8!important}
+.top .tag,.eyebrow,.kicker,.tag{
+  background:#EEF3FF!important;color:#496BC1!important;
+  border:1px solid #E0E8FB!important;border-radius:999px!important;
+}
+.wrap{max-width:1160px}
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,
+.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,
+.syam-whatsapp-panel,.nokos-tips-card,.order-summary,.order-card,
+.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,
+.islamic-wrap .card,.islamic-wrap .panel,.device-card,.buyer-card{
+  background:#FFFFFF!important;color:#243247!important;
+  border:1px solid #E5EAF3!important;border-radius:18px!important;
+  box-shadow:0 4px 16px rgba(38,54,79,.055)!important;
+}
+.panel:hover,.card:hover,.order-card:hover,.dash-link:hover,.plan:hover,
+.tool-choice:hover,.device-card:hover,.buyer-card:hover{
+  border-color:#CFDAEF!important;box-shadow:0 10px 26px rgba(38,54,79,.09)!important;
+}
+.panel h1,.panel h2,.panel h3,.card h1,.card h2,.card h3,
+.order-card h3,.dash-stat strong,.auth-card h1,.auth-card h2{
+  color:#26364F!important;
+}
+.panel p,.panel small,.card p,.card small,.order-card p{color:#68778D!important}
+button,.btn,.primary,.btn-blue,.choose,.syam-whatsapp-button,
+.wa-buy-button,.game-purchase-button,.dash-deposit-btn,
+.payment button,.confirm-actions button{
+  border-radius:12px!important;font-weight:800!important;
+  transition:background-color .18s ease,border-color .18s ease,
+  box-shadow .18s ease,transform .18s ease!important;
+}
+.primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,
+.game-purchase-button,.dash-deposit-btn,.payment button,
+.confirm-actions button{
+  background:#5278D8!important;color:#FFFFFF!important;
+  border:1px solid #5278D8!important;box-shadow:0 4px 10px rgba(82,120,216,.14)!important;
+}
+.primary:hover,.btn-blue:hover,.choose:hover,.syam-whatsapp-button:hover,
+.wa-buy-button:hover,.game-purchase-button:hover,.dash-deposit-btn:hover{
+  background:#3F64C4!important;color:#fff!important;
+  box-shadow:0 6px 14px rgba(82,120,216,.2)!important;
+}
+.secondary,.btn-outline,.reset-back,.history-link,.icon-button,
+.page-back-arrow,.back,.google-button{
+  background:#F1F5FC!important;color:#496BC1!important;
+  border:1px solid #E0E8F5!important;box-shadow:none!important;
+}
+.secondary:hover,.btn-outline:hover,.icon-button:hover,
+.page-back-arrow:hover,.back:hover,.google-button:hover{
+  background:#E8EFFB!important;color:#3F64C4!important;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+textarea,select{
+  background-color:#FFFFFF!important;color:#26364F!important;
+  border:1px solid #DCE4F0!important;border-radius:12px!important;
+  box-shadow:0 1px 2px rgba(38,54,79,.025)!important;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:#91A9E8!important;
+  box-shadow:0 0 0 3px rgba(82,120,216,.11)!important;
+}
+input::placeholder,textarea::placeholder{color:#98A4B5!important}
+.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,
+.chat-header,.admin-wrap>.hero,.hero-islamic{
+  background:#EAF0FC!important;color:#26364F!important;
+  border:1px solid #E0E8F6!important;box-shadow:none!important;
+  border-radius:22px!important;
+}
+.hero-panel *, .hero-art *, .category-bar *, .dash-welcome *,
+.dash-balance *, .chat-header *, .admin-wrap>.hero *,
+.hero-islamic *{color:#26364F!important}
+.hero h1,.hero h1 span,.hero-panel h1,.hero-panel h2,
+.hero-art h1,.hero-art h2,.cta h1,.cta h2,
+.dash-welcome h1,.dash-welcome h2{color:#26364F!important}
+.hero-copy,.hero-note,.cta p{color:#65748A!important}
+.art-main{background:#5278D8!important;color:#fff!important;border-radius:16px!important}
+.art-main *{color:#fff!important}
+.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,
+.art-item span{
+  background:#EEF3FF!important;color:#5278D8!important;
+  border:1px solid #E0E8F6!important;box-shadow:none!important;
+}
+.soft-section{background:#EEF3FA!important;border-color:#E5EAF3!important}
+.soft-section .section-head h2,.soft-section .section-head p,
+.soft-section .section-head .kicker{color:#26364F!important}
+.soft-section .tool,.soft-section .point{
+  background:#fff!important;border-color:#E5EAF3!important;
+}
+.about-box{background:#EAF0FC!important;color:#26364F!important}
+.about-box *{color:#26364F!important}
+.about-logo span,.foot b span{color:#5278D8!important}
+.cta{background:#EAF0FC!important;border-color:#E0E8F6!important}
+.cta h2{color:#26364F!important}.cta p{color:#65748A!important}
+footer,.foot{background:#FFFFFF!important;color:#68778D!important;border-color:#E5EAF3!important}
+.foot b{color:#26364F!important}
+.side-menu{background:#fff!important;border:1px solid #E5EAF3!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
+.side-menu a,.admin-menu button{
+  background:#F5F7FC!important;color:#53657E!important;
+  border:1px solid #E8EDF5!important;border-radius:11px!important;
+}
+.side-menu a:hover,.admin-menu button:hover,.admin-menu button.active{
+  background:#EEF3FF!important;color:#496BC1!important;border-color:#DDE6F8!important;
+}
+.menu-icon,.admin-nav-icon{background:#EEF3FF!important;color:#5278D8!important;border:1px solid #E0E8F6!important}
+.admin-menu{background:#F6F8FC!important;border:1px solid #E7ECF4!important;border-radius:16px!important;box-shadow:none!important}
+.admin-menu button{box-shadow:none!important}
+.order-summary,.order-id,.nokos-stock-notice,.qris-notice,
+.payment-status,.countdown-box,.reset-panel,.dash-store,
+.wa-limits,.islamic-wrap .tabs,.islamic-wrap .doa-toolbar{
+  background:#F3F6FC!important;color:#40516A!important;
+  border:1px solid #E5EAF3!important;box-shadow:none!important;
+}
+.order-summary *,.order-id *,.payment-status *,.countdown-box *,
+.dash-store *,.wa-limits *{color:#40516A!important}
+.balance,.game-price-selected,.product-choice.selected{
+  background:#EEF3FF!important;color:#496BC1!important;
+  border:1px solid #DDE6F8!important;
+}
+.balance *{color:#496BC1!important}
+.success-mark{background:#E8F6EE!important;color:#28734B!important;border:1px solid #D7EEDF!important}
+.chat-messages{background:#F4F7FC!important}
+.chat-compose{background:#fff!important;border-top:1px solid #E5EAF3!important}
+.chat-file-button{background:#EEF3FF!important;color:#5278D8!important;border:1px solid #E0E8F6!important}
+.islamic-wrap .tab{color:#53657E!important}
+.islamic-wrap .tab.active,.islamic-wrap .city-btn{background:#5278D8!important;color:#fff!important}
+.islamic-wrap .panel,.islamic-wrap .card,.islamic-wrap .reader,
+.islamic-wrap .surah-list,.islamic-wrap .prayer-list,.islamic-wrap .doa-list{
+  background:#fff!important;color:#26364F!important;border-color:#E5EAF3!important;
+}
+hr,.divider{border-color:#E5EAF3!important;background:#E5EAF3!important}
+:focus-visible{outline:3px solid rgba(82,120,216,.25)!important;outline-offset:2px}
+@media(max-width:700px){
+  .panel,.auth-card,.deposit-card{border-radius:16px!important}
+  .hero-panel,.hero-art,.cta,.dash-welcome,.dash-balance{border-radius:18px!important}
+}
