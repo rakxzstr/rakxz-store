@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:crypto/crypto.dart';
 
 const ink = Color(0xFF202020);
 const yellow = Color(0xFFFFD43B);
@@ -45,20 +46,45 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final user = TextEditingController();
   final pass = TextEditingController();
-  bool hide = true;
+  bool hide = true, busy = false;
   String? error;
-  void login() {
-    if (user.text.trim() == 'warungraka' && pass.text == 'warungraka_2159') {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomePage()));
+
+  Future<void> login() async {
+    final username = user.text.trim().toLowerCase();
+    final password = pass.text;
+    if (username.isEmpty || password.isEmpty) {
+      setState(() => error = 'Masukkan username dan password.');
+      return;
+    }
+    setState(() { busy = true; error = null; });
+    bool valid = username == 'warungraka' && password == 'warungraka_2159';
+    if (!valid) {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('wr_accounts');
+      if (raw != null) {
+        try {
+          final accounts = Map<String, dynamic>.from(jsonDecode(raw));
+          valid = accounts[username] == sha256.convert(utf8.encode(password)).toString();
+        } catch (_) { valid = false; }
+      }
+    }
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (valid) {
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HomePage(username: username)));
     } else {
       setState(() => error = 'Username atau password tidak sesuai.');
     }
   }
+
+  @override
+  void dispose() { user.dispose(); pass.dispose(); super.dispose(); }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Column(
       children: [
-        Container(width: 116, height: 116, decoration: BoxDecoration(color: yellow, borderRadius: BorderRadius.circular(30), border: Border.all(color: ink, width: 3)), child: const Icon(Icons.storefront_rounded, size: 72, color: ink)),
+        Container(width: 116, height: 116, decoration: BoxDecoration(color: yellow, borderRadius: BorderRadius.circular(30), border: Border.all(color: ink, width: 3)), child: ClipRRect(borderRadius: BorderRadius.circular(26), child: Image.asset('assets/warung-raka-icon.png', fit: BoxFit.cover))),
         const SizedBox(height: 18),
         const Text('WARUNG RAKA', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 1)),
         const Text('Catat • Kelola • Berkembang', style: TextStyle(color: Colors.black54)),
@@ -66,17 +92,83 @@ class _LoginPageState extends State<LoginPage> {
         Card(color: Colors.white, child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Masuk ke Akun Anda', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 18),
-          TextField(controller: user, decoration: const InputDecoration(labelText: 'Username', prefixIcon: Icon(Icons.person_outline))),
+          TextField(controller: user, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'Username', prefixIcon: Icon(Icons.person_outline))),
           const SizedBox(height: 12),
           TextField(controller: pass, obscureText: hide, onSubmitted: (_) => login(), decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline), suffixIcon: IconButton(icon: Icon(hide ? Icons.visibility : Icons.visibility_off), onPressed: () => setState(() => hide = !hide)))),
           if (error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(error!, style: const TextStyle(color: red))),
           const SizedBox(height: 18),
-          FilledButton(onPressed: login, style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: ink, padding: const EdgeInsets.all(16)), child: const Text('MASUK', style: TextStyle(fontWeight: FontWeight.w900))),
+          FilledButton(onPressed: busy ? null : login, style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: ink, padding: const EdgeInsets.all(16)), child: busy ? const SizedBox(width:20,height:20,child:CircularProgressIndicator(strokeWidth:2)) : const Text('MASUK', style: TextStyle(fontWeight: FontWeight.w900))),
+          const SizedBox(height: 8),
+          TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage())), child: const Text('Belum punya akun? Daftar akun')),
         ]))),
         const SizedBox(height: 18),
-        const Text('Aplikasi pribadi • Data tersimpan di perangkat', style: TextStyle(color: Colors.black54, fontSize: 12)),
+        const Text('Akun dan data tersimpan di perangkat ini', style: TextStyle(color: Colors.black54, fontSize: 12)),
       ],
     )))),
+  );
+}
+
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
+  @override State<RegisterPage> createState() => _RegisterPageState();
+}
+class _RegisterPageState extends State<RegisterPage> {
+  final username = TextEditingController(), password = TextEditingController(), confirm = TextEditingController();
+  bool hidePassword = true, hideConfirm = true, busy = false;
+  String? error;
+
+  Future<void> register() async {
+    final name = username.text.trim().toLowerCase();
+    final pw = password.text;
+    if (!RegExp(r'^[a-z0-9_]{3,20}$').hasMatch(name)) {
+      setState(() => error = 'Username 3–20 karakter: huruf kecil, angka, atau garis bawah.');
+      return;
+    }
+    if (pw.length < 6) { setState(() => error = 'Password minimal 6 karakter.'); return; }
+    if (pw != confirm.text) { setState(() => error = 'Konfirmasi password tidak sama.'); return; }
+    if (name == 'warungraka') { setState(() => error = 'Username tersebut sudah digunakan.'); return; }
+
+    setState(() { busy = true; error = null; });
+    final prefs = await SharedPreferences.getInstance();
+    Map<String, dynamic> accounts = {};
+    final raw = prefs.getString('wr_accounts');
+    if (raw != null) {
+      try { accounts = Map<String, dynamic>.from(jsonDecode(raw)); } catch (_) {}
+    }
+    if (accounts.containsKey(name)) {
+      if (mounted) setState(() { busy = false; error = 'Username sudah terdaftar.'; });
+      return;
+    }
+    accounts[name] = sha256.convert(utf8.encode(pw)).toString();
+    await prefs.setString('wr_accounts', jsonEncode(accounts));
+    if (!mounted) return;
+    setState(() => busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akun berhasil dibuat. Silakan masuk.')));
+    Navigator.pop(context);
+  }
+
+  @override
+  void dispose() { username.dispose(); password.dispose(); confirm.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Daftar Akun', style: TextStyle(fontWeight: FontWeight.w900))),
+    body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
+      const Icon(Icons.person_add_alt_1_rounded, size: 64, color: green),
+      const SizedBox(height: 12),
+      const Text('Buat akun Warung Raka', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+      const SizedBox(height: 22),
+      TextField(controller: username, autocorrect: false, decoration: const InputDecoration(labelText: 'Username', prefixIcon: Icon(Icons.person_outline), helperText: '3–20 karakter, huruf kecil, angka, atau _')),
+      const SizedBox(height: 14),
+      TextField(controller: password, obscureText: hidePassword, decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline), suffixIcon: IconButton(onPressed: () => setState(() => hidePassword = !hidePassword), icon: Icon(hidePassword ? Icons.visibility : Icons.visibility_off)))),
+      const SizedBox(height: 14),
+      TextField(controller: confirm, obscureText: hideConfirm, onSubmitted: (_) => register(), decoration: InputDecoration(labelText: 'Konfirmasi Password', prefixIcon: const Icon(Icons.lock_reset), suffixIcon: IconButton(onPressed: () => setState(() => hideConfirm = !hideConfirm), icon: Icon(hideConfirm ? Icons.visibility : Icons.visibility_off)))),
+      if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: red))),
+      const SizedBox(height: 22),
+      FilledButton(onPressed: busy ? null : register, style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: ink, padding: const EdgeInsets.all(16)), child: busy ? const CircularProgressIndicator() : const Text('BUAT AKUN', style: TextStyle(fontWeight: FontWeight.w900))),
+      const SizedBox(height: 12),
+      const Text('Akun disimpan hanya di perangkat ini. Menghapus data aplikasi dapat menghapus akun.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, fontSize: 12)),
+    ])),
   );
 }
 
@@ -90,7 +182,8 @@ class Tx {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final String username;
+  const HomePage({super.key, required this.username});
   @override State<HomePage> createState() => _HomePageState();
 }
 class _HomePageState extends State<HomePage> {
@@ -100,7 +193,7 @@ class _HomePageState extends State<HomePage> {
   @override void initState() { super.initState(); load(); }
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
-    final raw = p.getString('wr_transactions');
+    final raw = p.getString('wr_transactions_$username') ?? (username == 'warungraka' ? p.getString('wr_transactions') : null);
     if (raw != null) {
       try { items = (jsonDecode(raw) as List).map((e) => Tx.fromJson(Map<String,dynamic>.from(e))).toList(); } catch (_) { items = []; }
     }
@@ -108,7 +201,9 @@ class _HomePageState extends State<HomePage> {
   }
   Future<void> save() async {
     final p = await SharedPreferences.getInstance();
-    await p.setString('wr_transactions', jsonEncode(items.map((e) => e.toJson()).toList()));
+    final encoded = jsonEncode(items.map((e) => e.toJson()).toList());
+    await p.setString('wr_transactions_$username', encoded);
+    if (username == 'warungraka') await p.setString('wr_transactions', encoded);
     if (mounted) setState(() {});
   }
   int get income => items.where((e) => e.type != 'expense' && e.status == 'Lunas').fold(0,(s,e)=>s+e.amount);
