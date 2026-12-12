@@ -1,0 +1,51 @@
+name: Build Warung Raka APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "warung-raka/**"
+      - ".github/workflows/build-warung-raka.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Android project files
+        working-directory: warung-raka
+        run: flutter create --platforms=android --project-name warung_raka .
+
+      - name: Install dependencies
+        working-directory: warung-raka
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: warung-raka
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Warung-Raka-APK
+          path: warung-raka/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
