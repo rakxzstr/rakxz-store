@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 const ink = Color(0xFF202020);
 const yellow = Color(0xFFFFD43B);
@@ -11,8 +12,9 @@ const red = Color(0xFFD94B43);
 final money = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 final dates = DateFormat('dd MMM yyyy', 'id_ID');
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('id_ID', null);
   runApp(const WarungRakaApp());
 }
 
