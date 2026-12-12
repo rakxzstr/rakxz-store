@@ -29,6 +29,35 @@ const loginMessage = $("loginMessage");
 const loginButton = $("loginButton");
 const googleButton = $("googleLogin");
 
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGr0XRouB8Y41gqf";
+let turnstileWidgetId = null;
+window.rakxzTurnstileToken = "";
+
+function renderLoginTurnstile() {
+  if (!window.turnstile || turnstileWidgetId !== null) return;
+
+  const container = $("turnstileWidget");
+  if (!container) return;
+
+  turnstileWidgetId = window.turnstile.render(container, {
+    sitekey: TURNSTILE_SITE_KEY,
+    theme: "auto",
+    callback: token => {
+      window.rakxzTurnstileToken = token;
+    },
+    "expired-callback": () => {
+      window.rakxzTurnstileToken = "";
+    },
+    "error-callback": () => {
+      window.rakxzTurnstileToken = "";
+    }
+  });
+}
+
+window.addEventListener("load", renderLoginTurnstile);
+window.addEventListener("rakxz-turnstile-load", renderLoginTurnstile);
+if (window.turnstile) renderLoginTurnstile();
+
 // ========================================
 // ELEMENT LUPA SANDI
 // ========================================
@@ -186,6 +215,12 @@ loginForm?.addEventListener("submit", async event => {
     return;
   }
 
+  const turnstileToken = window.rakxzTurnstileToken || "";
+  if (!turnstileToken) {
+    showMessage("Silakan selesaikan verifikasi keamanan terlebih dahulu.");
+    return;
+  }
+
   loginButton.disabled = true;
   loginButton.textContent = "Memeriksa...";
 
@@ -200,7 +235,8 @@ loginForm?.addEventListener("submit", async event => {
       body: JSON.stringify({
         identity,
         password,
-        deviceName: getBuyerDeviceName()
+        deviceName: getBuyerDeviceName(),
+        turnstileToken
       }),
       cache: "no-store"
     });
@@ -239,6 +275,10 @@ loginForm?.addEventListener("submit", async event => {
     );
 
   } finally {
+    if (window.turnstile && turnstileWidgetId !== null) {
+      window.rakxzTurnstileToken = "";
+      window.turnstile.reset(turnstileWidgetId);
+    }
     loginButton.disabled = false;
     loginButton.textContent = "Login";
   }
