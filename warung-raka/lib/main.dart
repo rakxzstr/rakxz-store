@@ -446,7 +446,7 @@ const Map<String, int> websiteProductPrices = {
   "Delta Force 3.280 Delta Coins": 725905,
   "Delta Force 6.480 Delta Coins": 1436043,
   "Delta Force 12.960 Delta Coins": 3283333,
-  "Delta Force 19.440 Delta Coins": 4925189
+  "Delta Force 19.440 Delta Coins": 4925189,
   "SYAM Member 1 Hari": 3000,
   "SYAM Member 7 Hari": 15000,
   "SYAM Member 30 Hari": 25000,
