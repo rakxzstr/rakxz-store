@@ -1113,3 +1113,27 @@ body :where(*) {
   --shadow: 0 5px 0 #17120F !important;
   --shadow-hover: 0 7px 0 #17120F !important;
 }
+
+
+/* Absolute text-color lock: beats old page-level class and ID color rules. */
+html body *:not(#__rk_never_match__),
+html body *:not(#__rk_never_match__)::before,
+html body *:not(#__rk_never_match__)::after {
+  color: #17120F !important;
+  text-shadow: none !important;
+}
+html body input::placeholder,
+html body textarea::placeholder {
+  color: #17120F !important;
+}
+html body [style*="#2563EB" i],
+html body [style*="#1D4ED8" i],
+html body [style*="#3B82F6" i],
+html body [style*="rgb(37, 99, 235)" i],
+html body [style*="rgb(29, 78, 216)" i] {
+  background-color: #FFDF45 !important;
+  background-image: none !important;
+  border-color: #17120F !important;
+  color: #17120F !important;
+  box-shadow: 0 5px 0 #17120F !important;
+}
