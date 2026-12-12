@@ -8,7 +8,7 @@ import {
 const MAX_ATTEMPTS = 5;
 const WINDOW_SECONDS = 15 * 60;
 const BLOCK_SECONDS = 15 * 60;
-const MAX_DEVICES = 4;
+const MAX_DEVICES = 3;
 
 function createIPHash(ip, secret) {
   return createHmac("sha256", secret).update("rakxz-admin-login:").update(ip).digest("hex");
@@ -139,7 +139,7 @@ export async function handler(event) {
       if (countError) throw countError;
       if ((count || 0) >= MAX_DEVICES) {
         return json(403, {
-          error: "Maksimal 4 perangkat admin sudah aktif. Cabut akses salah satu perangkat terlebih dahulu."
+          error: "Maksimal 3 perangkat admin sudah aktif. Cabut akses salah satu perangkat terlebih dahulu."
         });
       }
     }
@@ -168,7 +168,7 @@ export async function handler(event) {
         error: "Slot perangkat penuh atau persetujuan tidak dapat digunakan. Cabut akses perangkat lain terlebih dahulu."
       });
       return json(403, {
-        error: "Perangkat tidak dapat didaftarkan. Periksa batas maksimal 4 perangkat aktif."
+        error: "Perangkat tidak dapat didaftarkan. Periksa batas maksimal 3 perangkat aktif."
       });
     }
 
