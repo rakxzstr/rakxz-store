@@ -193,7 +193,7 @@ class _HomePageState extends State<HomePage> {
   @override void initState() { super.initState(); load(); }
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
-    final raw = p.getString('wr_transactions_$username') ?? (username == 'warungraka' ? p.getString('wr_transactions') : null);
+    final raw = p.getString('wr_transactions_${widget.username}') ?? (widget.username == 'warungraka' ? p.getString('wr_transactions') : null);
     if (raw != null) {
       try { items = (jsonDecode(raw) as List).map((e) => Tx.fromJson(Map<String,dynamic>.from(e))).toList(); } catch (_) { items = []; }
     }
@@ -202,8 +202,8 @@ class _HomePageState extends State<HomePage> {
   Future<void> save() async {
     final p = await SharedPreferences.getInstance();
     final encoded = jsonEncode(items.map((e) => e.toJson()).toList());
-    await p.setString('wr_transactions_$username', encoded);
-    if (username == 'warungraka') await p.setString('wr_transactions', encoded);
+    await p.setString('wr_transactions_${widget.username}', encoded);
+    if (widget.username == 'warungraka') await p.setString('wr_transactions', encoded);
     if (mounted) setState(() {});
   }
   int get income => items.where((e) => e.type != 'expense' && e.status == 'Lunas').fold(0,(s,e)=>s+e.amount);
@@ -298,7 +298,7 @@ class _HomePageState extends State<HomePage> {
       const SizedBox(height:18),
       const Text('Pengaturan',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900)),
       ListTile(tileColor:Colors.white,leading:const Icon(Icons.delete_forever,color:red),title:const Text('Reset seluruh data'),onTap:reset),
-      ListTile(tileColor:Colors.white,leading:const Icon(Icons.info_outline),title:const Text('Tentang Warung Raka'),subtitle:const Text('Versi 1.0.0 • Data lokal di perangkat')),
+      ListTile(tileColor:Colors.white,leading:const Icon(Icons.info_outline),title:const Text('Tentang Warung Raka'),subtitle:const Text('Versi 1.0.1 • Data lokal di perangkat')),
     ]);
   }
   Widget txTile(Tx e) {
