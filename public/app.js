@@ -2532,13 +2532,118 @@ function selectProduct(product, license) {
 // PILIHAN PAKET SYAM
 // ==================================================
 
+async function purchaseVorcelightWithWallet(button, license) {
+  const message = $("vorcelightPurchaseMessage");
+  const originalText = button.textContent;
+
+  document.querySelectorAll('#vorcelightCatalog .plan[data-product="VORCELIGHT"]').forEach(item => {
+    item.disabled = true;
+  });
+  button.textContent = "MEMPROSES...";
+
+  if (message) message.textContent = "Memeriksa akun, status toko, dan saldo wallet...";
+
+  try {
+    const isOpen = await checkStoreOpen();
+    if (isOpen === null) throw new Error("Gagal memeriksa status toko.");
+    if (!isOpen) throw new Error("Web sedang tutup. Silakan coba lagi nanti.");
+
+    const accessToken = await getBuyerAccessToken();
+    const response = await fetch("/api/create-vorcelight-wallet-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({
+        orderId: generateOrderId(),
+        license
+      }),
+      cache: "no-store"
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) {
+      const error = new Error(data.error || "Pembelian VORCELIGHT gagal.");
+      error.insufficientBalance = String(data.error || "").toLowerCase().includes("saldo");
+      throw error;
+    }
+
+    if (data.paymentMethod !== "wallet" || typeof data.balance !== "number" || !data.orderId) {
+      throw new Error("Respons pembayaran tidak valid. Periksa riwayat pesanan dan saldo sebelum mencoba lagi.");
+    }
+
+    orderId = data.orderId;
+    localStorage.setItem(LAST_ORDER_KEY, orderId);
+    localStorage.setItem(LAST_PAGE_KEY, "successPanel");
+
+    const details = [
+      ["ID Order", data.orderId],
+      ["Produk", "VORCELIGHT"],
+      ["Lisensi", data.license],
+      ["Total Pembayaran", money(data.total)],
+      ["Status Pembayaran", "LUNAS — SALDO WALLET"],
+      ["Sisa Saldo", money(data.balance)]
+    ];
+
+    const paymentInfo = document.createElement("div");
+    paymentInfo.className = "success-payment-info";
+    details.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.className = "success-payment-row";
+      const labelNode = document.createElement("span");
+      labelNode.textContent = label + ":";
+      const valueNode = document.createElement("strong");
+      valueNode.textContent = String(value ?? "-");
+      row.append(labelNode, valueNode);
+      paymentInfo.appendChild(row);
+    });
+
+    $("paymentDetails")?.replaceChildren(paymentInfo);
+    if ($("orderPageHeading")) $("orderPageHeading").textContent = "Pembelian VORCELIGHT Berhasil";
+    if ($("finalOrderId")) $("finalOrderId").hidden = true;
+    if ($("copyOrder")) $("copyOrder").hidden = true;
+    if (message) message.textContent = "";
+    show("successPanel");
+
+    if (window.rakxzRefreshBuyerDashboard) window.rakxzRefreshBuyerDashboard();
+  } catch (error) {
+    console.error("VORCELIGHT wallet purchase:", error);
+    if (message) {
+      message.replaceChildren();
+      const errorText = document.createElement("span");
+      errorText.textContent = error.message || "Pembelian gagal diproses.";
+      message.appendChild(errorText);
+
+      if (error.insufficientBalance) {
+        const depositLink = document.createElement("a");
+        depositLink.href = "/deposit.html";
+        depositLink.className = "primary menu-link";
+        depositLink.textContent = "Deposit saldo";
+        depositLink.style.display = "inline-block";
+        depositLink.style.marginTop = "9px";
+        message.append(document.createElement("br"), depositLink);
+      }
+    }
+  } finally {
+    document.querySelectorAll('#vorcelightCatalog .plan[data-product="VORCELIGHT"]').forEach(item => {
+      item.disabled = false;
+    });
+    button.textContent = originalText;
+  }
+}
+
 document.querySelectorAll(
   ".plan[data-license]:not(#nokosProduct)"
 ).forEach(button => {
   button.addEventListener("click", () => {
     const license = button.dataset.license;
-
     if (!license) return;
+
+    if (button.dataset.product === "VORCELIGHT") {
+      purchaseVorcelightWithWallet(button, license);
+      return;
+    }
 
     selectProduct(button.dataset.product || "SYAM", license);
   });
