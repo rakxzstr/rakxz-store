@@ -269,13 +269,99 @@ class HistoryView extends StatefulWidget {
   const HistoryView({super.key,required this.items,required this.onDelete,required this.onAdd});
   @override State<HistoryView> createState()=>_HistoryViewState();
 }
-class _HistoryViewState extends State<HistoryView>{
-  String filter='Semua';
-  @override Widget build(BuildContext context){
-    final filtered=widget.items.where((e)=>filter=='Semua'||(filter=='Pendapatan'&&e.type=='income')||(filter=='Pengeluaran'&&e.type=='expense')||(filter=='Produk'&&e.type=='sale')).toList();
-    return Column(children:[
-      SingleChildScrollView(scrollDirection:Axis.horizontal,padding:const EdgeInsets.all(12),child:Row(children:['Semua','Pendapatan','Pengeluaran','Produk'].map((f)=>Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text(f),selected:filter==f,onSelected:(_)=>setState(()=>filter=f)))).toList())),
-      Expanded(child:filtered.isEmpty?const Center(child:Text('Belum ada riwayat transaksi')):ListView(padding:const EdgeInsets.fromLTRB(12,0,12,90),children:filtered.map((e)=>Card(color:Colors.white,child:ListTile(leading:Icon(e.type=='expense'?Icons.south:(e.type=='sale'?Icons.shopping_bag:Icons.north),color:e.type=='expense'?red:(e.type=='sale'?Colors.deepPurple:green)),title:Text(e.note.isEmpty?(e.type=='expense'?'Pengeluaran':(e.type=='sale'?'Penjualan':'Pendapatan')):e.note,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text('${dates.format(e.date)} • ${e.status} • ${e.method}'),trailing:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.end,children:[Text(money.format(e.amount),style:const TextStyle(fontWeight:FontWeight.w900)),IconButton(icon:const Icon(Icons.delete_outline,color:red,size:19),padding:EdgeInsets.zero,constraints:const BoxConstraints(),onPressed:()=>widget.onDelete(e))]))).toList())),
-    ]);
+class _HistoryViewState extends State<HistoryView> {
+  String filter = 'Semua';
+
+  @override
+  Widget build(BuildContext context) {
+    final filtered = widget.items.where((e) {
+      if (filter == 'Semua') return true;
+      if (filter == 'Pendapatan') return e.type == 'income';
+      if (filter == 'Pengeluaran') return e.type == 'expense';
+      if (filter == 'Produk') return e.type == 'sale';
+      return false;
+    }).toList();
+
+    return Column(
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: ['Semua', 'Pendapatan', 'Pengeluaran', 'Produk']
+                .map((f) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(f),
+                        selected: filter == f,
+                        onSelected: (_) => setState(() => filter = f),
+                      ),
+                    ))
+                .toList(),
+          ),
+        ),
+        Expanded(
+          child: filtered.isEmpty
+              ? const Center(child: Text('Belum ada riwayat transaksi'))
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 90),
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final e = filtered[index];
+                    final isExpense = e.type == 'expense';
+                    final color = isExpense
+                        ? red
+                        : (e.type == 'sale' ? Colors.deepPurple : green);
+                    final label = e.type == 'expense'
+                        ? 'Pengeluaran'
+                        : (e.type == 'sale' ? 'Penjualan' : 'Pendapatan');
+
+                    return Card(
+                      color: Colors.white,
+                      child: ListTile(
+                        leading: Icon(
+                          isExpense
+                              ? Icons.south
+                              : (e.type == 'sale'
+                                  ? Icons.shopping_bag
+                                  : Icons.north),
+                          color: color,
+                        ),
+                        title: Text(
+                          e.note.isEmpty ? label : e.note,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          '${dates.format(e.date)} • ${e.status} • ${e.method}',
+                        ),
+                        trailing: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              money.format(e.amount),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: red,
+                                size: 19,
+                              ),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              onPressed: () => widget.onDelete(e),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
   }
 }
