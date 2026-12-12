@@ -744,6 +744,55 @@ $("setNokosUnavailable")?.addEventListener("click", () => setNokosAvailability(f
 // PENGELOLAAN PERANGKAT ADMIN
 // ========================================
 
+// Delegasi klik global agar tombol yang dibuat secara dinamis selalu tertangani.
+if (!window.__rkzDeviceDecisionListenerBound) {
+  window.__rkzDeviceDecisionListenerBound = true;
+  document.addEventListener("click", async event => {
+    const button = event.target.closest("#adminDeviceList button[data-device-decision]");
+    if (!button || button.disabled) return;
+
+    const decision = button.dataset.deviceDecision;
+    const requestId = button.dataset.requestId;
+    const root = $("adminDeviceList");
+    const message = $("adminDeviceMessage");
+    const card = button.closest(".device-card");
+    const buttons = card ? Array.from(card.querySelectorAll("button[data-device-decision]")) : [button];
+
+    if (!requestId || !["approved", "rejected"].includes(decision)) {
+      if (message) message.textContent = "Data permintaan tidak lengkap. Tekan Refresh Daftar Perangkat.";
+      return;
+    }
+
+    buttons.forEach(item => { item.disabled = true; });
+    const original = buttons.map(item => item.textContent);
+    buttons.forEach(item => {
+      item.textContent = item.dataset.deviceDecision === decision
+        ? (decision === "approved" ? "Menyetujui..." : "Menolak...")
+        : item.textContent;
+    });
+    if (message) message.textContent = "Mengirim keputusan ke server...";
+
+    try {
+      const response = await fetch("/api/admin-device-approve", {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify({ requestId, decision }),
+        cache: "no-store"
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Server gagal memproses permintaan (" + response.status + ").");
+      if (message) message.textContent = result.message || "Permintaan berhasil diproses.";
+      await loadAdminDevices();
+    } catch (error) {
+      if (message) message.textContent = error.message || "Tombol gagal memproses permintaan.";
+      buttons.forEach((item, index) => {
+        item.disabled = false;
+        item.textContent = original[index];
+      });
+    }
+  }, true);
+}
+
 async function loadAdminDevices() {
   const root = $("adminDeviceList");
   const count = $("adminDeviceCount");
@@ -829,28 +878,10 @@ async function loadAdminDevices() {
       const actions=document.createElement("div"); actions.className="actions";
       const approve=document.createElement("button"); approve.type="button"; approve.className="primary"; approve.textContent="Setujui Perangkat";
       const reject=document.createElement("button"); reject.type="button"; reject.className="secondary"; reject.textContent="Tolak";
-      async function decide(decision,button){
-        approve.disabled=true;
-        reject.disabled=true;
-        approve.textContent=decision==="approved"?"Menyetujui...":"Setujui Perangkat";
-        reject.textContent=decision==="rejected"?"Menolak...":"Tolak";
-        message.textContent="";
-        try {
-          const ar=await fetch("/api/admin-device-approve",{method:"POST",headers:authHeaders(),body:JSON.stringify({requestId:request.request_id,decision}),cache:"no-store"});
-          const ad=await ar.json();
-          if(!ar.ok) throw new Error(ad.error||"Gagal memproses permintaan.");
-          message.textContent=ad.message||"Permintaan diproses.";
-          await loadAdminDevices();
-        } catch(err){
-          message.textContent=err.message||"Gagal memproses permintaan.";
-          approve.disabled=false;
-          reject.disabled=false;
-          approve.textContent="Setujui Perangkat";
-          reject.textContent="Tolak";
-        }
-      }
-      approve.addEventListener("click",()=>decide("approved",approve));
-      reject.addEventListener("click",()=>decide("rejected",reject));
+      approve.dataset.deviceDecision = "approved";
+      reject.dataset.deviceDecision = "rejected";
+      approve.dataset.requestId = String(request.request_id || "");
+      reject.dataset.requestId = String(request.request_id || "");
       actions.append(approve,reject); card.append(title,details,date,actions); root.appendChild(card);
     });
   } catch(error) {
