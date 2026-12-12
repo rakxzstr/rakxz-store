@@ -357,3 +357,23 @@ footer,.foot{color:#EAF3FF!important}
 @media(max-width:700px){
   html,body{background:#1769E8!important}
 }
+
+
+/* FINAL BACKGROUND CORRECTION — VERY LIGHT BLUE / BLUE-WHITE */
+:root{
+  --bg:#EAF3FF;
+  --panel:#FFFFFF;
+  --line:#C9DCF5;
+  --text:#102746;
+  --muted:#526984;
+  --accent:#2563EB;
+  --accent2:#DCEBFF;
+  --navy:#123B70;
+}
+html,body,body.islamic,.islamic,.islamic-wrap,
+#toolsView,#musicView,#homeView,#catalog,
+main,main>section,.page,.page-wrap,.store-page{
+  background:#EAF3FF!important;
+  background-image:none!important;
+}
+footer,.foot{color:#526984!important}
