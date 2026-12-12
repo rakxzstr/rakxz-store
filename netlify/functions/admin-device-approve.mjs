@@ -6,7 +6,7 @@ export async function handler(event) {
     const body=JSON.parse(event.body||"{}");
     const requestId=String(body.requestId||"");
     const decision=String(body.decision||"");
-    if(!/^[a-f0-9]{32}$/i.test(requestId)||!["approved","rejected"].includes(decision))
+    if(!/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(requestId)||!["approved","rejected"].includes(decision))
       return json(400,{error:"Permintaan tidak valid."});
     const supabase=db();
     const reviewer=event.headers?.["x-admin-device-id"]||event.headers?.["X-Admin-Device-Id"]||null;
