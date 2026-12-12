@@ -3,25 +3,25 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#FFF4D6"><title>TOOLS ISLAMI — RAKXZ STORE</title>
 <style>
-:root{--g:#087F5B;--gd:#07533F;--mint:#E9F8F1;--ink:#10231D;--muted:#64756E}
+:root{--g:#2563EB;--gd:#1D4ED8;--mint:#EFF5FF;--ink:#17315C;--muted:#64748B}
 body{background:#F4F8F5!important;color:var(--ink)}
 .islamic-wrap{width:min(1120px,100%);margin:22px auto;padding:0 15px 40px;box-sizing:border-box}
-.hero-islamic{padding:25px;border-radius:22px;background:#087F5B;color:#fff;box-shadow:0 14px 35px #064e3b2e}
-.hero-islamic h1{margin:7px 0;font-size:clamp(25px,5vw,34px);font-weight:950;color:#fff}.hero-islamic p{margin:0;color:#D1FAE5;line-height:1.6;font-size:13px}
-.eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#A7F3D0}.back{display:inline-flex;margin-top:17px;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.tab{min-height:54px;border:1px solid #CDE5D8;border-radius:14px;background:#fff;color:#315247;font-weight:900;cursor:pointer}.tab.active{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 7px 18px #087f5b2e}
+.hero-islamic{padding:25px;border-radius:22px;background:#2563EB;color:#fff;box-shadow:0 14px 35px #064e3b2e}
+.hero-islamic h1{margin:7px 0;font-size:clamp(25px,5vw,34px);font-weight:950;color:#fff}.hero-islamic p{margin:0;color:#DBEAFE;line-height:1.6;font-size:13px}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:#BFDBFE}.back{display:inline-flex;margin-top:17px;color:#fff;text-decoration:none;font-size:12px;font-weight:800}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0}.tab{min-height:54px;border:1px solid #D7E5FA;border-radius:14px;background:#fff;color:#334B70;font-weight:900;cursor:pointer}.tab.active{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 7px 18px #087f5b2e}
 .panel{display:none}.panel.active{display:block}.quran-layout{display:grid;grid-template-columns:minmax(245px,310px) minmax(0,1fr);gap:14px;align-items:start}
-.card{background:#fff;border:1px solid #DCE9E1;border-radius:17px;box-shadow:0 7px 22px #10231d0b;overflow:hidden}.head{padding:16px 17px;border-bottom:1px solid #E7EFEA}.head h2{font-size:16px;margin:0;color:var(--ink)}.head p{font-size:11px;color:var(--muted);margin:5px 0 0}
-.search{width:calc(100% - 24px);margin:12px;padding:11px 12px;border:1px solid #D5E4DA;border-radius:10px;font:inherit;font-size:13px;outline:none;box-sizing:border-box}.search:focus,.city-input:focus{border-color:var(--g);box-shadow:0 0 0 3px #087f5b1a}
+.card{background:#fff;border:1px solid #D7E2F1;border-radius:17px;box-shadow:0 7px 22px #10231d0b;overflow:hidden}.head{padding:16px 17px;border-bottom:1px solid #E4EBF5}.head h2{font-size:16px;margin:0;color:var(--ink)}.head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.search{width:calc(100% - 24px);margin:12px;padding:11px 12px;border:1px solid #CBD8EA;border-radius:10px;font:inherit;font-size:13px;outline:none;box-sizing:border-box}.search:focus,.city-input:focus{border-color:var(--g);box-shadow:0 0 0 3px #087f5b1a}
 .surah-list{max-height:570px;overflow:auto;padding:0 9px 10px}.surah-item{width:100%;display:flex;align-items:center;gap:10px;padding:11px 9px;border:0;border-radius:11px;background:transparent;text-align:left;cursor:pointer;color:var(--ink)}.surah-item:hover,.surah-item.active{background:var(--mint)}
-.surah-num{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#EFF5F0;color:var(--gd);font-size:11px;font-weight:900}.surah-item.active .surah-num{background:var(--g);color:#fff}
+.surah-num{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:10px;background:#EAF2FF;color:var(--gd);font-size:11px;font-weight:900}.surah-item.active .surah-num{background:var(--g);color:#fff}
 .surah-meta{min-width:0;flex:1}.surah-meta b{display:block;font-size:12px}.surah-meta small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.surah-ar{font-family:serif;font-size:19px;color:var(--gd);direction:rtl}
-.reader{padding:18px}.reader-heading{text-align:center;padding:8px 5px 17px;border-bottom:1px solid #E7EFEA}.reader-heading h2{margin:0;font-size:23px;color:var(--gd)}.reader-heading p{font-size:11px;color:var(--muted);margin:7px 0 0}
-.ayah-card{padding:19px 4px;border-bottom:1px solid #E9F0EB}.ayah-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.ayah-num{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:var(--mint);color:var(--gd);font-size:11px;font-weight:900}
-.audio-btn{border:1px solid #CFE4D6;border-radius:9px;background:#F3FAF5;color:var(--gd);padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}.ayah-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(24px,4vw,31px);line-height:2.05;text-align:right;direction:rtl;color:#142B22;margin:0 0 12px}.ayah-translation{font-size:13px;line-height:1.85;color:#53645B;margin:0}
-.state{padding:25px;text-align:center;color:var(--muted);font-size:13px}.prayer-wrap{max-width:760px;margin:0 auto;padding:18px}.city-row{display:flex;gap:9px;margin:15px 0 7px}.city-input{flex:1;min-width:0;padding:12px;border:1px solid #D5E4DA;border-radius:10px;font:inherit;font-size:13px;outline:none}.city-btn{padding:0 17px;border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:900;cursor:pointer}.hint{font-size:10px;color:var(--muted);margin:0 0 15px}.prayer-date{text-align:center;padding:14px;border-radius:12px;background:var(--mint);color:var(--gd);font-size:12px;font-weight:850}.prayer-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:14px}.prayer-row{display:flex;align-items:center;gap:9px;padding:11px 10px;border:1px solid #E0ECE4;border-radius:13px;background:#fff}.prayer-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:var(--mint);font-size:20px}.prayer-name{flex:1;font-size:13px;font-weight:850}.prayer-time{font-size:19px;font-weight:950;color:var(--gd);font-variant-numeric:tabular-nums}.footnote{margin:14px 2px 0;color:#718078;font-size:10px;line-height:1.6}.error{color:#B91C1C}
+.reader{padding:18px}.reader-heading{text-align:center;padding:8px 5px 17px;border-bottom:1px solid #E4EBF5}.reader-heading h2{margin:0;font-size:23px;color:var(--gd)}.reader-heading p{font-size:11px;color:var(--muted);margin:7px 0 0}
+.ayah-card{padding:19px 4px;border-bottom:1px solid #E4EBF5}.ayah-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.ayah-num{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:var(--mint);color:var(--gd);font-size:11px;font-weight:900}
+.audio-btn{border:1px solid #D7E5FA;border-radius:9px;background:#EFF5FF;color:var(--gd);padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}.ayah-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(24px,4vw,31px);line-height:2.05;text-align:right;direction:rtl;color:#17315C;margin:0 0 12px}.ayah-translation{font-size:13px;line-height:1.85;color:#53647B;margin:0}
+.state{padding:25px;text-align:center;color:var(--muted);font-size:13px}.prayer-wrap{max-width:760px;margin:0 auto;padding:18px}.city-row{display:flex;gap:9px;margin:15px 0 7px}.city-input{flex:1;min-width:0;padding:12px;border:1px solid #CBD8EA;border-radius:10px;font:inherit;font-size:13px;outline:none}.city-btn{padding:0 17px;border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:900;cursor:pointer}.hint{font-size:10px;color:var(--muted);margin:0 0 15px}.prayer-date{text-align:center;padding:14px;border-radius:12px;background:var(--mint);color:var(--gd);font-size:12px;font-weight:850}.prayer-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:14px}.prayer-row{display:flex;align-items:center;gap:9px;padding:11px 10px;border:1px solid #E0ECE4;border-radius:13px;background:#fff}.prayer-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border-radius:12px;background:var(--mint);font-size:20px}.prayer-name{flex:1;font-size:13px;font-weight:850}.prayer-time{font-size:19px;font-weight:950;color:var(--gd);font-variant-numeric:tabular-nums}.footnote{margin:14px 2px 0;color:#64748B;font-size:10px;line-height:1.6}.error{color:#B91C1C}
 .doa-toolbar{display:flex;gap:9px;margin:15px 0}.doa-toolbar .city-input{width:100%;box-sizing:border-box}.doa-toolbar .city-btn{min-height:43px;white-space:nowrap}
-.doa-list{display:grid;gap:12px}.doa-card{padding:17px;border:1px solid #DCE9E1;border-radius:15px;background:#fff;box-shadow:0 6px 18px #10231d08;animation:fadeUp .4s both}.doa-card h3{margin:0 0 13px;color:var(--gd);font-size:15px}.doa-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(23px,4vw,30px);line-height:2;text-align:right;direction:rtl;color:#142B22;margin:0 0 13px}.doa-label{margin:12px 0 5px;color:var(--gd);font-size:10px;font-weight:950;letter-spacing:.7px;text-transform:uppercase}.doa-latin,.doa-translation{margin:0;color:#53645B;font-size:13px;line-height:1.9;white-space:pre-line}.doa-latin{color:#315247;background:#F3FAF5;border-left:3px solid var(--g);padding:10px 12px;border-radius:0 9px 9px 0}.doa-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+.doa-list{display:grid;gap:12px}.doa-card{padding:17px;border:1px solid #D7E2F1;border-radius:15px;background:#fff;box-shadow:0 6px 18px #10231d08;animation:fadeUp .4s both}.doa-card h3{margin:0 0 13px;color:var(--gd);font-size:15px}.doa-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(23px,4vw,30px);line-height:2;text-align:right;direction:rtl;color:#17315C;margin:0 0 13px}.doa-label{margin:12px 0 5px;color:var(--gd);font-size:10px;font-weight:950;letter-spacing:.7px;text-transform:uppercase}.doa-latin,.doa-translation{margin:0;color:#53647B;font-size:13px;line-height:1.9;white-space:pre-line}.doa-latin{color:#334B70;background:#EFF5FF;border-left:3px solid var(--g);padding:10px 12px;border-radius:0 9px 9px 0}.doa-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:430px){.doa-toolbar{flex-wrap:wrap}.doa-toolbar .city-btn{width:100%}}
 @media(max-width:760px){.quran-layout{grid-template-columns:1fr}.surah-list{max-height:270px}.reader{padding:14px}.prayer-list{grid-template-columns:repeat(6,minmax(0,1fr))}.prayer-row{flex-direction:column;align-items:flex-start;gap:5px}.prayer-icon{width:32px;height:32px;flex-basis:32px}.prayer-time{font-size:17px}}@media(max-width:430px){.prayer-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.prayer-row{padding:9px 8px}.prayer-name{font-size:11px}.prayer-time{font-size:15px}.hero-islamic{padding:20px}.tab{font-size:12px}.city-row{flex-wrap:wrap}.city-btn{min-height:43px;width:100%}.prayer-time{font-size:17px}}
 
@@ -34,17 +34,17 @@ body{background:#F4F8F5!important;color:var(--ink)}
 .tab:hover{transform:translateY(-2px);box-shadow:0 9px 22px #087f5b1c}
 .tab svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card{transition:box-shadow .25s,border-color .25s;animation:fadeUp .6s both}
-.card:hover{box-shadow:0 14px 32px #10231d12;border-color:#c9e1d2}
+.card:hover{box-shadow:0 14px 32px #10231d12;border-color:#D7E2F1}
 .surah-item{transition:background .18s,transform .18s}.surah-item:hover{transform:translateX(3px)}
 .prayer-row{transition:transform .2s,border-color .2s,box-shadow .2s;animation:fadeUp .45s both}
-.prayer-row:hover{transform:translateY(-3px);border-color:#9ed2b5;box-shadow:0 9px 22px #087f5b14}
+.prayer-row:hover{transform:translateY(-3px);border-color:#9DBCF5;box-shadow:0 9px 22px #087f5b14}
 .prayer-icon{display:grid;place-items:center;color:#087f5b}.prayer-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .city-btn,.audio-btn{transition:transform .18s,filter .18s,box-shadow .18s}
 .city-btn:hover,.audio-btn:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 5px 13px #087f5b20}
 .ayah-card{animation:fadeUp .45s both}
 @keyframes heroEnter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes orbitGlow{to{transform:rotate(360deg)}}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Paksa jadwal shalat tampil tiga kolom, termasuk di layar kecil */
@@ -88,8 +88,8 @@ body{background:#F4F8F5!important;color:var(--ink)}
   padding:11px 13px;
   border-left:3px solid var(--g);
   border-radius:0 9px 9px 0;
-  background:#F3FAF5;
-  color:#315247;
+  background:#EFF5FF;
+  color:#334B70;
   font-size:13px;
   line-height:1.9;
   text-align:left;
@@ -162,7 +162,7 @@ body{background:#F4F8F5!important;color:var(--ink)}
 }
 
 </style>
-<link rel="stylesheet" href="/digital-theme.css?v=flat-20261212">
+<link rel="stylesheet" href="/digital-theme.css?v=blue-basic-20261213">
 </head><body>
 <main class="islamic-wrap">
 <section class="hero-islamic"><div class="eyebrow">RAKXZ STORE • TOOLS ISLAMI</div><h1>TOOLS ISLAMI</h1><p>Temukan bacaan Al-Qur'an dan jadwal waktu shalat harian dalam satu tempat.</p><a class="back" href="/dashboard">← Kembali ke Dashboard</a></section>
