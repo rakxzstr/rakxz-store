@@ -830,12 +830,24 @@ async function loadAdminDevices() {
       const approve=document.createElement("button"); approve.type="button"; approve.className="primary"; approve.textContent="Setujui Perangkat";
       const reject=document.createElement("button"); reject.type="button"; reject.className="secondary"; reject.textContent="Tolak";
       async function decide(decision,button){
-        button.disabled=true;
+        approve.disabled=true;
+        reject.disabled=true;
+        approve.textContent=decision==="approved"?"Menyetujui...":"Setujui Perangkat";
+        reject.textContent=decision==="rejected"?"Menolak...":"Tolak";
+        message.textContent="";
         try {
-          const ar=await fetch("/api/admin-device-approve",{method:"POST",headers:authHeaders(),body:JSON.stringify({requestId:request.request_id,decision})});
-          const ad=await ar.json(); if(!ar.ok) throw new Error(ad.error||"Gagal memproses permintaan.");
-          message.textContent=ad.message||"Permintaan diproses."; await loadAdminDevices();
-        } catch(err){message.textContent=err.message;button.disabled=false;}
+          const ar=await fetch("/api/admin-device-approve",{method:"POST",headers:authHeaders(),body:JSON.stringify({requestId:request.request_id,decision}),cache:"no-store"});
+          const ad=await ar.json();
+          if(!ar.ok) throw new Error(ad.error||"Gagal memproses permintaan.");
+          message.textContent=ad.message||"Permintaan diproses.";
+          await loadAdminDevices();
+        } catch(err){
+          message.textContent=err.message||"Gagal memproses permintaan.";
+          approve.disabled=false;
+          reject.disabled=false;
+          approve.textContent="Setujui Perangkat";
+          reject.textContent="Tolak";
+        }
       }
       approve.addEventListener("click",()=>decide("approved",approve));
       reject.addEventListener("click",()=>decide("rejected",reject));
