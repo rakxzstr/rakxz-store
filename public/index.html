@@ -3,125 +3,89 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f8fafc">
-<meta name="description" content="RAKXZ STORE — platform layanan digital, tools kreatif, dan tools Islami dalam satu tempat.">
-<title>RAKXZ STORE — Digital Experience</title>
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="RAKXZ STORE — digital platform untuk layanan, tools kreatif, dan fitur Islami.">
+<title>RAKXZ STORE — Digital Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#101828;--muted:#667085;--line:#e4e7ec;--paper:#f8fafc;--white:#fff;--blue:#2457d6;--blue2:#eaf0ff;--green:#087f5b;--greenbg:#eaf7f0}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
-header{height:76px;background:#ffffffed;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:19px;font-weight:1000;letter-spacing:-.8px}.brand span{color:var(--blue)}.navlinks{display:flex;gap:26px;color:#475467;font-size:13px;font-weight:700}.actions{display:flex;align-items:center;gap:9px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border-radius:11px;font-size:12px;font-weight:900;border:1px solid transparent;transition:.2s}.btn:hover{transform:translateY(-2px)}.btn-outline{background:#fff;border-color:#d0d5dd}.btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}.btn-dark{background:#101828;color:#fff}.menu{display:none}
-.hero{padding:76px 0 65px;background:#fff;border-bottom:1px solid var(--line)}.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:48px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #d8e2ff;border-radius:30px;background:#f5f7ff;color:var(--blue);font-size:10px;font-weight:900;letter-spacing:1.5px}.dot{width:7px;height:7px;border-radius:50%;background:#16a36a}.hero h1{font-size:clamp(40px,6.5vw,70px);line-height:1.02;letter-spacing:-3.7px;margin:22px 0 17px;font-weight:1000}.hero h1 span{color:var(--blue)}.hero p{max-width:570px;color:var(--muted);font-size:15px;line-height:1.8;margin:0}.hero-cta{display:flex;gap:11px;flex-wrap:wrap;margin-top:27px}.hero-note{margin-top:22px;color:#98a2b3;font-size:11px;font-weight:700}.visual{padding:17px;border:1px solid var(--line);border-radius:25px;background:#f9fafb;box-shadow:0 20px 50px #1018280c}.visual-top{display:flex;justify-content:space-between;align-items:center;padding:4px 5px 15px;color:#667085;font-size:10px;font-weight:900;letter-spacing:1px}.visual-dots{display:flex;gap:5px}.visual-dots i{width:7px;height:7px;border-radius:50%;background:#d0d5dd}.visual-main{padding:24px;border-radius:17px;background:#fff;border:1px solid var(--line)}.visual-tag{color:var(--blue);font-size:10px;font-weight:900;letter-spacing:1.4px}.visual-main h3{font-size:24px;letter-spacing:-1px;margin:9px 0}.visual-main p{font-size:11px;margin:0;color:var(--muted)}.visual-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}.stat{padding:15px;border-radius:13px;background:#f8fafc;border:1px solid var(--line)}.stat b{display:block;font-size:20px}.stat small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.visual-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.mini{padding:12px 8px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:10px;font-weight:900}.mini span{display:block;font-size:19px;margin-bottom:5px}
-section.content{padding:75px 0}.section-head{max-width:680px;margin-bottom:30px}.kicker{font-size:10px;color:var(--blue);font-weight:1000;letter-spacing:1.8px}.section-head h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1.7px;line-height:1.12;margin:10px 0}.section-head p{color:var(--muted);font-size:13px;line-height:1.8;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:23px;border:1px solid var(--line);border-radius:18px;background:#fff;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#b8c8f8;box-shadow:0 14px 30px #1018280b}.icon{width:44px;height:44px;border-radius:13px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-size:21px;font-weight:900}.icon.green{background:var(--greenbg);color:var(--green)}.icon.dark{background:#eef0f3;color:#101828}.card h3{font-size:16px;margin:17px 0 8px}.card p{font-size:12px;line-height:1.75;color:var(--muted);margin:0}.card a.more{display:inline-flex;margin-top:17px;color:var(--blue);font-size:11px;font-weight:900}
-.services{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.service-card{min-height:205px}.service-label{display:inline-block;margin-top:15px;padding:5px 8px;background:#f2f4f7;border-radius:7px;color:#475467;font-size:9px;font-weight:900}
-.services-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-/* Animasi kemunculan elemen saat halaman di-scroll */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:var(--reveal-delay,0ms);will-change:opacity,transform}
-.reveal.is-visible{opacity:1;transform:translateY(0);will-change:auto}
-@media(max-width:800px){.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.services-grid{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none;will-change:auto}}
-.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.tool{padding:17px;border:1px solid var(--line);border-radius:14px;background:#fff}.tool b{font-size:12px;display:block;margin-bottom:5px}.tool small{font-size:10px;line-height:1.5;color:var(--muted)}
-.islamic{background:#f1f8f4;border-top:1px solid #dbece1;border-bottom:1px solid #dbece1}.islamic .kicker{color:var(--green)}.islamic .icon{background:var(--greenbg);color:var(--green)}.islamic .btn-blue{background:var(--green);border-color:var(--green)}
-.feature-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.feature{padding:19px;border:1px solid var(--line);border-radius:15px;background:#fff}.feature b{display:block;font-size:13px;margin:12px 0 6px}.feature p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
-.cta{padding:38px;border-radius:22px;background:#101828;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:24px}.cta h2{font-size:clamp(24px,4vw,35px);letter-spacing:-1.3px;margin:0 0 8px}.cta p{color:#cbd5e1;font-size:12px;margin:0;line-height:1.7}.cta .btn{background:#fff;color:#101828}
-footer{padding:28px 0;border-top:1px solid var(--line);background:#fff}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center;color:#667085;font-size:11px}.foot b{color:var(--ink)}
-@media(max-width:800px){.navlinks{display:none}.menu{display:block;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 11px}.hero{padding:53px 0}.hero-grid{grid-template-columns:1fr;gap:30px}.hero h1{letter-spacing:-2.5px}.grid{grid-template-columns:repeat(2,1fr)}.tools-grid{grid-template-columns:repeat(2,1fr)}.feature-row{grid-template-columns:repeat(2,1fr)}section.content{padding:58px 0}.cta{padding:27px;align-items:flex-start;flex-direction:column}}
-@media(max-width:480px){.wrap{width:min(100% - 28px,1160px)}header{height:67px}.brand{font-size:16px}.actions{gap:6px}.btn{padding:10px 11px;font-size:10px}.hero h1{font-size:42px}.hero p{font-size:13px}.grid{grid-template-columns:1fr}.tools-grid{grid-template-columns:repeat(2,1fr)}.tool{padding:13px}.visual{padding:11px}.visual-main{padding:18px}.feature-row{grid-template-columns:repeat(2,1fr)}.foot{flex-direction:column;align-items:flex-start}}
+:root{--bg:#090d18;--panel:#101827;--panel2:#141f32;--line:#263248;--text:#f5f7fb;--muted:#a2aec2;--orange:#ff6b35;--blue:#5b8cff;--green:#55d6a2}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}button,a{-webkit-tap-highlight-color:transparent}.wrap{width:min(1160px,calc(100% - 42px));margin:auto}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 12% 8%,#244b8b25,transparent 35%),radial-gradient(ellipse at 90% 30%,#ff6b3512,transparent 30%),linear-gradient(180deg,#090d18,#0b1120 60%,#090d18)}
+header{height:78px;position:sticky;top:0;z-index:30;background:#090d18d9;border-bottom:1px solid #ffffff12;backdrop-filter:blur(18px)}.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{font:700 20px "Space Grotesk";letter-spacing:-1px}.brand b{color:var(--orange)}.links{display:flex;gap:27px;color:#b8c2d3;font-size:12px;font-weight:700}.links a{transition:.2s}.links a:hover{color:#fff}.nav-actions{display:flex;gap:9px;align-items:center}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:11px;padding:12px 17px;font-size:12px;font-weight:900;border:1px solid transparent;transition:transform .2s,border-color .2s,background .2s}.btn:hover{transform:translateY(-3px)}.btn-primary{color:#fff;background:linear-gradient(120deg,#ff6b35,#f04e43);box-shadow:0 9px 28px #ff6b352c}.btn-ghost{border-color:#344158;background:#ffffff06;color:#e9edf5}.btn-ghost:hover{border-color:#6e87b8;background:#ffffff0d}.menu{display:none}
+.hero{padding:94px 0 82px;position:relative}.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:58px;align-items:center}.pill{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid #34435d;border-radius:50px;background:#ffffff07;color:#c7d4e9;font-size:10px;font-weight:900;letter-spacing:1.5px}.pulse{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 0 5px #55d6a21c}.hero h1{font:700 clamp(46px,6.7vw,78px)/.99 "Space Grotesk";letter-spacing:-4.5px;margin:24px 0 22px;max-width:720px}.hero h1 span{background:linear-gradient(100deg,#ff895b 8%,#ffbd75 48%,#7fa8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero-copy{font-size:15px;line-height:1.9;color:var(--muted);max-width:570px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.hero-caption{font-size:10px;color:#74839c;letter-spacing:1.7px;font-weight:800;margin-top:27px}
+.preview{position:relative;padding:18px;border-radius:25px;border:1px solid #ffffff1a;background:linear-gradient(145deg,#17243a,#0d1422);box-shadow:0 30px 90px #0008;transform:rotate(1.2deg)}.preview:before{content:"";position:absolute;inset:-1px;border-radius:25px;padding:1px;background:linear-gradient(135deg,#ff8a5b77,#ffffff05,#6d98ff66);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}.preview-bar{display:flex;justify-content:space-between;align-items:center;padding:2px 3px 17px;color:#93a2bb;font-size:9px;font-weight:900;letter-spacing:1.5px}.window-dots{display:flex;gap:5px}.window-dots i{width:7px;height:7px;border-radius:50%;background:#56647a}.preview-main{border-radius:17px;background:linear-gradient(140deg,#182844,#101827);border:1px solid #ffffff14;padding:24px}.preview-label{color:#ff9a70;font-size:9px;letter-spacing:2px;font-weight:900}.preview-main h3{font:700 27px "Space Grotesk";letter-spacing:-1px;margin:12px 0 8px}.preview-main p{color:#9eabc0;font-size:11px;line-height:1.7;margin:0}.preview-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}.preview-item{padding:14px;border:1px solid #ffffff12;background:#ffffff06;border-radius:12px}.preview-item strong{font:700 18px "Space Grotesk";display:block}.preview-item small{font-size:9px;color:#99a8bf}.preview-bottom{display:flex;gap:8px;margin-top:12px}.preview-chip{flex:1;text-align:center;padding:12px 5px;background:#ffffff08;border:1px solid #ffffff12;border-radius:10px;font-size:9px;font-weight:900;color:#dce5f3}.preview-chip span{display:block;font-size:17px;margin-bottom:4px}
+.section{padding:88px 0}.section.alt{background:#ffffff04;border-top:1px solid #ffffff0c;border-bottom:1px solid #ffffff0c}.heading{max-width:700px;margin-bottom:34px}.eyebrow{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:2.4px}.heading h2{font:700 clamp(30px,4.2vw,48px)/1.08 "Space Grotesk";letter-spacing:-2px;margin:13px 0}.heading p{color:var(--muted);font-size:13px;line-height:1.9;margin:0;max-width:650px}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.project{position:relative;overflow:hidden;min-height:270px;padding:24px;border-radius:19px;border:1px solid #ffffff15;background:linear-gradient(145deg,#141f32,#0e1523);transition:.25s}.project:hover{transform:translateY(-7px);border-color:#6689c777;box-shadow:0 20px 45px #0005}.project:after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;right:-85px;top:-90px;background:#5b8cff17;filter:blur(2px)}.project:nth-child(2):after{background:#ff6b3522}.project:nth-child(3):after{background:#55d6a21a}.project-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#5b8cff1b;color:#8eb0ff;font-size:23px;border:1px solid #7195e52b}.project:nth-child(2) .project-icon{background:#ff6b3518;color:#ff9b76;border-color:#ff8b6530}.project:nth-child(3) .project-icon{background:#55d6a218;color:#76e6b9;border-color:#55d6a230}.project h3{font:700 19px "Space Grotesk";margin:21px 0 9px}.project p{font-size:12px;line-height:1.8;color:var(--muted);margin:0}.project-foot{display:flex;justify-content:space-between;align-items:center;margin-top:22px;color:#c7d3e6;font-size:10px;font-weight:900}.arrow{color:var(--orange);font-size:18px}
+.about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:start}.about-panel{padding:28px;border:1px solid #ffffff17;border-radius:20px;background:linear-gradient(145deg,#17243a,#101827)}.about-mark{font:700 34px "Space Grotesk";letter-spacing:-2px}.about-mark span{color:var(--orange)}.about-panel p{font-size:12px;line-height:1.9;color:var(--muted)}.about-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tag{border:1px solid #ffffff19;background:#ffffff08;padding:7px 10px;border-radius:7px;font-size:9px;font-weight:800;color:#c6d1e2}.about-copy h3{font:700 25px "Space Grotesk";margin:0 0 13px}.about-copy>p{font-size:13px;line-height:1.9;color:var(--muted);margin:0 0 22px}.values{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.value{padding:16px;border:1px solid #ffffff13;border-radius:13px;background:#ffffff05}.value b{font-size:12px;display:block;margin-bottom:6px}.value span{font-size:10px;line-height:1.7;color:#9ba9bf}
+.contact{padding:38px;border:1px solid #ffffff1b;border-radius:23px;background:radial-gradient(ellipse at 100% 0%,#35558c55,transparent 45%),linear-gradient(120deg,#17243a,#111a2a);display:flex;align-items:center;justify-content:space-between;gap:25px}.contact h2{font:700 clamp(25px,4vw,38px) "Space Grotesk";letter-spacing:-1.5px;margin:0 0 9px}.contact p{font-size:12px;color:#aab7ca;line-height:1.8;margin:0;max-width:560px}.contact-actions{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0}
+footer{padding:27px 0;border-top:1px solid #ffffff12;color:#8290a6;font-size:10px}.foot{display:flex;justify-content:space-between;gap:15px;align-items:center}.foot b{font:700 14px "Space Grotesk";color:#f5f7fb}.foot b span{color:var(--orange)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:var(--delay,0ms)}.reveal.visible{opacity:1;transform:translateY(0)}
+@media(max-width:850px){.links{display:none}.menu{display:block;background:#ffffff08;color:#fff;border:1px solid #ffffff20;border-radius:9px;padding:9px 12px}.hero{padding:70px 0}.hero-grid{grid-template-columns:1fr;gap:38px}.preview{max-width:560px;width:100%;margin:auto}.projects{grid-template-columns:repeat(2,1fr)}.about-grid{grid-template-columns:1fr;gap:25px}.contact{align-items:flex-start;flex-direction:column}.section{padding:68px 0}}
+@media(max-width:560px){.wrap{width:calc(100% - 30px)}header{height:68px}.brand{font-size:17px}.nav-actions .btn{padding:10px 11px;font-size:10px}.hero{padding:60px 0 58px}.hero h1{font-size:48px;letter-spacing:-3px}.hero-copy{font-size:13px}.hero-caption{font-size:8px}.preview{padding:12px;transform:none}.preview-main{padding:18px}.preview-main h3{font-size:23px}.projects{grid-template-columns:1fr}.project{min-height:230px}.section{padding:60px 0}.heading h2{font-size:34px}.values{grid-template-columns:1fr 1fr}.contact{padding:25px}.contact-actions{width:100%}.contact-actions .btn{flex:1}.foot{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.btn,.project{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav">
-<a class="brand" href="/">RAKXZ <span>STORE.</span></a>
-<nav class="navlinks"><a href="#tentang">Tentang</a><a href="#layanan">Layanan</a><a href="#tools">Tools</a><a href="#islami">Tools Islami</a><a href="#keunggulan">Keunggulan</a></nav>
-<div class="actions" id="navActions"><a class="btn btn-outline" href="/login">Login</a><a class="btn btn-blue" href="/register">Daftar</a></div>
-</div></header>
+<a class="brand" href="/">RAKXZ <b>STORE.</b></a>
+<nav class="links" aria-label="Navigasi utama"><a href="#home">Home</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<div class="nav-actions" id="navActions"><a class="btn btn-ghost" href="/login">Login</a><a class="btn btn-primary" href="/register">Get Started ↗</a></div>
+<button class="menu" id="menuBtn" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+</div>
+<div id="mobileNav" style="display:none;padding:0 15px 14px;background:#090d18;border-bottom:1px solid #ffffff18">
+<nav style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:11px;color:#c8d2e2"><a href="#home">Home</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</div>
+</header>
 <main>
-<section class="hero" id="tentang"><div class="wrap hero-grid">
-<div><span class="eyebrow"><i class="dot"></i> DIGITAL PLATFORM • RAKXZ STORE</span>
-<h1>Satu tempat untuk <span>kebutuhan digital.</span></h1>
-<p>RAKXZ STORE menghadirkan layanan digital, tools kreatif, dan fitur Islami dalam satu platform yang praktis. Jelajahi layanan, gunakan tools, dan temukan pengalaman digital yang lebih sederhana.</p>
-<div class="hero-cta"><a class="btn btn-blue" href="/register">Mulai Sekarang ↗</a><a class="btn btn-outline" href="#layanan">Jelajahi Layanan</a></div>
-<div class="hero-note">MUDAH DIAKSES · FITUR BERAGAM · TERUS DIKEMBANGKAN</div></div>
-<div class="visual"><div class="visual-top"><span>RAKXZ DIGITAL SPACE</span><span class="visual-dots"><i></i><i></i><i></i></span></div><div class="visual-main"><span class="visual-tag">WELCOME TO RAKXZ</span><h3>Explore. Create. Enjoy.</h3><p>Berbagai kebutuhan digital dalam satu ruang.</p><div class="visual-stats"><div class="stat"><b>01</b><small>Digital Services</small></div><div class="stat"><b>02</b><small>Creative Tools</small></div><div class="stat"><b>03</b><small>Islamic Tools</small></div><div class="stat"><b>04</b><small>Member Dashboard</small></div></div></div><div class="visual-bottom"><div class="mini"><span>▣</span>STORE</div><div class="mini"><span>✳</span>TOOLS</div><div class="mini"><span>☾</span>ISLAMI</div></div></div>
+<section class="hero" id="home"><div class="wrap hero-grid">
+<div class="reveal"><span class="pill"><i class="pulse"></i> DIGITAL PLATFORM • CREATIVE SPACE</span>
+<h1>Build your<br>digital <span>experience.</span></h1>
+<p class="hero-copy">Selamat datang di RAKXZ STORE. Sebuah ruang digital yang menggabungkan layanan online, tools kreatif, dan fitur Islami dalam satu pengalaman yang praktis dan mudah dijelajahi.</p>
+<div class="hero-actions"><a class="btn btn-primary" href="/store">Explore Platform <span>↗</span></a><a class="btn btn-ghost" href="#projects">Discover More ↓</a></div>
+<div class="hero-caption">CREATIVE · DIGITAL · INNOVATIVE</div></div>
+<div class="preview reveal"><div class="preview-bar"><span>RAKXZ / DIGITAL SPACE</span><span class="window-dots"><i></i><i></i><i></i></span></div><div class="preview-main"><span class="preview-label">WELCOME TO OUR SPACE</span><h3>Everything in one place.</h3><p>Explore a collection of digital services and useful experiences.</p><div class="preview-grid"><div class="preview-item"><strong>01</strong><small>Digital Services</small></div><div class="preview-item"><strong>02</strong><small>Creative Tools</small></div><div class="preview-item"><strong>03</strong><small>Islamic Features</small></div><div class="preview-item"><strong>04</strong><small>Member Area</small></div></div></div><div class="preview-bottom"><div class="preview-chip"><span>◈</span>STORE</div><div class="preview-chip"><span>✳</span>TOOLS</div><div class="preview-chip"><span>☾</span>ISLAMI</div></div></div>
 </div></section>
-<section class="content" id="layanan"><div class="wrap"><div class="section-head"><span class="kicker">LAYANAN DIGITAL</span><h2>Beragam layanan, satu platform.</h2><p>Temukan layanan digital RAKXZ STORE dengan alur yang mudah dijelajahi melalui halaman toko dan dashboard pengguna.</p></div>
-<div class="grid services-grid">
-<article class="card service-card"><div class="icon">◈</div><h3>Layanan SYAM</h3><p>Pilihan paket layanan SYAM dengan beberapa durasi keanggotaan sesuai kebutuhan.</p><span class="service-label">PAKET DIGITAL</span></article>
-<article class="card service-card"><div class="icon">▣</div><h3>NOKOS WhatsApp</h3><p>Layanan nomor WhatsApp dengan informasi ketersediaan stok yang dikelola admin.</p><span class="service-label">BERBASIS STOK</span></article>
-<article class="card service-card"><div class="icon">◉</div><h3>Suntik Saluran WhatsApp</h3><p>Layanan penambahan anggota saluran WhatsApp sesuai detail paket dan ketentuan yang berlaku.</p><span class="service-label">LAYANAN WHATSAPP</span></article>
-<article class="card service-card"><div class="icon">◉</div><h3>Top Up & Wallet</h3><p>Area akun pengguna menyediakan fitur saldo dan akses layanan transaksi yang tersedia.</p><span class="service-label">AREA MEMBER</span></article>
+<section class="section alt" id="projects"><div class="wrap"><div class="heading reveal"><span class="eyebrow">01 / SELECTED PROJECTS</span><h2>One platform.<br>Different possibilities.</h2><p>Kenali beberapa bagian utama yang dikembangkan di dalam ekosistem RAKXZ STORE.</p></div>
+<div class="projects">
+<article class="project reveal"><div class="project-icon">◈</div><h3>Digital Store</h3><p>Area layanan digital untuk menjelajahi produk, melihat informasi pesanan, dan mengakses layanan yang tersedia.</p><div class="project-foot"><span>STORE EXPERIENCE</span><a class="arrow" href="/store" aria-label="Buka toko digital">↗</a></div></article>
+<article class="project reveal"><div class="project-icon">✳</div><h3>Creative Tools</h3><p>Kumpulan tools web untuk kebutuhan media, gambar, konten kreatif, dan berbagai utilitas digital.</p><div class="project-foot"><span>WEB UTILITIES</span><a class="arrow" href="/tools" aria-label="Buka tools">↗</a></div></article>
+<article class="project reveal"><div class="project-icon">☾</div><h3>Islamic Tools</h3><p>Fitur Islami yang mencakup Al-Qur'an digital, jadwal salat, dan kumpulan doa harian.</p><div class="project-foot"><span>DAILY FEATURES</span><a class="arrow" href="/tools-islamic" aria-label="Buka tools Islami">↗</a></div></article>
 </div></div></section>
-<section class="content" id="tools"><div class="wrap"><div class="section-head"><span class="kicker">RAKXZ CREATIVE TOOLS</span><h2>Tools untuk kebutuhan kreatif dan harian.</h2><p>Kumpulan tools berbasis web untuk membantu mengolah media, membuat desain sederhana, dan kebutuhan digital lainnya.</p></div>
-<div class="tools-grid">
-<div class="tool"><b>Video Downloader</b><small>Tools unduh video dari platform yang didukung.</small></div>
-<div class="tool"><b>Image Upscale & HD</b><small>Meningkatkan resolusi dan kejernihan gambar.</small></div>
-<div class="tool"><b>Remove Background</b><small>Membantu menghapus latar belakang gambar.</small></div>
-<div class="tool"><b>Windows Media Player</b><small>Visualisasi gambar bergaya media player retro.</small></div>
-<div class="tool"><b>Quote Card</b><small>TTQC, QCWA, iPhone Quote Card, dan Brat Generate.</small></div>
-<div class="tool"><b>Fake Call & Nokia Canvas</b><small>Membuat mockup tampilan panggilan dan SMS.</small></div>
-<div class="tool"><b>Spotify & Pinterest</b><small>Tools media dan informasi dari tautan yang didukung.</small></div>
-<div class="tool"><b>TikTok Downloader</b><small>Tools pengunduh konten TikTok yang didukung.</small></div>
-</div><div style="margin-top:22px"><a class="btn btn-blue" href="/tools">Lihat Semua Tools ↗</a></div></div></section>
-<section class="content islamic" id="islami"><div class="wrap"><div class="section-head"><span class="kicker">RAKXZ TOOLS ISLAMI</span><h2>Fitur Islami untuk menemani aktivitas harian.</h2><p>Ruang khusus berisi fitur Al-Qur'an, jadwal salat, dan doa harian yang bisa diakses langsung melalui browser.</p></div>
-<div class="grid">
-<article class="card"><div class="icon green">۞</div><h3>Al-Qur'an Digital</h3><p>Jelajahi daftar surah, baca ayat, lihat transliterasi dan terjemahan, serta dengarkan audio yang tersedia.</p></article>
-<article class="card"><div class="icon green">◷</div><h3>Jadwal Salat</h3><p>Lihat jadwal waktu salat berdasarkan kota yang dipilih.</p></article>
-<article class="card"><div class="icon green">☾</div><h3>Doa Harian</h3><p>Temukan kumpulan doa harian beserta bacaan dan artinya.</p></article>
-</div><div style="margin-top:22px"><a class="btn btn-blue" href="/tools-islamic">Buka Tools Islami ↗</a></div></div></section>
-<section class="content" id="keunggulan"><div class="wrap"><div class="section-head"><span class="kicker">KENAPA RAKXZ STORE</span><h2>Dirancang agar pengalaman digital lebih praktis.</h2><p>Fokus pada akses yang mudah, tampilan yang jelas, dan kumpulan fitur dalam satu tempat.</p></div>
-<div class="feature-row">
-<div class="feature"><div class="icon">⌘</div><b>Satu Platform</b><p>Layanan toko, tools, dan fitur Islami dapat ditemukan dari satu website.</p></div>
-<div class="feature"><div class="icon">▤</div><b>Tampilan Responsif</b><p>Dirancang agar nyaman dibuka melalui ponsel maupun desktop.</p></div>
-<div class="feature"><div class="icon">↗</div><b>Akses Praktis</b><p>Navigasi sederhana membantu menemukan halaman yang dibutuhkan.</p></div>
-<div class="feature"><div class="icon">✦</div><b>Terus Berkembang</b><p>Fitur dan layanan dapat diperbarui seiring pengembangan platform.</p></div>
-</div></div></section>
-<section class="content" style="padding-top:0"><div class="wrap"><div class="cta"><div><h2>Mulai jelajahi RAKXZ STORE.</h2><p>Buat akun atau login untuk mengakses dashboard dan fitur member.</p></div><a class="btn" href="/register">Buat Akun Sekarang ↗</a></div></div></section>
+<section class="section" id="about"><div class="wrap about-grid">
+<div class="about-panel reveal"><div class="about-mark">RAKXZ <span>STORE.</span></div><p>Digital platform yang dibangun untuk menyatukan berbagai layanan dan pengalaman berbasis web dalam satu identitas.</p><div class="about-tags"><span class="tag">DIGITAL SERVICES</span><span class="tag">WEB TOOLS</span><span class="tag">USER EXPERIENCE</span><span class="tag">ISLAMIC FEATURES</span></div></div>
+<div class="about-copy reveal"><span class="eyebrow">02 / ABOUT THE PLATFORM</span><h3>Simple access, useful experiences.</h3><p>RAKXZ STORE terus dikembangkan dengan fokus pada kemudahan akses, tampilan yang nyaman, dan fitur yang memiliki kegunaan jelas. Mulai dari area toko hingga tools berbasis web, semuanya dirancang agar mudah ditemukan dari satu tempat.</p><div class="values"><div class="value"><b>✦ User Focused</b><span>Navigasi dan informasi dibuat agar mudah dipahami.</span></div><div class="value"><b>⌘ All-in-One</b><span>Beragam kebutuhan digital dalam satu platform.</span></div><div class="value"><b>◉ Responsive</b><span>Pengalaman yang menyesuaikan layar perangkat.</span></div><div class="value"><b>↗ Evolving</b><span>Terus dikembangkan mengikuti kebutuhan fitur.</span></div></div></div>
+</div></section>
+<section class="section alt" id="contact"><div class="wrap"><div class="contact reveal"><div><span class="eyebrow">03 / LET'S CONNECT</span><h2>Ready to explore?</h2><p>Jelajahi layanan RAKXZ STORE atau hubungi customer service jika membutuhkan bantuan terkait platform.</p></div><div class="contact-actions"><a class="btn btn-primary" href="/store">Explore Store ↗</a><a class="btn btn-ghost" href="https://t.me/rakxzstr" target="_blank" rel="noopener">Contact Us ↗</a></div></div></div></section>
 </main>
-<footer><div class="wrap foot"><div><b>RAKXZ STORE.</b> — Digital Experience Platform</div><div>© <span id="year"></span> RAKXZ STORE. All rights reserved.</div></div></footer>
+<footer><div class="wrap foot"><div><b>RAKXZ <span>STORE.</span></b> &nbsp; Digital Platform</div><div>© <span id="year"></span> RAKXZ STORE. All rights reserved.</div></div></footer>
 <script>
-// Elemen muncul bergantian ketika masuk ke area layar.
+document.getElementById("year").textContent=new Date().getFullYear();
+const menuBtn=document.getElementById("menuBtn"),mobileNav=document.getElementById("mobileNav");
+menuBtn.addEventListener("click",()=>{const open=mobileNav.style.display==="block";mobileNav.style.display=open?"none":"block";menuBtn.setAttribute("aria-expanded",String(!open));});
+mobileNav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileNav.style.display="none";menuBtn.setAttribute("aria-expanded","false");}));
 (()=>{
- const groups=document.querySelectorAll('.section-head,.card,.tool,.feature,.visual');
- groups.forEach(el=>{
-  const siblings=el.parentElement?Array.from(el.parentElement.children).filter(x=>x.matches('.card,.tool,.feature,.section-head,.visual')):[];
-  el.classList.add('reveal');
-  el.style.setProperty('--reveal-delay',(Math.max(0,siblings.indexOf(el))%4)*110+'ms');
- });
- if(!('IntersectionObserver' in window)){
-  groups.forEach(el=>el.classList.add('is-visible'));
-  return;
- }
- const observer=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-   if(entry.isIntersecting){
-    entry.target.classList.add('is-visible');
-   }else{
-    entry.target.classList.remove('is-visible');
-   }
-  });
- },{threshold:.12,rootMargin:'0px 0px -35px 0px'});
- groups.forEach(el=>observer.observe(el));
+ const items=document.querySelectorAll(".reveal");
+ if(!("IntersectionObserver" in window)){items.forEach(el=>el.classList.add("visible"));return;}
+ const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible");io.unobserve(entry.target);}}),{threshold:.12});
+ items.forEach((el,i)=>{el.style.setProperty("--delay",(i%3)*100+"ms");io.observe(el);});
 })();
 </script>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const actions=document.getElementById("navActions");
-document.getElementById("year").textContent=new Date().getFullYear();
 try{
  const config=await fetch("/supabase-config.js",{cache:"no-store"}).then(r=>r.text());
  const url=config.match(/RAKXZ_SUPABASE_URL\s*=\s*["']([^"']+)/)?.[1];
  const key=config.match(/RAKXZ_SUPABASE_KEY\s*=\s*["']([^"']+)/)?.[1];
  if(url&&key){
   const client=createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data}=await client.auth.getSession();
-  if(data?.session) actions.innerHTML='<a class="btn btn-blue" href="/dashboard">Dashboard ↗</a>';
-  client.auth.onAuthStateChange((event,session)=>{
-   actions.innerHTML=session?'<a class="btn btn-blue" href="/dashboard">Dashboard ↗</a>':'<a class="btn btn-outline" href="/login">Login</a><a class="btn btn-blue" href="/register">Daftar</a>';
-  });
+  const render=session=>{actions.innerHTML=session?'<a class="btn btn-primary" href="/dashboard">Dashboard ↗</a>':'<a class="btn btn-ghost" href="/login">Login</a><a class="btn btn-primary" href="/register">Get Started ↗</a>';};
+  const {data}=await client.auth.getSession();render(data?.session);
+  client.auth.onAuthStateChange((event,session)=>render(session));
  }
 }catch(error){console.warn("Status sesi belum dapat diperiksa:",error);}
 </script>
-</body></html>
+</body>
+</html>
