@@ -651,3 +651,44 @@ textarea:focus-visible {
   row-gap: 4px;
 }
 
+
+
+/* =========================================
+   COMIC 3D — FINAL OVERRIDE FOR ALL SHARED PAGES
+========================================= */
+:root{
+  --bg:#fff4d6;--panel:#fffdf5;--line:#17120f;--text:#17120f;
+  --muted:#51483d;--accent:#ef4938;--accent2:#ffdf45;
+  --shadow:0 5px 0 #17120f;--shadow-hover:0 8px 0 #17120f;
+}
+html,body{
+  font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif!important;
+  background-color:#fff4d6!important;
+  background-image:radial-gradient(rgba(23,18,15,.09) 1px,transparent 1px)!important;
+  background-size:13px 13px!important;
+}
+header,.top,.panel,.order-card,.plan,.category-bar,.history-home,
+.tool,.feature,.visual,.cta,.card,.dash-link,.dash-deposit-btn,
+input:not([type=range]):not([type=file]),select,textarea{
+  border:2px solid #17120f!important;
+  border-radius:16px!important;
+  box-shadow:0 5px 0 #17120f!important;
+}
+h1,h2,h3,h4,.brand,.category-name,.plan span,.plan b,
+button,a.btn,.primary,.secondary,.choose{
+  font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif!important;
+  font-weight:1000!important;
+}
+button,.btn,.primary,.secondary,.plan,.category-bar,.card,.dash-link{
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important;
+}
+button:hover,.btn:hover,.primary:hover,.secondary:hover,.plan:hover,
+.category-bar:hover,.card:hover,.dash-link:hover{
+  transform:translateY(-3px) rotate(-.3deg)!important;
+  box-shadow:0 8px 0 #17120f!important;
+}
+button:active,.btn:active,.primary:active,.secondary:active,.plan:active,
+.category-bar:active,.card:active{
+  transform:translateY(2px)!important;
+  box-shadow:0 2px 0 #17120f!important;
+}
