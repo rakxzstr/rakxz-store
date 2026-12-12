@@ -579,6 +579,7 @@ class _HomePageState extends State<HomePage> {
       } catch (_) {}
     }
 
+    var fallbackItems = localItems;
     try {
       final userId = supabase.auth.currentUser?.id;
       if (userId == null) {
@@ -612,6 +613,7 @@ class _HomePageState extends State<HomePage> {
 
       items = merged.values.toList()
         ..sort((a, b) => b.date.compareTo(a.date));
+      fallbackItems = items;
 
       // Simpan gabungan secara lokal terlebih dahulu, lalu kirim ke cloud.
       await prefs.setString(
@@ -620,8 +622,7 @@ class _HomePageState extends State<HomePage> {
       );
       await syncAllToCloud(userId);
     } catch (e) {
-      final deletedIds = (prefs.getStringList(deletedKey) ?? []).toSet();
-      items = localItems.where((tx) => !deletedIds.contains(tx.id)).toList();
+      items = fallbackItems;
       if (mounted) {
         final message = e is AuthException
             ? e.message
