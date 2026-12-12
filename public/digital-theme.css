@@ -1,4 +1,4 @@
-/* RAKXZ STORE — ONE BRAND SYSTEM (cream / red / yellow) */
+/* RAKXZ STORE — DIGITAL BLUE BRAND SYSTEM */
 :root{
  color-scheme:light;
  --bg:#FBF3DE;--panel:#FFFDF5;--line:#E8DDBF;--text:#211B16;--muted:#655B50;
@@ -84,26 +84,26 @@ footer a{color:var(--accent)!important}
 ========================================================= */
 :root{
   color-scheme:light;
-  --bg:#071B36;
+  --bg:#D7EAFE;
   --panel:#F8FBFF;
   --line:#C8D9EF;
   --text:#102746;
   --muted:#526984;
   --accent:#2563EB;
   --accent2:#60A5FA;
-  --navy:#071B36;
+  --navy:#D7EAFE;
   --surface:#EAF3FF;
   --shadow:0 10px 28px rgba(0,12,35,.16);
   --shadow-hover:0 14px 32px rgba(0,12,35,.22);
 }
-html,body{background:#071B36!important;color:#102746!important}
+html,body{background:#D7EAFE!important;color:#102746!important}
 body{font-family:Inter,"DM Sans","Segoe UI",Arial,sans-serif!important;line-height:1.55!important}
 body *{box-sizing:border-box}
 h1,h2,h3,h4,h5,h6,strong,b,legend{color:#102746}
 p,small,label,li,.muted,.hint,.subtitle,.description{color:#526984}
 a{color:#2563EB}
 header,.top,.navbar,.site-header{
- background:#06162D!important;color:#F8FBFF!important;
+ background:#1558B0!important;color:#F8FBFF!important;
  border:0!important;border-bottom:1px solid rgba(147,197,253,.28)!important;
  box-shadow:0 6px 20px rgba(0,0,0,.18)!important;
 }
@@ -206,11 +206,11 @@ input:focus,textarea:focus,select:focus{
 .chat-messages{background:#F1F7FF!important}.chat-compose{background:#F8FBFF!important}
 footer,.foot{background:transparent!important;color:#AFC7E6!important}
 footer a{color:#8FC2FF!important}
-#toolsView,#musicView{background:#071B36!important;color:#102746!important}
+#toolsView,#musicView{background:#D7EAFE!important;color:#102746!important}
 #toolsView .tools-panel,#musicView .music-panel{background:#F8FBFF!important}
 #toolsView :is(h1,h2,h3,h4,p,span,b,strong,small,label,a,button,li),
 #musicView :is(h1,h2,h3,h4,p,span,b,strong,small,label,a,button,li){overflow-wrap:anywhere}
-.islamic,.islamic-wrap{background:#071B36!important;color:#102746!important}
+.islamic,.islamic-wrap{background:#D7EAFE!important;color:#102746!important}
 .islamic-wrap .hero-islamic{
  background:linear-gradient(135deg,#1558C0,#2679ED)!important;
  color:#fff!important;border:1px solid #79B7FF!important;
