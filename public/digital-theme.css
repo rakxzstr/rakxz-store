@@ -218,3 +218,108 @@ html,body{background:#F3F7FF!important;color:#172B4D!important}
  background:#1558C0!important;color:#FFFFFF!important;border-color:#1558C0!important;
 }
 .dash-balance *,.dash-balance .dash-balance-label,.dash-balance .dash-balance-value{color:#FFFFFF!important}
+
+
+/* RAKXZ DEEP BLUE THEME — final override */
+:root{
+ --bg:#08264D;--panel:#1558A6;--line:#3978B9;--text:#FFFFFF;
+ --muted:#D6E7FA;--blue:#2378E8;--blue-dark:#1558C0;--navy:#FFFFFF;--ice:#174F91;
+}
+html,body{background:#08264D!important;color:#FFFFFF!important}
+body{background-color:#08264D!important}
+body *{text-shadow:none!important}
+.top,header{background:#061D3B!important;color:#FFFFFF!important;border-color:#174477!important}
+.top *,header *{color:#FFFFFF!important}
+#homeView,#homeView #catalog,#catalog,#toolsView,#musicView,
+.dashboard-wrap,.admin-wrap,.wrap,.deposit-wrap,.history-wrap,.profile-wrap{
+ background:#08264D!important;color:#FFFFFF!important
+}
+/* Blue surfaces for cards and panels */
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,
+.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,
+.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,
+.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,
+.admin-view>.panel,#dashboard,.chat-login,.chat-messages,.chat-compose,
+#homeView #catalog .category-grid>button.category-bar,
+#homeView .history-home,.dash-welcome,.dash-store{
+ background:#1558A6!important;color:#FFFFFF!important;
+ border:1px solid #3978B9!important;box-shadow:0 5px 16px rgba(0,0,0,.16)!important;
+}
+.cards .card:nth-child(even),.dash-grid .dash-link:nth-child(even),
+#homeView #catalog .category-grid>button.category-bar:nth-child(even){
+ background:#1B65B8!important
+}
+.panel *, .card *, .auth-card *, .deposit-card *, .tools-panel *,
+.order-card *, .plan *, .product-choice *, .tool-choice *, .dash-stat *,
+.dash-link *, .device-card *, .buyer-card *, .music-panel *{
+ color:#FFFFFF!important
+}
+.panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,
+.card li,.order-card p,.device-card p,.buyer-card p,.dash-link small,
+.dash-stat small{color:#D6E7FA!important}
+h1,h2,h3,h4,h5,h6,strong,b,legend,.dash-section-title{color:#FFFFFF!important}
+p,small,label,li,.muted,.hint,.subtitle,.description{color:#D6E7FA!important}
+/* Hero, saldo, and highlighted blue areas */
+.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,
+.chat-header,.admin-wrap>.hero,#homeView .hero,#homeView .rakxz-home-hero{
+ background:#2378E8!important;color:#FFFFFF!important;border:1px solid #4B96F4!important;
+}
+.hero-panel *, .hero-art *, .cta *, .dash-welcome *, .dash-balance *,
+.chat-header *, .admin-wrap>.hero *,#homeView .hero *,#homeView .rakxz-home-hero *{
+ color:#FFFFFF!important
+}
+#homeView .rakxz-home-hero{background:#1558C0!important;color:#FFFFFF!important}
+#homeView .rakxz-home-hero .rakxz-hero-topline,
+#homeView .rakxz-home-hero .rakxz-hero-points span,
+.eyebrow,.kicker,.badge,.pill,.live{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:#DCEBFF!important;padding:0!important
+}
+#homeView .rakxz-home-hero .rakxz-hero-points{gap:12px!important}
+#homeView #catalog .category-grid .category-name{color:#FFFFFF!important}
+#homeView #catalog .category-grid .category-description{color:#D6E7FA!important}
+/* Inputs use deep blue surfaces */
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+textarea,select{
+ background:#08264D!important;color:#FFFFFF!important;border:1px solid #3978B9!important;
+ box-shadow:none!important
+}
+input::placeholder,textarea::placeholder{color:#B8D2F0!important}
+input:focus,textarea:focus,select:focus{border-color:#7DB7FF!important;box-shadow:0 0 0 3px rgba(125,183,255,.18)!important}
+/* Buttons */
+.primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,
+.game-purchase-button,.dash-deposit-btn,.payment button,.confirm-actions button,.city-btn{
+ background:#2378E8!important;color:#FFFFFF!important;border:1px solid #65A8F8!important
+}
+.secondary,.btn-outline,.reset-back,.history-link,.icon-button,.page-back-arrow,.back,.google-button{
+ background:#0B3970!important;color:#FFFFFF!important;border:1px solid #3978B9!important
+}
+/* Icons and status panels */
+.art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,.admin-nav-icon{
+ background:#0B3970!important;color:#FFFFFF!important;border:1px solid #3978B9!important
+}
+.art-item *, .card-icon *, .tool .tool-icon *, .category-icon *, .history-icon *,
+.dash-icon *, .admin-nav-icon *{color:#FFFFFF!important}
+.balance,.order-id,.nokos-stock-notice,.qris-notice,.payment-status,.countdown-box,
+.reset-panel,.wa-limits,#orderNotificationPanel,.admin-menu{
+ background:#0B3970!important;color:#FFFFFF!important;border:1px solid #3978B9!important
+}
+.balance *, .order-id *, .nokos-stock-notice *, .qris-notice *, .payment-status *,
+.countdown-box *, .reset-panel *, .wa-limits *,#orderNotificationPanel *{color:#FFFFFF!important}
+.dash-balance{background:#1558C0!important;color:#FFFFFF!important;border-color:#65A8F8!important}
+.dash-balance-label{color:#FFFFFF!important}
+.dash-balance-value{color:#FFFFFF!important}
+.dash-deposit-btn{background:#FFFFFF!important;color:#1558C0!important;border-color:#FFFFFF!important}
+.dash-store{color:#FFFFFF!important}
+.dash-store *{color:#FFFFFF!important}
+/* Keep Islamic tools green; this stylesheet does not recolor their page */
+.islamic-wrap,.islamic-wrap body{background:#F0FDF4!important;color:#14532D!important}
+.islamic-wrap .panel,.islamic-wrap .card,.islamic-wrap .reader,
+.islamic-wrap .surah-list,.islamic-wrap .prayer-list,.islamic-wrap .doa-list{
+ background:#FFFFFF!important;color:#14532D!important;border-color:#BBF7D0!important
+}
+.islamic-wrap .panel *,.islamic-wrap .card *,.islamic-wrap .reader *,
+.islamic-wrap .surah-list *,.islamic-wrap .prayer-list *,.islamic-wrap .doa-list *{
+ color:#14532D!important
+}
