@@ -180,12 +180,14 @@ function clearAdminToken() {
 }
 
 function showLogin(message = "") {
+  document.documentElement.classList.remove("admin-session-hint");
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
   $("loginError").textContent = message;
 }
 
 function showDashboard() {
+  document.documentElement.classList.add("admin-session-hint");
   $("loginPanel").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
 }
