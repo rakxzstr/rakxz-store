@@ -728,7 +728,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
 
           // Semua kata/fragmen yang diketik harus ditemukan di nama produk.
           // Contoh: "fire 50" cocok dengan "Free Fire 50 Diamond".
-          final terms=q.split(RegExp(r'\\s+')).where((term)=>term.isNotEmpty).toList();
+          final terms=q.split(RegExp(r'\s+')).where((term)=>term.isNotEmpty).toList();
           final matches=websiteProducts.where((name){
             final lower=name.toLowerCase();
             return terms.every((term)=>lower.contains(term));
