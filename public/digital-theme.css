@@ -1,0 +1,41 @@
+/* RAKXZ STORE — THEME RESET
+   Neutral baseline only. Preserves page structure and functionality.
+*/
+:root{
+  color-scheme: light;
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --line:#dddddd;
+  --text:#222222;
+  --muted:#555555;
+  --accent:#2563eb;
+  --accent2:#eeeeee;
+  --navy:#222222;
+  --shadow:none;
+  --shadow-hover:none;
+}
+html,body{
+  background:#ffffff!important;
+  color:#222222!important;
+  background-image:none!important;
+}
+body{
+  font-family:Arial,Helvetica,sans-serif!important;
+  text-shadow:none!important;
+}
+body *{
+  text-shadow:none!important;
+}
+header,.top,.navbar,.site-header,footer,.foot{
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,
+.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,
+.syam-whatsapp-panel,.nokos-tips-card,.order-summary,.order-card,.plan,
+.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,
+.device-card,.buyer-card,.music-panel,.chat-login,.chat-messages,
+.chat-compose,.visual,.visual-main,.stat,.mini,.tool,.feature,
+.profile-card,.history-panel,.history-card{
+  box-shadow:none!important;
+}

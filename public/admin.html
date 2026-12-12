@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .admin-toolbar {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .admin-menu-button {
+      width:44px;
+      height:42px;
+      border:1px solid #e5e5e5;
+      border-radius:10px;
+      background:#fff;
+      font-size:23px;
+      cursor:pointer;
+    }
+
+    .admin-menu {
+      display:none;
+      padding:12px;
+      margin-bottom:18px;
+      border:1px solid #eee;
+      border-radius:13px;
+      background:#fff;
+    }
+
+    .admin-menu.open {
+      display:grid;
+      gap:9px;
+    }
+
+    .admin-menu button {
+      width:100%;
+      text-align:left;
+      padding:13px;
+      border:1px solid #eee;
+      border-radius:9px;
+      background:#fff;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    .admin-menu button.active {
+      background:#fff1c9;
+      border-color:#e6bd55;
+    }
+
+    .admin-view {
+      display:none;
+    }
+
+    .admin-view.active {
+      display:block;
+    }
+
+    .admin-view > .panel {
+      margin-bottom:15px;
+    }
+
+    .admin-back-button {
+      margin-bottom:14px;
+    }
+
+    .device-card {
+      border:1px solid #e5e5e5;
+      border-radius:12px;
+      padding:14px;
+      margin-bottom:12px;
+      background:#fffdf5;
+    }
+
+    .device-card p {
+      overflow-wrap:anywhere;
+    }
+
+    .device-card button {
+      margin-top:8px;
+    }
+
+    .device-status {
+      font-weight:700;
+    }
+
+    .device-status.active {
+      color:#16803c;
+    }
+
+    .device-status.inactive {
+      color:#d12d24;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="top">
+  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
+  <span class="tag">ADMIN PANEL</span>
+</header>
+
+<main class="wrap admin-wrap">
+
+  <section class="hero">
+    <p class="eyebrow">PRIVATE AREA</p>
+    <h1>Dashboard <span>Admin</span></h1>
+    <p class="muted">Kelola pesanan SYAM dan NOKOS.</p>
+  </section>
+
+  <!-- LOGIN -->
+  <section class="panel" id="loginPanel">
+    <h2>Login Admin</h2>
+
+    <form id="loginForm">
+      <label>
+        Password Admin
+        <input
+          id="adminPassword"
+          type="password"
+          placeholder="Masukkan password admin"
+          required
+          autocomplete="current-password"
+        >
+      </label>
+
+      <button class="primary" type="submit">
+        Masuk Dashboard
+      </button>
+
+      <p class="hint" id="loginError"></p>
+    </form>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="panel hidden" id="dashboard">
+
+    <div class="admin-toolbar">
+      <div>
+        <h2 style="margin:0">Panel Admin</h2>
+        <p class="hint" style="margin:4px 0 0">
+          RAKXZ STORE
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="admin-menu-button"
+        id="adminMenuToggle"
+        aria-label="Buka menu"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+    </div>
+
+    <!-- MENU -->
+    <nav class="admin-menu" id="adminMenu">
+
+      <button
+        type="button"
+        class="active"
+        data-admin-view="dashboardView"
+      >
+        🏠 Dashboard
+      </button>
+
+      <button
+        type="button"
+        data-admin-view="stockView"
+      >
+        📦 Stok NOKOS
+      </button>
+
+      <button
+        type="button"
+        data-admin-view="historyView"
+      >
+        🔎 Riwayat Order Buyer
+      </button>
+
+      <button
+        type="button"
+        data-admin-view="devicesView"
+      >
+        📱 Perangkat Admin
+      </button>
+
+      <button
+        type="button"
+        data-admin-view="adminChatView"
+      >
+        💬 Live Chat Buyer
+      </button>
+
+    </nav>
+
+    <!-- DASHBOARD UTAMA -->
+    <div class="admin-view active" id="dashboardView">
+
+      <section class="panel">
+        <h2>Pengaturan Status Toko</h2>
+        <p class="hint">Atur apakah toko sedang buka atau tutup.</p>
+        <p id="storeStatusText" class="hint">
+          Memuat status toko...
+        </p>
+
+        <button
+          class="primary"
+          id="toggleStoreButton"
+          type="button"
+          disabled
+        >
+          Memuat...
+        </button>
+
+        <p class="hint" id="storeStatusMessage"></p>
+      </section>
+
+      <div class="section-head">
+        <h2>Daftar Pesanan</h2>
+
+        <button
+          class="secondary small"
+          id="refresh"
+          type="button"
+        >
+          Refresh
+        </button>
+      </div>
+
+     <p class="hint" id="count">0 pesanan</p>
+
+<section class="panel" id="orderNotificationPanel">
+  <div class="section-head">
+    <h2>Notifikasi Pesanan Baru</h2>
+    <span class="hint" id="newOrderCount">0 baru</span>
+  </div>
+
+  <p class="hint" id="notificationStatus">
+    Menunggu pemeriksaan pesanan...
+  </p>
+
+  <div id="orderNotifications" class="orders">
+    <p class="muted">Belum ada notifikasi pesanan baru.</p>
+  </div>
+</section>
+
+<div id="orders" class="orders"></div>
+      <div class="actions">
+        <button
+          class="secondary"
+          id="logout"
+          type="button"
+        >
+          Keluar dari Dashboard
+        </button>
+      </div>
+
+    </div>
+
+    <!-- MENU STOK NOKOS -->
+    <div class="admin-view" id="stockView">
+
+      <button
+        type="button"
+        class="secondary small admin-back-button"
+        data-admin-view="dashboardView"
+      >
+        ← Kembali ke Dashboard
+      </button>
+
+      <section class="panel">
+        <h2>Pengaturan Stok Nomor NOKOS</h2>
+
+        <p class="hint">
+          Masukkan nomor NOKOS, satu nomor pada setiap baris.
+          Stok berkurang otomatis setelah nomor diberikan kepada buyer.
+        </p>
+
+        <p class="hint">
+          <b>Stok tersedia: <span id="nokosStock">0</span></b>
+        </p>
+
+        <form id="nokosStockForm">
+          <label>
+            Daftar nomor NOKOS
+            <textarea
+              id="nokosCodes"
+              rows="6"
+              maxlength="250000"
+              placeholder="081234567890&#10;081234567891&#10;081234567892"
+              required
+            ></textarea>
+          </label>
+
+          <button
+            class="primary"
+            id="saveNokosStock"
+            type="submit"
+          >
+            Tambahkan Nomor NOKOS
+          </button>
+
+          <p class="hint" id="nokosStockMessage"></p>
+        </form>
+      </section>
+
+      <section class="panel" id="deleteNokosStockPanel">
+        <div class="section-head">
+          <h2>Hapus Stok NOKOS</h2>
+
+          <button
+            class="secondary small"
+            id="refreshNokosStockList"
+            type="button"
+          >
+            Refresh
+          </button>
+        </div>
+
+        <p class="hint">
+          Daftar nomor NOKOS yang masih tersedia.
+          Nomor yang sudah digunakan untuk pesanan tidak dapat dihapus.
+        </p>
+
+        <p class="hint">
+          <b>Jumlah nomor tersedia:
+            <span id="deleteStockCount">0</span>
+          </b>
+        </p>
+
+        <p class="hint" id="deleteStockMessage"></p>
+
+        <div id="nokosStockList" class="orders">
+          <p class="muted">Memuat daftar stok...</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- MENU RIWAYAT BUYER -->
+    <div class="admin-view" id="historyView">
+
+      <button
+        type="button"
+        class="secondary small admin-back-button"
+        data-admin-view="dashboardView"
+      >
+        ← Kembali ke Dashboard
+      </button>
+
+      <section class="panel" id="buyerHistoryPanel">
+        <h2>Riwayat Order Buyer</h2>
+
+        <p class="hint">
+          Cari seluruh riwayat pesanan berdasarkan Order ID
+          atau username buyer.
+        </p>
+
+        <form id="buyerHistoryForm">
+          <label>
+            Order ID / Username Buyer
+            <input
+              id="buyerHistorySearch"
+              type="text"
+              placeholder="Masukkan Order ID atau username..."
+              required
+              autocomplete="off"
+            >
+          </label>
+
+          <button
+            class="primary"
+            id="buyerHistoryButton"
+            type="submit"
+          >
+            Cari Riwayat Order
+          </button>
+        </form>
+
+        <p class="hint" id="buyerHistoryMessage"></p>
+
+        <div id="buyerHistoryResults" class="orders"></div>
+      </section>
+
+    </div>
+
+    <!-- MENU PERANGKAT ADMIN -->
+    <div class="admin-view" id="devicesView">
+
+      <button
+        type="button"
+        class="secondary small admin-back-button"
+        data-admin-view="dashboardView"
+      >
+        ← Kembali ke Dashboard
+      </button>
+
+      <section class="panel">
+        <h2>Perangkat Admin</h2>
+
+        <p class="hint">
+          Maksimal 3 perangkat dapat terdaftar.
+          Cabut akses perangkat lama untuk menyediakan slot baru.
+        </p>
+
+        <p class="hint">
+          <b>Perangkat aktif:
+            <span id="adminDeviceCount">0</span>/3
+          </b>
+        </p>
+
+        <button
+          type="button"
+          class="secondary"
+          id="refreshAdminDevices"
+        >
+          Refresh Daftar Perangkat
+        </button>
+
+        <p class="hint" id="adminDeviceMessage"></p>
+
+        <div id="adminDeviceList">
+          <p class="muted">Daftar perangkat belum dimuat.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- MENU LIVE CHAT -->
+    <div class="admin-view" id="adminChatView">
+
+      <button
+        type="button"
+        class="secondary small admin-back-button"
+        data-admin-view="dashboardView"
+      >
+        ← Kembali ke Dashboard
+      </button>
+
+      <div id="adminChatMount"></div>
+
+    </div>
+
+  </section>
+
+  <footer>© 2026 RAKXZ STORE</footer>
+
+</main>
+
+<script src="/admin.js"></script>
+<script src="/admin-chat.js"></script>
+<script src="/admin-menu.js"></script>
+<script src="/live-chat-widget.js"></script>
+
+</body>
+</html>

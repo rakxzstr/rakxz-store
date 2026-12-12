@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+  <title>Dashboard — RAKXZ STORE</title>
+
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .dashboard-wrap {
+      width: min(900px, 100%);
+      margin: 24px auto;
+      padding: 0 15px 30px;
+      box-sizing: border-box;
+    }
+
+    .dash-welcome {
+      background: #FFFDF5;
+      border: 2px solid #000;
+      border-radius: 17px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .dash-eyebrow {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #E63B2E;
+    }
+
+    .dash-welcome h1 {
+      font-size: clamp(23px, 5vw, 32px);
+      margin: 9px 0;
+      font-weight: 950;
+    }
+
+    .dash-welcome p {
+      margin: 0;
+      color: #716957;
+      overflow-wrap: anywhere;
+    }
+
+    .dash-balance {
+      background: #FFD93D;
+      border: 2px solid #000;
+      border-radius: 17px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 5px 0 #000;
+    }
+
+    .dash-balance-label {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .dash-balance-value {
+      font-size: clamp(27px, 7vw, 38px);
+      font-weight: 950;
+      margin: 9px 0 17px;
+      overflow-wrap: anywhere;
+    }
+
+    .dash-deposit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 17px;
+      background: #E63B2E;
+      border: 2px solid #000;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 900;
+      text-decoration: none;
+      transition: transform .18s ease;
+    }
+
+    .dash-deposit-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .dash-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .dash-stat {
+      padding: 17px;
+      background: #FFFDF5;
+      border: 2px solid #000;
+      border-radius: 14px;
+    }
+
+    .dash-stat small {
+      display: block;
+      color: #716957;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .dash-stat strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 21px;
+      font-weight: 950;
+    }
+
+    .dash-section-title {
+      font-size: 18px;
+      font-weight: 950;
+      margin: 24px 0 12px;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .dash-link {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 95px;
+      padding: 17px;
+      background: #FFFDF5;
+      border: 2px solid #000;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #17130a;
+      font-weight: 900;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .dash-link:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 0 #000;
+    }
+
+    .dash-link span {
+      font-size: 15px;
+    }
+
+    .dash-link small {
+      display: block;
+      margin-top: 7px;
+      color: #82765f;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .dash-store {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 18px;
+      padding: 13px 15px;
+      background: #FFFDF5;
+      border: 2px solid #000;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .dash-store-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #999;
+      flex-shrink: 0;
+    }
+
+    .dash-store-dot.open {
+      background: #16803c;
+    }
+
+    .dash-store-dot.closed {
+      background: #E63B2E;
+    }
+
+    #dashboardMessage {
+      margin-top: 17px;
+      color: #c62828;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .dash-loading {
+      opacity: .55;
+      animation: dashPulse 1.1s infinite alternate;
+    }
+
+    @keyframes dashPulse {
+      from { opacity: .45; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dash-stats {
+        gap: 9px;
+      }
+
+      .dash-welcome,
+      .dash-balance {
+        padding: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dash-link,
+      .dash-deposit-btn {
+        transition: none;
+      }
+
+      .dash-loading {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="dashboard-wrap">
+
+    <section class="dash-welcome">
+      <div class="dash-eyebrow">BUYER DASHBOARD</div>
+
+      <h1>
+        Halo, <span id="buyerName">Buyer</span>!
+      </h1>
+
+      <p id="buyerEmail">Memuat informasi akun...</p>
+    </section>
+
+    <section class="dash-balance">
+      <div class="dash-balance-label">
+        SALDO WALLET KAMU
+      </div>
+
+      <div class="dash-balance-value" id="walletBalance">
+        Memuat...
+      </div>
+
+      <a href="/deposit" class="dash-deposit-btn">
+        + Deposit Saldo
+      </a>
+    </section>
+
+    <section class="dash-stats">
+      <div class="dash-stat">
+        <small>Total Pesanan</small>
+        <strong id="orderCount">-</strong>
+      </div>
+
+      <div class="dash-stat">
+        <small>Status Toko</small>
+        <strong id="storeStatus">Memuat...</strong>
+      </div>
+    </section>
+
+    <h2 class="dash-section-title">Menu Buyer</h2>
+
+    <section class="dash-grid">
+      <a class="dash-link" href="/">
+        <span>Belanja Produk</span>
+        <small>Pilih produk SYAM dan NOKOS</small>
+      </a>
+
+      <a class="dash-link" href="/profile">
+        <span>Profil Akun</span>
+        <small>Kelola informasi akunmu</small>
+      </a>
+
+      <a class="dash-link" href="/history">
+        <span>Riwayat Order</span>
+        <small>Lihat status dan detail pesanan</small>
+      </a>
+
+      <a class="dash-link" href="/deposit">
+        <span>Deposit Saldo</span>
+        <small>Isi saldo wallet akunmu</small>
+      </a>
+
+      <a class="dash-link" href="/deposit-history">
+        <span>Riwayat Deposit</span>
+        <small>Lihat transaksi deposit</small>
+      </a>
+
+      <a class="dash-link" href="/live-chat">
+        <span>Live Chat</span>
+        <small>Hubungi admin RAKXZ STORE</small>
+      </a>
+    </section>
+
+    <div class="dash-store">
+      <span
+        class="dash-store-dot"
+        id="storeDot">
+      </span>
+
+      <span id="storeDescription">
+        Memeriksa status toko...
+      </span>
+    </div>
+
+    <p id="dashboardMessage"></p>
+
+    <footer style="text-align:center;margin-top:25px">
+      © 2026 RAKXZ STORE
+    </footer>
+
+  </main>
+
+  <script src="/supabase-config.js"></script>
+  <script defer src="/motion.js"></script>
+  <script type="module" src="/buyer-shell.js"></script>
+  <script type="module" src="/dashboard.js"></script>
+</body>
+</html>

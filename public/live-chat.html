@@ -1,0 +1,389 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Chat — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    html.auth-checking {
+      visibility: hidden;
+    }
+
+    .chat-page {
+      max-width: 650px;
+      margin: 25px auto;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .chat-back {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .chat-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 15px;
+      border: 1px solid #eee;
+    }
+
+    .chat-messages {
+      height: 430px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 10px 3px;
+    }
+
+    .chat-message {
+      max-width: 82%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .chat-message.buyer {
+      align-self: flex-end;
+      background: #ffe7a3;
+      color: #222;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-message.admin {
+      align-self: flex-start;
+      background: #f1f1f1;
+      color: #222;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-message img {
+      display: block;
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 9px;
+      margin-top: 5px;
+    }
+
+    .chat-message a {
+      color: #1769aa;
+      font-weight: bold;
+    }
+
+    .chat-time {
+      display: block;
+      font-size: 10px;
+      opacity: .65;
+      margin-top: 5px;
+    }
+
+    .chat-compose {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 12px !important;
+      width: 100% !important;
+      box-sizing: border-box;
+      min-height: 72px !important;
+      padding: 9px 12px 9px 17px !important;
+      margin-top: 10px;
+      border: 2px solid #aeb8ed !important;
+      border-radius: 21px !important;
+      background: #fff !important;
+      box-shadow:
+        0 0 5px rgba(79, 104, 220, .35),
+        0 0 12px rgba(79, 104, 220, .2);
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .chat-compose:focus-within {
+      border-color: #7185df !important;
+      box-shadow:
+        0 0 6px rgba(79, 104, 220, .55),
+        0 0 15px rgba(79, 104, 220, .3);
+    }
+
+    .chat-compose input[type="text"] {
+      display: block !important;
+      flex: 1 1 auto !important;
+      width: 0 !important;
+      min-width: 0 !important;
+      height: 48px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      font-size: 18px !important;
+      color: #222;
+    }
+
+    .chat-compose input[type="text"]::placeholder {
+      color: #888;
+      opacity: 1;
+    }
+
+    .chat-compose .chat-file-button {
+      display: flex !important;
+      flex: 0 0 39px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 39px !important;
+      height: 42px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 9px !important;
+      background: transparent !important;
+      color: #222;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .chat-file-button:hover {
+      background: #f1f1f1 !important;
+    }
+
+    .chat-compose .chat-file-button svg {
+      display: block !important;
+      width: 31px !important;
+      height: 31px !important;
+    }
+
+    .chat-compose input[type="file"][hidden] {
+      display: none !important;
+    }
+
+    .chat-compose button[type="submit"] {
+      display: block !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      margin: 0 !important;
+      white-space: nowrap !important;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 17px;
+      background: #f3bd36;
+      color: #222;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .chat-compose button[type="submit"]:hover {
+      background: #e9ae20;
+    }
+
+    .chat-status {
+      font-size: 12px;
+      color: #777;
+      margin: 8px 0;
+    }
+
+    .chat-login {
+      display: grid;
+      gap: 12px;
+    }
+
+    .chat-login input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .chat-login button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      background: #f3bd36;
+      color: #222;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .chat-hidden {
+      display: none !important;
+    }
+
+    .chat-error {
+      color: #d32f2f;
+      font-size: 13px;
+    }
+
+    @media(max-width:480px) {
+      .chat-page {
+        margin: 12px auto;
+      }
+
+      .chat-messages {
+        height: 55vh;
+        min-height: 300px;
+      }
+
+      .chat-compose {
+        gap: 7px !important;
+        min-height: 62px !important;
+        padding: 7px 8px 7px 13px !important;
+      }
+
+      .chat-compose input[type="text"] {
+        font-size: 16px !important;
+      }
+
+      .chat-compose .chat-file-button {
+        flex-basis: 34px !important;
+        width: 34px !important;
+      }
+
+      .chat-compose .chat-file-button svg {
+        width: 27px !important;
+        height: 27px !important;
+      }
+
+      .chat-compose button[type="submit"] {
+        padding: 11px 12px;
+      }
+    }
+  </style>
+
+  <script>
+    document.documentElement.classList.add("auth-checking");
+  </script>
+</head>
+
+<body>
+
+<main class="wrap chat-page">
+
+  <div class="chat-header">
+    <button class="chat-back" id="chatBack" type="button">‹</button>
+    <div>
+      <h2 style="margin:0">Live Chat</h2>
+      <p class="muted" style="margin:3px 0 0">
+        Layanan bantuan RAKXZ STORE
+      </p>
+    </div>
+  </div>
+
+<section class="panel chat-login" id="chatLogin">
+  <h3>Menghubungkan Live Chat</h3>
+  <p class="muted" id="chatLoginError">
+    Sedang menghubungkan ke percakapan akun kamu...
+  </p>
+</section>
+
+  <section class="chat-box chat-hidden" id="chatRoom">
+
+    <div>
+      <b id="chatOrderLabel">Percakapan dengan Admin</b>
+      <p class="chat-status" id="chatSessionStatus">
+        Menghubungkan...
+      </p>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <p class="chat-status" id="chatMessageStatus"></p>
+
+    <form class="chat-compose" id="chatMessageForm">
+
+      <input
+        type="text"
+        id="chatMessageInput"
+        placeholder="Tulis pesan"
+        maxlength="4000"
+        autocomplete="off"
+      >
+
+      <label
+        class="chat-file-button"
+        title="Kirim foto atau file"
+        aria-label="Kirim foto atau file"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M20.5 11.5L11.2 20.8C8.9 23.1 5.2 23.1 2.9 20.8C.6 18.5.6 14.8 2.9 12.5L13.1 2.3C14.7.7 17.3.7 18.9 2.3C20.5 3.9 20.5 6.5 18.9 8.1L8.7 18.3C7.8 19.2 6.4 19.2 5.5 18.3C4.6 17.4 4.6 16 5.5 15.1L14.7 5.9"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+
+        <input
+          type="file"
+          id="chatFileInput"
+          hidden
+          accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,text/plain,application/zip,.docx,.xlsx"
+        >
+      </label>
+
+      <button type="submit" id="chatSendButton">
+        Kirim
+      </button>
+
+    </form>
+
+  </section>
+
+</main>
+
+  
+<script src="/supabase-config.js"></script>
+<script defer src="/motion.js"></script>
+
+<!-- Header dan menu buyer -->
+<script type="module" src="/buyer-shell.js"></script>
+
+<script type="module">
+  try {
+    const supabase = window.rakxzSupabaseClient;
+
+    if (!supabase?.auth) {
+      throw new Error("Koneksi akun tidak ditemukan.");
+    }
+
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error || !data?.session?.access_token) {
+      location.replace("/login.html");
+    } else {
+      document.documentElement.classList.remove("auth-checking");
+      await import("/live-chat.js");
+    }
+
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session) {
+        location.replace("/login.html");
+      }
+    });
+
+  } catch (error) {
+    console.error("Pemeriksaan sesi buyer gagal:", error);
+    location.replace("/login.html");
+  }
+</script>
+</body>
+</html>
