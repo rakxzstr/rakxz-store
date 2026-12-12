@@ -920,3 +920,196 @@ body :is(a:hover) {
     transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease !important;
   }
 }
+
+
+/* =========================================================
+   COMIC 3D — STRICT GLOBAL CLEANUP
+   Semua teks hitam. Tidak boleh ada aksen biru.
+   Semua permukaan utama memakai outline dan shadow hitam.
+   ========================================================= */
+:root {
+  --text: #17120F !important;
+  --muted: #17120F !important;
+  --accent: #17120F !important;
+  --accent2: #FFDF45 !important;
+  --blue: #FFDF45 !important;
+  --blue2: #FFF0B8 !important;
+  --midnight: #17120F !important;
+  --line: #17120F !important;
+  --shadow: 0 5px 0 #17120F !important;
+  --shadow-hover: 0 7px 0 #17120F !important;
+}
+
+/* Warna tulisan di seluruh halaman wajib hitam, termasuk link,
+   harga, saldo, badge, status, tombol, placeholder dan ikon teks. */
+html body,
+html body :where(*) {
+  color: #17120F !important;
+  text-shadow: none !important;
+}
+html body :where(svg) {
+  color: #17120F !important;
+}
+html body :where(svg [fill]:not([fill="none"])) {
+  fill: #17120F !important;
+}
+html body :where(svg [stroke]:not([stroke="none"])) {
+  stroke: #17120F !important;
+}
+html body :where(input::placeholder, textarea::placeholder) {
+  color: #17120F !important;
+  opacity: .72 !important;
+}
+
+/* Latar utama comic */
+html, body {
+  background: #FFF4D6 !important;
+  background-image: radial-gradient(rgba(23,18,15,.10) 1px, transparent 1px) !important;
+  background-size: 14px 14px !important;
+}
+
+/* Hapus semua latar biru dari komponen bernama blue,
+   termasuk tombol lama yang masih memakai class btn-blue. */
+body :where([class*="blue" i], [id*="blue" i]) {
+  background: #FFDF45 !important;
+  background-color: #FFDF45 !important;
+  background-image: none !important;
+  border-color: #17120F !important;
+  color: #17120F !important;
+  box-shadow: 0 5px 0 #17120F !important;
+}
+
+/* Kartu saldo dashboard — ganti gradasi biru lama */
+body .dash-balance,
+body .dash-balance::before,
+body .dash-balance::after,
+body .dash-balance-label,
+body .dash-balance-value,
+body .dash-balance * {
+  background: #FFDF45 !important;
+  background-image: none !important;
+  color: #17120F !important;
+  border-color: #17120F !important;
+  text-shadow: none !important;
+}
+body .dash-balance {
+  border: 2px solid #17120F !important;
+  border-radius: 18px !important;
+  box-shadow: 0 6px 0 #17120F !important;
+}
+body .dash-balance-value {
+  font-weight: 1000 !important;
+}
+
+/* Panel saldo/wallet/info pada dashboard dan halaman lain */
+body :where(
+  [class*="wallet" i], [id*="wallet" i],
+  [class*="balance" i], [id*="balance" i],
+  [class*="saldo" i], [id*="saldo" i],
+  [class*="info" i], [id*="info" i],
+  .dash-welcome, .dash-link, .dash-deposit-btn
+) {
+  background-color: #FFFDF5 !important;
+  background-image: none !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  border-radius: 15px !important;
+  box-shadow: 0 5px 0 #17120F !important;
+}
+body :where(.dash-balance, [class*="balance" i], [id*="balance" i]) :where(*) {
+  color: #17120F !important;
+}
+
+/* Semua permukaan/kartu utama harus punya bayangan hitam 3D */
+body :where(
+  header, .top, main, section.panel, .panel, .card, .tool, .feature,
+  .visual, .visual-main, .stat, .mini, .point, .cta, .about-box,
+  .order-card, .plan, .category-bar, .history-home, .side-menu,
+  .modal, .dialog, .dropdown, .table-wrap, .table-container,
+  .admin-card, .admin-panel, .dashboard-card, .profile-card,
+  .history-card, .deposit-card, .auth-card, .form-card, .content-card,
+  .nokos-stock-notice, .nokos-tips-card, .order-summary, .order-id,
+  .qris-notice, .success-message, .chat-box, .chat-header,
+  .chat-compose, .chat-message, .admin-menu button,
+  .admin-view > .panel, .service-card, .contact-link
+) {
+  border: 2px solid #17120F !important;
+  border-radius: 15px !important;
+  box-shadow: 0 5px 0 #17120F !important;
+}
+
+/* Komponen interaktif */
+body :where(button, .btn, a.btn, .primary, .secondary, .choose,
+  .submit-button, .action-button, .menu-toggle, .tab-button,
+  .icon-button, .page-back-arrow, .chat-file-button) {
+  background: #FFDF45 !important;
+  background-image: none !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 0 #17120F !important;
+  text-shadow: none !important;
+}
+body :where(button, .btn, a.btn, .primary, .secondary, .choose,
+  .submit-button, .action-button, .menu-toggle, .tab-button,
+  .icon-button, .page-back-arrow, .chat-file-button):hover {
+  background: #FFE98A !important;
+  color: #17120F !important;
+  border-color: #17120F !important;
+  box-shadow: 0 7px 0 #17120F !important;
+  transform: translateY(-2px) !important;
+}
+body :where(button, .btn, a.btn, .primary, .secondary, .choose):active {
+  box-shadow: 0 2px 0 #17120F !important;
+  transform: translateY(2px) !important;
+}
+
+/* Field formulir juga konsisten dengan garis dan bayangan hitam */
+body :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select, textarea
+) {
+  background: #FFFDF5 !important;
+  color: #17120F !important;
+  border: 2px solid #17120F !important;
+  border-radius: 11px !important;
+  box-shadow: 0 4px 0 #17120F !important;
+}
+body :where(input, select, textarea):focus {
+  outline: 2px solid #17120F !important;
+  outline-offset: 2px !important;
+  border-color: #17120F !important;
+}
+
+/* Badge/status dan elemen informasi: kuning/ivory, teks hitam */
+body :where(.status, .live, .status-badge, .badge, .pill, .chip,
+  .tag, .eyebrow, .kicker, .service-label, .visual-tag,
+  .nokos-stock-notice, .order-summary, .order-id, .qris-notice) {
+  color: #17120F !important;
+  border-color: #17120F !important;
+  box-shadow: 0 4px 0 #17120F !important;
+}
+body :where(.status, .live, .status-badge, .badge, .pill, .chip,
+  .tag, .eyebrow, .kicker, .service-label, .visual-tag) {
+  background: #FFDF45 !important;
+}
+
+/* Tidak ada warna biru pada menu, tautan, ikon atau hover */
+body a, body a:visited, body a:hover, body a:active,
+body .brand span, body .category-arrow, body .history-arrow,
+body .plan b, body .price, body .amount,
+body .wallet-balance, body .balance-value {
+  color: #17120F !important;
+}
+body :where(.side-menu a, .history-home, .plan, .category-bar):hover {
+  background: #FFDF45 !important;
+  color: #17120F !important;
+  border-color: #17120F !important;
+  box-shadow: 0 7px 0 #17120F !important;
+}
+
+/* Hentikan bayangan berwarna dari stylesheet lama */
+body :where(*) {
+  --shadow: 0 5px 0 #17120F !important;
+  --shadow-hover: 0 7px 0 #17120F !important;
+}
