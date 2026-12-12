@@ -39,19 +39,12 @@ export async function handler(event) {
 
     const supabase = db();
 
-    const { data, error } = await supabase
-      .from("admin_devices")
-      .update({
-        is_active: false,
-        token_hash: null
-      })
-      .eq("device_id", deviceId)
-      .eq("is_active", true)
-      .select("id");
+    const { data, error } = await supabase.rpc("revoke_admin_device", {
+      p_device_id: deviceId
+    });
 
     if (error) throw error;
-
-    if (!data || data.length === 0) {
+    if (data !== true) {
       return json(404, {
         error: "Perangkat tidak ditemukan atau sudah tidak aktif."
       });
