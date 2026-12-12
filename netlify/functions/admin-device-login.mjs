@@ -116,14 +116,16 @@ export async function handler(event) {
     }
 
     // Hanya perangkat yang sebelumnya dicabut yang wajib meminta persetujuan.
-    const { data: existingDevice, error: deviceLookupError } = await supabase
-      .from("admin_devices")
-      .select("is_active")
-      .eq("device_id", deviceId)
-      .maybeSingle();
+    const [{ data: existingDevice, error: deviceLookupError },
+      { data: revocationRecord, error: revocationError }] = await Promise.all([
+      supabase.from("admin_devices").select("is_active").eq("device_id", deviceId).maybeSingle(),
+      supabase.from("admin_device_revocations").select("device_id").eq("device_id", deviceId).maybeSingle()
+    ]);
     if (deviceLookupError) throw deviceLookupError;
+    if (revocationError) throw revocationError;
 
-    if (!approved && existingDevice && existingDevice.is_active !== true) {
+    // Perangkat yang pernah dicabut wajib disetujui, meskipun baris perangkatnya sudah dibersihkan.
+    if (!approved && (revocationRecord || (existingDevice && existingDevice.is_active !== true))) {
       const pending = await createApprovalRequest(supabase, {
         deviceId, deviceName, ip, location
       });
@@ -131,7 +133,7 @@ export async function handler(event) {
     }
 
     // Perangkat baru tanpa riwayat pencabutan boleh masuk langsung selama slot tersedia.
-    if (!approved && !existingDevice) {
+    if (!approved && !existingDevice && !revocationRecord) {
       const { count, error: countError } = await supabase
         .from("admin_devices")
         .select("id", { count: "exact", head: true })
@@ -173,6 +175,9 @@ export async function handler(event) {
     }
 
     if (approvalRequestId) {
+      const { error: clearRevocationError } = await supabase
+        .from("admin_device_revocations").delete().eq("device_id", deviceId);
+      if (clearRevocationError) throw clearRevocationError;
       await supabase.from("admin_device_login_requests")
         .update({ status: "completed" }).eq("request_id", approvalRequestId);
     }
