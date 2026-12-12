@@ -205,3 +205,60 @@ $$;
 
 revoke all on function public.register_admin_device_approved(text,text,text) from public;
 grant execute on function public.register_admin_device_approved(text,text,text) to service_role;
+
+
+-- Lưu riêng danh sách thiết bị yang pernah dicabut.
+-- Baris perangkat yang dicabut dihapus dari admin_devices agar daftar tetap rapi,
+-- tetapi device_id tetap tercatat sehingga tidak dapat login tanpa persetujuan.
+create table if not exists public.admin_device_revocations (
+  device_id text primary key,
+  revoked_at timestamptz not null default now()
+);
+
+alter table public.admin_device_revocations enable row level security;
+revoke all on public.admin_device_revocations from anon, authenticated;
+grant all on public.admin_device_revocations to service_role;
+
+-- Migrasikan perangkat nonaktif lama menjadi catatan pencabutan, lalu bersihkan daftar.
+insert into public.admin_device_revocations(device_id)
+select device_id from public.admin_devices where is_active = false
+on conflict (device_id) do nothing;
+
+delete from public.admin_devices where is_active = false;
+
+create or replace function public.revoke_admin_device(p_device_id text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  removed_count integer;
+begin
+  if p_device_id is null or length(p_device_id) < 16 or length(p_device_id) > 80 then
+    return false;
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext('rakxz-admin-device-limit'));
+
+  if not exists (
+    select 1 from public.admin_devices
+    where device_id = p_device_id and is_active = true
+  ) then
+    return false;
+  end if;
+
+  insert into public.admin_device_revocations(device_id, revoked_at)
+  values (p_device_id, now())
+  on conflict (device_id) do update set revoked_at = excluded.revoked_at;
+
+  delete from public.admin_devices
+  where device_id = p_device_id and is_active = true;
+
+  get diagnostics removed_count = row_count;
+  return removed_count = 1;
+end;
+$$;
+
+revoke all on function public.revoke_admin_device(text) from public;
+grant execute on function public.revoke_admin_device(text) to service_role;
