@@ -1171,3 +1171,80 @@ body .dash-balance :where(*) {
 body .dash-balance {
   box-shadow: 0 6px 0 #17120F !important;
 }
+
+
+/* FINAL HOTFIX v3: monochrome ink typography + remove legacy blue blocks. */
+html body, html body *, html body *::before, html body *::after {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  text-shadow: none !important;
+}
+html body .dash-balance,
+html body .dash-balance *,
+html body .dash-deposit-btn,
+html body .wa-service-panel,
+html body .wa-service-panel *,
+html body .wa-total-price,
+html body .wa-limits,
+html body .wa-limits *,
+html body .wa-emoji-wrap,
+html body .wa-emoji-wrap *,
+html body .wa-buy-button,
+html body .wa-order-success,
+html body .wa-order-success *,
+html body .success-back-arrow,
+html body [class*="blue" i],
+html body [id*="blue" i] {
+  background: #FFDF45 !important;
+  background-color: #FFDF45 !important;
+  background-image: none !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  border-color: #000000 !important;
+  box-shadow: 0 5px 0 #000000 !important;
+}
+html body .wa-select,
+html body .wa-link-input,
+html body .wa-fields-row input,
+html body .wa-order-success,
+html body .wa-emoji-wrap,
+html body .dash-welcome,
+html body .dash-stat,
+html body .dash-link,
+html body .dash-stats > * {
+  background: #FFFDF5 !important;
+  background-image: none !important;
+  border: 2px solid #000000 !important;
+  box-shadow: 0 5px 0 #000000 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html body .dash-balance,
+html body .dash-balance * {
+  background: #FFDF45 !important;
+  background-image: none !important;
+  border-color: #000000 !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+html body .dash-balance {
+  border: 2px solid #000000 !important;
+  box-shadow: 0 6px 0 #000000 !important;
+}
+html body .wa-service-panel,
+html body .wa-total-price,
+html body .wa-buy-button,
+html body .wa-order-success {
+  border: 2px solid #000000 !important;
+  box-shadow: 0 5px 0 #000000 !important;
+}
+html body .wa-service-panel,
+html body .wa-total-price,
+html body .wa-buy-button {
+  background: #FFDF45 !important;
+  background-image: none !important;
+}
+html body .wa-limits {
+  background: #FFF0B8 !important;
+  border: 2px dashed #000000 !important;
+}
