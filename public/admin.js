@@ -1842,6 +1842,10 @@ function render(orders) {
 // ========================================
 
 if (adminToken && adminDeviceId) {
+  // Tampilkan kerangka panel lebih dulu; token tetap diverifikasi server.
+  // Jika token tidak valid, loadOrders() akan mengarahkan kembali ke login.
+  showDashboard();
+  $("loginError").textContent = "";
   loadOrders();
 } else {
   clearAdminToken();
