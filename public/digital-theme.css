@@ -99,53 +99,63 @@ hr,.divider{border-color:var(--line)!important;background:var(--line)!important}
 
 
 
-/* DEEP DIGITAL BLUE — kartu biru tua, bukan biru muda */
+
+
+/* DIGITAL BLUE — latar putih kebiruan, kartu biru tua, teks kontras */
 :root{
- --bg:#071A3A;--panel:#0B2552;--line:#1E4A91;--text:#F4F8FF;
- --muted:#B7C9E8;--blue:#1456C0;--blue-dark:#0B3B91;
- --navy:#061735;--ice:#12366F;
- --shadow:0 8px 22px rgba(0,0,0,.22);
- --shadow-hover:0 10px 26px rgba(0,0,0,.3)
+ --bg:#F3F7FF;--panel:#0D2B5C;--line:#28518C;--text:#172B4D;
+ --muted:#647895;--blue:#1558C0;--blue-dark:#10469D;
+ --navy:#0A2045;--ice:#EAF2FF;
 }
-html,body{background:#061735!important;background-image:none!important;color:#F4F8FF!important}
+html,body{background:#F3F7FF!important;background-image:none!important;color:#172B4D!important}
+body{color:#172B4D!important}
 body,body *{text-shadow:none!important}
 body *{background-image:none!important}
-header,.top{background:#061735!important;color:#fff!important;border:0!important;border-bottom:1px solid #1E4A91!important;box-shadow:none!important;backdrop-filter:none!important}
-header *, .top *{color:#fff!important}
-.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel{
- background:#0B2552!important;background-image:none!important;color:#F4F8FF!important;
- border:1px solid #1E4A91!important;border-radius:16px!important;
- box-shadow:0 8px 22px rgba(0,0,0,.22)!important
+header,.top{background:#FFFFFF!important;color:#17315C!important;border:0!important;border-bottom:1px solid #D7E3F4!important;box-shadow:0 2px 10px rgba(24,55,100,.06)!important;backdrop-filter:none!important}
+header *, .top *{color:#17315C!important}
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,.nokos-tips-card,.order-card,.plan,.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel{
+ background:#0D2B5C!important;background-image:none!important;color:#F4F7FF!important;
+ border:1px solid #28518C!important;border-radius:16px!important;
+ box-shadow:0 7px 20px rgba(16,48,94,.12)!important
 }
-.panel h1,.panel h2,.panel h3,.card h1,.card h2,.card h3,.auth-card h1,.auth-card h2,.order-card h3,.dash-stat strong,.device-card h3,.buyer-card h3{color:#F4F8FF!important}
-.panel p,.panel small,.card p,.card small,.order-card p,.device-card p,.buyer-card p{color:#B7C9E8!important}
-.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,.chat-header,.admin-wrap>.hero,.hero-islamic{
- background:#102F68!important;background-image:none!important;color:#fff!important;
- border:1px solid #2860B5!important;box-shadow:none!important;border-radius:18px!important
+.panel h1,.panel h2,.panel h3,.panel h4,.card h1,.card h2,.card h3,.card h4,
+.auth-card h1,.auth-card h2,.order-card h3,.dash-stat strong,.device-card h3,.buyer-card h3{color:#FFFFFF!important}
+.panel p,.panel small,.panel label,.panel li,.card p,.card small,.card label,.card li,
+.order-card p,.device-card p,.buyer-card p{color:#D5E3F8!important}
+.hero-panel,.hero-art,.cta,.category-bar,.dash-welcome,.dash-balance,.chat-header,.admin-wrap>.hero{
+ background:#17417E!important;background-image:none!important;color:#FFFFFF!important;
+ border:1px solid #3568A9!important;box-shadow:none!important;border-radius:18px!important
 }
+.hero-panel *, .hero-art *, .cta *, .category-bar *, .dash-welcome *, .dash-balance *, .chat-header *, .admin-wrap>.hero *{color:#FFFFFF!important}
 .art-item,.card-icon,.tool .tool-icon,.category-icon,.history-icon,.dash-icon,.admin-nav-icon{
- background:#16458F!important;color:#fff!important;border:1px solid #3472CE!important;box-shadow:none!important
+ background:#1C4C91!important;color:#FFFFFF!important;border:1px solid #4778B8!important;box-shadow:none!important
 }
 .cards .card,.tool,.tool-grid .tool-choice,#toolsView .tool-grid .tool-choice{
- background:#102F68!important;background-image:none!important;border:1px solid #2860B5!important;color:#F4F8FF!important;box-shadow:0 8px 22px rgba(0,0,0,.2)!important
+ background:#12366F!important;background-image:none!important;border:1px solid #315F9E!important;
+ color:#FFFFFF!important;box-shadow:0 7px 18px rgba(16,48,94,.12)!important
 }
 .primary,.btn-blue,.choose,.syam-whatsapp-button,.wa-buy-button,.game-purchase-button,.dash-deposit-btn,.payment button,.confirm-actions button,.city-btn{
- background:#1456C0!important;background-image:none!important;color:#fff!important;border:1px solid #3472CE!important;box-shadow:none!important
+ background:#1558C0!important;background-image:none!important;color:#FFFFFF!important;
+ border:1px solid #1558C0!important;box-shadow:none!important
 }
 .secondary,.btn-outline,.reset-back,.history-link,.icon-button,.page-back-arrow,.back,.google-button{
- background:#102F68!important;background-image:none!important;color:#DCEBFF!important;border:1px solid #2860B5!important;box-shadow:none!important
+ background:#EAF2FF!important;background-image:none!important;color:#174A91!important;
+ border:1px solid #C7D9F2!important;box-shadow:none!important
 }
-input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),textarea,select{
- background:#071A3A!important;color:#F4F8FF!important;border:1px solid #2860B5!important
-}
-input::placeholder,textarea::placeholder{color:#8FAAD3!important}
+input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),
+textarea,select{background:#FFFFFF!important;color:#172B4D!important;border:1px solid #C7D7EC!important}
+input::placeholder,textarea::placeholder{color:#71839D!important}
 .balance,.order-summary,.order-id,.nokos-stock-notice,.qris-notice,.payment-status,.countdown-box,.reset-panel,.dash-store,.wa-limits{
- background:#102F68!important;background-image:none!important;color:#F4F8FF!important;border-color:#2860B5!important;box-shadow:none!important
+ background:#EAF2FF!important;background-image:none!important;color:#17315C!important;
+ border-color:#C7D9F2!important;box-shadow:none!important
 }
-#homeView,#homeView #catalog,#catalog{background:#061735!important;background-image:none!important;color:#F4F8FF!important}
-#homeView .hero,#homeView .rakxz-home-hero{background:#102F68!important;background-image:none!important;color:#fff!important}
-#homeView .rakxz-hero-points span{background:#16458F!important;color:#fff!important;border-color:#3472CE!important}
-#syamWhatsappView .syam-payment-info,#nokosWhatsappView .syam-payment-info{background:#1456C0!important;background-image:none!important;box-shadow:none!important;transform:none!important}
+.balance *, .order-summary *, .order-id *, .nokos-stock-notice *, .qris-notice *,
+.payment-status *, .countdown-box *, .reset-panel *, .dash-store *, .wa-limits *{color:#17315C!important}
+#homeView,#homeView #catalog,#catalog{background:#F3F7FF!important;background-image:none!important;color:#172B4D!important}
+#homeView .hero,#homeView .rakxz-home-hero{background:#17417E!important;background-image:none!important;color:#FFFFFF!important}
+#homeView .hero *,#homeView .rakxz-home-hero *{color:#FFFFFF!important}
+#homeView .rakxz-hero-points span{background:#EAF2FF!important;color:#17417E!important;border-color:#C7D9F2!important}
+#syamWhatsappView .syam-payment-info,#nokosWhatsappView .syam-payment-info{background:#1558C0!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important;transform:none!important}
 #syamWhatsappView .syam-whatsapp-panel:before,#nokosWhatsappView .syam-whatsapp-panel:before{display:none!important;content:none!important}
-#toolsView .tools-panel,#musicView .music-panel{background:#102F68!important;border-color:#2860B5!important}
-#toolsView .tool-grid .tool-choice{background:#102F68!important;border-color:#2860B5!important}
+#toolsView .tools-panel,#musicView .music-panel{background:#0D2B5C!important;border-color:#28518C!important;color:#FFFFFF!important}
+#toolsView .tool-grid .tool-choice{background:#12366F!important;border-color:#315F9E!important;color:#FFFFFF!important}
