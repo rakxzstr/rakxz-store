@@ -1,4 +1,3 @@
-
 {
   "version": 2,
   "outputDirectory": "public",
@@ -11,6 +10,18 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/tools-islamic",
+      "destination": "/tools-islamic.html"
+    },
+    {
+      "source": "/tools",
+      "destination": "/store.html"
+    },
+    {
+      "source": "/store",
+      "destination": "/store.html"
+    },
     {
       "source": "/dashboard",
       "destination": "/dashboard.html"
