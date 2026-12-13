@@ -39,6 +39,11 @@ export async function handler(event) {
     if(error) throw error;
     if(!req) return json(404,{error:"Permintaan tidak ditemukan atau sudah diproses."});
     if(decision==="approve") {
+      const {count:activeCount,error:countError}=await supabase.from("admin_devices").select("device_id",{count:"exact",head:true}).eq("is_active",true);
+      if(countError) throw countError;
+      const {data:alreadyActive,error:activeError}=await supabase.from("admin_devices").select("device_id").eq("device_id",req.device_id).eq("is_active",true).maybeSingle();
+      if(activeError) throw activeError;
+      if(Number(activeCount||0)>=4&&!alreadyActive) return json(409,{error:"Empat perangkat sudah aktif. Cabut akses salah satu perangkat terlebih dahulu."});
       const {error:insertError}=await supabase.from("admin_devices").upsert({
         device_id:req.device_id,device_name:req.device_name,token_hash:req.token_hash,is_active:true,last_seen_at:new Date().toISOString(),ip_address:req.ip_address,province:req.province,city:req.city,postal_code:req.postal_code,country:req.country
       },{onConflict:"device_id"});
