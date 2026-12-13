@@ -8,6 +8,7 @@
   <title>Dashboard — RAKXZ STORE</title>
 
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/digital-theme.css?v=rakxz-theme-20261213">
 
   <style>
     .dashboard-wrap {
@@ -119,12 +120,14 @@
     }
 
     .dash-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       gap: 12px;
+      width: 100%;
     }
 
     .dash-link {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -204,7 +207,11 @@
     }
 
     @media (max-width: 700px) {
-      .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; }
+      .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap:7px; }
+      .dash-link { min-height:100px; padding:7px; border-width:1.5px; }
+      .dash-link .dash-icon { width:28px;height:28px; margin-bottom:6px; }
+      .dash-link .dash-icon svg { width:17px;height:17px; }
+      .dash-link .dash-title { font-size:10px; overflow-wrap:anywhere; }
       .dash-link { min-height:105px; padding:9px; }
       .dash-link .dash-icon { width:30px;height:30px; margin-bottom:7px; border-radius:9px; }
       .dash-link .dash-title {font-size:11px;}
