@@ -366,7 +366,8 @@ export async function handler(event) {
         payment_expires_at,
         payment_invoice_id,
         payment_last_checked_at,
-        price
+        price,
+        created_at
       `)
       .eq("order_id", clean)
       .eq("buyer_id", authData.user.id)
