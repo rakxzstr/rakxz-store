@@ -421,6 +421,7 @@ async function loadOrders() {
     await loadAdminDevices();
 
     render(data.orders || []);
+    await loadWhatsappServiceOrders();
 
     initializeOrderNotifications(data.orders || []);
 
@@ -431,6 +432,88 @@ async function loadOrders() {
     return false;
   }
 }
+
+
+/* ========================================
+   PESANAN SUNTIK SALURAN WHATSAPP
+======================================== */
+async function loadWhatsappServiceOrders() {
+  const root = $("whatsappServiceAdminOrders");
+  const message = $("whatsappServiceAdminMessage");
+  if (!root || !adminToken) return;
+  message.textContent = "Memuat pesanan Suntik Saluran...";
+  try {
+    const response = await fetch("/api/list-whatsapp-service-orders", {
+      method: "GET", headers: authHeaders(), cache: "no-store"
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Gagal memuat pesanan Suntik Saluran.");
+    root.replaceChildren();
+    const orders = data.orders || [];
+    if (!orders.length) {
+      message.textContent = "Belum ada pesanan Suntik Saluran.";
+      return;
+    }
+    message.textContent = orders.length + " pesanan Suntik Saluran.";
+    orders.forEach(order => {
+      const card = document.createElement("article");
+      card.className = "order-card";
+      const heading = document.createElement("h3");
+      heading.textContent = "Pesanan Suntik Saluran · " + order.order_id;
+      const details = document.createElement("p");
+      details.textContent = "Buyer ID: " + order.buyer_id;
+      const link = document.createElement("p");
+      link.textContent = "Link: " + order.channel_link;
+      link.style.overflowWrap = "anywhere";
+      const quantity = document.createElement("p");
+      quantity.textContent = "Jumlah: " + Number(order.quantity).toLocaleString("id-ID");
+      const total = document.createElement("p");
+      total.textContent = "Total: " + money(order.total_price);
+      const created = document.createElement("p");
+      created.textContent = "Waktu: " + formatDate(order.created_at);
+      const statusLabel = document.createElement("label");
+      statusLabel.textContent = "Status pesanan";
+      const status = document.createElement("select");
+      ["Pending","Processing","Berhasil"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value; option.textContent = value; status.appendChild(option);
+      });
+      status.value = order.status;
+      const startLabel = document.createElement("label");
+      startLabel.textContent = "Jumlah awal (opsional)";
+      const start = document.createElement("input");
+      start.type = "number"; start.min = "0"; start.value = order.starting_count ?? "";
+      const deliveredLabel = document.createElement("label");
+      deliveredLabel.textContent = "Jumlah berhasil (opsional)";
+      const delivered = document.createElement("input");
+      delivered.type = "number"; delivered.min = "0"; delivered.value = order.delivered_count ?? "";
+      const save = document.createElement("button");
+      save.type = "button"; save.className = "secondary small"; save.textContent = "Simpan perubahan";
+      save.addEventListener("click", async () => {
+        save.disabled = true; save.textContent = "Menyimpan...";
+        try {
+          const update = await fetch("/api/update-whatsapp-service-order", {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ id: order.id, status: status.value, startingCount: start.value, deliveredCount: delivered.value })
+          });
+          const result = await update.json();
+          if (!update.ok || !result.ok) throw new Error(result.error || "Gagal memperbarui pesanan.");
+          message.textContent = "Pesanan " + order.order_id + " berhasil diperbarui.";
+          await loadWhatsappServiceOrders();
+        } catch (error) {
+          message.textContent = error.message;
+          save.disabled = false; save.textContent = "Simpan perubahan";
+        }
+      });
+      card.append(heading, details, link, quantity, total, created, statusLabel, status, startLabel, start, deliveredLabel, delivered, save);
+      root.appendChild(card);
+    });
+  } catch (error) {
+    message.textContent = error.message || "Gagal memuat pesanan Suntik Saluran.";
+  }
+}
+$("refreshWhatsappServiceOrders")?.addEventListener("click", loadWhatsappServiceOrders);
+
 
 // ========================================
 // PENGATURAN STATUS TOKO
