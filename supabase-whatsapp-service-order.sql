@@ -32,6 +32,8 @@ ALTER TABLE public.buyer_wallet_transactions
   CHECK (transaction_type IN ('admin_add', 'admin_subtract', 'purchase'));
 
 
+DROP FUNCTION IF EXISTS public.create_whatsapp_service_order(uuid, text, text, text, integer, text);
+
 CREATE OR REPLACE FUNCTION public.create_whatsapp_service_order(
   p_buyer_id uuid,
   p_order_id text,
