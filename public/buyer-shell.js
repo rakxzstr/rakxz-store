@@ -1,8 +1,18 @@
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-(() => {
+(async () => {
   if (document.getElementById("rakxzBuyerShell")) return;
+
+  if (!window.RAKXZ_SUPABASE_URL || !window.RAKXZ_SUPABASE_KEY) {
+    await new Promise((resolve, reject) => {
+      const configScript = document.createElement("script");
+      configScript.src = "/supabase-config.js?v=20261213";
+      configScript.onload = resolve;
+      configScript.onerror = () => reject(new Error("Konfigurasi Supabase gagal dimuat."));
+      document.head.appendChild(configScript);
+    });
+  }
 
   const supabase =
     window.rakxzSupabaseClient ||
@@ -325,7 +335,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Dashboard</span>
     </a>
 
-    <a href="/store">
+    <a href="/store.html">
       ${icon("order")}
       <span>Belanja Produk</span>
     </a>
@@ -403,8 +413,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   const toggle = shell.querySelector("#rakxzGlobalMenuToggle");
   const backButton = shell.querySelector("#rakxzGlobalBack");
   backButton.addEventListener("click", () => {
-    if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) {
-      window.history.back();
+    if (window.history.length > 1) {
+      window.history.go(-1);
     } else {
       window.location.assign("/dashboard");
     }
@@ -526,7 +536,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         );
       }
 
-      const balance = Number(result.balance);
+      const balance = Number(result.balance ?? result.wallet?.balance ?? result.walletBalance);
 
       if (!Number.isFinite(balance)) {
         throw new Error("Format saldo tidak valid.");
@@ -537,7 +547,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
     } catch (error) {
       console.error("Header buyer:", error);
-      balanceElement.textContent = "Saldo: --";
+      balanceElement.textContent = "Saldo: gagal dimuat";
     } finally {
       balanceLoading = false;
     }
