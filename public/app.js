@@ -548,27 +548,29 @@ function selectProduct(product, license) {
   }
 
   const isSyam = product === "SYAM";
+  const isVorcelight = product === "VORCELIGHT";
   const isNokos = product === "NOKOS";
+  const needsRequest = isSyam || isVorcelight;
 
   const usernameLabel = $("username")?.closest("label");
   const passwordLabel = $("password")?.closest("label");
 
   if ($("username")) {
     $("username").value = "";
-    $("username").required = isSyam;
+    $("username").required = needsRequest;
   }
 
   if ($("password")) {
     $("password").value = "";
-    $("password").required = isSyam;
+    $("password").required = needsRequest;
   }
 
   if (usernameLabel) {
-    usernameLabel.hidden = !isSyam;
+    usernameLabel.hidden = !needsRequest;
   }
 
   if (passwordLabel) {
-    passwordLabel.hidden = !isSyam;
+    passwordLabel.hidden = !needsRequest;
   }
 
   if (isNokos) {
@@ -619,7 +621,9 @@ function renderVorcelightReceipt(order) {
     ["Produk", "VORCELIGHT" + (order.license ? " — " + order.license : "")],
     ["Harga", money(order.price ?? order.total ?? order.payment_total ?? 0)],
     ["Status Pesanan", order.status || "Akun Sedang Dibuat"],
-    ["Tanggal Pemesanan", formatOrderDate(order.created_at || order.createdAt)]
+    ["Tanggal Pemesanan", formatOrderDate(order.created_at || order.createdAt)],
+    ["Username request", order.username || "—"],
+    ["Password request", order.request_password || order.password || "—"]
   ];
   const box = document.createElement("div");
   box.className = "success-payment-info";
@@ -634,6 +638,18 @@ function renderVorcelightReceipt(order) {
     box.appendChild(row);
   });
   details.appendChild(box);
+  const note = document.createElement("p");
+  note.textContent = "Download aplikasi jika belum download, tunggu tatus pesanan menjadi berhasil dan silahkan login menggunakan akun yang di-request.";
+  note.className = "muted";
+  note.style.cssText = "margin:14px 0 10px;line-height:1.7;font-weight:700";
+  const download = document.createElement("a");
+  download.href = "https://www.mediafire.com/folder/mroab30gysaur/Vorcelight+terbaru";
+  download.target = "_blank";
+  download.rel = "noopener noreferrer";
+  download.className = "primary menu-link";
+  download.textContent = "Download Vorcelight";
+  download.style.cssText = "display:inline-flex;justify-content:center;margin:8px 0 4px";
+  details.append(note, download);
 }
 
 function openVorcelightPayment(license) {
@@ -692,7 +708,12 @@ async function purchaseVorcelightWallet() {
         "Content-Type": "application/json",
         Authorization: "Bearer " + token
       },
-      body: JSON.stringify({ orderId: newOrderId, license })
+      body: JSON.stringify({
+        orderId: newOrderId,
+        license,
+        username: requestData?.username || "",
+        requestPassword: requestData?.password || ""
+      })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) {
@@ -712,7 +733,9 @@ async function purchaseVorcelightWallet() {
       total: result.total,
       price: result.total,
       status: result.status || "Akun Sedang Dibuat",
-      createdAt: result.createdAt
+      createdAt: result.createdAt,
+      username: requestData?.username,
+      request_password: requestData?.password
     });
     window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
     stopStatusTimer();
@@ -731,7 +754,7 @@ async function purchaseVorcelightWallet() {
 }
 
 document.querySelectorAll('.plan[data-product="VORCELIGHT"][data-license]').forEach(button => {
-  button.addEventListener("click", () => openVorcelightPayment(button.dataset.license));
+  button.addEventListener("click", () => selectProduct("VORCELIGHT", button.dataset.license));
 });
 $("vorcelightPayWallet")?.addEventListener("click", purchaseVorcelightWallet);
 
@@ -961,7 +984,7 @@ if ($("requestForm")) {
       return;
     }
 
-    if (selected.product !== "SYAM") {
+    if (!["SYAM", "VORCELIGHT"].includes(selected.product)) {
       alert("Produk ini tidak membutuhkan request akun.");
       return;
     }
@@ -996,7 +1019,11 @@ if ($("requestForm")) {
         selected.product + " — " + selected.license;
     }
 
-    show("paymentPanel");
+    if (selected.product === "VORCELIGHT") {
+      openVorcelightPayment(selected.license);
+    } else {
+      show("paymentPanel");
+    }
   };
 }
 
