@@ -35,6 +35,13 @@
 
     if (viewId === "stockView") {
       $("refreshNokosStockList")?.click();
+    }
+    if (viewId === "buyersView") {
+      $("buyerAccountsRefresh")?.click();
+    }
+    if (viewId === "devicesView") {
+      $("refreshAdminDevices")?.click();
+      $("refreshAdminApprovals")?.click();
     }}
 
   toggle.addEventListener("click", () => {
