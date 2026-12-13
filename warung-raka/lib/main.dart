@@ -553,6 +553,15 @@ class Tx {
   factory Tx.fromJson(Map<String,dynamic> j) => Tx(id:j['id'],type:j['type'],note:j['note']??'',method:j['method']??'-',status:j['status']??'Lunas',product:j['product']??'',amount:j['amount'],qty:j['qty']??1,date:DateTime.parse(j['date']));
 }
 
+class StoreProduct {
+  final String id, name;
+  final int price;
+  const StoreProduct({required this.id, required this.name, required this.price});
+  Map<String,dynamic> toJson()=>{'id':id,'name':name,'price':price};
+  factory StoreProduct.fromJson(Map<String,dynamic> j)=>StoreProduct(
+    id:j['id'].toString(),name:j['name'].toString(),price:(j['price'] as num).toInt());
+}
+
 class HomePage extends StatefulWidget {
   final String username;
   const HomePage({super.key, required this.username});
@@ -561,6 +570,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int tab = 0;
   List<Tx> items = [];
+  List<StoreProduct> customProducts = [];
   bool loading = true;
   String salesPeriodMode = 'Bulan & Tahun';
   int selectedSalesMonth = DateTime.now().month;
@@ -571,6 +581,11 @@ class _HomePageState extends State<HomePage> {
     final localKey = 'wr_transactions_${widget.username}';
     final deletedKey = 'wr_deleted_transactions_${widget.username}';
     final raw = prefs.getString(localKey);
+    final productRaw = prefs.getString('wr_products_${widget.username}');
+    if (productRaw != null) {
+      try { customProducts = (jsonDecode(productRaw) as List)
+        .map((e)=>StoreProduct.fromJson(Map<String,dynamic>.from(e))).toList(); } catch (_) {}
+    }
     List<Tx> localItems = [];
     if (raw != null) {
       try {
@@ -599,6 +614,16 @@ class _HomePageState extends State<HomePage> {
         qty: (row['qty'] as num?)?.toInt() ?? 1,
         date: DateTime.parse(row['transaction_date']).toLocal(),
       )).toList();
+
+      try {
+        final productRows = await supabase.from('user_products').select()
+          .eq('user_id', userId).order('name');
+        customProducts = productRows.map<StoreProduct>((row)=>StoreProduct(
+          id:row['id'].toString(),name:row['name'].toString(),
+          price:(row['price'] as num).toInt())).toList();
+        await prefs.setString('wr_products_${widget.username}',
+          jsonEncode(customProducts.map((e)=>e.toJson()).toList()));
+      } catch (_) {}
 
       // Gabungkan data cloud dan lokal. Data lokal yang belum terunggah
       // tidak akan hilang hanya karena cloud sudah berisi transaksi lain.
@@ -671,6 +696,73 @@ class _HomePageState extends State<HomePage> {
     if (deletedIds.isNotEmpty) {
       await prefs.remove(deletedKey);
     }
+  }
+
+  Future<void> saveProducts() async {
+    final prefs=await SharedPreferences.getInstance();
+    await prefs.setString('wr_products_${widget.username}',
+      jsonEncode(customProducts.map((e)=>e.toJson()).toList()));
+    try {
+      final userId=supabase.auth.currentUser?.id;
+      if(userId!=null && customProducts.isNotEmpty) {
+        await supabase.from('user_products').upsert(
+          customProducts.map((p)=>{'id':p.id,'user_id':userId,'name':p.name,'price':p.price}).toList(),
+          onConflict:'id');
+      }
+    } catch (_) {
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content:Text('Produk tersimpan di HP, tetapi sinkronisasi online gagal.')));
+    }
+    if(mounted)setState((){});
+  }
+
+  Future<void> editProduct({StoreProduct? existing}) async {
+    final nameCtrl=TextEditingController(text:existing?.name??'');
+    final priceCtrl=TextEditingController(text:existing?.price.toString()??'');
+    final result=await showDialog<StoreProduct>(context:context,builder:(c)=>AlertDialog(
+      title:Text(existing==null?'Tambah Produk':'Edit Produk'),
+      content:Column(mainAxisSize:MainAxisSize.min,children:[
+        TextField(controller:nameCtrl,textCapitalization:TextCapitalization.words,
+          decoration:const InputDecoration(labelText:'Nama produk')),
+        const SizedBox(height:12),
+        TextField(controller:priceCtrl,keyboardType:TextInputType.number,
+          decoration:const InputDecoration(labelText:'Harga jual (Rp)')),
+      ]),
+      actions:[
+        TextButton(onPressed:()=>Navigator.pop(c),child:const Text('Batal')),
+        FilledButton(onPressed:(){
+          final name=nameCtrl.text.trim();
+          final price=int.tryParse(priceCtrl.text.replaceAll(RegExp(r'[^0-9]'),''));
+          if(name.isEmpty||price==null||price<=0){
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Isi nama dan harga yang valid.')));
+            return;
+          }
+          Navigator.pop(c,StoreProduct(id:existing?.id??DateTime.now().microsecondsSinceEpoch.toString(),name:name,price:price));
+        },child:const Text('Simpan')),
+      ]));
+    nameCtrl.dispose();priceCtrl.dispose();
+    if(result==null)return;
+    if(customProducts.any((p)=>p.name.toLowerCase()==result.name.toLowerCase()&&p.id!=result.id)){
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Nama produk sudah digunakan.')));
+      return;
+    }
+    setState((){
+      final i=customProducts.indexWhere((p)=>p.id==result.id);
+      if(i<0)customProducts.add(result);else customProducts[i]=result;
+      customProducts.sort((a,b)=>a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    });
+    await saveProducts();
+  }
+
+  Future<void> removeProduct(StoreProduct product) async {
+    final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(
+      title:const Text('Hapus produk?'),content:Text('Hapus "${product.name}" dari daftar produk?'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Batal')),
+        FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Hapus'))]));
+    if(ok!=true)return;
+    setState(()=>customProducts.removeWhere((p)=>p.id==product.id));
+    await saveProducts();
+    try{await supabase.from('user_products').delete().eq('id',product.id);}catch(_){}
   }
 
   Future<void> save() async {
@@ -788,6 +880,18 @@ class _HomePageState extends State<HomePage> {
     for (final sale in sales) { final key = sale.product.isEmpty ? 'Produk tanpa nama' : sale.product; final row = totals.putIfAbsent(key, () => [0, 0]); row[0] += sale.qty; row[1] += sale.amount; }
     return ListView(padding:const EdgeInsets.fromLTRB(16,8,16,90),children:[
       const Text('Catatan Penjualan Produk',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
+      const SizedBox(height:12),
+      FilledButton.icon(onPressed:()=>editProduct(),icon:const Icon(Icons.add),label:const Text('Tambah Produk')),
+      if(customProducts.isNotEmpty) ...[
+        const SizedBox(height:8),
+        const Text('Produk Saya',style:TextStyle(fontSize:16,fontWeight:FontWeight.w900)),
+        ...customProducts.map((p)=>Card(color:Colors.white,child:ListTile(
+          leading:const CircleAvatar(child:Icon(Icons.inventory_2_outlined)),
+          title:Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),
+          subtitle:Text(money.format(p.price)),
+          trailing:PopupMenuButton<String>(onSelected:(v){if(v=='edit')editProduct(existing:p);if(v=='delete')removeProduct(p);},
+            itemBuilder:(_)=>const [PopupMenuItem(value:'edit',child:Text('Edit')),PopupMenuItem(value:'delete',child:Text('Hapus'))])))),
+      ],
       const SizedBox(height:6),
       const Text('Lihat penjualan per bulan dan tahun, atau satu tahun penuh.',style:TextStyle(color:Colors.black54)),
       const SizedBox(height:14),
@@ -838,7 +942,7 @@ class _HomePageState extends State<HomePage> {
   }
   Widget emptyState(String text)=>Center(child:Padding(padding:const EdgeInsets.all(30),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.inbox_outlined,size:54,color:Colors.black26),const SizedBox(height:10),Text(text,style:const TextStyle(color:Colors.black54))])));
   Future<void> openAdd({String? initial}) async {
-    final result=await Navigator.push<TxDraft>(context,MaterialPageRoute(builder:(_)=>AddTransactionPage(initial:initial)));
+    final result=await Navigator.push<TxDraft>(context,MaterialPageRoute(builder:(_)=>AddTransactionPage(initial:initial,customProducts:customProducts)));
     if(result!=null) await addTx(result.type,result.amount,result.note,result.method,result.status,result.product,result.qty,result.date);
   }
 }
@@ -851,7 +955,8 @@ class TxDraft {
 }
 class AddTransactionPage extends StatefulWidget {
   final String? initial;
-  const AddTransactionPage({super.key,this.initial});
+  final List<StoreProduct> customProducts;
+  const AddTransactionPage({super.key,this.initial,this.customProducts=const []});
   @override State<AddTransactionPage> createState()=>_AddTransactionPageState();
 }
 class _AddTransactionPageState extends State<AddTransactionPage> {
@@ -879,7 +984,8 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
           // Semua kata/fragmen yang diketik harus ditemukan di nama produk.
           // Contoh: "fire 50" cocok dengan "Free Fire 50 Diamond".
           final terms=q.split(RegExp(r'\s+')).where((term)=>term.isNotEmpty).toList();
-          final matches=websiteProducts.where((name){
+          final availableProducts=[...websiteProducts,...customProducts.map((p)=>p.name)].toSet().toList();
+          final matches=availableProducts.where((name){
             final lower=name.toLowerCase();
             return terms.every((term)=>lower.contains(term));
           }).toList();
@@ -900,7 +1006,11 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
           // Tampilkan hingga 30 rekomendasi agar pilihan lebih banyak.
           return matches.take(30);
         },
-        onSelected:(value){final price=websiteProductPrices[value];if(price!=null)amount.text=price.toString();},
+        onSelected:(value){
+          final matches=customProducts.where((p)=>p.name==value);
+          final price=matches.isNotEmpty?matches.first.price:websiteProductPrices[value];
+          if(price!=null)amount.text=price.toString();
+        },
         fieldViewBuilder:(context,controller,focusNode,onSubmitted)=>TextField(controller:controller,focusNode:focusNode,decoration:const InputDecoration(labelText:'Cari dan pilih produk website',hintText:'Contoh: Free Fire, SYAM, VORCELIGHT',prefixIcon:Icon(Icons.search))),
         optionsViewBuilder:(context,onSelected,options)=>Align(alignment:Alignment.topLeft,child:Material(elevation:5,borderRadius:BorderRadius.circular(12),child:ConstrainedBox(constraints:const BoxConstraints(maxHeight:280),child:ListView.builder(padding:EdgeInsets.zero,shrinkWrap:true,itemCount:options.length,itemBuilder:(context,index){final option=options.elementAt(index);return ListTile(dense:true,title:Text(option),trailing:const Icon(Icons.north_west,size:16),onTap:()=>onSelected(option));})))),
       ),
