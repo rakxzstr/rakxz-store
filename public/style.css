@@ -1228,3 +1228,9 @@ p,.muted,.hint,.subtitle,.auth-description,.history-info,.deposit-details,
 #rakxzBuyerDrawer a{background:#FFFDF5!important;color:#17130a!important}
 #rakxzBuyerDrawer a:hover{background:#FFD93D!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Tab kategori produk Top Up Game */
+.game-product-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.game-product-tabs .game-product-tab{appearance:none!important;background:#fff!important;color:#17130a!important;border:2px solid #17130a!important;border-radius:10px!important;box-shadow:0 3px 0 #D6B52F!important;padding:9px 14px!important;font-size:13px!important;font-weight:800!important;cursor:pointer}
+.game-product-tabs .game-product-tab.active,.game-product-tabs .game-product-tab.active:hover{background:#E63B2E!important;color:#fff!important;border-color:#17130a!important}
+.game-product-tabs .game-product-tab:not(.active):hover{background:#fff!important;color:#17130a!important;transform:translateY(-1px)}
