@@ -618,9 +618,16 @@ class _HomePageState extends State<HomePage> {
       try {
         final productRows = await supabase.from('user_products').select()
           .eq('user_id', userId).order('name');
-        customProducts = productRows.map<StoreProduct>((row)=>StoreProduct(
-          id:row['id'].toString(),name:row['name'].toString(),
-          price:(row['price'] as num).toInt())).toList();
+        if (productRows.isEmpty && customProducts.isNotEmpty) {
+          // Pertahankan produk lokal yang dibuat sebelum tabel cloud tersedia.
+          await supabase.from('user_products').upsert(
+            customProducts.map((p)=>{'id':p.id,'user_id':userId,'name':p.name,'price':p.price}).toList(),
+            onConflict:'id');
+        } else {
+          customProducts = productRows.map<StoreProduct>((row)=>StoreProduct(
+            id:row['id'].toString(),name:row['name'].toString(),
+            price:(row['price'] as num).toInt())).toList();
+        }
         await prefs.setString('wr_products_${widget.username}',
           jsonEncode(customProducts.map((e)=>e.toJson()).toList()));
       } catch (_) {}
