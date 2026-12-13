@@ -35,14 +35,7 @@
 
     if (viewId === "stockView") {
       $("refreshNokosStockList")?.click();
-    }
-
-    if (viewId === "adminChatView") {
-      document.dispatchEvent(
-        new CustomEvent("rakxz:admin-chat-open")
-      );
-    }
-  }
+    }}
 
   toggle.addEventListener("click", () => {
     if (menu.classList.contains("open")) {
