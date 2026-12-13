@@ -41,7 +41,6 @@
     }
     if (viewId === "devicesView") {
       $("refreshAdminDevices")?.click();
-      $("refreshAdminApprovals")?.click();
     }}
 
   toggle.addEventListener("click", () => {
