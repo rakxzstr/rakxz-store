@@ -9,6 +9,32 @@
   <link rel="stylesheet" href="/style.css">
 
   <style>
+    .syam-whatsapp-panel { display:grid; gap:16px; }
+    .syam-payment-info {
+      padding:16px;
+      border:1px solid #BFDBFE;
+      border-radius:14px;
+      background:#EFF6FF;
+      color:#17315C;
+      line-height:1.65;
+    }
+    .syam-payment-info h3 { margin:0 0 8px; font-size:16px; }
+    .syam-payment-info p { margin:0; font-size:13px; }
+    .payment-steps { display:grid; gap:7px; margin-top:14px; }
+    .payment-steps span {
+      padding:9px 11px;
+      border-radius:9px;
+      background:#FFFFFF;
+      font-size:12px;
+      font-weight:700;
+    }
+    .syam-whatsapp-button {
+      display:block;
+      width:100%;
+      box-sizing:border-box;
+      text-align:center;
+      text-decoration:none;
+    }
     body.auth-checking {
       visibility: hidden;
     }
@@ -353,6 +379,53 @@
         </span>
         <span class="nokos-tips-arrow">›</span>
       </button>
+    </section>
+  </section>
+
+  <!-- PEMBAYARAN MANUAL SYAM MELALUI WHATSAPP -->
+  <section id="syamWhatsappView" class="hidden">
+    <div class="page-navigation">
+      <button id="backSyamWhatsapp" class="icon-button" type="button" aria-label="Kembali ke pilihan SYAM">←</button>
+    </div>
+    <section class="panel syam-whatsapp-panel">
+      <p class="eyebrow">PEMBAYARAN SYAM</p>
+      <h2>Chat WhatsApp Admin</h2>
+      <p class="muted payment-intro" id="syamWhatsappIntro">Konfirmasi detail pembelian SYAM bersama admin.</p>
+      <div class="syam-payment-info">
+        <h3 id="syamWhatsappInfoTitle">Detail pembelian SYAM</h3>
+        <p id="syamWhatsappInfoText">Pilih lisensi SYAM untuk melihat detail pembelian.</p>
+        <div class="payment-steps">
+          <span>01 · Pilih lisensi</span>
+          <span>02 · Konfirmasi &amp; bayar</span>
+          <span>03 · Proses aktivasi</span>
+        </div>
+      </div>
+      <a id="syamWhatsAppButton" class="primary syam-whatsapp-button"
+        href="https://wa.me/6283839008764" target="_blank" rel="noopener noreferrer">Chat WhatsApp Admin</a>
+    </section>
+  </section>
+
+  <!-- PEMBAYARAN MANUAL NOKOS MELALUI WHATSAPP -->
+  <section id="nokosWhatsappView" class="hidden">
+    <div class="page-navigation">
+      <button id="backNokosWhatsapp" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button>
+    </div>
+    <section class="panel syam-whatsapp-panel">
+      <p class="eyebrow">PEMBAYARAN NOKOS</p>
+      <h2>Chat WhatsApp Admin</h2>
+      <p class="muted payment-intro">Kamu langsung diarahkan ke pembayaran NOKOS tanpa memilih paket tambahan.</p>
+      <div class="syam-payment-info">
+        <h3>Pembelian NOKOS WhatsApp Indonesia</h3>
+        <p>Harga tertera Rp5.000. Admin akan mengonfirmasi stok nomor dan memberikan instruksi pembayaran.</p>
+        <div class="payment-steps">
+          <span>01 · Konfirmasi stok</span>
+          <span>02 · Lakukan pembayaran</span>
+          <span>03 · Pesanan diproses</span>
+        </div>
+      </div>
+      <div id="nokosWhatsappStockNotice" class="nokos-stock-notice hidden" role="status" aria-live="polite">Memeriksa stok NOKOS...</div>
+      <a id="nokosWhatsAppButton" class="primary syam-whatsapp-button"
+        href="https://wa.me/6283839008764" target="_blank" rel="noopener noreferrer">Chat WhatsApp Admin</a>
     </section>
   </section>
 
