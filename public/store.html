@@ -829,7 +829,10 @@
 @media(max-width:600px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool-grid .tool-choice{min-height:132px;padding:11px}.tool-grid .tool-choice-copy b{font-size:10px}}
 @media(min-width:601px) and (max-width:850px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<style>html.route-tools #homeView{display:none!important;}</style>
+<style>
+html.route-tools #homeView{display:none!important}
+html.route-tools #toolsView{display:block!important}
+</style>
 <script>(function(){var p=location.pathname;if(p==="/tools"||p==="/tools/")document.documentElement.classList.add("route-tools");})();</script>
 <link rel="stylesheet" href="/digital-theme.css?v=digital-blue-20261213">
 <link rel="stylesheet" href="/glassmorphism-theme.css?v=20261213">
