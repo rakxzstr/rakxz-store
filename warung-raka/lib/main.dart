@@ -991,7 +991,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
           // Semua kata/fragmen yang diketik harus ditemukan di nama produk.
           // Contoh: "fire 50" cocok dengan "Free Fire 50 Diamond".
           final terms=q.split(RegExp(r'\s+')).where((term)=>term.isNotEmpty).toList();
-          final availableProducts=[...websiteProducts,...customProducts.map((p)=>p.name)].toSet().toList();
+          final availableProducts=[...websiteProducts,...widget.customProducts.map((p)=>p.name)].toSet().toList();
           final matches=availableProducts.where((name){
             final lower=name.toLowerCase();
             return terms.every((term)=>lower.contains(term));
@@ -1011,10 +1011,10 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
           });
 
           // Tampilkan hingga 30 rekomendasi agar pilihan lebih banyak.
-          return matches.take(30);
+          return matches.take(30).toList();
         },
         onSelected:(value){
-          final matches=customProducts.where((p)=>p.name==value);
+          final matches=widget.customProducts.where((p)=>p.name==value);
           final price=matches.isNotEmpty?matches.first.price:websiteProductPrices[value];
           if(price!=null)amount.text=price.toString();
         },
