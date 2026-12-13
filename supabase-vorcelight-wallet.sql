@@ -16,6 +16,7 @@ declare
   v_balance numeric(14,0);
   v_after numeric(14,0);
   v_open boolean;
+  v_created_at timestamptz;
 begin
   if p_buyer_id is null
      or p_order_id is null
@@ -25,8 +26,8 @@ begin
   end if;
 
   v_price := case p_license
-    when 'Member 30 Hari' then 20000
-    when 'FULL UP PERMANEN' then 30000
+    when 'Member 30 Hari' then 10000
+    when 'FULL UP PERMANEN' then 20000
     else null
   end;
 
@@ -84,7 +85,7 @@ begin
     p_license,
     v_price,
     '',
-    'Menunggu',
+    'Akun Sedang Dibuat',
     'paid',
     v_price,
     'wallet',
@@ -118,7 +119,8 @@ begin
     'license', p_license,
     'price', v_price,
     'balance', v_after,
-    'status', 'Menunggu'
+    'status', 'Akun Sedang Dibuat',
+    'created_at', v_created_at
   );
 end;
 $$;
