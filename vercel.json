@@ -16,7 +16,7 @@
     },
     {
       "source": "/tools",
-      "destination": "/store.html"
+      "destination": "/tools.html"
     },
     {
       "source": "/store",
