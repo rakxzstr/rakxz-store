@@ -206,9 +206,20 @@ function stopOrderNotificationPolling() {
 function initializeOrderNotifications(orders) {
   if (notificationInitialized) return;
 
+  // Tampilkan pesanan baru-baru ini saat admin pertama kali membuka dashboard.
+  // Sebelumnya semua order yang sudah ada langsung dianggap sudah dibaca.
+  const recentCutoff = Date.now() - 24 * 60 * 60 * 1000;
+  const recentOrders = orders.filter(order => {
+    const createdAt = new Date(order.created_at).getTime();
+    return Number.isFinite(createdAt) && createdAt >= recentCutoff;
+  });
+
   knownOrderIds = new Set(
     orders.map(order => String(order.id))
   );
+
+  newOrderNotifications = recentOrders.slice(0, 30);
+  renderOrderNotifications();
 
   notificationInitialized = true;
 
@@ -323,9 +334,11 @@ function renderOrderNotifications() {
     card.className = "order-card";
 
     const heading = document.createElement("h3");
-    heading.textContent = isNokos
-      ? "📱 Pesanan NOKOS Baru"
-      : "🛒 Pesanan SYAM Baru";
+    heading.textContent = order.product === "VORCELIGHT"
+      ? "⚡ Pesanan VORCELIGHT Baru"
+      : isNokos
+        ? "📱 Pesanan NOKOS Baru"
+        : "🛒 Pesanan SYAM Baru";
 
     const orderId = document.createElement("p");
     orderId.textContent = "Order ID: " + (order.order_id || "-");
