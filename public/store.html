@@ -837,6 +837,44 @@ html.route-tools #toolsView{display:block!important}
 <link rel="stylesheet" href="/digital-theme.css?v=digital-blue-20261213">
 <link rel="stylesheet" href="/glassmorphism-theme.css?v=20261213">
 
+
+  <style id="rakxz-tools-theme-and-navigation-fix">
+    /* Tombol kembali pada halaman kategori dan detail produk */
+    .page-navigation{display:flex!important;visibility:visible!important;opacity:1!important}
+    .page-navigation .icon-button{
+      display:grid!important;visibility:visible!important;opacity:1!important;
+      width:45px!important;height:45px!important;place-items:center!important;
+      background:#FFD93D!important;color:#000!important;border:2px solid #000!important;
+      border-radius:11px!important;box-shadow:0 4px 0 #D6B52F!important;
+      font-size:25px!important;line-height:1!important;cursor:pointer!important;
+    }
+    /* Tema RAKXZ STORE khusus halaman /tools */
+    html.route-tools,html.route-tools body{
+      background:#FBF3DE!important;color:#000!important;
+      background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px)!important;
+      background-size:13px 13px!important;
+    }
+    html.route-tools #toolsView .tools-panel,
+    html.route-tools #toolsView .tool-choice,
+    html.route-tools #toolsView .page-navigation .icon-button{
+      background:#FFFDF5!important;color:#000!important;border:2px solid #000!important;
+      border-radius:15px!important;box-shadow:0 5px 0 rgba(124,124,124,.25)!important;
+    }
+    html.route-tools #toolsView .eyebrow,
+    html.route-tools #toolsView h2,
+    html.route-tools #toolsView .tool-choice-copy b,
+    html.route-tools #toolsView .tool-choice-copy small{color:#000!important}
+    html.route-tools #toolsView .tool-choice-icon{
+      background:#FFD93D!important;color:#000!important;border:2px solid #000!important;
+      border-radius:10px!important;
+    }
+    html.route-tools #toolsView .tool-choice-arrow{color:#E63B2E!important}
+    html.route-tools #toolsView .tool-choice:hover{
+      border-color:#000!important;transform:translateY(-3px)!important;
+      box-shadow:0 8px 0 #D6B52F!important;
+    }
+  </style>
+
 </head>
 
 <body class="auth-checking">
