@@ -44,12 +44,19 @@
     if (button && view) button.addEventListener("click", () => show(view));
   });
 
-  document.getElementById("backToolsHome")?.addEventListener("click", () => { window.location.assign("/dashboard"); });
   document.querySelectorAll(".backMediaTools").forEach(button => {
     button.addEventListener("click", showMenu);
   });
 
   document.getElementById("backTikTokTools")?.addEventListener("click", showMenu);
+
+  // Tombol panah melayang global: dari subhalaman kembali ke daftar Tools.
+  window.rakxzHandleGlobalBack = () => {
+    const activeSubview = views.find(view => !view.classList.contains("hidden"));
+    if (!activeSubview) return false;
+    showMenu();
+    return true;
+  };
 
   // Pastikan halaman mandiri selalu mulai dari daftar Tools.
   showMenu();
