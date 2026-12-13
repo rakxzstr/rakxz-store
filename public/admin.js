@@ -86,7 +86,7 @@ $("loginForm").addEventListener("submit", async e => {
     const deviceId = getDeviceId();
 
     const response = await fetch(
-      "/.netlify/functions/admin-device-login",
+      "/api/admin-device-login",
       {
         method: "POST",
         headers: {
@@ -237,7 +237,7 @@ async function checkNewOrders() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/list-orders",
+      "/api/list-orders",
       {
         method: "GET",
         headers: authHeaders(),
@@ -375,7 +375,7 @@ async function loadOrders() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/list-orders",
+      "/api/list-orders",
       {
         method: "GET",
         headers: authHeaders(),
@@ -430,7 +430,7 @@ async function loadStoreStatus() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/store-status",
+      "/api/store-status",
       {
         method: "GET",
         cache: "no-store"
@@ -476,7 +476,7 @@ $("toggleStoreButton").addEventListener("click", async () => {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/update-store-status",
+      "/api/update-store-status",
       {
         method: "POST",
         headers: authHeaders(),
@@ -526,7 +526,7 @@ async function loadNokosStock() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/get-nokos-stock",
+      "/api/get-nokos-stock",
       {
         method: "GET",
         headers: authHeaders(),
@@ -568,7 +568,7 @@ async function loadNokosStockList() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/get-nokos-stock",
+      "/api/get-nokos-stock",
       {
         method: "GET",
         headers: authHeaders(),
@@ -636,7 +636,7 @@ async function loadNokosStockList() {
 
         try {
           const deleteResponse = await fetch(
-            "/.netlify/functions/delete-nokos-stock",
+            "/api/delete-nokos-stock",
             {
               method: "POST",
               headers: authHeaders(),
@@ -741,7 +741,7 @@ $("nokosStockForm").addEventListener("submit", async e => {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/update-nokos-stock",
+      "/api/update-nokos-stock",
       {
         method: "POST",
         headers: authHeaders(),
@@ -792,7 +792,7 @@ async function loadAdminDevices() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/admin-device-list",
+      "/api/admin-device-list",
       {
         method: "GET",
         headers: authHeaders(),
@@ -884,7 +884,7 @@ async function loadAdminDevices() {
 
           try {
             const revokeResponse = await fetch(
-              "/.netlify/functions/admin-device-revoke",
+              "/api/admin-device-revoke",
               {
                 method: "POST",
                 headers: authHeaders(),
@@ -1027,7 +1027,7 @@ $("buyerHistoryForm").addEventListener("submit", async e => {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/search-buyer-orders?q=" +
+      "/api/search-buyer-orders?q=" +
       encodeURIComponent(search),
       {
         method: "GET",
@@ -1309,7 +1309,7 @@ function render(orders) {
 
       try {
         const response = await fetch(
-          "/.netlify/functions/update-order",
+          "/api/update-order",
           {
             method: "POST",
             headers: authHeaders(),
