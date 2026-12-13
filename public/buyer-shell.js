@@ -311,7 +311,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   const drawer = document.createElement("nav");
   drawer.id = "rakxzBuyerDrawer";
-  drawer.setAttribute("aria-label", "Menu buyer");
+  drawer.setAttribute("aria-label", "Menu");
 
   drawer.innerHTML = `
     <a href="/dashboard">
