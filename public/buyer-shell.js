@@ -391,11 +391,6 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Riwayat Deposit</span>
     </a>
 
-    <a href="/live-chat">
-      ${icon("telegram")}
-      <span>Live Chat</span>
-    </a>
-
     <a
       href="https://whatsapp.com/channel/0029VbCHbd59RZAaf1rMhX2v"
       target="_blank"
