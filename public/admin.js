@@ -67,90 +67,44 @@ function showDashboard() {
 
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-
-  const password = $("adminPassword").value.trim();
-  const button = $("loginForm").querySelector(
-    'button[type="submit"]'
-  );
-
-  if (!password) {
-    $("loginError").textContent = "Password admin wajib diisi.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Memeriksa login...";
-  $("loginError").textContent = "";
-
-  try {
-    const deviceId = getDeviceId();
-
-    const response = await fetch(
-      "/api/admin-device-login",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          password,
-          deviceId,
-          deviceName: "Browser Admin"
-        })
+  const password=$("adminPassword").value;
+  const method=$("adminLoginMethod").value;
+  const button=$("loginForm").querySelector('button[type="submit"]');
+  if(!password){$("loginError").textContent="Password admin wajib diisi.";return;}
+  button.disabled=true;button.textContent="Memeriksa password...";$("loginError").textContent="";
+  try{
+    const deviceId=getDeviceId();
+    const response=await fetch("/api/admin-device-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,deviceId,deviceName:"Browser Admin",method})});
+    let data=await response.json();
+    if(response.status===202&&data.telegramCodeRequired){
+      const code=prompt("Kode 6 digit telah dikirim ke Telegram admin. Masukkan kode:");
+      if(code===null)throw new Error("Verifikasi dibatalkan.");
+      button.textContent="Memverifikasi kode...";
+      const verifyResponse=await fetch("/api/admin-device-login-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:data.requestId,requestSecret:data.requestSecret,code})});
+      data=await verifyResponse.json();
+      if(!verifyResponse.ok)throw new Error(data.error||"Kode verifikasi gagal.");
+    }else if(response.status===202&&data.approvalRequired){
+      $("loginError").textContent=data.message||"Menunggu persetujuan admin...";
+      const started=Date.now();let approved=false;
+      while(Date.now()-started<180000){
+        await new Promise(resolve=>setTimeout(resolve,3000));
+        const statusResponse=await fetch("/api/admin-device-login-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:data.requestId,requestSecret:data.requestSecret})});
+        const statusData=await statusResponse.json();
+        if(statusData.status==="rejected"||!statusResponse.ok)throw new Error(statusData.error||"Permintaan login ditolak.");
+        if(statusData.status==="approved"&&statusData.token){data=statusData;approved=true;break;}
+        $("loginError").textContent=statusData.message||"Menunggu persetujuan admin yang sedang login...";
       }
-    );
-
-    let data = await response.json();
-
-    if (response.status === 202 && data.approvalRequired) {
-      $("loginError").textContent = data.message || "Menunggu persetujuan admin aktif...";
-      const started = Date.now();
-      let approved = false;
-      while (Date.now() - started < 180000) {
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        const statusResponse = await fetch("/api/admin-device-login-status", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ requestId: data.requestId, requestSecret: data.requestSecret })
-        });
-        const statusData = await statusResponse.json();
-        if (statusData.status === "rejected" || !statusResponse.ok) throw new Error(statusData.error || "Permintaan login ditolak.");
-        if (statusData.status === "approved" && statusData.token) { data = statusData; approved = true; break; }
-        $("loginError").textContent = statusData.message || "Menunggu persetujuan admin yang sedang login...";
-      }
-      if (!approved) throw new Error("Waktu menunggu persetujuan habis. Silakan login kembali.");
-    } else if (!response.ok) {
-      throw new Error(data.error || "Login admin gagal.");
-    }
-    if (!data.token) throw new Error("Token login tidak diterima.");
-    adminToken = data.token;
-    adminDeviceId = deviceId;
-
-    localStorage.setItem(
-      "rakxz_admin_device_token",
-      adminToken
-    );
-
-    localStorage.setItem(
-      "rakxz_admin_device_id",
-      adminDeviceId
-    );
-
-    $("adminPassword").value = "";
-
-    const success = await loadOrders(false);
-
-    if (!success) {
-      clearAdminToken();
-      showLogin("Login berhasil, tetapi dashboard gagal dimuat.");
-    }
-
-  } catch (error) {
-    clearAdminToken();
-    $("loginError").textContent = error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = "Masuk Dashboard";
-  }
+      if(!approved)throw new Error("Waktu menunggu persetujuan habis. Silakan login kembali.");
+    }else if(!response.ok){throw new Error(data.error||"Login admin gagal.");}
+    if(!data.token)throw new Error("Token login tidak diterima.");
+    adminToken=data.token;adminDeviceId=deviceId;
+    localStorage.setItem("rakxz_admin_device_token",adminToken);
+    localStorage.setItem("rakxz_admin_device_id",adminDeviceId);
+    $("adminPassword").value="";
+    const success=await loadOrders(false);
+    if(!success){clearAdminToken();showLogin("Login berhasil, tetapi dashboard gagal dimuat.");}
+  }catch(error){clearAdminToken();$("loginError").textContent=error.message;}
+  finally{button.disabled=false;button.textContent="Masuk Dashboard";}
 });
 
 // ========================================
@@ -1064,7 +1018,7 @@ async function loadAdminApprovals() {
     data.requests.forEach(request=>{
       const card=document.createElement("article");card.className="device-card";
       const heading=document.createElement("h3");heading.textContent=request.device_name||"Perangkat Admin";
-      const detail=document.createElement("p");detail.textContent="IP: "+(request.ip_address||"-")+" | Kota: "+(request.city||"-")+" | Provinsi: "+(request.province||"-")+" | Kode pos: "+(request.postal_code||"-");
+      const detail=document.createElement("p");detail.textContent="Metode: Persetujuan admin | IP: "+(request.ip_address||"-")+" | Kota: "+(request.city||"-")+" | Provinsi: "+(request.province||"-")+" | Kode pos: "+(request.postal_code||"-");
       const country=document.createElement("p");country.className="hint";country.textContent="Negara: "+(request.country||"-")+" | Waktu: "+formatDate(request.requested_at);
       const buttons=document.createElement("div");buttons.className="actions";
       [["Setujui","approve"],["Tolak","reject"]].forEach(([label,decision])=>{
