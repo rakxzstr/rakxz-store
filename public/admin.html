@@ -499,7 +499,37 @@ body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#
 #dashboard .admin-toolbar button:hover,
 #loginPanel button:hover{transform:translateY(-1px)!important}
 #dashboard .device-status.inactive{color:#9b271f!important}
-</style>\n<script src="/admin.js?v=admin-two-step-20261213c"></script>
+
+/* HAPUS AKSEN MERAH DI PANEL ADMIN; LOGO STORE TETAP MERAH */
+.admin-wrap .primary:hover,
+.admin-wrap .btn-blue,
+.admin-wrap .btn-primary,
+.admin-wrap .status,
+.admin-wrap .device-status.inactive,
+.admin-wrap .live,
+.admin-wrap .nokos-stock-notice b{
+  background:#FFFFFF!important;
+  background-image:none!important;
+  color:#17130a!important;
+  border-color:#17130a!important;
+  box-shadow:0 4px 0 rgba(0,0,0,.12)!important;
+  text-shadow:none!important;
+}
+.admin-wrap button:focus-visible,
+.admin-wrap a:focus-visible,
+.admin-wrap input:focus-visible,
+.admin-wrap select:focus-visible,
+.admin-wrap textarea:focus-visible{
+  outline-color:#FFFFFF!important;
+}
+.admin-wrap .primary:active,
+.admin-wrap .btn-blue:active,
+.admin-wrap .btn-primary:active{
+  background:#FFFFFF!important;
+  color:#17130a!important;
+  box-shadow:0 2px 0 rgba(0,0,0,.12)!important;
+}
+</style>\n<script src="/admin.js?v=admin-two-step-20261213d"></script>
 <script src="/admin-menu.js"></script>
 
 </body>
