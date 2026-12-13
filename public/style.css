@@ -749,18 +749,6 @@ hr,
   text-align: left;
 }
 
-.category-bar::after {
-  content: "";
-  position: absolute;
-  width: 120px;
-  height: 120px;
-  right: 30px;
-  top: -55px;
-  border: 15px solid rgba(255,255,255,.3);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
 .category-icon {
   width: 65px;
   height: 65px;
