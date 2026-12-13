@@ -4,7 +4,9 @@
 create or replace function public.create_vorcelight_wallet_order(
   p_buyer_id uuid,
   p_order_id text,
-  p_license text
+  p_license text,
+  p_username text,
+  p_request_password text
 )
 returns jsonb
 language plpgsql
@@ -21,7 +23,15 @@ begin
   if p_buyer_id is null
      or p_order_id is null
      or p_order_id !~ '^RKZ-[0-9]{10}$'
-     or p_license is null then
+     or p_license is null
+     or p_username is null
+     or length(trim(p_username)) = 0
+     or length(p_username) > 80
+     or p_username ~ '\s'
+     or p_request_password is null
+     or length(p_request_password) < 4
+     or length(p_request_password) > 120
+     or p_request_password ~ '\s' then
     raise exception 'Data pembelian VORCELIGHT tidak valid.';
   end if;
 
@@ -73,6 +83,7 @@ begin
     license,
     price,
     username,
+    request_password,
     status,
     payment_status,
     payment_total,
@@ -84,7 +95,8 @@ begin
     'VORCELIGHT',
     p_license,
     v_price,
-    '',
+    trim(p_username),
+    p_request_password,
     'Akun Sedang Dibuat',
     'paid',
     v_price,
@@ -125,7 +137,7 @@ begin
 end;
 $$;
 
-revoke all on function public.create_vorcelight_wallet_order(uuid, text, text)
+revoke all on function public.create_vorcelight_wallet_order(uuid, text, text, text, text)
 from public, anon, authenticated;
 
 grant execute on function public.create_vorcelight_wallet_order(uuid, text, text)
