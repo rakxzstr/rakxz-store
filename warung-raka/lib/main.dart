@@ -43,7 +43,52 @@ class WarungRakaApp extends StatelessWidget {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
       ),
     ),
-    home: const LoginPage(),
+    home: const AuthGate(),
+  );
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  late final Future<String?> _restoreSession = _getSavedUsername();
+
+  Future<String?> _getSavedUsername() async {
+    final session = supabase.auth.currentSession;
+    final user = session?.user;
+    if (user == null) return null;
+
+    final metadataName = user.userMetadata?['username']?.toString().trim().toLowerCase();
+    if (metadataName != null && metadataName.isNotEmpty) return metadataName;
+
+    try {
+      final profile = await supabase.from('profiles').select('username')
+          .eq('id', user.id).maybeSingle();
+      final profileName = profile?['username']?.toString().trim().toLowerCase();
+      if (profileName != null && profileName.isNotEmpty) return profileName;
+    } catch (_) {}
+
+    final emailName = user.email?.split('@').first.trim().toLowerCase();
+    if (emailName != null && emailName.isNotEmpty) return emailName;
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<String?>(
+    future: _restoreSession,
+    builder: (context, snapshot) {
+      if (snapshot.connectionState != ConnectionState.done) {
+        return const Scaffold(
+          body: Center(child: CircularProgressIndicator(color: yellow)),
+        );
+      }
+      final username = snapshot.data;
+      if (username == null || username.isEmpty) return const LoginPage();
+      return HomePage(username: username);
+    },
   );
 }
 
