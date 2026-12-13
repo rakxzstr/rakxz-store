@@ -28,6 +28,29 @@ function rupiah(value) {
   return "Rp" + Number(value || 0).toLocaleString("id-ID");
 }
 
+async function readApiJson(response, endpoint) {
+  const raw = await response.text();
+
+  try {
+    return JSON.parse(raw);
+  } catch {
+    console.error("Respons API bukan JSON:", {
+      endpoint,
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      preview: raw.slice(0, 180)
+    });
+
+    throw new Error(
+      "Server deposit mengirim halaman yang tidak valid (" +
+      response.status +
+      "). Endpoint: " +
+      endpoint +
+      ". Muat ulang halaman; jika masih muncul, hubungi admin."
+    );
+  }
+}
+
 function showMessage(message, error = false) {
   $("message").textContent = message;
   $("message").style.color = error ? "#c62828" : "#16803c";
@@ -56,7 +79,7 @@ async function loadBalance() {
     }
   );
 
-  const result = await response.json();
+  const result = await readApiJson(response, "/api/buyer-dashboard");
 
   if (!response.ok) {
     throw new Error(result.error || "Gagal memuat saldo.");
@@ -138,7 +161,7 @@ async function createDeposit(event) {
       }
     );
 
-    const result = await response.json();
+    const result = await readApiJson(response, "/api/create-wallet-deposit");
 
     if (!response.ok || !result.ok) {
       throw new Error(result.error || "Gagal membuat tagihan.");
@@ -174,7 +197,7 @@ async function restorePendingDeposit() {
     }
   );
 
-  const result = await response.json();
+  const result = await readApiJson(response, "/api/wallet-deposit-history");
 
   if (!response.ok) {
     throw new Error(
@@ -221,7 +244,7 @@ async function checkDepositStatus() {
       }
     );
 
-    const result = await response.json();
+    const result = await readApiJson(response, "/api/wallet-deposit-status");
 
     if (!response.ok) {
       throw new Error(
