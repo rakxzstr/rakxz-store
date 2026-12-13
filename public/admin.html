@@ -126,13 +126,15 @@
     <form id="loginForm">
       <label>
         Password Admin
-        <input
-          id="adminPassword"
-          type="password"
-          placeholder="Masukkan password admin"
-          required
-          autocomplete="current-password"
-        >
+        <input id="adminPassword" type="password" placeholder="Masukkan password admin" required autocomplete="current-password">
+      </label>
+
+      <label>
+        Metode Verifikasi 2 Langkah
+        <select id="adminLoginMethod" required>
+          <option value="telegram">Kirim kode ke Telegram admin</option>
+          <option value="approval">Minta persetujuan admin yang sedang login</option>
+        </select>
       </label>
 
       <button class="primary" type="submit">
@@ -434,7 +436,7 @@
         <h2>Perangkat Admin</h2>
 
         <p class="hint">
-          Maksimal 3 perangkat dapat terdaftar.
+          Maksimal 4 perangkat dapat terdaftar.
           Cabut akses perangkat lama untuk menyediakan slot baru.
         </p>
 
@@ -467,7 +469,7 @@
 
 </main>
 
-<style id="admin-no-red-background">html,body{background:#FBF3DE!important;background-image:none!important;color:#17130a!important}body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#FFFDF5!important;color:#17130a!important}.admin-wrap{background:transparent!important}</style>\n<script src="/admin.js?v=admin-buyer-approval-20261213"></script>
+<style id="admin-no-red-background">html,body{background:#FBF3DE!important;background-image:none!important;color:#17130a!important}body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#FFFDF5!important;color:#17130a!important}.admin-wrap{background:transparent!important}</style>\n<script src="/admin.js?v=admin-two-step-20261213"></script>
 <script src="/admin-menu.js"></script>
 
 </body>
