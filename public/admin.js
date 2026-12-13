@@ -1085,7 +1085,8 @@ async function loadAdminApprovals() {
   }catch(error){root.replaceChildren();message.textContent=error.message;}
 }
 $("refreshAdminApprovals")?.addEventListener("click",loadAdminApprovals);
-\n// REFRESH PERANGKAT
+
+// REFRESH PERANGKAT
 if ($("refreshAdminDevices")) {
   $("refreshAdminDevices").addEventListener(
     "click",
