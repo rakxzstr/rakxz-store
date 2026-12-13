@@ -319,9 +319,19 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Dashboard</span>
     </a>
 
-    <a href="/">
+    <a href="/store">
       ${icon("order")}
       <span>Belanja Produk</span>
+    </a>
+
+    <a href="/tools">
+      ${icon("dashboard")}
+      <span>Tools</span>
+    </a>
+
+    <a href="/tools-islamic">
+      ${icon("dashboard")}
+      <span>Tools Islami</span>
     </a>
 
     <a href="/profile">
@@ -479,7 +489,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }
 
       const response = await fetch(
-        "/.netlify/functions/buyer-dashboard",
+        "/api/buyer-dashboard",
         {
           method: "GET",
           headers: {
