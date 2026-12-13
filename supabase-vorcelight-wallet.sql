@@ -140,5 +140,5 @@ $$;
 revoke all on function public.create_vorcelight_wallet_order(uuid, text, text, text, text)
 from public, anon, authenticated;
 
-grant execute on function public.create_vorcelight_wallet_order(uuid, text, text)
+grant execute on function public.create_vorcelight_wallet_order(uuid, text, text, text, text)
 to service_role;
