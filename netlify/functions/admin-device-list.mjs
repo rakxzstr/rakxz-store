@@ -25,7 +25,12 @@ export async function handler(event) {
         device_name,
         is_active,
         created_at,
-        last_seen_at
+        last_seen_at,
+        ip_address,
+        province,
+        city,
+        postal_code,
+        country
       `)
       .order("created_at", {
         ascending: true
