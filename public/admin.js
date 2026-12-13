@@ -1042,7 +1042,42 @@ async function loadAdminDevices() {
   }
 }
 
-// REFRESH PERANGKAT
+
+/* PERSETUJUAN PERANGKAT ADMIN KE-4 */
+async function loadAdminApprovals() {
+  const root=$("adminApprovalList"), message=$("adminApprovalMessage");
+  if(!root)return;
+  root.innerHTML='<p class="muted">Memuat permintaan...</p>';message.textContent="";
+  try{
+    const response=await fetch("/api/admin-device-login-approval",{headers:authHeaders(),cache:"no-store"});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"Gagal memuat permintaan.");
+    root.replaceChildren();
+    if(!(data.requests||[]).length){root.innerHTML='<p class="muted">Tidak ada permintaan login yang menunggu.</p>';return;}
+    data.requests.forEach(request=>{
+      const card=document.createElement("article");card.className="device-card";
+      const heading=document.createElement("h3");heading.textContent=request.device_name||"Perangkat Admin";
+      const detail=document.createElement("p");detail.textContent="IP: "+(request.ip_address||"-")+" | Kota: "+(request.city||"-")+" | Provinsi: "+(request.province||"-")+" | Kode pos: "+(request.postal_code||"-");
+      const country=document.createElement("p");country.className="hint";country.textContent="Negara: "+(request.country||"-")+" | Waktu: "+formatDate(request.requested_at);
+      const buttons=document.createElement("div");buttons.className="actions";
+      [["Setujui","approve"],["Tolak","reject"]].forEach(([label,decision])=>{
+        const btn=document.createElement("button");btn.type="button";btn.className="secondary small";btn.textContent=label;
+        btn.onclick=async()=>{
+          if(decision==="reject"&&!confirm("Tolak permintaan login perangkat ini?"))return;
+          if(decision==="approve"&&!confirm("Setujui perangkat ke-4 untuk mengakses panel admin?"))return;
+          btn.disabled=true;
+          try{
+            const resultResponse=await fetch("/api/admin-device-login-approval",{method:"POST",headers:authHeaders(),body:JSON.stringify({requestId:request.request_id,decision})});
+            const result=await resultResponse.json();if(!resultResponse.ok)throw new Error(result.error||"Gagal memproses permintaan.");
+            message.textContent=result.message||"Permintaan diproses.";await loadAdminApprovals();await loadAdminDevices();
+          }catch(error){message.textContent=error.message;btn.disabled=false;}
+        };buttons.appendChild(btn);
+      });
+      card.append(heading,detail,country,buttons);root.appendChild(card);
+    });
+  }catch(error){root.replaceChildren();message.textContent=error.message;}
+}
+$("refreshAdminApprovals")?.addEventListener("click",loadAdminApprovals);
+\n// REFRESH PERANGKAT
 if ($("refreshAdminDevices")) {
   $("refreshAdminDevices").addEventListener(
     "click",
@@ -1053,6 +1088,7 @@ if ($("refreshAdminDevices")) {
       button.textContent = "Memuat...";
 
       await loadAdminDevices();
+      await loadAdminApprovals();
 
       button.disabled = false;
       button.textContent = "Refresh Daftar Perangkat";
