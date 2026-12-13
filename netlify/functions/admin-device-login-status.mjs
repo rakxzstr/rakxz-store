@@ -8,7 +8,7 @@ export async function handler(event) {
     if(!/^[0-9a-f-]{36}$/i.test(id)||secret.length<32||secret.length>128) return json(400,{error:"Permintaan tidak valid."});
     const hash=createHash("sha256").update(secret).digest("hex");
     const supabase=db();
-    const {data:r,error}=await supabase.from("admin_device_login_requests").select("request_id,device_id,status,token_value").eq("request_id",id).eq("request_secret_hash",hash).maybeSingle();
+    const {data:r,error}=await supabase.from("admin_device_login_requests").select("request_id,device_id,status,token_value,expires_at").eq("request_id",id).eq("request_secret_hash",hash).maybeSingle();
     if(error) throw error;
     if(!r) return json(404,{error:"Permintaan login tidak ditemukan."});
     if(r.status==="pending"&&r.expires_at&&new Date(r.expires_at).getTime()<=Date.now()){await supabase.from("admin_device_login_requests").update({status:"expired",token_value:null,verification_code_hash:null}).eq("request_id",id).eq("status","pending");return json(410,{status:"expired",error:"Permintaan login sudah kedaluwarsa."});}
