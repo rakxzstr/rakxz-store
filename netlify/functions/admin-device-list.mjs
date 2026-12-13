@@ -39,7 +39,7 @@ export async function handler(event) {
       activeCount: (data || []).filter(
         device => device.is_active
       ).length,
-      maxDevices: 3
+      maxDevices: 4
     });
 
   } catch (error) {
