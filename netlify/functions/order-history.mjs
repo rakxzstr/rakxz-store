@@ -95,11 +95,21 @@ export async function handler(event) {
         created_at: order.created_at
       };
 
-      // Password SYAM hanya diberikan setelah akun selesai dibuat.
+      // Password SYAM diberikan setelah akun selesai dibuat.
       if (
         product === "SYAM" &&
         paymentPaid &&
         syamCompleted &&
+        !isRejected
+      ) {
+        safeOrder.request_password =
+          order.request_password || null;
+      }
+
+      // Request VORCELIGHT ditampilkan kepada pemilik order setelah lunas.
+      if (
+        product === "VORCELIGHT" &&
+        paymentPaid &&
         !isRejected
       ) {
         safeOrder.request_password =
