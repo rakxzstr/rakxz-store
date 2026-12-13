@@ -1903,6 +1903,13 @@ async function loadGameCatalog() {
   }
 }
 
+function gameProductCategory(item) {
+  const value = String(item.item_name || "").toLowerCase();
+  if (/member|membership|weekly|monthly|mingguan|bulanan|battle pass|\bbp\b|\bpass\b|subscription|level up pass/.test(value)) return "Membership & Pass";
+  if (/diamond|voucher|\bcp\b|token|coin|\bgold\b|point|\buc\b|gem|crystal|shell|star/.test(value)) return "Mata Uang Game";
+  return "Item Spesial";
+}
+
 function openGameProduct(key, name) {
   activeGame = { key, name };
   selectedGameItem = null;
@@ -1915,34 +1922,65 @@ function openGameProduct(key, name) {
   $("gamePurchaseMessage").textContent = "";
   $("gamePurchaseButton").disabled = true;
   $("gameSelectedPack").textContent = "Pilih nominal top up.";
+
   const items = gameCatalog.filter(item => item.game_key === key);
+  const categories = [...new Set(items.map(gameProductCategory))];
   const tabs = $("gameProductTabs");
-  tabs.replaceChildren();
-  const allTab = document.createElement("span");
-  allTab.className = "game-product-tab active";
-  allTab.textContent = "Semua Nominal";
-  tabs.appendChild(allTab);
   const grid = $("gamePriceGrid");
-  grid.replaceChildren();
-  items.forEach(item => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "game-price-item";
-    const nameEl = document.createElement("span");
-    nameEl.textContent = item.item_name;
-    const priceEl = document.createElement("strong");
-    priceEl.textContent = money(item.price);
-    button.append(nameEl, priceEl);
-    button.addEventListener("click", () => {
-      selectedGameItem = item;
-      grid.querySelectorAll(".game-price-item").forEach(el => el.classList.remove("selected"));
-      button.classList.add("selected");
-      $("gameSelectedPack").textContent = item.item_name + " · " + money(item.price);
-      $("gamePurchaseButton").disabled = false;
-      $("gamePurchaseMessage").textContent = "";
+  tabs.replaceChildren();
+
+  function renderItems(category) {
+    selectedGameItem = null;
+    $("gamePurchaseButton").disabled = true;
+    $("gameSelectedPack").textContent = "Pilih nominal top up.";
+    $("gamePurchaseMessage").textContent = "";
+    grid.replaceChildren();
+
+    const visibleItems = category === "Semua Nominal"
+      ? items
+      : items.filter(item => gameProductCategory(item) === category);
+
+    visibleItems.forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "game-price-item";
+      const nameEl = document.createElement("span");
+      nameEl.textContent = item.item_name;
+      const priceEl = document.createElement("strong");
+      priceEl.textContent = money(item.price);
+      button.append(nameEl, priceEl);
+      button.addEventListener("click", () => {
+        selectedGameItem = item;
+        grid.querySelectorAll(".game-price-item").forEach(el => el.classList.remove("selected"));
+        button.classList.add("selected");
+        $("gameSelectedPack").textContent = item.item_name + " · " + money(item.price);
+        $("gamePurchaseButton").disabled = false;
+        $("gamePurchaseMessage").textContent = "";
+      });
+      grid.appendChild(button);
     });
-    grid.appendChild(button);
+  }
+
+  const tabNames = ["Semua Nominal", ...categories];
+  tabNames.forEach((category, index) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "game-product-tab" + (index === 0 ? " active" : "");
+    tab.textContent = category;
+    tab.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+    tab.addEventListener("click", () => {
+      tabs.querySelectorAll(".game-product-tab").forEach(el => {
+        el.classList.remove("active");
+        el.setAttribute("aria-pressed", "false");
+      });
+      tab.classList.add("active");
+      tab.setAttribute("aria-pressed", "true");
+      renderItems(category);
+    });
+    tabs.appendChild(tab);
   });
+
+  renderItems("Semua Nominal");
   show("gameTopupView");
 }
 
