@@ -37,6 +37,88 @@ jobs:
           rm -rf android
           flutter create --platforms=android --org com.rakxz --project-name warung_raka .
 
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ] || [ -z "$ANDROID_STORE_PASSWORD" ]; then
+            echo "One or more Android signing secrets are missing."
+            exit 1
+          fi
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/toko-raka-upload-key.jks
+          test -s android/app/toko-raka-upload-key.jks
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          kts = Path("android/app/build.gradle.kts")
+          groovy = Path("android/app/build.gradle")
+
+          if kts.exists():
+              path = kts
+              content = path.read_text()
+              signing_block = '''
+              signingConfigs {
+                  create("release") {
+                      storeFile = file("toko-raka-upload-key.jks")
+                      storePassword = System.getenv("ANDROID_STORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+
+          '''
+              if "create(\"release\")" not in content:
+                  content = content.replace("    buildTypes {", signing_block + "    buildTypes {", 1)
+              content = content.replace(
+                  'signingConfig = signingConfigs.getByName("debug")',
+                  'signingConfig = signingConfigs.getByName("release")'
+              )
+              if 'signingConfig = signingConfigs.getByName("release")' not in content:
+                  content = content.replace(
+                      '    buildTypes {',
+                      '    buildTypes {\n        release {\n            signingConfig = signingConfigs.getByName("release")\n        }',
+                      1
+                  )
+          elif groovy.exists():
+              path = groovy
+              content = path.read_text()
+              signing_block = """
+              signingConfigs {
+                  release {
+                      storeFile file("toko-raka-upload-key.jks")
+                      storePassword System.getenv("ANDROID_STORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+
+          """
+              if "signingConfigs {" not in content:
+                  content = content.replace("    buildTypes {", signing_block + "    buildTypes {", 1)
+              content = content.replace(
+                  "signingConfig signingConfigs.debug",
+                  "signingConfig signingConfigs.release"
+              )
+              if "signingConfig signingConfigs.release" not in content:
+                  content = content.replace(
+                      "    buildTypes {",
+                      "    buildTypes {\n        release {\n            signingConfig signingConfigs.release\n        }",
+                      1
+                  )
+          else:
+              raise SystemExit("Android app Gradle file was not found.")
+
+          path.write_text(content)
+          print(f"Release signing configured in {path}")
+          PY
+
       - name: Ensure Android internet permissions
         run: |
           python3 - <<'PY'
@@ -70,8 +152,18 @@ jobs:
       - name: Generate Android launcher icons
         run: dart run flutter_launcher_icons
 
-      - name: Build APK
+      - name: Build signed APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: flutter build apk --release
+
+      - name: Verify APK signature
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
