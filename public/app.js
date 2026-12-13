@@ -174,6 +174,86 @@ const DOWNLOAD_URL =
 
 const NOKOS_LICENSE = "Nokos Whatsapp Indonesia";
 const SYAM_CUSTOM_DAILY_PRICE = 3000;
+const ADMIN_WHATSAPP_NUMBER = "6283839008764";
+
+function buildAdminWhatsAppUrl(lines) {
+  return "https://wa.me/" + ADMIN_WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(lines.join("\n"));
+}
+
+function getSyamPrice(license) {
+  const fixedPrices = {
+    "Member 1 Hari": 3000,
+    "Member 7 Hari": 15000,
+    "Member 30 Hari": 25000,
+    "FULL UP (PERMANENT)": 40000
+  };
+
+  if (fixedPrices[license]) return fixedPrices[license];
+
+  const customMatch = String(license).match(/Member Custom (\d+) Hari/i);
+  return customMatch ? Number(customMatch[1]) * SYAM_CUSTOM_DAILY_PRICE : 0;
+}
+
+function openSyamWhatsAppPayment(license) {
+  const price = getSyamPrice(license);
+  const formattedPrice = money(price);
+
+  selected = { product: "SYAM", license };
+
+  if ($("syamWhatsappIntro")) {
+    $("syamWhatsappIntro").textContent =
+      "Kamu memilih " + license + ". Konfirmasikan detail pembelian dan ikuti petunjuk pembayaran dari admin.";
+  }
+  if ($("syamWhatsappInfoTitle")) {
+    $("syamWhatsappInfoTitle").textContent = "Detail pembelian SYAM";
+  }
+  if ($("syamWhatsappInfoText")) {
+    $("syamWhatsappInfoText").textContent =
+      "Produk: SYAM • Lisensi: " + license + " • Harga: " + formattedPrice +
+      ". Admin akan mengonfirmasi pembayaran dan proses aktivasi.";
+  }
+
+  const button = $("syamWhatsAppButton");
+  if (button) {
+    button.href = buildAdminWhatsAppUrl([
+      "Halo Admin RAKXZ STORE, saya ingin membeli:",
+      "Produk: SYAM",
+      "Lisensi: " + license,
+      "Harga: " + formattedPrice,
+      "Mohon konfirmasi pembayaran dan proses selanjutnya."
+    ]);
+  }
+
+  show("syamWhatsappView");
+}
+
+function openNokosWhatsAppPayment(stock = null) {
+  selected = { product: "NOKOS", license: NOKOS_LICENSE };
+
+  const notice = $("nokosWhatsappStockNotice");
+  if (notice) {
+    notice.classList.toggle("show", stock !== null && stock <= 0);
+    notice.classList.toggle("hidden", stock === null || stock > 0);
+    if (stock > 0) {
+      notice.textContent = "Stok tersedia: " + stock + " nomor.";
+    } else if (stock === 0) {
+      notice.textContent = "Stok NOKOS sedang habis. Kamu tetap bisa menghubungi admin untuk konfirmasi.";
+    }
+  }
+
+  const button = $("nokosWhatsAppButton");
+  if (button) {
+    button.href = buildAdminWhatsAppUrl([
+      "Halo Admin RAKXZ STORE, saya ingin membeli:",
+      "Produk: NOKOS WhatsApp Indonesia",
+      "Harga tertera: Rp5.000",
+      "Mohon konfirmasi ketersediaan stok dan instruksi pembayaran."
+    ]);
+  }
+
+  show("nokosWhatsappView");
+}
 
 const STATUSES = [
   "Menunggu Pembayaran",
@@ -253,7 +333,9 @@ function show(id) {
     "nokosTipsView",
     "requestPanel",
     "paymentPanel",
-    "successPanel"
+    "successPanel",
+    "syamWhatsappView",
+    "nokosWhatsappView"
   ];
 
   views.forEach(view => {
@@ -352,8 +434,9 @@ if ($("openSyam")) {
 if ($("openNokos")) {
   $("openNokos").onclick = async () => {
     hideStoreClosedMessage();
-    show("nokosView");
-    await loadNokosStock();
+    show("nokosWhatsappView");
+    const stock = await loadNokosStock();
+    openNokosWhatsAppPayment(stock);
   };
 }
 
@@ -363,6 +446,14 @@ if ($("backHome")) {
 
 if ($("backNokosHome")) {
   $("backNokosHome").onclick = () => show("homeView");
+}
+
+if ($("backSyamWhatsapp")) {
+  $("backSyamWhatsapp").onclick = () => show("syamView");
+}
+
+if ($("backNokosWhatsapp")) {
+  $("backNokosWhatsapp").onclick = () => show("homeView");
 }
 
 // ==================================================
@@ -386,6 +477,11 @@ if ($("backNokosTips")) {
 // ==================================================
 
 function selectProduct(product, license) {
+  if (product === "SYAM") {
+    openSyamWhatsAppPayment(license);
+    return;
+  }
+
   selected = {
     product,
     license
