@@ -78,7 +78,7 @@ export async function handler(event) {
 
     const callbackUrl =
       baseUrl.replace(/\/$/, "") +
-      "/.netlify/functions/dipayku-webhook";
+      "/api/dipayku-webhook";
     const params = new URLSearchParams({
       apikey: apiKey,
       amount: String(amount),
