@@ -958,7 +958,15 @@ async function loadAdminDevices() {
         "Terakhir digunakan: " +
         formatDate(device.last_seen_at);
 
-      card.append(name, status, created, lastSeen);
+      const location = document.createElement("p");
+      location.className = "hint";
+      location.textContent =
+        "IP: " + (device.ip_address || "-") +
+        " | Kota: " + (device.city || "-") +
+        " | Provinsi: " + (device.province || "-") +
+        " | Kode pos: " + (device.postal_code || "-");
+
+      card.append(name, status, created, lastSeen, location);
 
       const isCurrentDevice =
         device.device_id === adminDeviceId;
