@@ -1,41 +1,54 @@
-/* RAKXZ STORE — THEME RESET
-   Neutral baseline only. Preserves page structure and functionality.
+/* RAKXZ STORE — GLOBAL COMIC THEME
+   Consistent cream / red / yellow / black palette across public pages.
 */
 :root{
-  color-scheme: light;
-  --bg:#ffffff;
-  --panel:#ffffff;
-  --line:#dddddd;
-  --text:#222222;
-  --muted:#555555;
-  --accent:#2563eb;
-  --accent2:#eeeeee;
-  --navy:#222222;
-  --shadow:none;
-  --shadow-hover:none;
+  color-scheme:light;
+  --bg:#FBF3DE;
+  --panel:#FFFDF5;
+  --line:#17130a;
+  --text:#17130a;
+  --muted:#716957;
+  --accent:#E63B2E;
+  --accent2:#FFD93D;
+  --shadow:0 5px 0 #D6B52F;
 }
-html,body{
-  background:#ffffff!important;
-  color:#222222!important;
-  background-image:none!important;
+html,body{background:#FBF3DE!important;color:#17130a!important;background-image:radial-gradient(rgba(23,19,10,.055) 1px,transparent 1px)!important;background-size:14px 14px!important}
+body{font-family:"Trebuchet MS",Arial,sans-serif!important}
+h1,h2,h3,h4,h5,h6,strong,b{color:#17130a}
+a{color:inherit}
+header,.top,.navbar,.site-header,.nav,footer,.foot,.bottom-nav{
+ background:#FFFDF5!important;color:#17130a!important;border-color:#17130a!important;
+ box-shadow:0 4px 0 rgba(214,181,47,.45)!important;backdrop-filter:none!important
 }
-body{
-  font-family:Arial,Helvetica,sans-serif!important;
-  text-shadow:none!important;
+.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,.media-tool-panel,
+.game-catalog-panel,.game-topup-panel,.tiktok-panel,.syam-whatsapp-panel,
+.nokos-tips-card,.order-summary,.order-card,.plan,.product-choice,.tool-choice,
+.about-box,.point,.dash-stat,.dash-link,.device-card,.buyer-card,.music-panel,
+.chat-login,.chat-messages,.chat-compose,.visual,.visual-main,.stat,.mini,.tool,
+.feature,.profile-card,.history-panel,.history-card,.hero,.hero-islamic,
+.prayer-wrap,.doa-wrap,.category-bar,.category-card,.deposit-item,.dash-welcome,
+.dash-balance,.callback,.admin-wrap>section,#catalog,#loginPanel,#dashboard,
+.section-card,.glass-card{
+ background:#FFFDF5!important;color:#17130a!important;border:2px solid #17130a!important;
+ border-radius:15px!important;box-shadow:0 5px 0 #D6B52F!important;
 }
-body *{
-  text-shadow:none!important;
+button,.btn,.primary,.secondary,.google-button,.city-btn,.tab,input[type=submit],input[type=button]{
+ background:#FFD93D!important;color:#17130a!important;border:2px solid #17130a!important;
+ border-radius:10px!important;box-shadow:0 4px 0 #D6B52F!important;font-weight:850
 }
-header,.top,.navbar,.site-header,footer,.foot{
-  box-shadow:none!important;
-  backdrop-filter:none!important;
+button:hover,.btn:hover,.primary:hover,.secondary:hover,.google-button:hover,.city-btn:hover,.tab:hover{
+ background:#E63B2E!important;color:#fff!important;transform:translateY(-1px)
 }
-.panel,.card,.auth-card,.deposit-card,.chat-box,.tools-panel,
-.media-tool-panel,.game-catalog-panel,.game-topup-panel,.tiktok-panel,
-.syam-whatsapp-panel,.nokos-tips-card,.order-summary,.order-card,.plan,
-.product-choice,.tool-choice,.about-box,.point,.dash-stat,.dash-link,
-.device-card,.buyer-card,.music-panel,.chat-login,.chat-messages,
-.chat-compose,.visual,.visual-main,.stat,.mini,.tool,.feature,
-.profile-card,.history-panel,.history-card{
-  box-shadow:none!important;
+.btn-blue,.btn-primary,.active,.tab.active{background:#E63B2E!important;color:#fff!important;border-color:#17130a!important}
+input,select,textarea,.city-input{
+ background:#FFFDF5!important;color:#17130a!important;border:2px solid #17130a!important;
+ border-radius:10px!important;box-shadow:inset 0 2px 0 rgba(214,181,47,.18)!important
 }
+input::placeholder,textarea::placeholder{color:#82765f!important}
+p,.muted,.hint,.subtitle,.auth-description,.history-info,.deposit-details,
+.category-description,.footnote{color:#716957}
+#rakxzBuyerShell{background:#FFFDF5!important;color:#17130a!important;border-color:#17130a!important}
+#rakxzBuyerDrawer{background:#FBF3DE!important}
+#rakxzBuyerDrawer a{background:#FFFDF5!important;color:#17130a!important}
+#rakxzBuyerDrawer a:hover{background:#FFD93D!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
