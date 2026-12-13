@@ -1155,18 +1155,6 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
-.dash-balance::after {
-  content: "";
-  position: absolute;
-  width: 130px;
-  height: 130px;
-  right: -35px;
-  top: -65px;
-  border: 14px solid rgba(255,255,255,.25);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
 .dash-stat,
 .dash-link {
   box-shadow: 0 4px 0 rgba(0,0,0,.12);
