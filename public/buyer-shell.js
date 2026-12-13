@@ -335,7 +335,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Dashboard</span>
     </a>
 
-    <a href="/store">
+    <a href="https://rakxzstore.my.id">
       ${icon("order")}
       <span>Belanja Produk</span>
     </a>
