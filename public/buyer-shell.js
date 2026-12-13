@@ -30,7 +30,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
     whatsapp: '<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5Z"/>',
     telegram: '<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>',
-    logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>'
+    logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
+    back: '<path d="m15 18-6-6 6-6"/><path d="M9 12h12"/>'
   };
 
   function icon(name) {
@@ -101,7 +102,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     #rakxzBuyerShell .rks-menu-btn,
-    #rakxzBuyerShell .rks-profile {
+    #rakxzBuyerShell .rks-profile,
+    #rakxzBuyerShell .rks-back-btn {
       width: 42px;
       height: 42px;
       display: grid;
@@ -117,7 +119,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     #rakxzBuyerShell .rks-menu-btn:active,
-    #rakxzBuyerShell .rks-profile:active {
+    #rakxzBuyerShell .rks-profile:active,
+    #rakxzBuyerShell .rks-back-btn:active {
       transform: scale(.96);
     }
 
@@ -276,6 +279,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   shell.innerHTML = `
     <div class="rks-left">
+      <button class="rks-back-btn" id="rakxzGlobalBack" type="button" aria-label="Kembali ke halaman sebelumnya">
+        ${icon("back")}
+      </button>
       <button
         class="rks-menu-btn"
         id="rakxzGlobalMenuToggle"
@@ -319,7 +325,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       <span>Dashboard</span>
     </a>
 
-    <a href="/store.html">
+    <a href="/store">
       ${icon("order")}
       <span>Belanja Produk</span>
     </a>
@@ -395,6 +401,14 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   document.body.prepend(shell);
 
   const toggle = shell.querySelector("#rakxzGlobalMenuToggle");
+  const backButton = shell.querySelector("#rakxzGlobalBack");
+  backButton.addEventListener("click", () => {
+    if (window.history.length > 1 && document.referrer && new URL(document.referrer).origin === window.location.origin) {
+      window.history.back();
+    } else {
+      window.location.assign("/dashboard");
+    }
+  });
   const logoutButton = drawer.querySelector("#rakxzBuyerLogout");
 
   function openMenu() {
