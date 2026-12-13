@@ -1,4 +1,4 @@
-name: Build Toko Raka APK
+name: Build Toko Raka Web
 
 on:
   workflow_dispatch:
@@ -8,23 +8,20 @@ on:
       - ".github/workflows/build-toko-raka-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: toko-raka-web-build
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: warung-raka
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
+          persist-credentials: true
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -32,145 +29,34 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate a clean Android platform scaffold
-        run: |
-          rm -rf android
-          flutter create --platforms=android --org com.rakxz --project-name warung_raka .
-
-      - name: Configure release signing
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-        run: |
-          set -euo pipefail
-
-          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ] || [ -z "$ANDROID_STORE_PASSWORD" ]; then
-            echo "One or more Android signing secrets are missing."
-            exit 1
-          fi
-
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/toko-raka-upload-key.jks
-          test -s android/app/toko-raka-upload-key.jks
-
-          python3 - <<'PY'
-          from pathlib import Path
-
-          kts = Path("android/app/build.gradle.kts")
-          groovy = Path("android/app/build.gradle")
-
-          if kts.exists():
-              path = kts
-              content = path.read_text()
-              signing_block = '''
-              signingConfigs {
-                  create("release") {
-                      storeFile = file("toko-raka-upload-key.jks")
-                      storeType = "pkcs12"
-                      storePassword = System.getenv("ANDROID_STORE_PASSWORD")
-                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-
-          '''
-              if "create(\"release\")" not in content:
-                  content = content.replace("    buildTypes {", signing_block + "    buildTypes {", 1)
-              content = content.replace(
-                  'signingConfig = signingConfigs.getByName("debug")',
-                  'signingConfig = signingConfigs.getByName("release")'
-              )
-              if 'signingConfig = signingConfigs.getByName("release")' not in content:
-                  content = content.replace(
-                      '    buildTypes {',
-                      '    buildTypes {\n        release {\n            signingConfig = signingConfigs.getByName("release")\n        }',
-                      1
-                  )
-          elif groovy.exists():
-              path = groovy
-              content = path.read_text()
-              signing_block = """
-              signingConfigs {
-                  release {
-                      storeFile file("toko-raka-upload-key.jks")
-                      storeType "pkcs12"
-                      storePassword System.getenv("ANDROID_STORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-
-          """
-              if "signingConfigs {" not in content:
-                  content = content.replace("    buildTypes {", signing_block + "    buildTypes {", 1)
-              content = content.replace(
-                  "signingConfig signingConfigs.debug",
-                  "signingConfig signingConfigs.release"
-              )
-              if "signingConfig signingConfigs.release" not in content:
-                  content = content.replace(
-                      "    buildTypes {",
-                      "    buildTypes {\n        release {\n            signingConfig signingConfigs.release\n        }",
-                      1
-                  )
-          else:
-              raise SystemExit("Android app Gradle file was not found.")
-
-          path.write_text(content)
-          print(f"Release signing configured in {path}")
-          PY
-
-      - name: Ensure Android internet permissions
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("android/app/src/main/AndroidManifest.xml")
-          content = path.read_text()
-          permissions = [
-              '    <uses-permission android:name="android.permission.INTERNET" />',
-              '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
-          ]
-          for permission in permissions:
-              if permission not in content:
-                  content = content.replace("<application", permission + "\n    <application", 1)
-          content = content.replace('android:label="warung_raka"', 'android:label="Toko Raka"')
-          content = content.replace('android:label="Flutter"', 'android:label="Toko Raka"')
-          path.write_text(content)
-          PY
-
-      - name: Convert Toko Raka icon artwork
-        run: |
-          python3 -m pip install --quiet cairosvg
-          mkdir -p assets
-          python3 - <<'PY'
-          import cairosvg
-          cairosvg.svg2png(url="assets/toko_raka_icon.svg", write_to="assets/toko_raka_icon.png", output_width=1024, output_height=1024)
-          PY
+      - name: Generate Flutter Web platform
+        working-directory: warung-raka
+        run: flutter create --platforms=web --org com.rakxz --project-name warung_raka .
 
       - name: Install dependencies
+        working-directory: warung-raka
         run: flutter pub get
 
-      - name: Generate Android launcher icons
-        run: dart run flutter_launcher_icons
+      - name: Build Toko Raka website
+        working-directory: warung-raka
+        run: flutter build web --release --base-href /tokoraka/
 
-      - name: Build signed APK
-        env:
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-        run: flutter build apk --release
-
-      - name: Verify APK signature
+      - name: Publish web files into Vercel public directory
         run: |
-          APK="build/app/outputs/flutter-apk/app-release.apk"
-          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
-          "$APKSIGNER" verify --verbose "$APK"
+          set -euo pipefail
+          rm -rf public/tokoraka
+          mkdir -p public/tokoraka
+          cp -a warung-raka/build/web/. public/tokoraka/
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Toko-Raka-APK
-          path: warung-raka/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Commit generated website
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/tokoraka
+          if git diff --cached --quiet; then
+            echo "Toko Raka web build has no changes."
+            exit 0
+          fi
+          git commit -m "Build Toko Raka web app"
+          git push
