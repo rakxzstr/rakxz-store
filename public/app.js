@@ -25,7 +25,7 @@ async function getBuyerAccessToken() {
   const client = getBuyerSupabaseClient();
   const { data, error } = await client.auth.getSession();
 
-  if (error) throw new Error("Gagal memeriksa sesi login buyer.");
+  if (error) throw new Error("Gagal memeriksa sesi login pengguna.");
 
   const token = data?.session?.access_token;
 
@@ -861,7 +861,7 @@ if ($("paymentForm")) {
     }
 
     if (message) {
-      message.textContent = "Memeriksa akun dan saldo wallet...";
+      message.textContent = "Memeriksa akun dan saldo...";
     }
 
     try {
@@ -926,7 +926,7 @@ if ($("paymentForm")) {
 
         const paymentInfo = document.createElement("p");
         paymentInfo.textContent =
-          "Pembayaran berhasil menggunakan saldo wallet.";
+          "Pembayaran berhasil menggunakan saldo.";
 
         const balanceInfo = document.createElement("p");
         balanceInfo.textContent =
@@ -994,7 +994,7 @@ if ($("paymentForm")) {
     } finally {
       if (button) {
         button.disabled = false;
-        button.textContent = "Bayar dengan Saldo Wallet";
+        button.textContent = "Bayar dengan Saldo";
       }
     }
   };
