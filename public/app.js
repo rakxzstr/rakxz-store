@@ -339,6 +339,9 @@ function show(id) {
     "vorcelightPaymentView",
     "nokosView",
     "nokosTipsView",
+    "gameCatalogView",
+    "gameTopupView",
+    "whatsappServiceView",
     "requestPanel",
     "paymentPanel",
     "successPanel",
@@ -368,7 +371,7 @@ window.rakxzHandleGlobalBack = () => {
   const visibleView = [
     "homeView","apkBugView","syamView","vorcelightView","vorcelightPaymentView",
     "nokosView","nokosTipsView","requestPanel","paymentPanel","successPanel",
-    "syamWhatsappView","nokosWhatsappView"
+    "syamWhatsappView","nokosWhatsappView","gameCatalogView","gameTopupView","whatsappServiceView"
   ].find(id => $(id) && !$(id).classList.contains("hidden"));
   const targets = {
     apkBugView: "homeView",
@@ -381,7 +384,10 @@ window.rakxzHandleGlobalBack = () => {
     paymentPanel: "requestPanel",
     successPanel: "homeView",
     syamWhatsappView: "syamView",
-    nokosWhatsappView: "homeView"
+    nokosWhatsappView: "homeView",
+    gameCatalogView: "homeView",
+    gameTopupView: "gameCatalogView",
+    whatsappServiceView: "homeView"
   };
   if (!visibleView || visibleView === "homeView") return false;
   show(targets[visibleView] || "homeView");
@@ -1834,6 +1840,269 @@ if ($("historyOrderId")) {
     }
   });
 }
+
+
+/* ==================================================
+   TOP UP GAME + SUNTIK SALURAN
+   Semua pesanan diproses manual oleh admin.
+================================================== */
+const GAME_ORDER = [
+  ["aov", "Arena of Valor"],
+  ["blood", "Blood Strike"],
+  ["codm", "Call of Duty Mobile"],
+  ["delta", "Delta Force"],
+  ["fc", "FC Mobile"],
+  ["ff", "Free Fire"],
+  ["hok", "Honor of Kings"],
+  ["ml", "Mobile Legends: Bang Bang"],
+  ["pubg", "PUBG Mobile"]
+];
+let gameCatalog = [];
+let activeGame = null;
+let selectedGameItem = null;
+
+function gameLogoFor(name) {
+  const logos = window.RAKXZ_GAME_LOGOS || {};
+  const key = name === "Mobile Legends: Bang Bang" ? "mobile legend"
+    : name === "Call of Duty Mobile" ? "call of duty"
+    : String(name).toLowerCase();
+  return logos[key] || "";
+}
+
+async function loadGameCatalog() {
+  const grid = $("gameCatalogGrid");
+  if (!grid) return;
+  grid.innerHTML = '<p class="muted">Memuat katalog game...</p>';
+  try {
+    const response = await fetch("/api/get-game-topup-catalog", { cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Katalog game gagal dimuat.");
+    gameCatalog = data.items || [];
+    grid.replaceChildren();
+    GAME_ORDER.forEach(([key, name]) => {
+      if (!gameCatalog.some(item => item.game_key === key)) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "game-card";
+      const logo = document.createElement("img");
+      logo.alt = "";
+      logo.loading = "lazy";
+      logo.src = gameLogoFor(name);
+      logo.onerror = () => { logo.hidden = true; };
+      logo.style.cssText = "width:54px;height:54px;object-fit:cover;border-radius:12px";
+      const label = document.createElement("strong");
+      label.textContent = name;
+      label.style.cssText = "font-size:10px;text-align:center;line-height:1.25";
+      button.append(logo, label);
+      button.addEventListener("click", () => openGameProduct(key, name));
+      grid.appendChild(button);
+    });
+    if (!grid.children.length) grid.innerHTML = '<p class="muted">Belum ada nominal game yang tersedia.</p>';
+  } catch (error) {
+    grid.textContent = error.message || "Gagal memuat katalog game.";
+  }
+}
+
+function openGameProduct(key, name) {
+  activeGame = { key, name };
+  selectedGameItem = null;
+  $("selectedGameName").textContent = name;
+  $("selectedGameLogo").src = gameLogoFor(name);
+  $("selectedGameLogo").alt = name;
+  $("gameAccountId").value = "";
+  $("gameZoneId").value = "";
+  $("gameZoneField").hidden = key !== "ml";
+  $("gamePurchaseMessage").textContent = "";
+  $("gamePurchaseButton").disabled = true;
+  $("gameSelectedPack").textContent = "Pilih nominal top up.";
+  const items = gameCatalog.filter(item => item.game_key === key);
+  const tabs = $("gameProductTabs");
+  tabs.replaceChildren();
+  const allTab = document.createElement("span");
+  allTab.className = "game-product-tab active";
+  allTab.textContent = "Semua Nominal";
+  tabs.appendChild(allTab);
+  const grid = $("gamePriceGrid");
+  grid.replaceChildren();
+  items.forEach(item => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "game-price-item";
+    const nameEl = document.createElement("span");
+    nameEl.textContent = item.item_name;
+    const priceEl = document.createElement("strong");
+    priceEl.textContent = money(item.price);
+    button.append(nameEl, priceEl);
+    button.addEventListener("click", () => {
+      selectedGameItem = item;
+      grid.querySelectorAll(".game-price-item").forEach(el => el.classList.remove("selected"));
+      button.classList.add("selected");
+      $("gameSelectedPack").textContent = item.item_name + " · " + money(item.price);
+      $("gamePurchaseButton").disabled = false;
+      $("gamePurchaseMessage").textContent = "";
+    });
+    grid.appendChild(button);
+  });
+  show("gameTopupView");
+}
+
+function renderManualOrderReceipt(order, productLabel) {
+  const details = $("paymentDetails");
+  if (!details) return;
+  details.replaceChildren();
+  const box = document.createElement("div");
+  box.className = "success-payment-info";
+  [
+    ["ID Order", order.orderId],
+    ["Produk", productLabel],
+    ["Nominal", order.itemName || "-"],
+    ["Total", money(order.total || 0)],
+    ["Status", order.status || "Menunggu"],
+    ["Pembayaran", "Lunas melalui saldo wallet"],
+    ["Catatan", "Pesanan akan diproses manual oleh admin."]
+  ].forEach(([label, value]) => {
+    const row = document.createElement("div");
+    row.className = "success-payment-row";
+    const title = document.createElement("span");
+    title.textContent = label + " :";
+    const content = document.createElement("strong");
+    content.textContent = String(value ?? "-");
+    row.append(title, content);
+    box.appendChild(row);
+  });
+  details.appendChild(box);
+}
+
+async function purchaseGameTopup() {
+  const button = $("gamePurchaseButton");
+  const message = $("gamePurchaseMessage");
+  if (!activeGame || !selectedGameItem) return;
+  const accountId = $("gameAccountId").value.trim();
+  const zoneId = $("gameZoneId").value.trim();
+  if (accountId.length < 3) { message.textContent = "Masukkan ID akun game yang valid."; $("gameAccountId").focus(); return; }
+  if (activeGame.key === "ml" && !zoneId) { message.textContent = "Zone ID wajib diisi untuk Mobile Legends."; $("gameZoneId").focus(); return; }
+  const gameAccountId = activeGame.key === "ml" ? accountId + " (Zone ID: " + zoneId + ")" : accountId;
+  if (gameAccountId.length > 80) { message.textContent = "ID akun terlalu panjang."; return; }
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = "Memproses...";
+  message.textContent = "Memeriksa saldo dan membuat pesanan...";
+  try {
+    const token = await getBuyerAccessToken();
+    const response = await fetch("/api/create-game-topup-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({
+        orderId: generateOrderId(),
+        gameKey: activeGame.key,
+        itemName: selectedGameItem.item_name,
+        gameAccountId
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Top Up Game gagal dibuat.");
+    orderId = result.orderId;
+    localStorage.setItem(LAST_ORDER_KEY, orderId);
+    localStorage.setItem(LAST_PAGE_KEY, "successPanel");
+    show("successPanel");
+    if ($("orderPageHeading")) $("orderPageHeading").textContent = "Pesanan Berhasil Dibuat";
+    if ($("finalOrderId")) $("finalOrderId").hidden = true;
+    if ($("copyOrder")) $("copyOrder").hidden = true;
+    renderManualOrderReceipt(result, "TOP UP GAME — " + result.gameName);
+    window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
+    message.textContent = "";
+  } catch (error) {
+    message.textContent = error.message || "Gagal membuat pesanan.";
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+function updateWaServicePrice() {
+  const quantity = Number($("waQuantity")?.value || 0);
+  const valid = Number.isInteger(quantity) && quantity >= 10 && quantity <= 20000;
+  const total = valid ? quantity * 75 : 0;
+  if ($("waTotalPrice")) $("waTotalPrice").textContent = money(total);
+  if ($("waBuyButton")) $("waBuyButton").disabled = !valid;
+  if ($("waValidationMessage")) $("waValidationMessage").textContent =
+    quantity && !valid ? "Jumlah minimal 10 dan maksimal 20.000." : "";
+  return valid ? { quantity, total } : null;
+}
+
+async function submitWaServiceOrder(event) {
+  event.preventDefault();
+  const form = $("waServiceForm");
+  const button = $("waBuyButton");
+  const link = $("waChannelLink").value.trim();
+  const pricing = updateWaServicePrice();
+  if (!pricing) return;
+  let parsed;
+  try { parsed = new URL(link); } catch {}
+  if (!parsed || !["http:", "https:"].includes(parsed.protocol) ||
+      parsed.hostname.replace(/^www\./, "") !== "whatsapp.com" ||
+      !parsed.pathname.startsWith("/channel/")) {
+    $("waValidationMessage").textContent = "Masukkan link Saluran WhatsApp yang valid.";
+    return;
+  }
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = "Memproses...";
+  $("waValidationMessage").textContent = "Memeriksa saldo wallet...";
+  try {
+    const token = await getBuyerAccessToken();
+    const response = await fetch("/api/create-whatsapp-service-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ channelLink: link, quantity: pricing.quantity })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Suntik Saluran gagal dibuat.");
+    $("waOrderSuccess").classList.remove("hidden");
+    $("waSuccessCategory").textContent = "WhatsApp";
+    $("waSuccessService").textContent = "Suntik Pengikut Saluran";
+    $("waSuccessQuantity").textContent = pricing.quantity.toLocaleString("id-ID");
+    $("waSuccessTotal").textContent = money(result.total || pricing.total);
+    $("waSuccessLink").textContent = link;
+    $("waSuccessOrderId").textContent = result.orderId || "-";
+    form.classList.add("hidden");
+    $("waValidationMessage").textContent = "Pesanan berhasil dibuat. Admin akan memprosesnya secara manual.";
+    window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
+  } catch (error) {
+    $("waValidationMessage").textContent = error.message || "Gagal membuat pesanan.";
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+$("openGameTopup")?.addEventListener("click", async () => {
+  hideStoreClosedMessage();
+  show("gameCatalogView");
+  await loadGameCatalog();
+});
+$("openWaServices")?.addEventListener("click", () => {
+  hideStoreClosedMessage();
+  $("waOrderSuccess")?.classList.add("hidden");
+  $("waServiceForm")?.classList.remove("hidden");
+  if ($("waChannelLink")) $("waChannelLink").value = "";
+  if ($("waQuantity")) $("waQuantity").value = "";
+  if ($("waTotalPrice")) $("waTotalPrice").textContent = "Rp0";
+  if ($("waBuyButton")) $("waBuyButton").disabled = true;
+  if ($("waValidationMessage")) $("waValidationMessage").textContent = "";
+  show("whatsappServiceView");
+});
+$("backGameHome")?.addEventListener("click", () => show("homeView"));
+$("backGameCatalog")?.addEventListener("click", () => show("gameCatalogView"));
+$("backWaServices")?.addEventListener("click", () => show("homeView"));
+$("gamePurchaseButton")?.addEventListener("click", purchaseGameTopup);
+$("waQuantity")?.addEventListener("input", updateWaServicePrice);
+$("waServiceForm")?.addEventListener("submit", submitWaServiceOrder);
+$("waShowFollowerExample")?.addEventListener("click", () => $("waFollowerExampleDialog")?.showModal());
+document.querySelectorAll("[data-close-wa-dialog]").forEach(button => {
+  button.addEventListener("click", () => $(button.dataset.closeWaDialog)?.close());
+});
+
 
 // ==================================================
 // INISIALISASI
