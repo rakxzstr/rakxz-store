@@ -51,6 +51,7 @@ const LAST_PAGE_ALLOWED = [
   "apkBugView",
   "syamView",
   "vorcelightView",
+  "vorcelightPaymentView",
   "nokosTipsView",
   "successPanel"
 ];
@@ -176,6 +177,10 @@ const DOWNLOAD_URL =
 const NOKOS_LICENSE = "Nokos Whatsapp Indonesia";
 const SYAM_CUSTOM_DAILY_PRICE = 3000;
 const ADMIN_WHATSAPP_NUMBER = "6283839008764";
+const VORCELIGHT_PRICES = {
+  "Member 30 Hari": { price: 10000, original: 20000 },
+  "FULL UP PERMANEN": { price: 20000, original: 30000 }
+};
 
 function buildAdminWhatsAppUrl(lines) {
   return "https://wa.me/" + ADMIN_WHATSAPP_NUMBER +
@@ -332,6 +337,7 @@ function show(id) {
     "apkBugView",
     "syamView",
     "vorcelightView",
+    "vorcelightPaymentView",
     "nokosView",
     "nokosTipsView",
     "requestPanel",
@@ -358,6 +364,30 @@ function show(id) {
     behavior: "smooth"
   });
 }
+
+window.rakxzHandleGlobalBack = () => {
+  const visibleView = [
+    "homeView","apkBugView","syamView","vorcelightView","vorcelightPaymentView",
+    "nokosView","nokosTipsView","requestPanel","paymentPanel","successPanel",
+    "syamWhatsappView","nokosWhatsappView"
+  ].find(id => $(id) && !$(id).classList.contains("hidden"));
+  const targets = {
+    apkBugView: "homeView",
+    syamView: "apkBugView",
+    vorcelightView: "apkBugView",
+    vorcelightPaymentView: "vorcelightView",
+    nokosView: "homeView",
+    nokosTipsView: "nokosWhatsappView",
+    requestPanel: "syamView",
+    paymentPanel: "requestPanel",
+    successPanel: "homeView",
+    syamWhatsappView: "syamView",
+    nokosWhatsappView: "homeView"
+  };
+  if (!visibleView || visibleView === "homeView") return false;
+  show(targets[visibleView] || "homeView");
+  return true;
+};
 
 function stopStatusTimer() {
   if (statusTimer) {
@@ -559,50 +589,139 @@ document.querySelectorAll(
   });
 });
 
-async function purchaseVorcelightWallet(license, button) {
-  const message = $("vorcelightPurchaseMessage");
-  const originalText = button?.innerHTML || "";
-  if (button) {
-    button.disabled = true;
-    button.setAttribute("aria-busy", "true");
+function formatOrderDate(value) {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit", month: "long", year: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  }).format(date);
+}
+
+function renderVorcelightReceipt(order) {
+  const details = $("paymentDetails");
+  if (!details) return;
+  details.replaceChildren();
+  const rows = [
+    ["Order ID", order.order_id || order.orderId || "—"],
+    ["Produk", "VORCELIGHT" + (order.license ? " — " + order.license : "")],
+    ["Harga", money(order.price ?? order.total ?? order.payment_total ?? 0)],
+    ["Status Pesanan", order.status || "Akun Sedang Dibuat"],
+    ["Tanggal Pemesanan", formatOrderDate(order.created_at || order.createdAt)]
+  ];
+  const box = document.createElement("div");
+  box.className = "success-payment-info";
+  rows.forEach(([label, value]) => {
+    const row = document.createElement("div");
+    row.className = "success-payment-row";
+    const name = document.createElement("span");
+    name.textContent = label + " :";
+    const content = document.createElement("strong");
+    content.textContent = value;
+    row.append(name, content);
+    box.appendChild(row);
+  });
+  details.appendChild(box);
+}
+
+function openVorcelightPayment(license) {
+  const pricing = VORCELIGHT_PRICES[license];
+  if (!pricing) return;
+  selected = { product: "VORCELIGHT", license };
+  const summary = $("vorcelightCheckoutSummary");
+  if (summary) {
+    summary.replaceChildren();
+    const lines = [
+      ["Produk", "VORCELIGHT"],
+      ["Lisensi", license],
+      ["Harga asli", money(pricing.original)],
+      ["Harga promo", money(pricing.price)]
+    ];
+    lines.forEach(([label, value]) => {
+      const row = document.createElement("p");
+      row.style.cssText = "display:flex;justify-content:space-between;gap:12px;margin:7px 0;font-size:13px";
+      const a = document.createElement("span"); a.textContent = label;
+      const b = document.createElement("strong"); b.textContent = value;
+      row.append(a,b); summary.appendChild(row);
+    });
   }
-  if (message) message.textContent = "Memproses pembelian VORCELIGHT menggunakan saldo akun...";
+  const whatsapp = $("vorcelightPayWhatsapp");
+  if (whatsapp) {
+    whatsapp.href = buildAdminWhatsAppUrl([
+      "Halo Admin RAKXZ STORE, saya ingin membeli VORCELIGHT.",
+      "Lisensi: " + license,
+      "Harga asli: " + money(pricing.original),
+      "Harga promo: " + money(pricing.price),
+      "Metode pembayaran: konfirmasi melalui WhatsApp.",
+      "Mohon panduan pembayaran dan proses aktivasi."
+    ]);
+  }
+  if ($("vorcelightPurchaseMessage")) $("vorcelightPurchaseMessage").textContent = "";
+  show("vorcelightPaymentView");
+}
+
+async function purchaseVorcelightWallet() {
+  const license = selected?.license;
+  const pricing = VORCELIGHT_PRICES[license];
+  const button = $("vorcelightPayWallet");
+  const message = $("vorcelightPurchaseMessage");
+  if (!license || !pricing || !button) return;
+  const originalText = button.innerHTML;
+  button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.textContent = "Memproses pembayaran...";
+  if (message) message.textContent = "Memeriksa saldo dan membuat pesanan...";
   try {
     const token = await getBuyerAccessToken();
-    const orderId = "RKZ-" + String(Math.floor(1000000000 + Math.random() * 9000000000));
+    const newOrderId = generateOrderId();
     const response = await fetch("/api/create-vorcelight-wallet-order", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + token
       },
-      body: JSON.stringify({ orderId, license })
+      body: JSON.stringify({ orderId: newOrderId, license })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) {
       throw new Error(result.error || "Pembelian VORCELIGHT gagal diproses.");
     }
-    if (message) {
-      message.textContent = "Pembelian berhasil! ID Order: " + result.orderId +
-        " • Total: Rp" + Number(result.total).toLocaleString("id-ID") +
-        " • Sisa saldo: Rp" + Number(result.balance).toLocaleString("id-ID") +
-        " • Status: " + (result.status || "Menunggu diproses admin");
-    }
+    orderId = result.orderId;
+    localStorage.setItem(LAST_ORDER_KEY, orderId);
+    localStorage.setItem(LAST_PAGE_KEY, "successPanel");
+    show("successPanel");
+    if ($("orderPageHeading")) $("orderPageHeading").textContent = "Pembayaran Berhasil";
+    if ($("finalOrderId")) $("finalOrderId").hidden = true;
+    if ($("copyOrder")) $("copyOrder").hidden = true;
+    renderVorcelightReceipt({
+      orderId: result.orderId,
+      product: "VORCELIGHT",
+      license: result.license || license,
+      total: result.total,
+      price: result.total,
+      status: result.status || "Akun Sedang Dibuat",
+      createdAt: result.createdAt
+    });
     window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
+    stopStatusTimer();
+    const shouldContinue = await checkOrderStatus();
+    if (shouldContinue && orderId && !statusTimer) {
+      statusTimer = setInterval(checkOrderStatus, 5000);
+    }
   } catch (error) {
+    console.error("Pembelian wallet VORCELIGHT:", error);
     if (message) message.textContent = error.message || "Pembelian VORCELIGHT gagal.";
   } finally {
-    if (button) {
-      button.disabled = false;
-      button.removeAttribute("aria-busy");
-      button.innerHTML = originalText;
-    }
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    button.innerHTML = originalText;
   }
 }
 
 document.querySelectorAll('.plan[data-product="VORCELIGHT"][data-license]').forEach(button => {
-  button.addEventListener("click", () => purchaseVorcelightWallet(button.dataset.license, button));
+  button.addEventListener("click", () => openVorcelightPayment(button.dataset.license));
 });
+$("vorcelightPayWallet")?.addEventListener("click", purchaseVorcelightWallet);
 
 // ==================================================
 // MEMBER CUSTOM SYAM
@@ -1290,6 +1409,7 @@ function renderOrderResult(order) {
 
   if (!statusBox || !resultBox) return;
 
+  statusBox.hidden = false;
   statusBox.textContent =
     "Status Pesanan: " + order.status;
 
@@ -1372,6 +1492,24 @@ function renderOrderResult(order) {
 
     return;
   }
+
+  // HASIL VORCELIGHT
+  if (order.product === "VORCELIGHT") {
+    statusBox.hidden = true;
+    if ($("orderPageHeading")) {
+      $("orderPageHeading").textContent =
+        order.status === "Ditolak" ? "Pesanan Ditolak" : "Pembayaran Berhasil";
+    }
+    renderVorcelightReceipt(order);
+    if (order.status === "Ditolak") {
+      const reason = document.createElement("p");
+      reason.textContent = order.rejection_reason || "Silakan hubungi admin.";
+      resultBox.appendChild(reason);
+    }
+    return;
+  }
+
+  statusBox.hidden = false;
 
   // HASIL NOKOS
 
