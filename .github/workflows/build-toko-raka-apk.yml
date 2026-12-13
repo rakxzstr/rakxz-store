@@ -32,8 +32,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Android platform files
-        run: flutter create --platforms=android --org com.rakxz --project-name warung_raka .
+      - name: Generate a clean Android platform scaffold
+        run: |
+          rm -rf android
+          flutter create --platforms=android --org com.rakxz --project-name warung_raka .
 
       - name: Install dependencies
         run: flutter pub get
