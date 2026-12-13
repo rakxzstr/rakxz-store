@@ -11,10 +11,6 @@
   },
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/portfolio.html"
-    },
-    {
       "source": "/tools-islamic",
       "destination": "/tools-islamic.html"
     },
@@ -63,6 +59,13 @@
     {
       "path": "/api/cron/cleanup-live-chats",
       "schedule": "0 0 * * *"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/portfolio.html",
+      "permanent": false
     }
   ]
 }
