@@ -47,7 +47,7 @@ async function getSession() {
 
 async function loadBalance() {
   const response = await fetch(
-    "/.netlify/functions/buyer-dashboard",
+    "/api/buyer-dashboard",
     {
       headers: {
         Authorization: `Bearer ${accessToken}`
@@ -127,7 +127,7 @@ async function createDeposit(event) {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/create-wallet-deposit",
+      "/api/create-wallet-deposit",
       {
         method: "POST",
         headers: {
@@ -165,7 +165,7 @@ async function createDeposit(event) {
 
 async function restorePendingDeposit() {
   const response = await fetch(
-    "/.netlify/functions/wallet-deposit-history",
+    "/api/wallet-deposit-history",
     {
       headers: {
         Authorization: `Bearer ${accessToken}`
@@ -211,7 +211,7 @@ async function checkDepositStatus() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/wallet-deposit-status?depositId=" +
+      "/api/wallet-deposit-status?depositId=" +
         encodeURIComponent(activeDepositId),
       {
         headers: {
