@@ -452,6 +452,9 @@ export async function handler(event) {
       order: {
         order_id: order.order_id,
         product: order.product,
+        license: order.license,
+        price: order.price,
+        created_at: order.created_at,
         status: order.status,
         payment_status: "paid",
         rejection_reason:
