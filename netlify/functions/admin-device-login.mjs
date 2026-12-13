@@ -174,43 +174,75 @@ export async function handler(event) {
     );
 
     const rawToken = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(rawToken).digest("hex");
 
-    const tokenHash = createHash("sha256")
-      .update(rawToken)
-      .digest("hex");
+    const { count: activeCount, error: countError } = await supabase
+      .from("admin_devices").select("device_id", { count: "exact", head: true }).eq("is_active", true);
+    if (countError) throw countError;
 
-    const { data: registered, error } = await supabase.rpc(
-      "register_admin_device",
-      {
-        p_device_id: deviceId,
-        p_device_name: deviceName || "Perangkat Admin",
-        p_token_hash: tokenHash
+    if (Number(activeCount || 0) >= 3) {
+      const requestSecret = randomBytes(32).toString("hex");
+      const requestSecretHash = createHash("sha256").update(requestSecret).digest("hex");
+      let geo = {};
+      try {
+        const geoResponse = await fetch("https://ipapi.co/" + encodeURIComponent(ip) + "/json/", {
+          headers: { "User-Agent": "RAKXZ-STORE/1.0" },
+          signal: AbortSignal.timeout(4500)
+        });
+        if (geoResponse.ok) {
+          const info = await geoResponse.json();
+          if (!info.error) geo = {
+            province: info.region || null,
+            city: info.city || null,
+            postal_code: info.postal || null,
+            country: info.country_name || null
+          };
+        }
+      } catch (_) {}
+
+      const { data: request, error: requestError } = await supabase
+        .from("admin_device_login_requests")
+        .insert({
+          request_secret_hash: requestSecretHash,
+          device_id: deviceId,
+          device_name: deviceName || "Perangkat Admin",
+          token_hash: tokenHash,
+          token_value: rawToken,
+          ip_address: ip,
+          ...geo,
+          status: "pending"
+        })
+        .select("request_id").single();
+
+      if (requestError) {
+        console.error("Create admin approval request error:", requestError);
+        return json(500, { error: "Gagal mengirim permintaan persetujuan admin." });
       }
-    );
+
+      return json(202, {
+        approvalRequired: true,
+        requestId: request.request_id,
+        requestSecret,
+        message: "Slot admin penuh. Menunggu persetujuan dari admin yang sedang login."
+      });
+    }
+
+    const { data: registered, error } = await supabase.rpc("register_admin_device", {
+      p_device_id: deviceId,
+      p_device_name: deviceName || "Perangkat Admin",
+      p_token_hash: tokenHash
+    });
 
     if (error) {
       console.error("Register admin device error:", error);
-
-      return json(500, {
-        error: "Gagal mendaftarkan perangkat admin."
-      });
+      return json(500, { error: "Gagal mendaftarkan perangkat admin." });
     }
-
     if (registered !== true) {
-      return json(403, {
-        error:
-          "Batas 3 perangkat admin sudah tercapai atau perangkat ini telah dicabut aksesnya."
-      });
+      return json(403, { error: "Perangkat ini pernah dicabut aksesnya atau tidak dapat didaftarkan." });
     }
 
     const token = createAdminToken(deviceId, rawToken);
-
-    return json(200, {
-      success: true,
-      token,
-      deviceId,
-      message: "Login admin berhasil."
-    });
+    return json(200, { success: true, token, deviceId, message: "Login admin berhasil." });
 
   } catch (error) {
     console.error("Admin device login error:", error);
