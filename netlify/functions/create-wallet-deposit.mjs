@@ -65,16 +65,22 @@ export async function handler(event) {
       "RKZD-" +
       randomUUID().replace(/-/g, "").slice(0, 20).toUpperCase();
 
-    const baseUrl =
+    const configuredBaseUrl =
       process.env.DIPAYKU_CALLBACK_URL ||
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
       process.env.URL ||
-      process.env.DEPLOY_PRIME_URL;
+      process.env.DEPLOY_PRIME_URL ||
+      process.env.VERCEL_URL;
 
-    if (!baseUrl) {
+    if (!configuredBaseUrl) {
       return json(500, {
-        error: "URL website belum dikonfigurasi."
+        error: "URL website belum dikonfigurasi. Atur DIPAYKU_CALLBACK_URL di Vercel."
       });
     }
+
+    const baseUrl = /^https?:\/\//i.test(configuredBaseUrl)
+      ? configuredBaseUrl
+      : "https://" + configuredBaseUrl;
 
     const callbackUrl =
       baseUrl.replace(/\/$/, "") +
