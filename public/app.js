@@ -680,6 +680,8 @@ function openVorcelightPayment(license) {
     whatsapp.href = buildAdminWhatsAppUrl([
       "Halo Admin RAKXZ STORE, saya ingin membeli VORCELIGHT.",
       "Lisensi: " + license,
+      "Username yang diminta: " + (requestData?.username || "-"),
+      "Password yang diminta: " + (requestData?.password || "-"),
       "Harga asli: " + money(pricing.original),
       "Harga promo: " + money(pricing.price),
       "Metode pembayaran: konfirmasi melalui WhatsApp.",
