@@ -207,11 +207,47 @@ export async function handler(event) {
     }
 
     // Login berhasil: reset hitungan percobaan IP.
-    await updateRateLimit(
-      supabase,
-      keyHash,
-      true
-    );
+    await updateRateLimit(supabase, keyHash, true);
+
+    // Catat lokasi perkiraan berdasarkan IP untuk panel admin.
+    try {
+      let geo = {};
+      const geoResponse = await fetch("https://ipapi.co/" + encodeURIComponent(ip) + "/json/", {
+        headers: { "User-Agent": "RAKXZ-STORE/1.0" },
+        signal: AbortSignal.timeout(4500)
+      });
+      if (geoResponse.ok) {
+        const info = await geoResponse.json();
+        if (!info.error && info.country_code === "ID") {
+          geo = {
+            last_login_city: info.city || null,
+            last_login_region: info.region || null,
+            last_login_postal_code: info.postal || null,
+            last_login_country: info.country_name || "Indonesia"
+          };
+        }
+      }
+      const { data: profile } = await supabase.from("buyer_profiles")
+        .select("username").eq("user_id", result.user.id).maybeSingle();
+      await supabase.from("buyer_profiles").update({
+        last_login_ip: ip,
+        ...geo,
+        last_login_at: new Date().toISOString()
+      }).eq("user_id", result.user.id);
+      await supabase.from("buyer_login_activity").insert({
+        buyer_user_id: result.user.id,
+        email: result.user.email || email,
+        username: profile?.username || null,
+        device_name: String(event.headers?.["user-agent"] || "Perangkat tidak diketahui").slice(0,180),
+        ip_address: ip,
+        city: geo.last_login_city || null,
+        province: geo.last_login_region || null,
+        postal_code: geo.last_login_postal_code || null,
+        country: geo.last_login_country || null
+      });
+    } catch (locationError) {
+      console.error("BUYER LOGIN LOCATION LOG ERROR:", locationError);
+    }
 
     return json(200, {
       session: {
