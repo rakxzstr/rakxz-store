@@ -51,7 +51,6 @@ const LAST_PAGE_ALLOWED = [
   "apkBugView",
   "syamView",
   "vorcelightView",
-  "vorcelightPaymentView",
   "nokosTipsView",
   "successPanel"
 ];
@@ -436,7 +435,14 @@ function returnFromPayment() {
 
 function installPageBackArrows() {
   [
+    "backGameHome",
+    "backGameCatalog",
+    "backApkBugHome",
     "backHome",
+    "backVorcelight",
+    "backSyamWhatsapp",
+    "backNokosWhatsapp",
+    "backWaServices",
     "backNokosHome",
     "backNokosTips",
     "backCatalog",
