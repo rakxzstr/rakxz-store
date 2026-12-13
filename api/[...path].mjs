@@ -12,6 +12,7 @@ import * as chatMessages from "../netlify/functions/chat-messages.mjs";
 import * as chatStart from "../netlify/functions/chat-start.mjs";
 import * as chatUpload from "../netlify/functions/chat-upload.mjs";
 import * as createOrder from "../netlify/functions/create-order.mjs";
+import * as createVorcelightWalletOrder from "../netlify/functions/create-vorcelight-wallet-order.mjs";
 import * as createSyamInvoice from "../netlify/functions/create-syam-invoice.mjs";
 import * as createWalletDeposit from "../netlify/functions/create-wallet-deposit.mjs";
 import * as deleteNokosStock from "../netlify/functions/delete-nokos-stock.mjs";
@@ -42,6 +43,7 @@ const functions = {
   "chat-start": chatStart.handler,
   "chat-upload": chatUpload.handler,
   "create-order": createOrder.handler,
+  "create-vorcelight-wallet-order": createVorcelightWalletOrder.handler,
   "create-syam-invoice": createSyamInvoice.handler,
   "create-wallet-deposit": createWalletDeposit.handler,
   "delete-nokos-stock": deleteNokosStock.handler,
