@@ -11,6 +11,10 @@
   },
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/portfolio.html"
+    },
+    {
       "source": "/tools-islamic",
       "destination": "/tools-islamic.html"
     },
@@ -61,11 +65,5 @@
       "schedule": "0 0 * * *"
     }
   ],
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/portfolio.html",
-      "permanent": false
-    }
-  ]
+  "redirects": []
 }
