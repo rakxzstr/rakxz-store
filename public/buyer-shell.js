@@ -558,10 +558,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   // Sinkronkan saldo header dengan saldo dashboard sebagai fallback.
   const syncDashboardBalance = () => {
     const cardBalance = document.getElementById("walletBalance");
-    if (!cardBalance || !balanceElement) return;
+    const headerBalance = shell.querySelector("#rakxzGlobalBalance");
+    if (!cardBalance || !headerBalance) return;
     const value = cardBalance.textContent.trim();
     if (/^Rp[0-9.]+$/.test(value)) {
-      balanceElement.textContent = "Saldo: " + value;
+      headerBalance.textContent = "Saldo: " + value;
     }
   };
 
