@@ -49,7 +49,6 @@ const SESSION_TIMEOUT = 30 * 60 * 1000;
 const LAST_PAGE_ALLOWED = [
   "homeView",
   "syamView",
-  "nokosView",
   "nokosTipsView",
   "successPanel"
 ];
@@ -383,7 +382,7 @@ function stopStockTimer() {
 
 function returnToSelectedCategory() {
   if (selected?.product === "NOKOS") {
-    show("nokosView");
+    show("nokosWhatsappView");
   } else {
     show("syamView");
   }
@@ -468,7 +467,7 @@ if ($("openNokosTips")) {
 
 if ($("backNokosTips")) {
   $("backNokosTips").onclick = () => {
-    show("nokosView");
+    show("nokosWhatsappView");
   };
 }
 
