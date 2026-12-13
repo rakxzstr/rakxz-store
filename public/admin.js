@@ -1025,7 +1025,7 @@ async function loadAdminApprovals() {
         const btn=document.createElement("button");btn.type="button";btn.className="secondary small";btn.textContent=label;
         btn.onclick=async()=>{
           if(decision==="reject"&&!confirm("Tolak permintaan login perangkat ini?"))return;
-          if(decision==="approve"&&!confirm("Setujui perangkat ke-4 untuk mengakses panel admin?"))return;
+          if(decision==="approve"&&!confirm("Setujui permintaan login ini agar perangkat dapat mengakses panel admin?"))return;
           btn.disabled=true;
           try{
             const resultResponse=await fetch("/api/admin-device-login-approval",{method:"POST",headers:authHeaders(),body:JSON.stringify({requestId:request.request_id,decision})});
