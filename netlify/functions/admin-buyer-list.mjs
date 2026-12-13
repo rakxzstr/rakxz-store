@@ -37,7 +37,7 @@ export async function handler(event) {
       const { data, error } = await supabase
         .from("buyer_profiles")
         .select(
-          "user_id, username, display_name, email, phone_number"
+          "user_id, username, display_name, email, phone_number, last_login_ip, last_login_city, last_login_region, last_login_postal_code, last_login_country, last_login_at"
         )
         .order("username", {
           ascending: true
@@ -65,7 +65,7 @@ export async function handler(event) {
           supabase
             .from("buyer_profiles")
             .select(
-              "user_id, username, display_name, email, phone_number"
+              "user_id, username, display_name, email, phone_number, last_login_ip, last_login_city, last_login_region, last_login_postal_code, last_login_country, last_login_at"
             )
             .ilike(column, pattern)
             .limit(MAX_RESULTS)
