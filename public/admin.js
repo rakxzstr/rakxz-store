@@ -100,18 +100,28 @@ $("loginForm").addEventListener("submit", async e => {
       }
     );
 
-    const data = await response.json();
+    let data = await response.json();
 
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Login admin gagal."
-      );
+    if (response.status === 202 && data.approvalRequired) {
+      $("loginError").textContent = data.message || "Menunggu persetujuan admin aktif...";
+      const started = Date.now();
+      let approved = false;
+      while (Date.now() - started < 180000) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        const statusResponse = await fetch("/api/admin-device-login-status", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ requestId: data.requestId, requestSecret: data.requestSecret })
+        });
+        const statusData = await statusResponse.json();
+        if (statusData.status === "rejected" || !statusResponse.ok) throw new Error(statusData.error || "Permintaan login ditolak.");
+        if (statusData.status === "approved" && statusData.token) { data = statusData; approved = true; break; }
+        $("loginError").textContent = statusData.message || "Menunggu persetujuan admin yang sedang login...";
+      }
+      if (!approved) throw new Error("Waktu menunggu persetujuan habis. Silakan login kembali.");
+    } else if (!response.ok) {
+      throw new Error(data.error || "Login admin gagal.");
     }
-
-    if (!data.token) {
-      throw new Error("Token login tidak diterima.");
-    }
-
+    if (!data.token) throw new Error("Token login tidak diterima.");
     adminToken = data.token;
     adminDeviceId = deviceId;
 
@@ -1442,7 +1452,51 @@ function render(orders) {
 }
 
 // ========================================
-// PULIHKAN SESI SETELAH REFRESH
+
+/* AKUN BUYER: pencarian, lokasi IP, saldo, dan penghapusan */
+async function loadBuyerAccounts(query = "") {
+  const root=$("buyerAccountsResults"), msg=$("buyerAccountsMessage");
+  if(!root) return;
+  root.innerHTML='<p class="muted">Memuat akun buyer...</p>'; msg.textContent="";
+  try {
+    const response=await fetch("/api/admin-buyer-list?q="+encodeURIComponent(query),{headers:authHeaders(),cache:"no-store"});
+    const data=await response.json(); if(!response.ok) throw new Error(data.error||"Gagal memuat akun buyer.");
+    root.replaceChildren(); if(data.walletWarning) msg.textContent=data.walletWarning;
+    if(!(data.buyers||[]).length){msg.textContent="Akun buyer tidak ditemukan.";return;}
+    data.buyers.forEach(buyer=>{
+      const card=document.createElement("article");card.className="buyer-card";
+      const title=document.createElement("h3");title.textContent="@"+(buyer.username||"tanpa-username");
+      const info=document.createElement("p");info.textContent=[buyer.display_name,buyer.email,buyer.phone_number].filter(Boolean).join(" • ");
+      const balance=document.createElement("p");balance.textContent="Saldo: "+money(buyer.balance);
+      const location=document.createElement("p");location.className="hint";location.textContent="IP: "+(buyer.last_login_ip||"-")+" | Kota: "+(buyer.last_login_city||"-")+" | Provinsi: "+(buyer.last_login_region||"-")+" | Kode pos: "+(buyer.last_login_postal_code||"-");
+      const last=document.createElement("p");last.className="hint";last.textContent="Login terakhir: "+formatDate(buyer.last_login_at);
+      const actions=document.createElement("div");actions.className="actions";
+      [["Tambah Saldo","add"],["Kurangi Saldo","subtract"]].forEach(([label,direction])=>{
+        const btn=document.createElement("button");btn.type="button";btn.className="secondary small";btn.textContent=label;
+        btn.onclick=async()=>{
+          const raw=prompt(label+" untuk @"+buyer.username+". Nominal rupiah:");
+          if(raw===null)return;const amount=Number(raw.replace(/[^0-9]/g,""));
+          if(!Number.isSafeInteger(amount)||amount<1){alert("Nominal tidak valid.");return;}
+          const note=prompt("Catatan perubahan saldo (opsional):")||"";btn.disabled=true;
+          try{const res=await fetch("/api/admin-wallet-adjust",{method:"POST",headers:authHeaders(),body:JSON.stringify({userId:buyer.user_id,direction,amount,note})});const result=await res.json();if(!res.ok)throw new Error(result.error||"Gagal mengubah saldo.");alert(result.message+" Saldo sekarang "+money(result.balance));await loadBuyerAccounts($("buyerAccountsSearch").value.trim());}
+          catch(err){alert(err.message);}finally{btn.disabled=false;}
+        };actions.appendChild(btn);
+      });
+      const del=document.createElement("button");del.type="button";del.className="secondary small";del.textContent="Hapus Akun Buyer";
+      del.onclick=async()=>{
+        const typed=prompt("Ketik username persis untuk menghapus @"+buyer.username+":");if(typed===null)return;
+        if(typed!==(buyer.username||"")){alert("Username tidak cocok.");return;}
+        if(!confirm("Hapus akun buyer ini secara permanen?"))return;del.disabled=true;
+        try{const res=await fetch("/api/admin-delete-buyer",{method:"POST",headers:authHeaders(),body:JSON.stringify({userId:buyer.user_id,username:typed})});const result=await res.json();if(!res.ok)throw new Error(result.error||"Gagal menghapus akun.");alert(result.message||"Akun berhasil dihapus.");await loadBuyerAccounts($("buyerAccountsSearch").value.trim());}
+        catch(err){alert(err.message);}finally{del.disabled=false;}
+      };actions.appendChild(del);
+      card.append(title,info,balance,location,last,actions);root.appendChild(card);
+    });
+  }catch(error){root.replaceChildren();msg.textContent=error.message;}
+}
+$("buyerAccountsForm")?.addEventListener("submit",e=>{e.preventDefault();loadBuyerAccounts($("buyerAccountsSearch").value.trim());});
+$("buyerAccountsRefresh")?.addEventListener("click",()=>{$("buyerAccountsSearch").value="";loadBuyerAccounts("");});
+\n// PULIHKAN SESI SETELAH REFRESH
 // ========================================
 
 if (adminToken && adminDeviceId) {
