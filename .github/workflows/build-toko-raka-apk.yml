@@ -55,8 +55,20 @@ jobs:
           path.write_text(content)
           PY
 
+      - name: Convert Toko Raka icon artwork
+        run: |
+          python3 -m pip install --quiet cairosvg
+          mkdir -p assets
+          python3 - <<'PY'
+          import cairosvg
+          cairosvg.svg2png(url="assets/toko_raka_icon.svg", write_to="assets/toko_raka_icon.png", output_width=1024, output_height=1024)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Generate Android launcher icons
+        run: dart run flutter_launcher_icons
 
       - name: Build APK
         run: flutter build apk --release
