@@ -303,6 +303,7 @@ async function checkNewOrders() {
     $("notificationStatus").textContent =
       "Pemantauan aktif · Pemeriksaan terakhir " +
       new Date().toLocaleTimeString("id-ID");
+    await loadWhatsappServiceOrders();
 
   } catch (error) {
     $("notificationStatus").textContent =
