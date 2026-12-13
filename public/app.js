@@ -588,7 +588,7 @@ async function purchaseVorcelightWallet(license, button) {
         " • Sisa saldo: Rp" + Number(result.balance).toLocaleString("id-ID") +
         " • Status: " + (result.status || "Menunggu diproses admin");
     }
-    window.dispatchEvent(new CustomEvent("rakxz:wallet-updated", { detail: { balance: result.balance } }));
+    window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
   } catch (error) {
     if (message) message.textContent = error.message || "Pembelian VORCELIGHT gagal.";
   } finally {
