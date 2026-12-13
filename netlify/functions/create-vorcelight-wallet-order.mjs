@@ -28,7 +28,7 @@ async function notifyVorcelightPurchase(order) {
     "<b>Lisensi:</b> " + escapeHTML(order.license),
     "<b>Total:</b> Rp" + Number(order.total).toLocaleString("id-ID"),
     "<b>Pembayaran:</b> LUNAS VIA SALDO WALLET",
-    "<b>Status:</b> Menunggu diproses admin"
+    "<b>Status:</b> Akun Sedang Dibuat"
   ];
 
   try {
