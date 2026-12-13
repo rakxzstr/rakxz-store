@@ -86,7 +86,7 @@ async function startChat() {
   showConnecting();
 
   try {
-    const data = await api("/.netlify/functions/chat-start", {
+    const data = await api("/api/chat-start", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -136,7 +136,7 @@ async function loadMessages() {
     });
 
     const data = await api(
-      "/.netlify/functions/chat-messages?" + params
+      "/api/chat-messages?" + params
     );
 
     const container = $("chatMessages");
@@ -194,7 +194,7 @@ async function getChatFileUrl(messageId) {
   });
 
   const data = await api(
-    "/.netlify/functions/chat-file?" + params
+    "/api/chat-file?" + params
   );
 
   return data.url;
@@ -294,7 +294,7 @@ async function sendMessage(event) {
   button.disabled = true;
 
   try {
-    await api("/.netlify/functions/chat-messages", {
+    await api("/api/chat-messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -348,7 +348,7 @@ async function uploadFile(file) {
       reader.readAsDataURL(file);
     });
 
-    await api("/.netlify/functions/chat-upload", {
+    await api("/api/chat-upload", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
