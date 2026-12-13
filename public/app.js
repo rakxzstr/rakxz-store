@@ -278,7 +278,7 @@ const STATUSES = [
 async function checkStoreOpen() {
   try {
     const response = await fetch(
-      "/.netlify/functions/store-status",
+      "/api/store-status",
       { cache: "no-store" }
     );
 
