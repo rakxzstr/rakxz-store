@@ -498,9 +498,9 @@ body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#
 #dashboard .admin-view button:hover,
 #dashboard .admin-toolbar button:hover,
 #loginPanel button:hover{transform:translateY(-1px)!important}
-#dashboard .device-status.inactive{color:#9b271f!important}
+#dashboard .device-status.inactive{color:#FFFDF5!important}
 
-/* HAPUS AKSEN MERAH DI PANEL ADMIN; LOGO STORE TETAP MERAH */
+/* TEMA KREM ADMIN — TANPA AKSEN MERAH */
 .admin-wrap .primary:hover,
 .admin-wrap .btn-blue,
 .admin-wrap .btn-primary,
@@ -531,6 +531,62 @@ body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#
 }
 </style>\n<script src="/admin.js?v=admin-two-step-20261213d"></script>
 <script src="/admin-menu.js"></script>
+
+
+<style id="admin-cream-only">
+/* Seluruh tampilan halaman admin menggunakan warna krem, tanpa aksen merah */
+.admin-wrap .brand span,
+.admin-wrap .hero h1 span,
+.admin-wrap .live,
+.admin-wrap .status,
+.admin-wrap .device-status.inactive,
+.admin-wrap .nokos-stock-notice b,
+.admin-wrap a,
+.admin-wrap button,
+.admin-wrap button:hover,
+.admin-wrap .primary,
+.admin-wrap .primary:hover,
+.admin-wrap .btn,
+.admin-wrap .btn-primary,
+.admin-wrap .btn-blue,
+.admin-wrap .admin-menu button.active,
+.admin-wrap input:focus,
+.admin-wrap select:focus,
+.admin-wrap textarea:focus,
+.admin-wrap button:focus-visible,
+.admin-wrap a:focus-visible,
+.admin-wrap input:focus-visible,
+.admin-wrap select:focus-visible,
+.admin-wrap textarea:focus-visible {
+  background-color: #FFFDF5 !important;
+  background-image: none !important;
+  color: #17130a !important;
+  border-color: #17130a !important;
+  outline-color: #FFFDF5 !important;
+  box-shadow: 0 4px 0 rgba(214,181,47,.35) !important;
+  text-shadow: none !important;
+}
+.admin-wrap .brand span {
+  background: transparent !important;
+  color: #FFFDF5 !important;
+  box-shadow: none !important;
+}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu button.active,
+.admin-wrap .admin-menu button:hover,
+.admin-wrap .admin-view button,
+.admin-wrap .admin-view button:hover,
+.admin-wrap .admin-toolbar button,
+.admin-wrap #loginPanel button,
+.admin-wrap #loginPanel button:hover {
+  background: #FFFDF5 !important;
+  color: #17130a !important;
+  border-color: #17130a !important;
+}
+.admin-wrap .device-status.active {
+  color: #16803c !important;
+}
+</style>
 
 </body>
 </html>
