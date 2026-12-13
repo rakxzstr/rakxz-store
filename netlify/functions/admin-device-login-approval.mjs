@@ -40,7 +40,7 @@ export async function handler(event) {
     if(!req) return json(404,{error:"Permintaan tidak ditemukan atau sudah diproses."});
     if(decision==="approve") {
       const {error:insertError}=await supabase.from("admin_devices").upsert({
-        device_id:req.device_id,device_name:req.device_name,token_hash:req.token_hash,is_active:true,last_seen_at:new Date().toISOString()
+        device_id:req.device_id,device_name:req.device_name,token_hash:req.token_hash,is_active:true,last_seen_at:new Date().toISOString(),ip_address:req.ip_address,province:req.province,city:req.city,postal_code:req.postal_code,country:req.country
       },{onConflict:"device_id"});
       if(insertError) throw insertError;
     }
