@@ -372,7 +372,7 @@
     if (!getAdminToken() || !getAdminDeviceId()) return;
 
     try {
-      const data = await request("/.netlify/functions/chat-admin-list");
+      const data = await request("/api/chat-admin-list");
       const container = $("adminChatList");
 
       if (!container) return;
@@ -481,7 +481,7 @@
       const params = new URLSearchParams({ chatId });
 
       const data = await request(
-        "/.netlify/functions/chat-messages?" + params
+        "/api/chat-messages?" + params
       );
 
       if (
@@ -529,7 +529,7 @@
     });
 
     const data = await request(
-      "/.netlify/functions/chat-file?" + params
+      "/api/chat-file?" + params
     );
 
     return data.url;
@@ -602,7 +602,7 @@
     sendButton.disabled = true;
 
     try {
-      await request("/.netlify/functions/chat-messages", {
+      await request("/api/chat-messages", {
         method: "POST",
         body: JSON.stringify({
           chatId,
@@ -669,7 +669,7 @@
         reader.readAsDataURL(file);
       });
 
-      await request("/.netlify/functions/chat-upload", {
+      await request("/api/chat-upload", {
         method: "POST",
         body: JSON.stringify({
           chatId,
