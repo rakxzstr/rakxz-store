@@ -103,6 +103,7 @@ export async function handler(event) {
       total: Number(data.price),
       balance: Number(data.balance),
       status: data.status,
+      createdAt: data.created_at,
       paymentMethod: "wallet"
     });
   } catch (error) {
