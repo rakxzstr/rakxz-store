@@ -7,8 +7,7 @@
 <meta name="description" content="Kumpulan tools digital RAKXZ STORE.">
 <title>Tools — RAKXZ STORE</title>
 <link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="/digital-theme.css">
-<link rel="stylesheet" href="/glassmorphism-theme.css">
+<link rel="stylesheet" href="/digital-theme.css"> 
 <style>
     /* Hilangkan ornamen lingkaran di latar kartu kategori */
     .category-bar::after {
@@ -1444,5 +1443,27 @@ body{background-image:radial-gradient(rgba(0,0,0,.065) 1px,transparent 1px)!impo
 <script type="module" src="/buyer-shell.js?v=floating-back-fix-20261213"></script>
 <script defer src="/tools.js?v=floating-back-fix-20261213"></script>
 <script defer src="/live-chat-widget.js"></script>
+
+<style id="rakxz-tools-final-theme-20261213">
+/* Gunakan satu tombol kembali global yang melayang dari buyer-shell.js. */
+#toolsView .page-navigation,
+.page-navigation:has(#backToolsHome) { display:none!important; }
+
+/* Tema RAKXZ STORE terbaru: krem, merah, kuning, dan hitam. */
+:root{color-scheme:light;--bg:#FBF3DE;--panel:#FFFDF5;--ink:#17130A;--muted:#716957;--red:#E63B2E;--yellow:#FFD93D}
+html,body{background:#FBF3DE!important;background-image:radial-gradient(rgba(23,19,10,.055) 1px,transparent 1px)!important;background-size:14px 14px!important;color:#17130A!important}
+body{font-family:"Trebuchet MS",Arial,sans-serif!important}
+.hero,.tools-panel,.media-tool-panel,.panel,.tool-choice,.tool-grid .tool-choice,.music-panel,.tiktok-panel,.visual,.visual-main,.stat,.mini,.tool,.feature{background:#FFFDF5!important;color:#17130A!important;border:2px solid #17130A!important;border-radius:16px!important;box-shadow:0 5px 0 #D6B52F!important}
+.hero h1,.tools-panel h2,.tools-panel h3,.tool-choice b,.tool-choice strong{color:#17130A!important}
+.hero .eyebrow,.hero h1 span{color:#E63B2E!important}
+button,.btn,.primary,.secondary,.tool-choice button,.media-tool-form button{background:#FFD93D!important;color:#17130A!important;border:2px solid #17130A!important;border-radius:11px!important;box-shadow:0 4px 0 #D6B52F!important}
+.primary,.btn-primary,.btn-red{background:#E63B2E!important;color:#FFFDF5!important}
+input,select,textarea{background:#FFFDF5!important;color:#17130A!important;border:2px solid #17130A!important;border-radius:10px!important}
+input::placeholder,textarea::placeholder{color:#716957!important}
+#rakxzBuyerShell{background:#FFFDF5!important;color:#17130A!important}
+#rakxzBuyerDrawer{background:#FBF3DE!important}
+#rakxzBuyerDrawer a{background:#FFFDF5!important;color:#17130A!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
 </body>
 </html>
