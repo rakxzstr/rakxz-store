@@ -248,6 +248,20 @@ export async function handler(event) {
       return json(403, { error: "Perangkat ini pernah dicabut aksesnya atau tidak dapat didaftarkan." });
     }
 
+    let adminGeo = {};
+    try {
+      const geoResponse = await fetch("https://ipapi.co/" + encodeURIComponent(ip) + "/json/", {
+        headers: { "User-Agent": "RAKXZ-STORE/1.0" }, signal: AbortSignal.timeout(4500)
+      });
+      if (geoResponse.ok) {
+        const info = await geoResponse.json();
+        if (!info.error) adminGeo = { province: info.region || null, city: info.city || null, postal_code: info.postal || null, country: info.country_name || null };
+      }
+    } catch (_) {}
+    await supabase.from("admin_devices").update({
+      ip_address: ip, ...adminGeo, last_seen_at: new Date().toISOString()
+    }).eq("device_id", deviceId);
+
     const token = createAdminToken(deviceId, rawToken);
     return json(200, { success: true, token, deviceId, message: "Login admin berhasil." });
 
