@@ -82,7 +82,7 @@ class _TokoRakaWebViewPageState extends State<TokoRakaWebViewPage> {
         },
         onNavigationRequest: (request) => NavigationDecision.navigate,
         onWebResourceError: (error) {
-          if (!mounted || !error.isForMainFrame) return;
+          if (!mounted || error.isForMainFrame != true) return;
           setState(() {
             _loading = false;
             _hasError = true;
