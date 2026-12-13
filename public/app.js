@@ -48,7 +48,9 @@ const SESSION_TIMEOUT = 30 * 60 * 1000;
 
 const LAST_PAGE_ALLOWED = [
   "homeView",
+  "apkBugView",
   "syamView",
+  "vorcelightView",
   "nokosTipsView",
   "successPanel"
 ];
@@ -327,7 +329,9 @@ function hideStoreClosedMessage() {
 function show(id) {
   const views = [
     "homeView",
+    "apkBugView",
     "syamView",
+    "vorcelightView",
     "nokosView",
     "nokosTipsView",
     "requestPanel",
@@ -426,9 +430,14 @@ function installPageBackArrows() {
 if ($("openSyam")) {
   $("openSyam").onclick = () => {
     hideStoreClosedMessage();
-    show("syamView");
+    show("apkBugView");
   };
 }
+
+if ($("backApkBugHome")) $("backApkBugHome").onclick = () => show("homeView");
+if ($("chooseSyam")) $("chooseSyam").onclick = () => show("syamView");
+if ($("chooseVorcelight")) $("chooseVorcelight").onclick = () => show("vorcelightView");
+if ($("backVorcelight")) $("backVorcelight").onclick = () => show("apkBugView");
 
 if ($("openNokos")) {
   $("openNokos").onclick = async () => {
@@ -440,7 +449,7 @@ if ($("openNokos")) {
 }
 
 if ($("backHome")) {
-  $("backHome").onclick = () => show("homeView");
+  $("backHome").onclick = () => show("apkBugView");
 }
 
 if ($("backNokosHome")) {
