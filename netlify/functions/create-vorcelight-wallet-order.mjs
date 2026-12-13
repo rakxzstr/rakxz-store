@@ -57,9 +57,13 @@ export async function handler(event) {
     const body = JSON.parse(event.body || "{}");
     const orderId = typeof body.orderId === "string" ? body.orderId.trim().toUpperCase() : "";
     const license = typeof body.license === "string" ? body.license.trim() : "";
+    const username = typeof body.username === "string" ? body.username.trim() : "";
+    const requestPassword = typeof body.requestPassword === "string" ? body.requestPassword : "";
 
     if (!/^RKZ-[0-9]{10}$/.test(orderId) ||
-        !["Member 30 Hari", "FULL UP PERMANEN"].includes(license)) {
+        !["Member 30 Hari", "FULL UP PERMANEN"].includes(license) ||
+        !username || username.length > 80 || /\s/.test(username) ||
+        !/^\S{4,120}$/.test(requestPassword)) {
       return json(400, { error: "Data pembelian VORCELIGHT tidak valid." });
     }
 
@@ -72,7 +76,9 @@ export async function handler(event) {
     const { data, error } = await supabase.rpc("create_vorcelight_wallet_order", {
       p_buyer_id: authData.user.id,
       p_order_id: orderId,
-      p_license: license
+      p_license: license,
+      p_username: username,
+      p_request_password: requestPassword
     });
 
     if (error) {
@@ -100,6 +106,7 @@ export async function handler(event) {
       orderId: data.order_id,
       product: "VORCELIGHT",
       license: data.license,
+      username,
       total: Number(data.price),
       balance: Number(data.balance),
       status: data.status,
