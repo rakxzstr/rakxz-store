@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-const appUrl = 'https://rakxzstore.web.id/tokoraka';
+const appUrl = 'https://rakxzstore.my.id/tokoraka';
 const navy = Color(0xFF17243A);
 const blue = Color(0xFF2563EB);
 const pageBg = Color(0xFFF5F7FB);
