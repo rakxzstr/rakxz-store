@@ -12,7 +12,7 @@
     openWmp2: "wmp2View",
     openTtqc: "ttqcView",
     openBrat: "bratView",
-    openSpotifyInfo: "spotifyInfoView",
+    openSpotifyDownloader: "spotifyInfoView",
     openPinterestInfo: "pinterestInfoView",
     openQcwa: "qcwaView",
     openFakeCall: "fakeCallView",
