@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FBF3DE">
+<meta name="description" content="Kumpulan tools digital RAKXZ STORE.">
+<title>Tools — RAKXZ STORE</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/digital-theme.css">
+<link rel="stylesheet" href="/glassmorphism-theme.css">
+<style>
+    /* Hilangkan ornamen lingkaran di latar kartu kategori */
+    .category-bar::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    body.auth-checking {
+      visibility: hidden;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 22px !important;
+      border: 1px solid #BFDBFE !important;
+      border-radius: 22px !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 12px 30px rgba(37,99,235,.08) !important;
+    }
+
+    .hero .eyebrow {
+      color: #1D4ED8 !important;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .hero h1 {
+      color: #0B1220 !important;
+      font-weight: 950;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 span {
+      color: #1D4ED8 !important;
+    }
+
+    .hero .muted {
+      color: #64748B !important;
+      line-height: 1.7;
+    }
+
+    /* KATALOG */
+    #catalog {
+      border: 1px solid #CBD5E1 !important;
+      background: #FFFFFF !important;
+    }
+
+    .section-head {
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      color: #0B1220 !important;
+    }
+
+    .live {
+      padding: 8px 12px;
+      border-radius: 30px;
+      background: #DBEAFE;
+      color: #1D4ED8 !important;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* KATEGORI */
+    .category-bar {
+      position: relative;
+      overflow: hidden;
+      min-height: 105px;
+      margin-top: 13px;
+      padding: 17px !important;
+      border: 1px solid #BFDBFE !important;
+      border-radius: 18px !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 7px 20px rgba(15,23,42,.05) !important;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .category-bar:hover {
+      transform: translateY(-4px);
+      border-color: #1D4ED8 !important;
+      box-shadow: 0 13px 27px rgba(37,99,235,.13) !important;
+    }
+
+    .category-bar:active {
+      transform: scale(.985);
+    }
+
+    .category-icon {
+      display: grid;
+      place-items: center;
+      width: 51px;
+      height: 51px;
+      border-radius: 15px !important;
+      background: #1D4ED8;
+      color: #FFFFFF !important;
+      font-size: 20px;
+      font-weight: 950;
+      box-shadow: 0 7px 16px rgba(37,99,235,.2);
+    }
+
+    .category-number {
+      color: #64748B !important;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+    }
+
+    .category-name {
+      color: #0B1220 !important;
+      font-size: 17px;
+      font-weight: 950;
+    }
+
+    .category-description {
+      color: #64748B !important;
+      font-size: 11px;
+    }
+
+    .category-arrow {
+      color: #1D4ED8 !important;
+      font-size: 29px;
+      font-weight: 900;
+      transition: transform .2s;
+    }
+
+    .category-bar:hover .category-arrow {
+      transform: translateX(4px);
+    }
+
+    /* RIWAYAT */
+    .history-home {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 17px;
+      padding: 15px;
+      border: 1px solid #BFDBFE !important;
+      border-radius: 15px !important;
+      background: #EFF6FF !important;
+      color: #0B1220 !important;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .history-home:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 20px rgba(37,99,235,.12);
+    }
+
+    .history-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #1D4ED8 !important;
+      color: #FFFFFF !important;
+    }
+
+    .history-content b {
+      color: #0B1220 !important;
+    }
+
+    .history-content small {
+      color: #64748B !important;
+    }
+
+    .history-arrow {
+      margin-left: auto;
+      color: #1D4ED8 !important;
+      font-size: 24px;
+    }
+
+    /* KARTU PAKET */
+    .plans {
+      gap: 13px !important;
+    }
+
+    .plan {
+      border: 1px solid #CBD5E1 !important;
+      border-radius: 16px !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 6px 17px rgba(15,23,42,.05) !important;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+    .plan:hover {
+      transform: translateY(-4px);
+      border-color: #1D4ED8 !important;
+      box-shadow: 0 12px 24px rgba(37,99,235,.12) !important;
+    }
+
+    .plan:active {
+      transform: scale(.985);
+    }
+
+    .plan b {
+      color: #1D4ED8 !important;
+    }
+
+    .plan span {
+      color: #0B1220 !important;
+    }
+
+    .plan small {
+      color: #64748B !important;
+    }
+
+    .plan.custom {
+      background: #1D4ED8;
+      border-color: #BFDBFE !important;
+    }
+
+    .range-label {
+      color: #64748B !important;
+    }
+
+    /* STOK NOKOS */
+    .nokos-stock-notice {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      background: #EFF6FF;
+      color: #334155;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .nokos-stock-notice.show {
+      display: block;
+    }
+
+    .nokos-stock-notice b {
+      display: block;
+      margin-bottom: 3px;
+      color: #1D4ED8;
+      font-size: 14px;
+    }
+
+    #nokosProduct:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* TIPS NOKOS */
+    .nokos-tips-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border: 1px solid #BFDBFE;
+      border-radius: 13px;
+      background: #EFF6FF;
+      color: #0B1220;
+      text-align: left;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .nokos-tips-link:hover {
+      background: #DBEAFE;
+      transform: translateY(-2px);
+    }
+
+    .nokos-tips-link span:first-child {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nokos-tips-link b {
+      color: #0B1220;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .nokos-tips-link small {
+      color: #64748B;
+      font-size: 10px;
+    }
+
+    .nokos-tips-arrow {
+      color: #1D4ED8;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .nokos-tips-card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid #BFDBFE;
+      border-radius: 18px;
+      background: #1D4ED8;
+      box-shadow: 0 8px 24px rgba(37,99,235,.07);
+    }
+
+    .nokos-tips-heading {
+      margin: 0 0 8px;
+      color: #0B1220;
+      font-size: 19px;
+      line-height: 1.5;
+      font-weight: 900;
+    }
+
+    .nokos-tips-subtitle {
+      margin: 0 0 20px;
+      color: #64748B;
+      font-size: 12px;
+    }
+
+    .nokos-tips-list {
+      display: grid;
+      gap: 11px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .nokos-tips-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px;
+      border: 1px solid #DBEAFE;
+      border-radius: 12px;
+      background: #FFFFFF;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .nokos-tips-number {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 25px;
+      height: 25px;
+      border-radius: 8px;
+      background: #1D4ED8;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* NAVIGASI */
+    .page-navigation .icon-button {
+      transition: transform .2s, background .2s;
+    }
+
+    .page-navigation .icon-button:hover {
+      transform: translateX(-3px);
+    }
+
+    .page-navigation .icon-button:active {
+      transform: scale(.95);
+    }
+
+    /* FORM DAN PEMBAYARAN */
+    #requestPanel,
+    #paymentPanel,
+    #successPanel {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+    }
+
+    #requestPanel h2,
+    #paymentPanel h2,
+    #successPanel h2 {
+      color: #0B1220;
+    }
+
+    #requestPanel label {
+      color: #334155;
+    }
+
+    #requestPanel input {
+      border-color: #CBD5E1;
+      background: #FFFFFF;
+      color: #0B1220;
+    }
+
+    #requestPanel input:focus {
+      border-color: #1D4ED8;
+      outline: 3px solid rgba(37,99,235,.12);
+    }
+
+    .order-summary {
+      border-color: #BFDBFE;
+      background: #EFF6FF;
+      color: #0B1220;
+    }
+
+    .success-mark {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+
+    .nokos-result-card {
+      border-color: #BFDBFE !important;
+      background: #FFFFFF !important;
+      box-shadow: 0 5px 18px rgba(37,99,235,.07) !important;
+    }
+
+    .nokos-result-title {
+      color: #0B1220 !important;
+    }
+
+    .nokos-field {
+      background: #EFF6FF !important;
+      border-color: #DBEAFE !important;
+    }
+
+    .nokos-field-label {
+      color: #64748B !important;
+    }
+
+    .nokos-field-value {
+      color: #0B1220 !important;
+    }
+
+    .nokos-copy-button {
+      background: #1D4ED8 !important;
+      color: #FFFFFF !important;
+    }
+
+    .nokos-copy-button:hover {
+      background: #1D4ED8 !important;
+    }
+
+    .nokos-result-note {
+      color: #0B1220 !important;
+    }
+
+    footer {
+      color: #64748B;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 23px 17px !important;
+      }
+
+      .category-bar {
+        min-height: 95px;
+        padding: 14px !important;
+      }
+
+      .category-icon {
+        width: 45px;
+        height: 45px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .category-bar,
+      .plan,
+      .history-home,
+      .nokos-tips-link,
+      .page-navigation .icon-button {
+        transition: none !important;
+      }
+    }
+  
+
+    .wa-example-actions{display:flex;align-items:center;gap:7px;margin:6px 0 3px}
+.wa-example-trigger{width:auto;max-width:220px;display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:7px 10px;border:1px solid #BFDBFE;border-radius:9px;background:#EFF6FF;color:#1D4ED8;text-align:left;cursor:pointer}
+    .wa-example-trigger span:first-child{display:grid;gap:4px}
+    .wa-example-trigger b{font-size:10px;font-weight:900}
+    .wa-example-trigger small{font-size:9px;color:#64748B}
+    .wa-example-trigger span:last-child{font-size:16px;font-weight:900}
+    .wa-example-dialog{width:min(560px,calc(100% - 28px));max-height:85vh;overflow:auto;padding:20px;border:1px solid #BFDBFE;border-radius:19px;background:#fff;color:#102A56;box-shadow:0 22px 70px rgba(15,23,42,.3)}
+    .wa-example-dialog::backdrop{background:rgba(8,20,42,.68);backdrop-filter:blur(3px)}
+    .wa-example-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:15px}
+    .wa-example-header h3{margin:4px 0;color:#102A56;font-size:18px}
+    .wa-example-close{width:36px;height:36px;border:0;border-radius:10px;background:#EFF6FF;color:#1D4ED8;font-size:25px;cursor:pointer}
+    .wa-example-section{padding:14px;margin-top:12px;border:1px solid #DBEAFE;border-radius:14px;background:#F8FBFF}
+    .wa-example-section h4{margin:0 0 10px;color:#3B82F6;font-size:13px;line-height:1.5}
+    .wa-example-url{padding:11px;border-radius:9px;background:#DBEAFE;color:#1D4ED8;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+    .wa-example-conclusion{margin:10px 0 0;color:#166534;font-size:12px;line-height:1.6}
+    .wa-example-visual{overflow:hidden;border:1px solid #334155;border-radius:13px;background:#EFF5FF;color:#17315C;padding:12px;font-size:11px}
+    .wa-visual-top{display:flex;justify-content:space-between;align-items:center;padding:5px 3px 13px;font-size:12px}
+    .wa-visual-link{display:grid;place-items:center;width:34px;height:34px;border:2px solid #F97316;border-radius:50%;font-size:20px;color:#fff}
+    .wa-visual-notice{padding:10px;border-radius:9px;background:#DBEAFE;color:#334B70;text-align:center;line-height:1.5}
+    .wa-visual-channel{min-height:145px;margin-top:10px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#EAF2FF;border:1px solid #D7E2F1;border-radius:10px}
+    .wa-visual-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#94A3B8;color:#334155;font-size:24px}
+    .wa-visual-channel small{color:#94A3B8}
+    .wa-visual-message{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:10px;border-radius:9px;background:#DBEAFE;color:#17315C}
+    .wa-visual-caption{margin-top:9px;color:#CBD5E1;font-size:10px;line-height:1.5}
+    @media(max-width:480px){.wa-example-dialog{padding:15px}.wa-example-section{padding:11px}}
+
+  
+    /* KATEGORI PRODUK — OVERRIDE FINAL */
+/* IKON KATEGORI PRODUK — tampil jelas di setiap kartu */
+#catalog .category-grid .category-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 32px!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  min-height:32px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  color:#1D4ED8!important;
+  background:#DBEAFE!important;
+  background-image:none!important;
+  border:1px solid #BFDBFE!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#catalog .category-grid .category-icon svg{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:19px!important;
+  height:19px!important;
+  max-width:19px!important;
+  max-height:19px!important;
+  color:#1D4ED8!important;
+  stroke:#1D4ED8!important;
+}
+#catalog .category-grid .category-number{display:none!important}
+#catalog .section-head>div{display:none!important}
+
+/* KATALOG STORE — diperbesar agar mengisi panel */
+#catalog{width:100%!important;box-sizing:border-box!important;padding:22px!important}
+#catalog .category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;max-width:none!important;margin:0!important;align-items:stretch!important}
+#catalog .category-grid>button.category-bar{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:150px!important;height:100%!important;margin:0!important;padding:17px 10px!important;gap:11px!important;text-align:center!important;border-radius:16px!important;overflow:hidden!important}
+#catalog .category-grid .category-icon{display:grid!important;place-items:center!important;flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;margin:0 auto!important;padding:0!important;border-radius:15px!important;font-size:0!important;box-shadow:none!important}
+#catalog .category-grid .category-icon svg{display:block!important;width:33px!important;height:33px!important;max-width:33px!important;max-height:33px!important}
+#catalog .category-grid .category-content{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;gap:6px!important}
+#catalog .category-grid .category-number{font-size:9px!important;line-height:1.2!important;letter-spacing:.5px!important}
+#catalog .category-grid .category-name{display:block!important;font-size:15px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#catalog .category-grid .category-description{display:block!important;font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+#catalog .category-grid .category-arrow{display:none!important}
+@media(max-width:600px){
+ #catalog{padding:15px!important}
+ #catalog .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ #catalog .category-grid>button.category-bar{min-height:138px!important;padding:14px 8px!important;gap:9px!important}
+ #catalog .category-grid .category-icon{flex-basis:52px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
+ #catalog .category-grid .category-icon svg{width:29px!important;height:29px!important}
+ #catalog .category-grid .category-name{font-size:14px!important}
+ #catalog .category-grid .category-description{font-size:10px!important}
+}
+
+
+    /* KATALOG TOP UP GAME — kartu ringkas, 3 kolom */
+    .game-catalog-panel,.game-topup-panel{border:1px solid #BFDBFE!important;background:#fff!important}
+    .game-subtitle{margin:6px 0 14px;color:#64748B;font-size:11px;line-height:1.5}
+    .game-catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,96px));justify-content:space-evenly;gap:9px;width:100%;max-width:330px;margin:0 auto}
+    .game-card{display:flex;box-sizing:border-box;width:100%;min-width:0;aspect-ratio:1/1;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:#0B1220;cursor:pointer;box-shadow:0 2px 7px rgba(15,23,42,.05);transition:transform .18s,border-color .18s,box-shadow .18s}
+    .game-card:hover{transform:translateY(-2px);border-color:#1D4ED8;box-shadow:0 5px 12px rgba(37,99,235,.1)}
+    .game-card:active{transform:scale(.97)}
+    .game-card img{display:block;width:68px;height:68px;max-width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#F1F5F9}
+    .game-card span{display:block;width:100%;font-size:10px;font-weight:850;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+    /* Perbesar kartu game saja; ukuran panel katalog tetap mengikuti layout semula */
+    .game-catalog-panel{
+      min-height:0!important;
+      height:auto!important;
+      padding:20px 18px 22px!important;
+      display:block!important;
+    }
+    .game-catalog-panel>.eyebrow{
+      display:block;
+      margin:0 0 7px!important;
+      padding:0!important;
+      font-size:12px!important;
+      line-height:1.2!important;
+      letter-spacing:2px
+    }
+    .game-catalog-panel>h2{
+      font-size:25px!important;
+      line-height:1.15!important;
+      margin:0 0 7px!important;
+    }
+    .game-catalog-panel .game-subtitle{
+      font-size:14px!important;
+      line-height:1.3!important;
+      margin:0 0 14px!important;
+    }
+    .game-catalog-grid{
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      gap:13px!important;
+      width:100%!important;
+      max-width:510px!important;
+      margin:0 auto!important;
+      flex:none!important;
+      align-content:initial!important;
+    }
+    .game-card{
+      min-height:136px!important;
+      aspect-ratio:auto!important;
+      gap:9px!important;
+      padding:12px 8px!important;
+      border-radius:15px!important;
+    }
+    .game-card img{width:82px!important;height:82px!important;border-radius:12px!important}
+    .game-card span{font-size:13px!important;line-height:1.25!important}
+    @media(max-width:380px){
+      .game-catalog-grid{gap:10px!important}
+      .game-card{min-height:122px!important;padding:9px 5px!important}
+      .game-card img{width:72px!important;height:72px!important}
+      .game-card span{font-size:12px!important}
+    }
+    .game-selected-head{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+    .game-selected-logo{width:66px;height:66px;flex:0 0 66px;object-fit:cover;border-radius:12px;border:1px solid #E2E8F0}
+    .game-selected-head h2{margin:3px 0;color:#0B1220;font-size:19px}
+    .game-id-label{display:block;margin:13px 0 7px;color:#3B82F6;font-size:12px;font-weight:900}
+    .game-account-input{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:11px 12px;border:1px solid #BFDBFE;border-radius:10px;background:#fff;color:#0B1220;font:inherit;font-size:13px;outline:none}
+    .game-account-input:focus{border-color:#1D4ED8;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+    .game-price-section{margin-top:20px;padding-top:16px;border-top:1px solid #DBEAFE}
+    .game-price-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .game-price-heading h3{margin:0;color:#0B1220;font-size:15px}
+    .game-coming-soon{padding:5px 8px;border-radius:16px;background:#DBEAFE;color:#1D4ED8;font-size:9px;font-weight:900;white-space:nowrap}
+    .game-price-placeholder{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:11px;padding:18px 12px;border:1px dashed #BFDBFE;border-radius:11px;background:#F8FBFF;text-align:center}
+    .game-price-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#DBEAFE;color:#1D4ED8;font-size:20px}
+    .game-price-placeholder b{color:#3B82F6;font-size:12px}
+    .game-price-placeholder p{margin:0;color:#64748B;font-size:10px;line-height:1.45}
+    @media(max-width:380px){.game-catalog-grid{grid-template-columns:repeat(3,minmax(0,88px));gap:7px}.game-card img{width:62px;height:62px}.game-card span{font-size:9px}}
+
+
+    .home-tools-shortcut{display:flex;align-items:center;gap:11px;width:100%;max-width:260px;margin:16px 0 0;padding:10px 12px;border:1px solid #BFDBFE;border-radius:12px;background:#fff;color:#0B1220;text-align:left;cursor:pointer}
+    .home-tools-shortcut>span:first-child{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#DBEAFE;color:#1D4ED8;font-size:20px}
+    .home-tools-shortcut>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:2px}
+    .home-tools-shortcut b{font-size:11px;font-weight:900}
+    .home-tools-shortcut small{font-size:9px;color:#64748B}
+    .home-tools-arrow{font-size:23px;color:#1D4ED8;font-weight:900}
+
+    /* KATEGORI STORE BERBENTUK KOTAK PERSEGI */
+    #catalog{padding:12px!important}
+    #catalog .category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:none!important;margin:0!important;justify-items:stretch!important}
+    #catalog .category-grid>button.category-bar{display:flex!important;box-sizing:border-box!important;aspect-ratio:1/1!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:16px 10px!important;justify-content:center!important;gap:10px!important;border-radius:14px!important}
+    #catalog .category-grid .category-icon{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;flex:0 0 52px!important;border-radius:13px!important}
+    #catalog .category-grid .category-icon svg{width:29px!important;height:29px!important}
+    #catalog .category-grid .category-content{flex:0 0 auto!important;justify-content:center!important;gap:2px!important}
+    #catalog .category-grid .category-name{font-size:14px!important;line-height:1.2!important}
+    #catalog .category-grid .category-description{font-size:10px!important;line-height:1.3!important}
+    .tools-panel,.music-panel{border:1px solid #BFDBFE!important;background:#fff!important}
+    .tool-choice,.music-open-results{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #DBEAFE;border-radius:13px;background:#F8FBFF;color:#0B1220;text-align:left;text-decoration:none;cursor:pointer}
+    .tool-choice-icon,.music-result-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:11px;background:#DBEAFE;color:#1D4ED8;font-size:25px;font-weight:900}
+    .tool-choice-copy,.music-open-results>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+    .tool-choice-copy b,.music-open-results b{font-size:12px;font-weight:900}
+    .tool-choice-copy small,.music-open-results small{color:#64748B;font-size:10px;line-height:1.4}
+    .tool-choice-arrow{margin-left:auto;color:#1D4ED8;font-size:24px;font-weight:900}
+    .music-search-form{display:grid;gap:10px}
+    .music-search-form input{width:100%;min-width:0;padding:13px;border:1px solid #CBD5E1;border-radius:11px;background:#fff;color:#0B1220;font:inherit;font-size:13px}
+    .music-search-form .primary{width:100%;padding:12px}
+    .music-search-status{margin-top:14px;padding:12px;border-radius:10px;background:#F8FAFC;color:#64748B;font-size:11px;line-height:1.5}
+    .music-open-results{margin-top:12px}
+    .music-results{display:grid;gap:9px;margin-top:12px}
+    .music-track{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px;border:1px solid #DBEAFE;border-radius:12px;background:#fff}
+    .music-track img,.music-track-cover-placeholder{width:48px;height:48px;object-fit:cover;border-radius:8px}
+    .music-track-info{display:flex;min-width:0;flex-direction:column;gap:4px}
+    .music-track-info b{font-size:11px;line-height:1.3;color:#0B1220;overflow-wrap:anywhere}
+    .music-track-info small{font-size:10px;color:#64748B;overflow-wrap:anywhere}
+    .music-track-info .music-track-credit{font-size:8px;line-height:1.25;color:#64748B}
+    .music-track button{padding:8px 10px;border:0;border-radius:9px;background:#1D4ED8;color:white;font-size:10px;font-weight:800;cursor:pointer}
+    .music-track button:disabled{opacity:.55}
+
+    .tiktok-panel{display:grid;gap:5px}
+    .tiktok-panel>.eyebrow{margin:0!important;line-height:1.15}
+    .tiktok-panel>h2{margin:0!important;line-height:1.2}
+    .tiktok-panel>.game-subtitle{margin:0 0 3px!important;line-height:1.3}
+    .tiktok-form{display:grid;gap:5px}
+    .tiktok-form label{margin:0;line-height:1.2}
+    .tiktok-form input,.tiktok-form select{margin:0;padding:10px}
+    .tiktok-form .primary{margin:0;padding:10px}
+    .tiktok-status{margin:0;padding:8px 10px;line-height:1.35}
+    .tiktok-download-link{margin:0;padding:10px;line-height:1.25}
+    .tiktok-form{display:grid;gap:9px}
+    .tiktok-form label{font-size:11px;font-weight:800;color:#0B1220}
+    .tiktok-form input,.tiktok-form select{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#0B1220;font:inherit;font-size:12px}
+    .tiktok-form .primary{width:100%;padding:12px}
+    .tiktok-form button:disabled{opacity:.6;cursor:wait}
+    .tiktok-status{padding:12px;border-radius:10px;background:#F8FAFC;color:#475569;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+    .tiktok-preview{padding:10px;border:1px solid #DBEAFE;border-radius:12px;background:#F8FBFF}
+    .tiktok-preview video{display:block;width:100%;max-height:420px;border-radius:9px;background:#EFF5FF}
+    .tiktok-preview audio{display:block;width:100%;margin:8px 0}
+    .tiktok-preview img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:8px}
+    .tiktok-preview b{display:block;margin-top:8px;font-size:12px;color:#0B1220;overflow-wrap:anywhere}
+    .tiktok-preview small{display:block;margin-top:4px;font-size:10px;color:#64748B}
+    .tiktok-download-link{display:block;width:100%;box-sizing:border-box;padding:12px;text-align:center;text-decoration:none}
+    .tiktok-note{margin:0;color:#64748B;font-size:9px;line-height:1.5}
+    .music-audio{display:none;width:100%;margin-top:12px}
+    .music-audio.active{display:block}
+    .music-note{margin:14px 0 0;color:#64748B;font-size:10px;line-height:1.6}
+    @media(max-width:600px){#catalog .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+
+  </style>
+<style id="rakxz-compact-payment-layout">
+#paymentPanel,#paymentPanel.panel{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding-bottom:14px!important;margin-bottom:12px!important}
+#paymentPanel>*:last-child,#paymentPanel form>*:last-child{margin-bottom:0!important}
+#paymentPanel .page-navigation{margin-bottom:10px!important}
+#paymentPanel .order-summary{margin-bottom:12px!important}
+#paymentPanel .actions{margin-bottom:0!important}
+#paymentPanel .hint{min-height:0!important;margin:8px 0 0!important}
+#successPanel,#successPanel.panel{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding-bottom:16px!important;margin-bottom:12px!important}
+</style>
+<style id="game-account-fields-layout">
+.game-account-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:end}
+.game-account-fields.is-mobile-legends{grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-account-field{min-width:0}
+.game-account-field[hidden]{display:none!important}
+.game-account-field .game-id-label{margin-top:13px}
+@media(max-width:420px){.game-account-fields{gap:8px}.game-account-input{padding:10px 8px;font-size:13px}}
+</style>
+<style id="game-product-tabs-polish">
+.game-product-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 13px;align-items:stretch}
+.game-product-tab{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 11px;border:1px solid #e4e8f0;border-radius:999px;background:#fff;color:#171923;font-size:13px;font-weight:700;line-height:1.2;text-align:center;box-shadow:0 2px 7px rgba(25,45,90,.05);transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.game-product-tab:active{transform:scale(.98)}
+.game-product-tab.active{background:#2454d5;border-color:#2454d5;color:#fff;box-shadow:0 7px 18px rgba(36,84,213,.24)}
+.game-product-empty{grid-column:1/-1;padding:22px 16px;border:1px dashed #b9c9eb;border-radius:14px;background:#f5f8ff;color:#40516f;text-align:center;font-weight:600;line-height:1.5}\n.game-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.game-price-item{min-width:0;background:#fff!important;color:#171923!important;border:1px solid #e1e7f2!important;border-radius:13px!important;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.game-price-item b{color:inherit}
+.game-price-item strong{color:#2454d5}
+.game-price-item.selected{background:#2454d5!important;border-color:#2454d5!important;color:#fff!important;box-shadow:0 5px 14px rgba(36,84,213,.2)}
+.game-price-item.selected b,.game-price-item.selected strong{color:#fff!important}
+@media(max-width:420px){.game-product-tabs{gap:8px}.game-product-tab{min-height:50px;padding:10px 9px;font-size:13px}.game-price-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.game-product-tab,.game-price-item{transition:none}}
+</style>
+<style id="rakxz-media-tools-layout">
+.media-tool-panel{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;padding:23px!important;background:#fff!important;color:#0B1220!important}
+.media-tool-panel h2{margin:0 0 9px!important;color:#0B1220!important;font-size:23px!important}
+.media-tool-panel .game-subtitle{margin:0 0 18px!important;color:#64748B!important;line-height:1.6}
+.media-tool-form{display:grid!important;gap:10px!important;width:100%!important}
+.media-tool-form>label:not(.media-consent){font-size:13px;font-weight:750;color:#334155}
+.media-tool-form input:not([type=checkbox]),.media-tool-form select{box-sizing:border-box!important;width:100%!important;min-height:48px!important;padding:12px!important;border:1px solid #CBD5E1!important;border-radius:10px!important;background:#fff!important;color:#0B1220!important}
+.media-tool-form button{min-height:48px!important;background:#1D4ED8!important;color:#fff!important}
+.media-consent{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #DBEAFE;border-radius:10px;background:#EFF6FF;color:#334155!important;font-size:12px;line-height:1.5}
+.media-consent input{margin-top:2px;flex:0 0 auto}
+.media-tool-status{margin-top:13px;padding:12px;border-radius:10px;background:#F1F5F9;color:#475569;font-size:12px;line-height:1.5}
+.media-tool-result{display:grid;gap:10px;margin-top:14px;padding:13px;border:1px solid #DBEAFE;border-radius:12px;background:#fff;color:#0B1220;overflow-wrap:anywhere}
+.media-tool-result img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:9px}
+.media-tool-result a{display:block;padding:11px;border-radius:9px;background:#1D4ED8;color:#fff!important;text-align:center;text-decoration:none;font-weight:800}
+.media-tool-result pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+@media(max-width:600px){.media-tool-panel{padding:21px 16px!important}}
+
+.media-file-hint{font-size:12px;color:#64748B}.media-image-preview{padding:10px;border:1px solid #CBD5E1;border-radius:12px;background:#F8FAFC}.media-image-preview img{display:block;max-width:100%;max-height:220px;object-fit:contain;margin:0 auto;border-radius:8px}.media-image-preview p{margin:7px 0 0;font-size:12px;color:#475569;overflow-wrap:anywhere}
+</style>
+<style id="rakxz-tools-card-grid-and-nokos-flow">
+.tool-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;margin-top:14px}
+.tool-grid .tool-choice{display:flex;min-width:0;min-height:142px;box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px;border:1px solid #BFDBFE;border-radius:16px;background:linear-gradient(150deg,#fff,#EFF6FF);box-shadow:0 6px 15px rgba(15,23,42,.06);transition:transform .18s,box-shadow .18s,border-color .18s}
+.tool-grid .tool-choice:hover{transform:translateY(-3px);border-color:#1D4ED8;box-shadow:0 11px 22px rgba(37,99,235,.12)}
+.tool-grid .tool-choice-icon{width:39px;height:39px;flex:0 0 39px;font-size:22px}
+.tool-grid .tool-choice-copy{width:100%;flex:1;gap:5px}
+.tool-grid .tool-choice-copy b{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.tool-grid .tool-choice-copy small{font-size:10px;line-height:1.4}
+.tool-grid .tool-choice-arrow{display:none}
+#nokosWhatsappStockNotice.show{display:block}
+#nokosWhatsappStockNotice{margin:0;padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;text-align:center;font-size:12px;font-weight:800}
+@media(max-width:600px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool-grid .tool-choice{min-height:132px;padding:11px}.tool-grid .tool-choice-copy b{font-size:10px}}
+@media(min-width:601px) and (max-width:850px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+html.route-tools #homeView{display:none!important}
+html.route-tools #toolsView{display:block!important}
+</style>
+<style id="rakxz-tools-theme-and-navigation-fix">
+    /* Tombol kembali pada halaman kategori dan detail produk */
+    .page-navigation{display:flex!important;visibility:visible!important;opacity:1!important}
+    .page-navigation .icon-button{
+      display:grid!important;visibility:visible!important;opacity:1!important;
+      width:45px!important;height:45px!important;place-items:center!important;
+      background:#FFD93D!important;color:#000!important;border:2px solid #000!important;
+      border-radius:11px!important;box-shadow:0 4px 0 #D6B52F!important;
+      font-size:25px!important;line-height:1!important;cursor:pointer!important;
+    }
+    /* Tema RAKXZ STORE khusus halaman /tools */
+    html.route-tools,html.route-tools body{
+      background:#FBF3DE!important;color:#000!important;
+      background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px)!important;
+      background-size:13px 13px!important;
+    }
+    html.route-tools #toolsView .tools-panel,
+    html.route-tools #toolsView .tool-choice,
+    html.route-tools #toolsView .page-navigation .icon-button{
+      background:#FFFDF5!important;color:#000!important;border:2px solid #000!important;
+      border-radius:15px!important;box-shadow:0 5px 0 rgba(124,124,124,.25)!important;
+    }
+    html.route-tools #toolsView .eyebrow,
+    html.route-tools #toolsView h2,
+    html.route-tools #toolsView .tool-choice-copy b,
+    html.route-tools #toolsView .tool-choice-copy small{color:#000!important}
+    html.route-tools #toolsView .tool-choice-icon{
+      background:#FFD93D!important;color:#000!important;border:2px solid #000!important;
+      border-radius:10px!important;
+    }
+    html.route-tools #toolsView .tool-choice-arrow{color:#E63B2E!important}
+    html.route-tools #toolsView .tool-choice:hover{
+      border-color:#000!important;transform:translateY(-3px)!important;
+      box-shadow:0 8px 0 #D6B52F!important;
+    }
+  </style>
+<style id="rakxz-blue-light-cards">
+/* Semua panel utama memakai permukaan putih dan aksen biru */
+.hero,#catalog,.panel,.order-card,.plan,.plan.custom,.nokos-tips-card,
+#requestPanel,#paymentPanel,#successPanel,.nokos-result-card,
+.game-catalog-panel,.game-topup-panel,.tools-panel,.music-panel{
+ background:#FFFFFF!important;background-image:none!important;
+ border-color:#D7E2F1!important;color:#17315C!important;
+}
+.hero :is(h1,h2,h3,p,span,strong,small),#catalog :is(h1,h2,h3,p,span,strong,small),
+.panel :is(h1,h2,h3,p,span,strong,small),.order-card :is(h1,h2,h3,p,span,strong,small),
+.plan :is(h1,h2,h3,p,span,strong,small),.nokos-tips-card :is(h1,h2,h3,p,span,strong,small),
+#requestPanel :is(h1,h2,h3,p,span,strong,small),#paymentPanel :is(h1,h2,h3,p,span,strong,small),
+#successPanel :is(h1,h2,h3,p,span,strong,small),.game-catalog-panel :is(h1,h2,h3,p,span,strong,small),
+.game-topup-panel :is(h1,h2,h3,p,span,strong,small),.tools-panel :is(h1,h2,h3,p,span,strong,small),
+.music-panel :is(h1,h2,h3,p,span,strong,small){color:#17315C!important}
+.hero input,#catalog input,.panel input,.panel select,.panel textarea,
+#requestPanel input,#paymentPanel input,#paymentPanel select,
+.tools-panel input,.music-panel input,.game-topup-panel input{
+ background:#FFFFFF!important;color:#172B4D!important;
+}
+</style>
+<style id="rakxz-store-availability-and-tools-text">
+#homeView #catalog .live{color:#1D4ED8!important}
+#toolsView,#musicView{color:#17315C!important}
+#toolsView :is(h1,h2,h3,h4,p,span,b,strong,small,label,a,button,li),
+#musicView :is(h1,h2,h3,h4,p,span,b,strong,small,label,a,button,li){color:inherit!important}
+#toolsView input,#musicView input,#toolsView input::placeholder,#musicView input::placeholder{
+ color:#172B4D!important;-webkit-text-fill-color:#172B4D!important
+}
+#toolsView .primary,#musicView .primary{color:#FFFFFF!important}
+</style>
+<style id="rakxz-white-background-black-text">
+/* Teks pada permukaan putih dibuat hitam agar kontras dan mudah dibaca */
+.hero, #catalog, .panel, .order-card, .plan, .history-home,
+.game-card, .game-catalog-panel, .game-topup-panel,
+#requestPanel, #paymentPanel, #successPanel,
+.nokos-result-card, .wa-example-dialog {
+  color: #000000 !important;
+}
+.hero :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#catalog :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.panel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.order-card :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.plan :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.history-home :is(b,small),
+.game-card :is(span,b,small),
+.game-topup-panel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#requestPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#paymentPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#successPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.wa-example-dialog :is(h1,h2,h3,h4,p,span,b,strong,small,label) {
+  color: #000000 !important;
+}
+.game-card { background:#FFFFFF !important; }
+.game-card span { display:block; margin-top:5px; font-size:11px; font-weight:900; line-height:1.25; text-align:center; }
+</style>
+<style id="rakxz-game-pricing">
+.game-price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}
+.game-price-item{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid #d6dce8;border-radius:12px;background:#f8fafc;color:#111827;min-width:0;text-align:left;cursor:pointer}
+.game-price-item b{font-size:13px;line-height:1.35;color:#111827!important}
+.game-price-item strong{font-size:17px;color:#111827!important}
+.game-price-item.selected{border:2px solid #1e3a8a;background:#eff6ff}
+.game-price-selected,.game-purchase-message{font-size:13px;line-height:1.5;color:#111827!important;margin:12px 0}
+.game-purchase-button{width:100%;margin-top:8px}
+.game-price-item:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+<style id="rakxz-success-payment-info">
+#successPanel .success-payment-info{display:grid;gap:0;margin:10px 0;padding:8px 12px;border:1px solid #d8deea;border-radius:12px;background:#f8fafc;color:#111827;text-align:left}
+#successPanel .success-payment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:4px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.25}
+#successPanel .success-payment-row:last-child{border-bottom:0}
+#successPanel .success-payment-row span{color:#475569;flex:0 0 auto}
+#successPanel .success-payment-row strong{color:#111827;text-align:right;overflow-wrap:anywhere}
+  .syam-whatsapp-panel{display:grid;gap:12px}
+  .syam-whatsapp-panel h2,.syam-whatsapp-panel .eyebrow,.syam-whatsapp-panel .muted{margin-top:0}
+  .syam-whatsapp-button{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;text-align:center}
+</style>
+<style id="rakxz-home-premium-redesign">
+#homeView{padding-top:4px!important}
+#homeView .rakxz-home-hero{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;gap:10px!important;min-height:0!important;
+ margin:0 0 22px!important;padding:27px 23px 25px!important;
+ border:1px solid #D7E2F1!important;border-radius:22px!important;
+ background:#EAF2FF!important;background-image:none!important;
+ color:#17315C!important;box-shadow:none!important;overflow:hidden!important;
+}
+#homeView .rakxz-home-hero:after{content:none!important;display:none!important}
+#homeView .rakxz-hero-topline{background:#DBEAFE!important;color:#1D4ED8!important;border:1px solid #BFDBFE!important}
+#homeView .rakxz-hero-dot,#homeView .rakxz-live-dot{background:#16A34A!important;box-shadow:none!important}
+#homeView .rakxz-home-hero .eyebrow{color:#1D4ED8!important}
+#homeView .rakxz-home-hero h1{color:#17315C!important;font-size:clamp(29px,7vw,43px)!important;line-height:1.12!important;letter-spacing:-1.1px!important}
+#homeView .rakxz-home-hero h1 span{color:#2563EB!important}
+#homeView .rakxz-hero-description{color:#53647B!important;font-size:13px!important;line-height:1.75!important}
+#homeView .rakxz-hero-slogan{color:#1D4ED8!important;font-weight:900!important}
+#homeView .rakxz-hero-points{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+#homeView .rakxz-hero-points span{background:#FFFFFF!important;color:#334B70!important;border:1px solid #D7E2F1!important}
+#homeView #catalog{padding:19px!important;border:1px solid #D7E2F1!important;border-radius:20px!important;background:#FFFFFF!important;color:#17315C!important;box-shadow:none!important}
+#homeView #catalog .section-head.rakxz-catalog-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;margin:0 0 14px!important}
+#homeView #catalog .rakxz-catalog-copy{display:block!important;min-width:0}
+#homeView #catalog .rakxz-section-kicker{color:#2563EB!important}
+#homeView #catalog .rakxz-catalog-copy h2{color:#17315C!important}
+#homeView #catalog .rakxz-catalog-copy>p:last-child{color:#64748B!important}
+#homeView #catalog .live{background:#EFF6FF!important;color:#1D4ED8!important;border:1px solid #D7E5FA!important}
+#homeView #catalog .category-grid{gap:13px!important}
+#homeView #catalog .category-grid>button.category-bar{
+ min-height:155px!important;padding:16px 11px!important;border:1px solid #D7E2F1!important;
+ border-radius:17px!important;background:#FFFFFF!important;box-shadow:none!important;
+ transition:transform .2s ease,border-color .2s ease!important;
+}
+#homeView #catalog .category-grid>button.category-bar:before{content:none!important;display:none!important}
+#homeView #catalog .category-grid>button.category-bar:hover{transform:translateY(-2px)!important;border-color:#8FB0F0!important;box-shadow:none!important}
+#homeView #catalog .category-grid>button.category-bar:active{transform:scale(.99)!important;box-shadow:none!important}
+#homeView #catalog .category-grid .category-icon{background:#EAF2FF!important;border:1px solid #D7E5FA!important;color:#2563EB!important;box-shadow:none!important}
+#homeView #catalog .category-grid .category-name{color:#17315C!important;font-size:15px!important;font-weight:900!important}
+#homeView #catalog .category-grid .category-description{color:#64748B!important}
+#homeView #catalog .history-home{border:1px solid #D7E5FA!important;border-radius:15px!important;background:#EFF5FF!important;box-shadow:none!important}
+#homeView #catalog .history-home:active{transform:none!important;box-shadow:none!important}
+#homeView #catalog .history-icon{box-shadow:none!important}
+@media(max-width:600px){
+ #homeView .rakxz-home-hero{padding:23px 17px 21px!important;margin-bottom:19px!important;border-radius:19px!important}
+ #homeView .rakxz-hero-description{font-size:12px!important}
+ #homeView .rakxz-hero-points{gap:6px}
+ #homeView .rakxz-hero-points span{font-size:9px!important;padding:6px 8px}
+ #homeView #catalog{padding:15px!important}
+ #homeView #catalog .section-head.rakxz-catalog-heading{align-items:flex-start!important;flex-direction:column!important;gap:9px!important}
+ #homeView #catalog .category-grid{gap:11px!important}
+ #homeView #catalog .category-grid>button.category-bar{min-height:145px!important}
+}
+</style>
+<style id="rakxz-home-card-icon-title-update">
+/* Ikon produk tetap tampil; hilangkan hanya efek cincin/halo putih di sekelilingnya */
+#homeView #catalog .category-grid .category-icon{
+ display:grid!important;place-items:center!important;flex:0 0 58px!important;
+ width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+ margin:0 auto!important;padding:0!important;border:1px solid #BFDBFE!important;
+ border-radius:15px!important;background:#DBEAFE!important;background-image:none!important;
+ box-shadow:none!important;outline:0!important;filter:none!important;
+}
+#homeView #catalog .category-grid .category-icon:before,
+#homeView #catalog .category-grid .category-icon:after{display:none!important;content:none!important}
+#homeView #catalog .category-grid .category-icon svg{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:33px!important;height:33px!important;max-width:33px!important;max-height:33px!important;
+ color:#1D4ED8!important;stroke:#1D4ED8!important;
+}
+/* Judul utama baru */
+#homeView .rakxz-home-hero h1{font-size:clamp(27px,6.8vw,42px)!important;line-height:1.13!important;letter-spacing:-1.1px!important;text-transform:none!important}
+#homeView .rakxz-home-hero h1 span{color:#93C5FD!important}
+@media(max-width:600px){#homeView .rakxz-home-hero h1{font-size:clamp(25px,7vw,34px)!important;line-height:1.16!important}}
+</style>
+<style id="rakxz-final-blue-store">
+html,body{background:#F3F7FF!important;color:#172B4D!important}
+#homeView .rakxz-home-hero{background:#1558C0!important;color:#FFFFFF!important;border-color:#1558C0!important}
+#homeView .rakxz-home-hero h1,
+#homeView .rakxz-home-hero h1 span,
+#homeView .rakxz-home-hero .eyebrow,
+#homeView .rakxz-home-hero .rakxz-hero-description,
+#homeView .rakxz-home-hero .rakxz-hero-slogan{color:#FFFFFF!important}
+#homeView .rakxz-home-hero .rakxz-hero-topline,
+#homeView .rakxz-home-hero .rakxz-hero-points span{
+ display:inline!important;padding:0!important;margin:0!important;
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;color:#EAF2FF!important
+}
+#homeView .rakxz-home-hero .rakxz-hero-points{gap:12px!important}
+#homeView .rakxz-home-hero .rakxz-hero-points span{font-size:11px!important}
+</style>
+<style>
+/* Kartu besar tetap putih; warna biru tua hanya untuk aksen dan tombol */
+.hero,#catalog,.panel,.order-card,.plan,.plan.custom,
+.nokos-tips-card,#requestPanel,#paymentPanel,#successPanel,
+.nokos-result-card {
+  background:#FFFFFF !important;
+  color:#0B1220 !important;
+}
+
+/* HALAMAN PEMBAYARAN SYAM — kontras teks sesuai warna latar */
+#syamWhatsappView .syam-payment-info{
+  padding:16px;
+  border:1px solid #1D4ED8;
+  border-radius:14px;
+  background:#1D4ED8 !important;
+  color:#FFFFFF !important;
+}
+#syamWhatsappView .syam-payment-info h3,
+#syamWhatsappView .syam-payment-info p{
+  color:#FFFFFF !important;
+}
+#syamWhatsappView .syam-payment-info h3{
+  margin:0 0 9px;
+  font-size:15px;
+  line-height:1.4;
+}
+#syamWhatsappView .syam-payment-info p{
+  margin:8px 0 0;
+  font-size:12px;
+  line-height:1.65;
+}
+#syamWhatsappView .syam-whatsapp-button{
+  background:#16A34A !important;
+  color:#FFFFFF !important;
+}
+#nokosWhatsappView .syam-whatsapp-button{
+  background:#1D4ED8 !important;
+  color:#FFFFFF !important;
+}
+#syamWhatsappView .page-navigation .icon-button{
+  background:#1D4ED8 !important;
+  color:#FFFFFF !important;
+}
+</style>
+<style id="rakxz-tools-card-polish">
+#toolsView .tools-panel{
+ border:1px solid #D7E2F1!important;border-radius:18px!important;
+ background:#FFFFFF!important;box-shadow:none!important
+}
+#toolsView .tool-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin-top:20px!important}
+#toolsView .tool-grid .tool-choice{
+ display:flex!important;min-width:0!important;min-height:150px!important;
+ box-sizing:border-box!important;flex-direction:column!important;align-items:flex-start!important;
+ justify-content:space-between!important;gap:12px!important;padding:16px!important;
+ border:1px solid #D7E2F1!important;border-radius:15px!important;
+ background:#FFFFFF!important;color:#17315C!important;box-shadow:none!important;
+ transition:transform .18s ease,border-color .18s ease!important
+}
+#toolsView .tool-grid .tool-choice:hover{transform:translateY(-2px)!important;border-color:#91B0EA!important;box-shadow:none!important}
+#toolsView .tool-grid .tool-choice:active{transform:scale(.99)!important}
+@media(max-width:700px){#toolsView .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+@media(max-width:360px){#toolsView .tool-grid{grid-template-columns:1fr!important}}
+</style>
+<style id="rakxz-deep-blue-final">
+html,body,#homeView,#catalog{background:#08264D!important;color:#FFFFFF!important}
+#homeView #catalog .category-grid>button.category-bar{
+ background:#1558A6!important;color:#FFFFFF!important;border:1px solid #3978B9!important
+}
+#homeView #catalog .category-grid>button.category-bar:nth-child(even){background:#1B65B8!important}
+#homeView #catalog .category-grid .category-name{color:#FFFFFF!important}
+#homeView #catalog .category-grid .category-description{color:#D6E7FA!important}
+#homeView .rakxz-home-hero{background:#1558C0!important;color:#FFFFFF!important;border-color:#4B96F4!important}
+#homeView .rakxz-home-hero *{color:#FFFFFF!important}
+#homeView .rakxz-home-hero .rakxz-hero-topline,
+#homeView .rakxz-home-hero .rakxz-hero-points span{
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:0!important;color:#DCEBFF!important
+}
+#homeView #catalog .history-home{background:#1558A6!important;color:#FFFFFF!important}
+#homeView #catalog .history-home *{color:#FFFFFF!important}
+#syamWhatsappView .syam-payment-info{background:#1558C0!important;color:#FFFFFF!important}
+#syamWhatsappView .syam-payment-info *{color:#FFFFFF!important}
+</style>
+<style id="rakxz-light-blue-background-correction">
+html,body,#homeView,#homeView #catalog,#catalog{background:#B9D9FF!important;color:#12345B!important}
+#homeView #catalog .category-grid>button.category-bar{background:#1558A6!important;color:#FFFFFF!important}
+#homeView #catalog .category-grid>button.category-bar:nth-child(even){background:#1B65B8!important}
+#homeView #catalog .category-grid .category-name{color:#FFFFFF!important}
+#homeView #catalog .category-grid .category-description{color:#D6E7FA!important}
+#homeView .rakxz-home-hero{background:#2378E8!important;color:#FFFFFF!important}
+#homeView .rakxz-home-hero *{color:#FFFFFF!important}
+#homeView #catalog .history-home{background:#1558A6!important;color:#FFFFFF!important}
+#homeView #catalog .history-home *{color:#FFFFFF!important}
+</style>
+<style id="rakxz-dedicated-tools-theme">
+html,body{background:#FBF3DE!important;color:#17130a!important}
+body{background-image:radial-gradient(rgba(0,0,0,.065) 1px,transparent 1px)!important;background-size:13px 13px!important}
+#toolsView .tools-panel,#toolsView .media-tool-panel{background:#FFFDF5!important;color:#17130a!important;border:2px solid #000!important;border-radius:17px!important;box-shadow:0 5px 0 #D6B52F!important}
+#toolsView h2,#toolsView p,#toolsView label,#toolsView .tool-choice-copy b,#toolsView .tool-choice-copy small{color:#17130a!important}
+#toolsView .tool-choice{background:#FFFDF5!important;color:#17130a!important;border:2px solid #000!important;border-radius:14px!important;box-shadow:0 4px 0 #D6B52F!important}
+#toolsView .tool-choice-icon{background:#FFD93D!important;color:#17130a!important;border:2px solid #000!important}
+#toolsView .tool-choice-arrow{color:#E63B2E!important}
+#toolsView .page-navigation .icon-button{display:grid!important;visibility:visible!important;opacity:1!important;background:#FFD93D!important;color:#000!important;border:2px solid #000!important}
+#toolsView .primary,#toolsView button.primary{background:#E63B2E!important;color:#fff!important;border:2px solid #000!important}
+#toolsView input,#toolsView select,#toolsView textarea{background:#fff!important;color:#17130a!important;border:2px solid #000!important}
+#toolsView .tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:700px){#toolsView .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+</head>
+<body class="auth-checking">
+<main class="wrap">
+<!-- MENU TOOLS -->
+  <section id="toolsView" class="hidden">
+    <div class="page-navigation">
+      <button id="backToolsHome" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button>
+    </div>
+    <section class="panel tools-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p>
+      <h2>TOOLS</h2>
+      <p class="game-subtitle">Pilih tools yang ingin kamu gunakan.</p>
+      <div class="tool-grid">
+      <button id="openYtDownloader" class="tool-choice" type="button">
+        <span class="tool-choice-icon">▶</span>
+        <span class="tool-choice-copy"><b>YOUTUBE VIDEO DOWNLOADER</b><small>Unduh video atau audio dari YouTube</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openInstagramDownloader" class="tool-choice" type="button">
+        <span class="tool-choice-icon">◎</span>
+        <span class="tool-choice-copy"><b>INSTAGRAM DOWNLOADER</b><small>Unduh foto, video, Reels, atau Carousel</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openImageUpscale" class="tool-choice" type="button">
+        <span class="tool-choice-icon">↗</span>
+        <span class="tool-choice-copy"><b>IMAGE UPSCALE</b><small>Tingkatkan resolusi gambar hingga beberapa kali lipat</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openHdImage" class="tool-choice" type="button">
+        <span class="tool-choice-icon">✦</span>
+        <span class="tool-choice-copy"><b>HD GAMBAR</b><small>Tingkatkan kejernihan dan kualitas gambar</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openWmp1" class="tool-choice" type="button"><span class="tool-choice-icon">♫</span><span class="tool-choice-copy"><b>Windows Media Player</b><small>Visualisasi retro bergaya Windows Media Player v1</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openWmp2" class="tool-choice" type="button"><span class="tool-choice-icon">▥</span><span class="tool-choice-copy"><b>WINDOWS MEDIA PLAYER V2</b><small>Visualisasi audio retro bergaya Windows Media Player v2</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openRemoveBackground" class="tool-choice" type="button">
+        <span class="tool-choice-icon">✂</span>
+        <span class="tool-choice-copy"><b>REMOVE BACKGROUND</b><small>Hapus background gambar secara otomatis dengan AI</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      <button id="openTtqc" class="tool-choice" type="button"><span class="tool-choice-icon">💬</span><span class="tool-choice-copy"><b>TTQC — TIKTOK QUOTE CARD</b><small>Buat quote card bergaya komentar TikTok</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openBrat" class="tool-choice" type="button"><span class="tool-choice-icon">✳</span><span class="tool-choice-copy"><b>BRAT GENERATE</b><small>Ubah teks menjadi gambar gaya Brat</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openQcwa" class="tool-choice" type="button"><span class="tool-choice-icon">☏</span><span class="tool-choice-copy"><b>QCWA — QUOTE CARD WHATSAPP</b><small>Buat quote card chat WhatsApp mode terang atau gelap</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openFakeCall" class="tool-choice" type="button"><span class="tool-choice-icon">☎</span><span class="tool-choice-copy"><b>FAKE CALL</b><small>Buat mockup layar panggilan masuk untuk hiburan</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openIqc" class="tool-choice" type="button"><span class="tool-choice-icon">▣</span><span class="tool-choice-copy"><b>IPHONE QUOTE CARD</b><small>Buat quote card bergaya tampilan iPhone</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openNokia" class="tool-choice" type="button"><span class="tool-choice-icon">▤</span><span class="tool-choice-copy"><b>NOKIA CANVAS</b><small>Buat mockup SMS bergaya ponsel Nokia jadul</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openSpotifyDownloader" class="tool-choice" type="button"><span class="tool-choice-icon">♫</span><span class="tool-choice-copy"><b>SPOTIFY MP3 DOWNLOADER</b><small>Unduh audio MP3 dan lihat metadata lagu Spotify</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openPinterestInfo" class="tool-choice" type="button"><span class="tool-choice-icon">P</span><span class="tool-choice-copy"><b>PINTEREST DOWNLOADER</b><small>Unduh gambar atau video dari tautan Pinterest</small></span><span class="tool-choice-arrow">›</span></button>
+      <button id="openTikTokDownloader" class="tool-choice" type="button">
+        <span class="tool-choice-icon">↓</span>
+        <span class="tool-choice-copy"><b>TIKTOK DOWNLOADER</b><small>Unduh video TikTok tanpa watermark</small></span>
+        <span class="tool-choice-arrow">›</span>
+      </button>
+      </div>
+</section>
+  </section>
+
+  <!-- YOUTUBE VIDEO DOWNLOADER -->
+  <section id="ytDownloaderView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>YouTube Video Downloader</h2>
+      <p class="game-subtitle">Unduh video atau audio dari YouTube.</p>
+      <form id="ytDownloaderForm" class="media-tool-form">
+        <label for="ytVideoUrl">URL Video YouTube</label><input id="ytVideoUrl" type="url" placeholder="https://youtu.be/..." required>
+        <label for="ytMediaType">Tipe Media</label><select id="ytMediaType"><option value="video">Video</option><option value="audio">Audio</option></select>
+        <label for="ytQuality">Kualitas Video</label><select id="ytQuality"><option value="360p">360p</option><option value="720p" selected>720p</option><option value="1080p">1080p</option></select>
+        <button id="ytSubmit" class="primary" type="submit">Proses YouTube</button>
+      </form>
+      <div id="ytStatus" class="media-tool-status" role="status">Masukkan URL, pilih tipe media dan kualitas.</div><div id="ytResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- INSTAGRAM DOWNLOADER -->
+  <section id="instagramDownloaderView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Instagram Downloader</h2>
+      <p class="game-subtitle">Unduh foto, video, Reels, dan Carousel dari Instagram.</p>
+      <form id="instagramDownloaderForm" class="media-tool-form">
+        <label for="instagramUrl">URL Post Instagram</label><input id="instagramUrl" type="url" placeholder="https://www.instagram.com/reel/..." required>
+        <button id="instagramSubmit" class="primary" type="submit">Proses Instagram</button>
+      </form>
+      <div id="instagramStatus" class="media-tool-status" role="status">Tempel tautan postingan Instagram.</div><div id="instagramResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- IMAGE UPSCALE -->
+  <section id="imageUpscaleView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Image Upscale</h2>
+      <p class="game-subtitle">Tingkatkan resolusi gambar dengan AI upscaling.</p>
+      <form id="imageUpscaleForm" class="media-tool-form">
+        <label for="upscaleImageFile">Pilih Gambar dari Galeri</label><input id="upscaleImageFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="upscaleImagePreview" class="media-image-preview" hidden></div>
+        <label for="upscaleResolution">Tingkat Perbesaran</label><select id="upscaleResolution"><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select>
+        <button id="upscaleSubmit" class="primary" type="submit">Upscale Gambar</button>
+      </form>
+      <div id="upscaleStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk memulai.</div><div id="upscaleResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- HD GAMBAR -->
+  <section id="hdImageView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>HD Gambar</h2>
+      <p class="game-subtitle">Tingkatkan resolusi dan kualitas gambar secara otomatis menggunakan AI upscaling.</p>
+      <form id="hdImageForm" class="media-tool-form">
+        <label for="hdImageFile">Pilih Gambar dari Galeri</label><input id="hdImageFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="hdImagePreview" class="media-image-preview" hidden></div>
+        <button id="hdSubmit" class="primary" type="submit">Tingkatkan Kualitas</button>
+      </form>
+      <div id="hdStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk memulai.</div><div id="hdResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+
+  <!-- REMOVE BACKGROUND -->
+  <section id="removeBackgroundView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Remove Background</h2>
+      <p class="game-subtitle">Hapus background gambar secara otomatis dengan deteksi AI tingkat tinggi.</p>
+      <form id="removeBackgroundForm" class="media-tool-form">
+        <label for="removeBackgroundFile">Pilih gambar dari galeri</label><input id="removeBackgroundFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="removeBackgroundPreview" class="media-image-preview" hidden></div>
+        <button id="removeBackgroundSubmit" class="primary" type="submit">Hapus Background</button>
+      </form>
+      <div id="removeBackgroundStatus" class="media-tool-status" role="status">Pilih gambar dari galeri untuk menghapus background.</div><div id="removeBackgroundResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- WINDOWS MEDIA PLAYER WMP1 -->
+  <section id="wmp1View" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Windows Media Player — WMP1 Canvas</h2>
+      <p class="game-subtitle">Render teks dalam visualisasi retro bergaya pemutar musik Windows Media Player v1.</p>
+      <form id="wmp1Form" class="media-tool-form">
+        <label for="wmp1Text">Teks visualisasi</label><textarea id="wmp1Text" rows="4" maxlength="500" placeholder="ngapain cemburu|kan|cuman sebatas|teman" required></textarea>
+        <small class="media-file-hint">Pisahkan setiap baris dengan tanda | (maksimal 500 karakter).</small>
+        <button id="wmp1Submit" class="primary" type="submit">Buat WMP1 Canvas</button>
+      </form>
+      <div id="wmp1Status" class="media-tool-status" role="status">Masukkan teks untuk membuat visualisasi WMP1.</div><div id="wmp1Result" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- WINDOWS MEDIA PLAYER V2 -->
+  <section id="wmp2View" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Windows Media Player V2</h2>
+      <p class="game-subtitle">Render teks visualisasi audio bergaya Windows Media Player v2 retro.</p>
+      <form id="wmp2Form" class="media-tool-form">
+        <label for="wmp2Text">Teks visualisasi</label><textarea id="wmp2Text" rows="4" maxlength="500" placeholder="ngapain cemburu|kan|cuman sebatas|teman" required></textarea>
+        <small class="media-file-hint">Pisahkan setiap baris dengan tanda | (maksimal 500 karakter).</small>
+        <button id="wmp2Submit" class="primary" type="submit">Buat WMP2</button>
+      </form>
+      <div id="wmp2Status" class="media-tool-status" role="status">Masukkan teks untuk membuat visualisasi WMP2.</div><div id="wmp2Result" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- TTQC -->
+  <section id="ttqcView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>TTQC — TikTok Quote Card</h2>
+      <p class="game-subtitle">Buat quote card bergaya tangkapan layar komentar/chat TikTok</p>
+      <form id="ttqcForm" class="media-tool-form">
+        <label for="ttqcImageFile">Pilih gambar dari galeri</label><input id="ttqcImageFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="ttqcImagePreview" class="media-image-preview" hidden></div>
+        <label for="ttqcName">Nama</label><input id="ttqcName" type="text" maxlength="60" placeholder="Nama akun" required>
+        <label for="ttqcText">Teks komentar</label><textarea id="ttqcText" maxlength="500" rows="3" placeholder="Tulis komentar..." required></textarea>
+        <button id="ttqcSubmit" class="primary" type="submit">Buat Quote Card</button>
+      </form>
+      <div id="ttqcStatus" class="media-tool-status" role="status">Isi semua kolom untuk membuat quote card.</div><div id="ttqcResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- BRAT GENERATE -->
+  <section id="bratView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Brat Generate</h2>
+      <p class="game-subtitle">Ubah teks menjadi gambar bergaya Brat minimalis.</p>
+      <form id="bratForm" class="media-tool-form">
+        <label for="bratText">Teks gambar</label><textarea id="bratText" maxlength="250" rows="3" placeholder="Tulis teks..." required></textarea>
+        <button id="bratSubmit" class="primary" type="submit">Buat Gambar</button>
+      </form>
+      <div id="bratStatus" class="media-tool-status" role="status">Masukkan teks untuk membuat gambar.</div><div id="bratResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- SPOTIFY MP3 DOWNLOADER -->
+  <section id="spotifyInfoView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Spotify MP3 Downloader</h2>
+      <p class="game-subtitle">Ambil metadata lagu Spotify dan tautan unduhan audio MP3.</p>
+      <form id="spotifyInfoForm" class="media-tool-form">
+        <label for="spotifyTrackUrl">Link lagu Spotify</label><input id="spotifyTrackUrl" type="url" maxlength="1000" placeholder="https://open.spotify.com/track/..." required>
+        <button id="spotifyInfoSubmit" class="primary" type="submit">Cari &amp; Download MP3</button>
+      </form>
+      <div id="spotifyInfoStatus" class="media-tool-status" role="status">Tempel link lagu Spotify.</div><div id="spotifyInfoResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- PINTEREST DOWNLOADER -->
+  <section id="pinterestInfoView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Pinterest Downloader</h2>
+      <p class="game-subtitle">Unduh gambar atau video dari tautan Pinterest.</p>
+      <form id="pinterestInfoForm" class="media-tool-form">
+        <label for="pinterestPostUrl">Link Pinterest</label><input id="pinterestPostUrl" type="url" maxlength="1000" placeholder="https://pin.it/..." required>
+        <button id="pinterestInfoSubmit" class="primary" type="submit">Download Pinterest</button>
+      </form>
+      <div id="pinterestInfoStatus" class="media-tool-status" role="status">Tempel tautan Pinterest untuk mengambil media.</div><div id="pinterestInfoResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+
+  <!-- QCWA -->
+  <section id="qcwaView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>QCWA — Quote Card WhatsApp</h2>
+      <p class="game-subtitle">Buat quote card bergaya chat WhatsApp tanpa lampiran gambar.</p>
+      <form id="qcwaForm" class="media-tool-form">
+        <label for="qcwaUsername">Nama pengguna</label><input id="qcwaUsername" type="text" maxlength="60" placeholder="Nama tampilan" required>
+        <label for="qcwaPhone">Nomor telepon</label><input id="qcwaPhone" type="tel" maxlength="20" inputmode="tel" placeholder="628xxxxxxxxxx" required>
+        <label for="qcwaPhotoFile">Pilih foto profil dari galeri</label><input id="qcwaPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="qcwaPhotoPreview" class="media-image-preview" hidden></div>
+        <label for="qcwaText">Isi chat</label><textarea id="qcwaText" maxlength="600" rows="3" placeholder="Tulis pesan..." required></textarea>
+        <label for="qcwaMode">Mode tampilan</label><select id="qcwaMode"><option value="light">Terang</option><option value="dark">Gelap</option></select>
+        <label for="qcwaTag">Tag (opsional)</label><input id="qcwaTag" type="text" maxlength="50" placeholder="Contoh: ara-ara">
+        <button id="qcwaSubmit" class="primary" type="submit">Buat Quote Card</button>
+      </form>
+      <div id="qcwaStatus" class="media-tool-status" role="status">Isi data chat untuk membuat quote card.</div><div id="qcwaResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- FAKE CALL -->
+  <section id="fakeCallView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Fake Call</h2>
+      <p class="game-subtitle">Buat mockup panggilan masuk untuk hiburan atau desain. Hasilnya simulasi, bukan bukti panggilan nyata.</p>
+      <form id="fakeCallForm" class="media-tool-form">
+        <label for="fakeCallPhotoFile">Pilih foto profil dari galeri</label><input id="fakeCallPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" required><small class="media-file-hint">JPG, PNG, atau WEBP · Maksimal 3 MB</small><div id="fakeCallPhotoPreview" class="media-image-preview" hidden></div>
+        <label for="fakeCallName">Nama pemanggil</label><input id="fakeCallName" type="text" maxlength="60" placeholder="Nama" required>
+        <label for="fakeCallDuration">Durasi (contoh: 19.45)</label><input id="fakeCallDuration" type="text" maxlength="12" placeholder="19.45" required>
+        <button id="fakeCallSubmit" class="primary" type="submit">Buat Mockup</button>
+      </form>
+      <div id="fakeCallStatus" class="media-tool-status" role="status">Lengkapi data mockup panggilan.</div><div id="fakeCallResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- IPHONE QUOTE CARD -->
+  <section id="iqcView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>iPhone Quote Card</h2>
+      <p class="game-subtitle">Buat quote card bergaya tampilan iPhone.</p>
+      <form id="iqcForm" class="media-tool-form">
+        <label for="iqcText">Teks quote</label><textarea id="iqcText" maxlength="500" rows="3" placeholder="Tulis quote..." required></textarea>
+        <button id="iqcSubmit" class="primary" type="submit">Buat Quote Card</button>
+      </form>
+      <div id="iqcStatus" class="media-tool-status" role="status">Masukkan teks quote.</div><div id="iqcResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+  <!-- NOKIA CANVAS -->
+  <section id="nokiaView" class="hidden">
+    <div class="page-navigation"><button class="icon-button backMediaTools" type="button">←</button></div>
+    <section class="panel media-tool-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p><h2>Nokia Canvas</h2>
+      <p class="game-subtitle">Buat mockup SMS bergaya ponsel Nokia klasik.</p>
+      <form id="nokiaForm" class="media-tool-form">
+        <label for="nokiaText">Isi SMS</label><textarea id="nokiaText" maxlength="500" rows="3" placeholder="Tulis pesan..." required></textarea>
+        <label for="nokiaFrom">Pengirim</label><input id="nokiaFrom" type="text" maxlength="60" placeholder="nexa" required>
+        <label for="nokiaDate">Tanggal (opsional)</label><input id="nokiaDate" type="text" maxlength="20" placeholder="08/06/2026">
+        <label for="nokiaTime">Waktu (opsional)</label><input id="nokiaTime" type="text" maxlength="10" placeholder="12:00">
+        <label for="nokiaTitle">Judul (opsional)</label><input id="nokiaTitle" type="text" maxlength="60" placeholder="Judul pesan">
+        <button id="nokiaSubmit" class="primary" type="submit">Buat Nokia Canvas</button>
+      </form>
+      <div id="nokiaStatus" class="media-tool-status" role="status">Isi SMS dan nama pengirim.</div><div id="nokiaResult" class="media-tool-result" hidden></div>
+    </section>
+  </section>
+
+  <!-- TIKTOK DOWNLOADER -->
+  <section id="tiktokDownloaderView" class="hidden">
+    <div class="page-navigation">
+      <button id="backTikTokTools" class="icon-button" type="button" aria-label="Kembali ke Tools">←</button>
+    </div>
+    <section class="panel tiktok-panel">
+      <p class="eyebrow">RAKXZ TOOLS</p>
+      <h2>TikTok Downloader</h2>
+      <p class="game-subtitle">Tempel tautan video TikTok yang ingin kamu unduh</p>
+      <form id="tiktokDownloaderForm" class="tiktok-form">
+        <label for="tiktokVideoUrl">Link video TikTok</label>
+        <input id="tiktokVideoUrl" type="url" maxlength="500" autocomplete="url" placeholder="https://www.tiktok.com/@user/video/..." required>
+        <label for="tiktokFormat">Format unduhan</label>
+        <select id="tiktokFormat">
+          <option value="mp4">MP4 — Video tanpa watermark (jika tersedia)</option>
+          <option value="mp3">MP3 — Audio</option>
+        </select>
+        <button id="tiktokProcessButton" class="primary" type="submit">Proses Video</button>
+      </form>
+      <div id="tiktokDownloaderStatus" class="tiktok-status" role="status" aria-live="polite">Tempel tautan TikTok, pilih format, lalu tekan Proses Video.</div>
+      <div id="tiktokPreview" class="tiktok-preview" hidden></div>
+      <a id="tiktokDownloadLink" class="primary tiktok-download-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Unduh ke Perangkat</a>
+    </section>
+  </section>
+
+  
+</main>
+<script type="module">
+    import {
+      createClient
+    } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL =
+      "https://ngkfuwkycldpylgdpdis.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
+
+    window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
+    window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
+
+    const supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    window.rakxzSupabaseClient = supabaseClient;
+
+    try {
+      const {
+        data,
+        error
+      } = await supabaseClient.auth.getSession();
+
+      if (error || !data?.session) {
+        window.location.replace("/login");
+      } else {
+        document.body.classList.remove("auth-checking");
+      }
+
+      supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+          if (event === "SIGNED_OUT" || !session) {
+            window.location.replace("/login");
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error("Pemeriksaan login gagal:", error);
+      window.location.replace("/login");
+    }
+  </script>
+<script defer src="/effects.js"></script>
+<script type="module" src="/buyer-shell.js"></script>
+<script defer src="/tools.js"></script>
+<script defer src="/live-chat-widget.js"></script>
+</body>
+</html>
