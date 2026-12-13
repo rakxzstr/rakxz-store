@@ -380,7 +380,7 @@ window.rakxzHandleGlobalBack = () => {
     vorcelightPaymentView: "vorcelightView",
     nokosView: "homeView",
     nokosTipsView: "nokosWhatsappView",
-    requestPanel: "syamView",
+    requestPanel: selected?.product === "VORCELIGHT" ? "vorcelightView" : "syamView",
     paymentPanel: "requestPanel",
     successPanel: "homeView",
     syamWhatsappView: "syamView",
@@ -422,6 +422,8 @@ function stopStockTimer() {
 function returnToSelectedCategory() {
   if (selected?.product === "NOKOS") {
     show("nokosWhatsappView");
+  } else if (selected?.product === "VORCELIGHT") {
+    show("vorcelightView");
   } else {
     show("syamView");
   }
