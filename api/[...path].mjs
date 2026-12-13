@@ -1,6 +1,11 @@
 
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
 import * as adminDeviceLogin from "../netlify/functions/admin-device-login.mjs";
+import * as adminDeviceLoginApproval from "../netlify/functions/admin-device-login-approval.mjs";
+import * as adminDeviceLoginStatus from "../netlify/functions/admin-device-login-status.mjs";
+import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
+import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
+import * as adminDeleteBuyer from "../netlify/functions/admin-delete-buyer.mjs";
 import * as adminDeviceRevoke from "../netlify/functions/admin-device-revoke.mjs";
 import * as buyerDashboard from "../netlify/functions/buyer-dashboard.mjs";
 import * as buyerLogin from "../netlify/functions/buyer-login.mjs";
@@ -32,6 +37,11 @@ import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status
 const functions = {
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
+  "admin-device-login-approval": adminDeviceLoginApproval.handler,
+  "admin-device-login-status": adminDeviceLoginStatus.handler,
+  "admin-buyer-list": adminBuyerList.handler,
+  "admin-wallet-adjust": adminWalletAdjust.handler,
+  "admin-delete-buyer": adminDeleteBuyer.handler,
   "admin-device-revoke": adminDeviceRevoke.handler,
   "buyer-dashboard": buyerDashboard.handler,
   "buyer-login": buyerLogin.handler,
