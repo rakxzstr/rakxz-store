@@ -155,6 +155,9 @@ async function loadHistory() {
       const isNokos =
         String(order.product).toUpperCase() === "NOKOS";
 
+      const isVorcelight =
+        String(order.product).toUpperCase() === "VORCELIGHT";
+
       const isPaid =
         String(order.payment_status || "").toLowerCase() === "paid";
 
@@ -183,6 +186,17 @@ async function loadHistory() {
                   Akun belum selesai dibuat. Password akan tersedia setelah proses selesai.
                 `
             }
+          </div>
+        `;
+      }
+
+      if (isVorcelight) {
+        credentials = `
+          <div class="credential-box">
+            <strong>Request Akun VORCELIGHT</strong><br>
+            Username: ${escapeHTML(order.username || "-")}
+            <br>
+            Password: ${escapeHTML(order.request_password || "Belum tersedia")}
           </div>
         `;
       }
