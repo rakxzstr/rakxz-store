@@ -1,4 +1,4 @@
-name: Build Toko Raka Web
+name: Build Toko Raka Web dan APK WebView
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: toko-raka-web-build
+  group: toko-raka-build
   cancel-in-progress: true
 
 jobs:
@@ -29,9 +29,9 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Flutter Web platform
+      - name: Generate Flutter platforms
         working-directory: warung-raka
-        run: flutter create --platforms=web --org com.rakxz --project-name warung_raka .
+        run: flutter create --platforms=web,android --org com.rakxz --project-name warung_raka .
 
       - name: Install dependencies
         working-directory: warung-raka
@@ -47,6 +47,18 @@ jobs:
           rm -rf public/tokoraka
           mkdir -p public/tokoraka
           cp -a warung-raka/build/web/. public/tokoraka/
+
+      - name: Build Android WebView APK
+        working-directory: warung-raka
+        run: flutter build apk --debug --target lib/main_webview.dart
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: toko-raka-webview-apk
+          path: warung-raka/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Commit generated website
         run: |
