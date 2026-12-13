@@ -93,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Column(
       children: [
-        Container(width: 116, height: 116, decoration: BoxDecoration(color: yellow, borderRadius: BorderRadius.circular(30), border: Border.all(color: ink, width: 3)), child: ClipRRect(borderRadius: BorderRadius.circular(26), child: Image.asset('assets/warung-raka-icon.png', fit: BoxFit.cover))),
+        Container(width: 116, height: 116, decoration: BoxDecoration(color: yellow, borderRadius: BorderRadius.circular(30), border: Border.all(color: ink, width: 3)), child: ClipRRect(borderRadius: BorderRadius.circular(26), child: const Center(child: Icon(Icons.storefront, size: 72, color: ink)))),
         const SizedBox(height: 18),
         const Text('TOKO RAKA', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 1)),
         const Text('Catat • Kelola • Berkembang', style: TextStyle(color: Colors.black54)),
