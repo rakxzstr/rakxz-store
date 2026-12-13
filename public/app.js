@@ -550,15 +550,58 @@ function selectProduct(product, license) {
 // ==================================================
 
 document.querySelectorAll(
-  ".plan[data-license]:not(#nokosProduct)"
+  '.plan[data-license]:not(#nokosProduct):not([data-product="VORCELIGHT"])'
 ).forEach(button => {
   button.addEventListener("click", () => {
     const license = button.dataset.license;
-
     if (!license) return;
-
     selectProduct("SYAM", license);
   });
+});
+
+async function purchaseVorcelightWallet(license, button) {
+  const message = $("vorcelightPurchaseMessage");
+  const originalText = button?.innerHTML || "";
+  if (button) {
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+  }
+  if (message) message.textContent = "Memproses pembelian VORCELIGHT menggunakan saldo akun...";
+  try {
+    const token = await getBuyerAccessToken();
+    const orderId = "RKZ-" + String(Math.floor(1000000000 + Math.random() * 9000000000));
+    const response = await fetch("/api/create-vorcelight-wallet-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      },
+      body: JSON.stringify({ orderId, license })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) {
+      throw new Error(result.error || "Pembelian VORCELIGHT gagal diproses.");
+    }
+    if (message) {
+      message.textContent = "Pembelian berhasil! ID Order: " + result.orderId +
+        " • Total: Rp" + Number(result.total).toLocaleString("id-ID") +
+        " • Sisa saldo: Rp" + Number(result.balance).toLocaleString("id-ID") +
+        " • Status: " + (result.status || "Menunggu diproses admin");
+    }
+    window.dispatchEvent(new CustomEvent("rakxz:wallet-updated", { detail: { balance: result.balance } }));
+  } catch (error) {
+    if (message) message.textContent = error.message || "Pembelian VORCELIGHT gagal.";
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      button.innerHTML = originalText;
+    }
+  }
+}
+
+document.querySelectorAll('.plan[data-product="VORCELIGHT"][data-license]').forEach(button => {
+  button.addEventListener("click", () => purchaseVorcelightWallet(button.dataset.license, button));
 });
 
 // ==================================================
