@@ -18,6 +18,11 @@ import * as createWalletDeposit from "../netlify/functions/create-wallet-deposit
 import * as deleteNokosStock from "../netlify/functions/delete-nokos-stock.mjs";
 import * as dipaykuWebhook from "../netlify/functions/dipayku-webhook.mjs";
 import * as getNokosStock from "../netlify/functions/get-nokos-stock.mjs";
+import * as getGameTopupCatalog from "../netlify/functions/get-game-topup-catalog.mjs";
+import * as createGameTopupOrder from "../netlify/functions/create-game-topup-order.mjs";
+import * as createWhatsappServiceOrder from "../netlify/functions/create-whatsapp-service-order.mjs";
+import * as updateWhatsappServiceOrder from "../netlify/functions/update-whatsapp-service-order.mjs";
+import * as listWhatsappServiceOrders from "../netlify/functions/list-whatsapp-service-orders.mjs";
 import * as listOrders from "../netlify/functions/list-orders.mjs";
 import * as orderHistory from "../netlify/functions/order-history.mjs";
 import * as orderResult from "../netlify/functions/order-result.mjs";
@@ -49,6 +54,11 @@ const functions = {
   "delete-nokos-stock": deleteNokosStock.handler,
   "dipayku-webhook": dipaykuWebhook.handler,
   "get-nokos-stock": getNokosStock.handler,
+  "get-game-topup-catalog": getGameTopupCatalog.handler,
+  "create-game-topup-order": createGameTopupOrder.handler,
+  "create-whatsapp-service-order": createWhatsappServiceOrder.handler,
+  "update-whatsapp-service-order": updateWhatsappServiceOrder.handler,
+  "list-whatsapp-service-orders": listWhatsappServiceOrders.handler,
   "list-orders": listOrders.handler,
   "order-history": orderHistory.handler,
   "order-result": orderResult.handler,
