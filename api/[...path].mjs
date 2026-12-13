@@ -6,11 +6,6 @@ import * as buyerDashboard from "../netlify/functions/buyer-dashboard.mjs";
 import * as buyerLogin from "../netlify/functions/buyer-login.mjs";
 import * as buyerProfile from "../netlify/functions/buyer-profile.mjs";
 import * as buyerRegister from "../netlify/functions/buyer-register.mjs";
-import * as chatAdminList from "../netlify/functions/chat-admin-list.mjs";
-import * as chatFile from "../netlify/functions/chat-file.mjs";
-import * as chatMessages from "../netlify/functions/chat-messages.mjs";
-import * as chatStart from "../netlify/functions/chat-start.mjs";
-import * as chatUpload from "../netlify/functions/chat-upload.mjs";
 import * as createOrder from "../netlify/functions/create-order.mjs";
 import * as createVorcelightWalletOrder from "../netlify/functions/create-vorcelight-wallet-order.mjs";
 import * as createSyamInvoice from "../netlify/functions/create-syam-invoice.mjs";
@@ -42,11 +37,6 @@ const functions = {
   "buyer-login": buyerLogin.handler,
   "buyer-profile": buyerProfile.handler,
   "buyer-register": buyerRegister.handler,
-  "chat-admin-list": chatAdminList.handler,
-  "chat-file": chatFile.handler,
-  "chat-messages": chatMessages.handler,
-  "chat-start": chatStart.handler,
-  "chat-upload": chatUpload.handler,
   "create-order": createOrder.handler,
   "create-vorcelight-wallet-order": createVorcelightWalletOrder.handler,
   "create-syam-invoice": createSyamInvoice.handler,
