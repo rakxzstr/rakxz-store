@@ -48,9 +48,27 @@ jobs:
           mkdir -p public/tokoraka
           cp -a warung-raka/build/web/. public/tokoraka/
 
-      - name: Build Android WebView APK
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android WebView APK (retry on Maven rate limit)
         working-directory: warung-raka
-        run: flutter build apk --debug --target lib/main_webview.dart
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4; do
+            echo "APK build attempt $attempt of 4"
+            if flutter build apk --debug --target lib/main_webview.dart; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              wait_seconds=$((attempt * 30))
+              echo "Build failed. Retrying in ${wait_seconds}s..."
+              sleep "$wait_seconds"
+            fi
+          done
+          echo "APK build failed after 4 attempts."
+          exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
