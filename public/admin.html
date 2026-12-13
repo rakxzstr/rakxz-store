@@ -469,7 +469,37 @@
 
 </main>
 
-<style id="admin-no-red-background">html,body{background:#FBF3DE!important;background-image:none!important;color:#17130a!important}body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#FFFDF5!important;color:#17130a!important}.admin-wrap{background:transparent!important}</style>\n<script src="/admin.js?v=admin-two-step-20261213b"></script>
+<style id="admin-no-red-background">
+html,body{background:#FBF3DE!important;background-image:none!important;color:#17130a!important}
+body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#FFFDF5!important;color:#17130a!important}
+.admin-wrap{background:transparent!important}
+#dashboard .admin-menu button,
+#dashboard .admin-menu button.active,
+#dashboard .admin-menu button:hover,
+#dashboard .admin-view button,
+#dashboard .admin-view button:hover,
+#dashboard .admin-toolbar button,
+#loginPanel button,
+#loginPanel button:hover{
+ background:#FFD93D!important;
+ background-image:none!important;
+ color:#17130a!important;
+ border-color:#17130a!important;
+}
+#dashboard .admin-menu button.active,
+#dashboard .admin-menu button[aria-current="page"],
+#dashboard .admin-view .active,
+#dashboard .admin-view .btn-primary,
+#dashboard .admin-view .btn-blue{
+ background:#FFD93D!important;
+ color:#17130a!important;
+}
+#dashboard .admin-menu button:hover,
+#dashboard .admin-view button:hover,
+#dashboard .admin-toolbar button:hover,
+#loginPanel button:hover{transform:translateY(-1px)!important}
+#dashboard .device-status.inactive{color:#9b271f!important}
+</style>\n<script src="/admin.js?v=admin-two-step-20261213c"></script>
 <script src="/admin-menu.js"></script>
 
 </body>
