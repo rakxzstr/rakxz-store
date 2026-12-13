@@ -50,7 +50,7 @@ async function loadDashboard() {
     }
 
     const response = await fetch(
-      "/.netlify/functions/buyer-dashboard",
+      "/api/buyer-dashboard",
       {
         method: "GET",
         headers: {
