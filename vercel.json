@@ -54,10 +54,6 @@
       "source": "/history",
       "destination": "/history.html"
     },
-    {
-      "source": "/live-chat",
-      "destination": "/live-chat.html"
-    }
   ],
   "crons": [
     {
