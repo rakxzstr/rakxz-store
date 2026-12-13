@@ -90,7 +90,7 @@ begin
     v_price,
     'wallet',
     now()
-  );
+  ) returning created_at into v_created_at;
 
   update public.buyer_wallets
      set balance = v_after
