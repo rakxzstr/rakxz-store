@@ -785,12 +785,12 @@
 .game-product-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 13px;align-items:stretch}
 .game-product-tab{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 11px;border:1px solid #e4e8f0;border-radius:999px;background:#fff;color:#17130A;font-size:13px;font-weight:700;line-height:1.2;text-align:center;box-shadow:0 2px 7px rgba(25,45,90,.05);transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
 .game-product-tab:active{transform:scale(.98)}
-.game-product-tab.active{background:#2454d5;border-color:#2454d5;color:#fff;box-shadow:0 7px 18px rgba(36,84,213,.24)}
+.game-product-tab.active{background:#E63B2E;border-color:#E63B2E;color:#fff;box-shadow:0 7px 18px rgba(36,84,213,.24)}
 .game-product-empty{grid-column:1/-1;padding:22px 16px;border:1px dashed #b9c9eb;border-radius:14px;background:#f5f8ff;color:#40516f;text-align:center;font-weight:600;line-height:1.5}\n.game-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .game-price-item{min-width:0;background:#fff!important;color:#17130A!important;border:1px solid #e1e7f2!important;border-radius:13px!important;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
 .game-price-item b{color:inherit}
-.game-price-item strong{color:#2454d5}
-.game-price-item.selected{background:#2454d5!important;border-color:#2454d5!important;color:#fff!important;box-shadow:0 5px 14px rgba(36,84,213,.2)}
+.game-price-item strong{color:#E63B2E}
+.game-price-item.selected{background:#E63B2E!important;border-color:#E63B2E!important;color:#fff!important;box-shadow:0 5px 14px rgba(36,84,213,.2)}
 .game-price-item.selected b,.game-price-item.selected strong{color:#fff!important}
 @media(max-width:420px){.game-product-tabs{gap:8px}.game-product-tab{min-height:50px;padding:10px 9px;font-size:13px}.game-price-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.game-product-tab,.game-price-item{transition:none}}
@@ -1340,7 +1340,7 @@
 
 <script type="module" src="/buyer-shell.js?v=20261213-fix4"></script>
 <script src="/game-logos.js"></script>
-<script src="/app.js?v=nokos-availability-20261211"></script>
+<script src="/app.js?v=apk-choice-theme-20261213"></script>
 <script type="module" src="/effects.js"></script>
 <script src="/live-chat-widget.js?v=live-chat-right-20261210"></script>
 
@@ -1380,22 +1380,22 @@
 
 <style id="rakxz-game-pricing">
 .game-price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}
-.game-price-item{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid #d6dce8;border-radius:12px;background:#f8fafc;color:#111827;min-width:0;text-align:left;cursor:pointer}
-.game-price-item b{font-size:13px;line-height:1.35;color:#111827!important}
-.game-price-item strong{font-size:17px;color:#111827!important}
-.game-price-item.selected{border:2px solid #1e3a8a;background:#eff6ff}
-.game-price-selected,.game-purchase-message{font-size:13px;line-height:1.5;color:#111827!important;margin:12px 0}
+.game-price-item{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid #d6dce8;border-radius:12px;background:#f8fafc;color:#17130A;min-width:0;text-align:left;cursor:pointer}
+.game-price-item b{font-size:13px;line-height:1.35;color:#17130A!important}
+.game-price-item strong{font-size:17px;color:#17130A!important}
+.game-price-item.selected{border:2px solid #E63B2E;background:#eff6ff}
+.game-price-selected,.game-purchase-message{font-size:13px;line-height:1.5;color:#17130A!important;margin:12px 0}
 .game-purchase-button{width:100%;margin-top:8px}
 .game-price-item:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 </style>
 
 
 <style id="rakxz-success-payment-info">
-#successPanel .success-payment-info{display:grid;gap:0;margin:10px 0;padding:8px 12px;border:1px solid #d8deea;border-radius:12px;background:#f8fafc;color:#111827;text-align:left}
+#successPanel .success-payment-info{display:grid;gap:0;margin:10px 0;padding:8px 12px;border:1px solid #d8deea;border-radius:12px;background:#f8fafc;color:#17130A;text-align:left}
 #successPanel .success-payment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:4px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.25}
 #successPanel .success-payment-row:last-child{border-bottom:0}
 #successPanel .success-payment-row span{color:#17130A;flex:0 0 auto}
-#successPanel .success-payment-row strong{color:#111827;text-align:right;overflow-wrap:anywhere}
+#successPanel .success-payment-row strong{color:#17130A;text-align:right;overflow-wrap:anywhere}
   .syam-whatsapp-panel{display:grid;gap:12px}
   .syam-whatsapp-panel h2,.syam-whatsapp-panel .eyebrow,.syam-whatsapp-panel .muted{margin-top:0}
   .syam-whatsapp-button{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;text-align:center}
@@ -1524,7 +1524,8 @@ html body .category-bar:hover,html body button:hover,html body .btn:hover{
 #rakxzBuyerDrawer a{background:#FFFDF5!important;color:#17130a!important}
 </style>
 
-\n<style id="rakxz-unified-comic-theme">
+
+<style id="rakxz-unified-comic-theme">
 :root{color-scheme:light;--bg:#FBF3DE;--panel:#FFFDF5;--ink:#17130A;--muted:#716957;--red:#E63B2E;--yellow:#FFD93D;--shadow:#D6B52F}
 html,body{background:#FBF3DE!important;color:#17130A!important;background-image:radial-gradient(rgba(23,19,10,.055) 1px,transparent 1px)!important;background-size:14px 14px!important}
 body{font-family:"Trebuchet MS",Arial,sans-serif!important}
