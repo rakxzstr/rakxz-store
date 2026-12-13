@@ -395,6 +395,23 @@
 
     </div>
 
+    <!-- MENU AKUN BUYER -->
+    <div class="admin-view" id="buyersView">
+      <button type="button" class="secondary small admin-back-button" data-admin-view="dashboardView">← Kembali ke Dashboard</button>
+      <section class="panel">
+        <h2>Kelola Akun Buyer</h2>
+        <form id="buyerAccountsForm">
+          <label>Cari username, nama, email, atau nomor HP
+            <input id="buyerAccountsSearch" type="search" placeholder="Cari akun buyer..." autocomplete="off">
+          </label>
+          <button class="primary" id="buyerAccountsSearchButton" type="submit">Cari Akun</button>
+          <button class="secondary" id="buyerAccountsRefresh" type="button">Tampilkan Semua</button>
+        </form>
+        <p class="hint" id="buyerAccountsMessage"></p>
+        <div id="buyerAccountsResults" class="orders"></div>
+      </section>
+    </div>
+
     <!-- MENU PERANGKAT ADMIN -->
     <div class="admin-view" id="devicesView">
 
@@ -416,7 +433,7 @@
 
         <p class="hint">
           <b>Perangkat aktif:
-            <span id="adminDeviceCount">0</span>/3
+            <span id="adminDeviceCount">0</span>/4
           </b>
         </p>
 
@@ -430,7 +447,7 @@
 
         <p class="hint" id="adminDeviceMessage"></p>
 
-        <div id="adminDeviceList">
+        <h3>Permintaan Login Perangkat Baru</h3>\n        <button type="button" class="secondary" id="refreshAdminApprovals">Refresh Permintaan Persetujuan</button>\n        <p class="hint" id="adminApprovalMessage"></p>\n        <div id="adminApprovalList"><p class="muted">Belum dimuat.</p></div>\n\n        <h3>Daftar Perangkat Terdaftar</h3>\n        <div id="adminDeviceList">
           <p class="muted">Daftar perangkat belum dimuat.</p>
         </div>
       </section>
@@ -443,7 +460,7 @@
 
 </main>
 
-<script src="/admin.js?v=wa-admin-orders-20261213"></script>
+<style id="admin-no-red-background">html,body{background:#FBF3DE!important;background-image:none!important;color:#17130a!important}body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#FFFDF5!important;color:#17130a!important}.admin-wrap{background:transparent!important}</style>\n<script src="/admin.js?v=admin-buyer-approval-20261213"></script>
 <script src="/admin-menu.js"></script>
 
 </body>
