@@ -41,7 +41,3 @@
   to = "/history.html"
   status = 200
 
-[[redirects]]
-  from = "/live-chat"
-  to = "/live-chat.html"
-  status = 200
