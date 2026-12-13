@@ -44,10 +44,12 @@
     if (button && view) button.addEventListener("click", () => show(view));
   });
 
-  document.getElementById("backToolsHome")?.addEventListener("click", showMenu);
-  document.querySelectorAll("#toolsView .backMediaTools").forEach(button => {
+  document.getElementById("backToolsHome")?.addEventListener("click", () => { window.location.assign("/dashboard"); });
+  document.querySelectorAll(".backMediaTools").forEach(button => {
     button.addEventListener("click", showMenu);
   });
+
+  document.getElementById("backTikTokTools")?.addEventListener("click", showMenu);
 
   // Pastikan halaman mandiri selalu mulai dari daftar Tools.
   showMenu();
