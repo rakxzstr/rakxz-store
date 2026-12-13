@@ -67,6 +67,7 @@ jobs:
               signingConfigs {
                   create("release") {
                       storeFile = file("toko-raka-upload-key.jks")
+                      storeType = "pkcs12"
                       storePassword = System.getenv("ANDROID_STORE_PASSWORD")
                       keyAlias = System.getenv("ANDROID_KEY_ALIAS")
                       keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
@@ -93,6 +94,7 @@ jobs:
               signingConfigs {
                   release {
                       storeFile file("toko-raka-upload-key.jks")
+                      storeType "pkcs12"
                       storePassword System.getenv("ANDROID_STORE_PASSWORD")
                       keyAlias System.getenv("ANDROID_KEY_ALIAS")
                       keyPassword System.getenv("ANDROID_KEY_PASSWORD")
