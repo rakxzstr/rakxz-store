@@ -179,8 +179,15 @@ export async function handler(event) {
     const { count: activeCount, error: countError } = await supabase
       .from("admin_devices").select("device_id", { count: "exact", head: true }).eq("is_active", true);
     if (countError) throw countError;
+    const { data: existingDevice, error: existingDeviceError } = await supabase
+      .from("admin_devices").select("device_id").eq("device_id", deviceId).eq("is_active", true).maybeSingle();
+    if (existingDeviceError) throw existingDeviceError;
 
-    if (Number(activeCount || 0) >= 3) {
+    if (Number(activeCount || 0) >= 4 && !existingDevice) {
+      return json(403, { error: "Empat perangkat admin sudah terdaftar. Cabut akses salah satu perangkat sebelum menambahkan perangkat lain." });
+    }
+
+    if (Number(activeCount || 0) >= 3 && !existingDevice) {
       const requestSecret = randomBytes(32).toString("hex");
       const requestSecretHash = createHash("sha256").update(requestSecret).digest("hex");
       let geo = {};
