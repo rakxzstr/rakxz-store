@@ -555,6 +555,23 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   refreshBalance();
 
+  // Sinkronkan saldo header dengan saldo dashboard sebagai fallback.
+  const syncDashboardBalance = () => {
+    const cardBalance = document.getElementById("walletBalance");
+    if (!cardBalance || !balanceElement) return;
+    const value = cardBalance.textContent.trim();
+    if (/^Rp[0-9.]+$/.test(value)) {
+      balanceElement.textContent = "Saldo: " + value;
+    }
+  };
+
+  const dashboardBalance = document.getElementById("walletBalance");
+  if (dashboardBalance && window.MutationObserver) {
+    const balanceObserver = new MutationObserver(syncDashboardBalance);
+    balanceObserver.observe(dashboardBalance, { childList: true, characterData: true, subtree: true });
+    syncDashboardBalance();
+  }
+
   window.addEventListener("pageshow", refreshBalance);
   window.addEventListener("focus", refreshBalance);
   window.addEventListener(
