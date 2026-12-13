@@ -51,14 +51,14 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Android WebView APK (retry on Maven rate limit)
+      - name: Build optimized ARM64 release APK (retry on Maven rate limit)
         working-directory: warung-raka
         shell: bash
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4; do
-            echo "APK build attempt $attempt of 4"
-            if flutter build apk --debug --target lib/main_webview.dart; then
+            echo "ARM64 release APK build attempt $attempt of 4"
+            if flutter build apk --release --target lib/main_webview.dart --target-platform android-arm64; then
               exit 0
             fi
             if [ "$attempt" -lt 4 ]; then
@@ -67,14 +67,26 @@ jobs:
               sleep "$wait_seconds"
             fi
           done
-          echo "APK build failed after 4 attempts."
+          echo "ARM64 release APK build failed after 4 attempts."
           exit 1
 
-      - name: Upload APK
+      - name: Check APK size
+        working-directory: warung-raka
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$APK"
+          SIZE=$(stat -c%s "$APK")
+          echo "APK size: $((SIZE / 1024 / 1024)) MB"
+          if [ "$SIZE" -gt 52428800 ]; then
+            echo "::warning::APK exceeds 50 MB. Further optimization may be needed."
+          fi
+
+      - name: Upload optimized ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: toko-raka-webview-apk
-          path: warung-raka/build/app/outputs/flutter-apk/app-debug.apk
+          name: toko-raka-webview-apk-arm64
+          path: warung-raka/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
