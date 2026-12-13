@@ -105,7 +105,7 @@ label{display:block;color:var(--mut);margin-bottom:6px;font-size:12px;font-weigh
 .head.kd{align-items:flex-start}
 .head.kd img{width:96px;height:128px}
 .head b{font-size:15px}
-.info{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:14px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--in)}
+.info{display:none!important;width:100%;border-collapse:separate;border-spacing:0;margin-bottom:14px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--in)}
 .info td{padding:9px 13px;border-bottom:1px solid var(--ln);vertical-align:top;word-break:break-word}
 .info tr:last-child td{border:0}
 .info td:first-child{color:var(--mut);width:38%}
@@ -424,18 +424,11 @@ try {
 </head>
 <body class="auth-checking">
 <main>
-  <header class="top">
-    <a class="brand" href="#/"><i data-lucide="layers"></i>Nexa Tools</a>
-    <span class="st wait" id="st"><i></i><span>Memeriksa</span></span>
-    <a class="ghost" id="docs" target="_blank" rel="noopener"><i data-lucide="code-xml"></i>API</a>
-    <button class="ghost" id="theme" aria-label="Tema"><i data-lucide="sun"></i></button>
-  </header>
   <div id="view"></div>
-  <footer class="ft">Nexa Tools — NexaDev</footer>
 </main>
 <div id="toast"></div>
 <script>
-const API='https://api.nexadev.my.id',UP='https://clooud.my.id/uploder/',DOCS=API;
+const API='https://api.nexadev.my.id',UP='https://clooud.my.id/uploder/';
 const TIMEOUT=120000;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -446,7 +439,7 @@ const hm=s=>{const d=new Date();return pad(d.getHours())+s+pad(d.getMinutes())};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.bottom=document.querySelector('body>.sheet:not([hidden])')?'calc(96px + env(safe-area-inset-bottom))':'';t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
 const view=$('#view');
 let curAyat=[],ARGS=[],kreq=0;
-$('#docs').href=DOCS;
+
 
 /* ===== set ikon garis (24x24) ===== */
 const ICN={
@@ -528,14 +521,6 @@ function ic(){
     s.setAttribute('class',((el.getAttribute('class')||'')+' ico').trim());
     el.replaceWith(s);
   });
-}
-
-/* ===== status API ===== */
-async function ping(){
-  const st=$('#st'),ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
-  try{await fetch(API+'/',{mode:'no-cors',cache:'no-store',signal:ac.signal});st.className='st';$('span',st).textContent='API aktif'}
-  catch{st.className='st off';$('span',st).textContent='API offline'}
-  finally{clearTimeout(t)}
 }
 
 /* ===== network ===== */
@@ -3084,9 +3069,9 @@ document.addEventListener('toggle',e=>{
   }
 },true);
 const setTheme=d=>{document.documentElement.classList.toggle('d',d);const m=$('meta[name=theme-color]');if(m)m.content=d?'#151412':'#f3efe6'};
-$('#theme').onclick=()=>{const d=!document.documentElement.classList.contains('d');setTheme(d);try{localStorage.setItem('nx-theme2',d?'d':'l')}catch{}};
+
 try{if(localStorage.getItem('nx-theme2')==='d')setTheme(true)}catch{}
-ic();route();ping();
+ic();route();
 </script>
 </body>
 </html>
