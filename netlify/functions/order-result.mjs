@@ -462,10 +462,11 @@ export async function handler(event) {
             ? order.rejection_reason
             : null,
 
-        ...(completed
+        ...((completed || order.product === "VORCELIGHT")
           ? {
               username: order.username,
-              password: order.request_password
+              password: order.request_password,
+              request_password: order.request_password
             }
           : {})
       }
