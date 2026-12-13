@@ -101,7 +101,7 @@ async function loadHistory() {
     if (!session) return;
 
     const response = await fetch(
-      "/.netlify/functions/order-history",
+      "/api/order-history",
       {
         method: "GET",
         headers: {
@@ -111,7 +111,14 @@ async function loadHistory() {
       }
     );
 
-    const result = await response.json();
+    const rawResponse = await response.text();
+    let result;
+    try {
+      result = JSON.parse(rawResponse);
+    } catch {
+      console.error("ORDER HISTORY API bukan JSON:", response.status, rawResponse.slice(0, 200));
+      throw new Error("Server riwayat mengirim respons tidak valid (" + response.status + ").");
+    }
 
     if (response.status === 401) {
       await supabase.auth.signOut();
