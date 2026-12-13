@@ -11,6 +11,7 @@ export async function handler(event) {
     const {data:r,error}=await supabase.from("admin_device_login_requests").select("request_id,device_id,status,token_value").eq("request_id",id).eq("request_secret_hash",hash).maybeSingle();
     if(error) throw error;
     if(!r) return json(404,{error:"Permintaan login tidak ditemukan."});
+    if(r.status==="pending"&&r.expires_at&&new Date(r.expires_at).getTime()<=Date.now()){await supabase.from("admin_device_login_requests").update({status:"expired",token_value:null,verification_code_hash:null}).eq("request_id",id).eq("status","pending");return json(410,{status:"expired",error:"Permintaan login sudah kedaluwarsa."});}
     if(r.status==="rejected") return json(403,{status:"rejected",error:"Permintaan login admin ditolak."});
     if(r.status!=="approved"||!r.token_value) return json(200,{status:"pending",message:"Menunggu persetujuan admin yang sedang aktif."});
     const token=createAdminToken(r.device_id,r.token_value);
