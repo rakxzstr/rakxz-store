@@ -11,6 +11,10 @@
   },
   "rewrites": [
     {
+      "source": "/tokoraka",
+      "destination": "/tokoraka/index.html"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },
@@ -53,7 +57,7 @@
     {
       "source": "/history",
       "destination": "/history.html"
-    },
+    }
   ],
   "crons": [
     {
