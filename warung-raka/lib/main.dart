@@ -6,11 +6,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:crypto/crypto.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const ink = Color(0xFF202020);
-const yellow = Color(0xFFFFD43B);
-const cream = Color(0xFFFFF8E8);
-const green = Color(0xFF239B62);
-const red = Color(0xFFD94B43);
+const ink = Color(0xFF17243A);
+const brand = Color(0xFF2563EB);
+const yellow = Color(0xFFEAF1FF);
+const cream = Color(0xFFF5F7FB);
+const green = Color(0xFF0F9D78);
+const red = Color(0xFFDC4C64);
 final money = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 final dates = DateFormat('dd MMM yyyy', 'id_ID');
 
@@ -36,11 +37,54 @@ class WarungRakaApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: cream,
-      colorScheme: ColorScheme.fromSeed(seedColor: yellow, brightness: Brightness.light),
-      appBarTheme: const AppBarTheme(backgroundColor: cream, foregroundColor: ink, elevation: 0),
+      colorScheme: ColorScheme.fromSeed(seedColor: brand, brightness: Brightness.light),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: cream,
+        foregroundColor: ink,
+        elevation: 0,
+        centerTitle: false,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          color: ink,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
-        filled: true, fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        filled: true,
+        fillColor: const Color(0xFFF8FAFD),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: Color(0xFFE4EAF2)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: Color(0xFFE4EAF2)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: brand, width: 1.6),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: brand,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        backgroundColor: Colors.white,
+        indicatorColor: Color(0xFFEAF1FF),
+        elevation: 0,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: brand,
+        foregroundColor: Colors.white,
+        elevation: 2,
       ),
     ),
     home: const AuthGate(),
@@ -136,29 +180,219 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: Column(
-      children: [
-        Container(width: 116, height: 116, decoration: BoxDecoration(color: yellow, borderRadius: BorderRadius.circular(30), border: Border.all(color: ink, width: 3)), child: ClipRRect(borderRadius: BorderRadius.circular(26), child: const Center(child: Icon(Icons.storefront, size: 72, color: ink)))),
-        const SizedBox(height: 18),
-        const Text('TOKO RAKA', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 1)),
-        const Text('Catat • Kelola • Berkembang', style: TextStyle(color: Colors.black54)),
-        const SizedBox(height: 34),
-        Card(color: Colors.white, child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Masuk ke Akun Anda', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 18),
-          TextField(controller: user, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'Username', prefixIcon: Icon(Icons.person_outline))),
-          const SizedBox(height: 12),
-          TextField(controller: pass, obscureText: hide, onSubmitted: (_) => login(), decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline), suffixIcon: IconButton(icon: Icon(hide ? Icons.visibility : Icons.visibility_off), onPressed: () => setState(() => hide = !hide)))),
-          if (error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(error!, style: const TextStyle(color: red))),
-          const SizedBox(height: 18),
-          FilledButton(onPressed: busy ? null : login, style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: ink, padding: const EdgeInsets.all(16)), child: busy ? const SizedBox(width:20,height:20,child:CircularProgressIndicator(strokeWidth:2)) : const Text('MASUK', style: TextStyle(fontWeight: FontWeight.w900))),
-          const SizedBox(height: 8),
-          TextButton(onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage())), child: const Text('Belum punya akun? Daftar akun')),
-        ]))),
-        const SizedBox(height: 18),
-        const Text('Akun dan transaksi tersinkronisasi secara online', style: TextStyle(color: Colors.black54, fontSize: 12)),
-      ],
-    )))),
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 760;
+          final brandPanel = Container(
+            padding: const EdgeInsets.all(30),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF2563EB), Color(0xFF173E9C)],
+              ),
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x252563EB),
+                  blurRadius: 28,
+                  offset: Offset(0, 14),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 66,
+                  height: 66,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(.16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withOpacity(.24)),
+                  ),
+                  child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 36),
+                ),
+                const SizedBox(height: 22),
+                const Text(
+                  'TOKO RAKA',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Kelola usaha jadi lebih mudah.',
+                  textAlign: wide ? TextAlign.left : TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFEAF1FF),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Catat penjualan, pantau pemasukan, dan kelola produk dalam satu tempat.',
+                  textAlign: wide ? TextAlign.left : TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFDCE7FF),
+                    height: 1.5,
+                  ),
+                ),
+                if (wide) ...[
+                  const SizedBox(height: 30),
+                  const _LoginFeature(icon: Icons.receipt_long_rounded, label: 'Riwayat transaksi tersusun rapi'),
+                  const SizedBox(height: 14),
+                  const _LoginFeature(icon: Icons.cloud_done_rounded, label: 'Data tersinkronisasi secara online'),
+                  const SizedBox(height: 14),
+                  const _LoginFeature(icon: Icons.insights_rounded, label: 'Ringkasan usaha mudah dipantau'),
+                ],
+              ],
+            ),
+          );
+
+          final loginCard = Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(maxWidth: 440),
+            padding: const EdgeInsets.all(26),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFE8EDF5)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x0D17243A),
+                  blurRadius: 28,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Selamat datang',
+                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: ink),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Masuk untuk melanjutkan ke dashboard Toko Raka.',
+                  style: TextStyle(color: Color(0xFF718096), height: 1.45),
+                ),
+                const SizedBox(height: 26),
+                TextField(
+                  controller: user,
+                  textInputAction: TextInputAction.next,
+                  autocorrect: false,
+                  decoration: const InputDecoration(
+                    labelText: 'Username',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: pass,
+                  obscureText: hide,
+                  onSubmitted: (_) => login(),
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    suffixIcon: IconButton(
+                      tooltip: hide ? 'Tampilkan password' : 'Sembunyikan password',
+                      icon: Icon(hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      onPressed: () => setState(() => hide = !hide),
+                    ),
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(error!, style: const TextStyle(color: red, fontSize: 13)),
+                ],
+                const SizedBox(height: 22),
+                SizedBox(
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: busy ? null : login,
+                    child: busy
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Text('MASUK KE TOKO RAKA'),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text('Belum punya akun? ', style: TextStyle(color: Color(0xFF718096))),
+                      TextButton(
+                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterPage())),
+                        child: const Text('Daftar sekarang'),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+
+          return Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(wide ? 36 : 20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1040),
+                child: wide
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: brandPanel),
+                          const SizedBox(width: 38),
+                          Expanded(child: Center(child: loginCard)),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          brandPanel,
+                          const SizedBox(height: 22),
+                          loginCard,
+                          const SizedBox(height: 18),
+                          const Text(
+                            'Toko Raka • Catat • Kelola • Berkembang',
+                            style: TextStyle(color: Color(0xFF8994A6), fontSize: 12),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class _LoginFeature extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _LoginFeature({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, color: Colors.white, size: 21),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Text(
+          label,
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
+      ),
+    ],
   );
 }
 
@@ -227,7 +461,7 @@ class _RegisterPageState extends State<RegisterPage> {
       TextField(controller: confirm, obscureText: hideConfirm, onSubmitted: (_) => register(), decoration: InputDecoration(labelText: 'Konfirmasi Password', prefixIcon: const Icon(Icons.lock_reset), suffixIcon: IconButton(onPressed: () => setState(() => hideConfirm = !hideConfirm), icon: Icon(hideConfirm ? Icons.visibility : Icons.visibility_off)))),
       if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: red))),
       const SizedBox(height: 22),
-      FilledButton(onPressed: busy ? null : register, style: FilledButton.styleFrom(backgroundColor: yellow, foregroundColor: ink, padding: const EdgeInsets.all(16)), child: busy ? const CircularProgressIndicator() : const Text('BUAT AKUN', style: TextStyle(fontWeight: FontWeight.w900))),
+      FilledButton(onPressed: busy ? null : register, style: FilledButton.styleFrom(backgroundColor: brand, foregroundColor: Colors.white, padding: const EdgeInsets.all(16)), child: busy ? const CircularProgressIndicator() : const Text('BUAT AKUN', style: TextStyle(fontWeight: FontWeight.w900))),
       const SizedBox(height: 12),
       const Text('Akun tersimpan online dan dapat digunakan di perangkat lain.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, fontSize: 12)),
     ])),
@@ -883,7 +1117,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(title: Row(children:[Container(padding:const EdgeInsets.all(7),decoration:BoxDecoration(color:yellow,borderRadius:BorderRadius.circular(10)),child:const Icon(Icons.storefront,color:ink)),const SizedBox(width:10),const Text('Toko Raka',style:TextStyle(fontWeight:FontWeight.w900))]), actions:[IconButton(onPressed:()=>setState(()=>tab=3),icon:const Icon(Icons.bar_chart)),IconButton(tooltip:'Keluar akun',onPressed:logout,icon:const Icon(Icons.logout))]),
       body: loading ? const Center(child:CircularProgressIndicator()) : IndexedStack(index:tab,children:pages),
-      floatingActionButton: tab==0 || tab==1 || tab==2 ? FloatingActionButton.extended(onPressed:openAdd,backgroundColor:yellow,foregroundColor:ink,icon:const Icon(Icons.add),label:const Text('Tambah transaksi',style:TextStyle(fontWeight:FontWeight.bold))) : null,
+      floatingActionButton: tab==0 || tab==1 || tab==2 ? FloatingActionButton.extended(onPressed:openAdd,backgroundColor:brand,foregroundColor:Colors.white,icon:const Icon(Icons.add),label:const Text('Tambah transaksi',style:TextStyle(fontWeight:FontWeight.bold))) : null,
       bottomNavigationBar: NavigationBar(selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v), destinations:const [
         NavigationDestination(icon:Icon(Icons.home_outlined),selectedIcon:Icon(Icons.home),label:'Beranda'),
         NavigationDestination(icon:Icon(Icons.receipt_long_outlined),selectedIcon:Icon(Icons.receipt_long),label:'Riwayat'),
@@ -898,7 +1132,7 @@ class _HomePageState extends State<HomePage> {
     final todayIn = todays.where((e)=>e.type!='expense'&&e.status=='Lunas').fold(0,(s,e)=>s+e.amount);
     final todayOut = todays.where((e)=>e.type=='expense'&&e.status=='Lunas').fold(0,(s,e)=>s+e.amount);
     return ListView(padding:const EdgeInsets.fromLTRB(16,8,16,90),children:[
-      Container(padding:const EdgeInsets.all(22),decoration:BoxDecoration(color:yellow,borderRadius:BorderRadius.circular(24),border:Border.all(color:ink,width:1.5)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('TOTAL SALDO',style:TextStyle(fontWeight:FontWeight.bold)),const SizedBox(height:8),Text(money.format(balance),style:const TextStyle(fontSize:32,fontWeight:FontWeight.w900)),const SizedBox(height:4),const Text('Berdasarkan transaksi berstatus Lunas') ])),
+      Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[brand,Color(0xFF173E9C)]),borderRadius:BorderRadius.circular(24),boxShadow:const [BoxShadow(color:Color(0x222563EB),blurRadius:22,offset:Offset(0,10))]),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('TOTAL SALDO',style:TextStyle(color:Color(0xFFDCE7FF),fontWeight:FontWeight.w800,letterSpacing:1)),const SizedBox(height:8),Text(money.format(balance),style:const TextStyle(color:Colors.white,fontSize:32,fontWeight:FontWeight.w900)),const SizedBox(height:6),const Text('Berdasarkan transaksi berstatus Lunas',style:TextStyle(color:Color(0xFFDCE7FF))) ])),
       const SizedBox(height:16),
       Row(children:[Expanded(child:statCard('Pendapatan',money.format(income),green,Icons.trending_up)),const SizedBox(width:10),Expanded(child:statCard('Pengeluaran',money.format(expenses),red,Icons.trending_down))]),
       const SizedBox(height:10),
@@ -1074,7 +1308,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
     const SizedBox(height:18),const Text('Status transaksi',style:TextStyle(fontWeight:FontWeight.bold)),
     const SizedBox(height:8),Wrap(spacing:8,children:['Lunas','DP','Proses'].map((s)=>ChoiceChip(label:Text(s),selected:status==s,onSelected:(_)=>setState(()=>status=s))).toList()),
     const SizedBox(height:18),ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.calendar_month),title:const Text('Tanggal transaksi'),subtitle:Text(dates.format(date)),trailing:const Icon(Icons.edit_calendar),onTap:()async{final d=await showDatePicker(context:context,initialDate:date,firstDate:DateTime(2020),lastDate:DateTime(2100));if(d!=null)setState(()=>date=d);}),
-    const SizedBox(height:22),FilledButton(onPressed:save,style:FilledButton.styleFrom(backgroundColor:yellow,foregroundColor:ink,padding:const EdgeInsets.all(16)),child:const Text('SIMPAN DATA',style:TextStyle(fontWeight:FontWeight.w900))),
+    const SizedBox(height:22),FilledButton(onPressed:save,style:FilledButton.styleFrom(backgroundColor:brand,foregroundColor:Colors.white,padding:const EdgeInsets.all(16)),child:const Text('SIMPAN DATA',style:TextStyle(fontWeight:FontWeight.w900))),
   ]));
   void save(){
     final n=int.tryParse(amount.text.replaceAll(RegExp(r'[^0-9]'),''))??0;
