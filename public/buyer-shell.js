@@ -112,8 +112,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     #rakxzBuyerShell .rks-menu-btn,
-    #rakxzBuyerShell .rks-profile,
-    #rakxzBuyerShell .rks-back-btn {
+    #rakxzBuyerShell .rks-profile {
       width: 42px;
       height: 42px;
       display: grid;
@@ -129,13 +128,13 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
 
     #rakxzBuyerShell .rks-menu-btn:active,
-    #rakxzBuyerShell .rks-profile:active,
-    #rakxzBuyerShell .rks-back-btn:active {
+    #rakxzBuyerShell .rks-profile:active {
       transform: scale(.96);
     }
 
     #rakxzBuyerShell svg,
-    #rakxzBuyerDrawer svg {
+    #rakxzBuyerDrawer svg,
+    .rks-floating-back svg {
       width: 21px;
       height: 21px;
       flex-shrink: 0;
@@ -262,6 +261,31 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       visibility: visible;
     }
 
+    .rks-floating-back {
+      position: fixed;
+      left: 17px;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      z-index: 100001;
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 2px solid #17130A;
+      border-radius: 16px;
+      background: #E63B2E;
+      color: #FFFDF5;
+      box-shadow: 0 5px 0 #D6B52F, 0 10px 24px rgba(23,19,10,.18);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .rks-floating-back:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #D6B52F, 0 5px 12px rgba(23,19,10,.14);
+    }
+    .rks-floating-back svg { width: 23px; height: 23px; }
+
     @media(max-width:380px) {
       #rakxzBuyerShell .rks-brand {
         display: none;
@@ -289,9 +313,6 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   shell.innerHTML = `
     <div class="rks-left">
-      <button class="rks-back-btn" id="rakxzGlobalBack" type="button" aria-label="Kembali ke halaman sebelumnya">
-        ${icon("back")}
-      </button>
       <button
         class="rks-menu-btn"
         id="rakxzGlobalMenuToggle"
@@ -410,14 +431,20 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   document.body.prepend(drawer);
   document.body.prepend(shell);
 
+  const backButton = document.createElement("button");
+  backButton.id = "rakxzGlobalBack";
+  backButton.className = "rks-floating-back";
+  backButton.type = "button";
+  backButton.setAttribute("aria-label", "Kembali ke halaman sebelumnya");
+  backButton.innerHTML = icon("back");
+  document.body.appendChild(backButton);
+
   const toggle = shell.querySelector("#rakxzGlobalMenuToggle");
-  const backButton = shell.querySelector("#rakxzGlobalBack");
   backButton.addEventListener("click", () => {
-    if (window.history.length > 1) {
-      window.history.go(-1);
-    } else {
-      window.location.assign("/dashboard");
-    }
+    if (typeof window.rakxzHandleGlobalBack === "function" &&
+        window.rakxzHandleGlobalBack() === true) return;
+    if (window.history.length > 1) window.history.back();
+    else window.location.assign("/dashboard");
   });
   const logoutButton = drawer.querySelector("#rakxzBuyerLogout");
 
