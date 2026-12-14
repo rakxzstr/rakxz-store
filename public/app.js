@@ -1896,6 +1896,7 @@ function gameLogoFor(name) {
   const logos = window.RAKXZ_GAME_LOGOS || {};
   const key = name === "Mobile Legends: Bang Bang" ? "mobile legend"
     : name === "Call of Duty Mobile" ? "call of duty"
+    : name === "PUBG Mobile" ? "pubg"
     : String(name).toLowerCase();
   return logos[key] || "";
 }
