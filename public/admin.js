@@ -267,7 +267,6 @@ async function checkNewOrders() {
     $("notificationStatus").textContent =
       "Pemantauan aktif · Pemeriksaan terakhir " +
       new Date().toLocaleTimeString("id-ID");
-    await loadWhatsappServiceOrders();
 
   } catch (error) {
     $("notificationStatus").textContent =
@@ -378,17 +377,19 @@ async function loadOrders() {
       );
     }
 
+    // Tampilkan panel segera setelah token dinyatakan valid.
     showDashboard();
-
-    await loadNokosStock();
-    await loadNokosStockList();
-    await loadStoreStatus();
-    await loadAdminDevices();
-
     render(data.orders || []);
-    await loadWhatsappServiceOrders();
-
     initializeOrderNotifications(data.orders || []);
+
+    // Muat data pendukung bersamaan agar tidak membuat panel utama menunggu.
+    Promise.allSettled([
+      loadNokosStock(),
+      loadNokosStockList(),
+      loadStoreStatus(),
+      loadAdminDevices(),
+      loadWhatsappServiceOrders()
+    ]);
 
     return true;
 
@@ -1500,6 +1501,9 @@ $("buyerAccountsRefresh")?.addEventListener("click",()=>{$("buyerAccountsSearch"
 // ========================================
 
 if (adminToken && adminDeviceId) {
+  // Gunakan sesi tersimpan untuk menampilkan kerangka panel langsung.
+  // Jika server menolak token, loadOrders() akan mengembalikan ke login.
+  showDashboard();
   loadOrders();
 } else {
   clearAdminToken();
