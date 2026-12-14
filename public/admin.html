@@ -529,7 +529,22 @@ body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#
   color:#17130a!important;
   box-shadow:0 2px 0 rgba(0,0,0,.12)!important;
 }
-</style>\n<script src="/admin.js?v=admin-two-step-20261213d"></script>
+/* Hilangkan latar merah dari class .active global pada area dashboard admin */
+.admin-wrap .admin-view,
+.admin-wrap .admin-view.active,
+.admin-wrap #dashboardView.active{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+}
+.admin-wrap #dashboardView > .section-head,
+.admin-wrap #dashboardView > #count,
+.admin-wrap #dashboardView > #orders{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+</style>
+<script src="/admin.js?v=admin-fast-session-20261214"></script>
 <script src="/admin-menu.js"></script>
 
 
