@@ -31,7 +31,7 @@ function showMessage(message, success = false) {
 const { data: sessionData } = await supabase.auth.getSession();
 
 if (sessionData.session) {
-  window.location.replace("/dashboard.html");
+  window.location.replace("/dashboard");
 }
 
 // Login username/email dan password.
@@ -78,7 +78,7 @@ loginForm?.addEventListener("submit", async event => {
 
     showMessage("Login berhasil. Mengalihkan...", true);
 
-    window.location.replace("/dashboard.html");
+    window.location.replace("/dashboard");
 
   } catch (error) {
     console.error(error);
@@ -112,7 +112,7 @@ forgotPasswordButton?.addEventListener("click", async event => {
 
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + "/reset-password.html"
+      redirectTo: window.location.origin + "/reset-password"
     });
     if (error) throw error;
     showMessage("Jika email terdaftar, tautan untuk mengatur ulang sandi akan dikirim. Periksa kotak masuk dan folder spam.", true);
@@ -132,7 +132,7 @@ googleButton?.addEventListener("click", async () => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: window.location.origin + "/dashboard.html"
+      redirectTo: window.location.origin + "/dashboard"
     }
   });
 
