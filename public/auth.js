@@ -51,7 +51,7 @@ loginForm?.addEventListener("submit", async event => {
   showMessage("Sedang memproses login...", true);
 
   try {
-    const response = await fetch("/.netlify/functions/buyer-login", {
+    const response = await fetch("/api/buyer-login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
