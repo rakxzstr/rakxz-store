@@ -102,7 +102,7 @@ forgotPasswordButton?.addEventListener("click", async event => {
   }
 
   email = email.trim().toLowerCase();
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) {
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     showMessage("Masukkan alamat email terdaftar yang valid.");
     return;
   }
