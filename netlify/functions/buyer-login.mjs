@@ -69,7 +69,9 @@ export async function handler(event) {
   }
 
   try {
-    const body = JSON.parse(event.body || "{}");
+    let body;
+    try { body = JSON.parse(event.body || "{}"); }
+    catch { return json(400, { error: "Format data tidak valid." }); }
     await verifyTurnstile(event, body.turnstileToken, "buyer_login");
 
     const secret = process.env.ADMIN_SESSION_SECRET;
@@ -259,6 +261,9 @@ export async function handler(event) {
   } catch (error) {
     console.error("BUYER LOGIN ERROR:", error);
 
+    if (error.message === "TURNSTILE_CONFIGURATION_MISSING") {
+      return json(503, { error: "Verifikasi keamanan belum dikonfigurasi untuk domain ini." });
+    }
     if (error.message?.startsWith("TURNSTILE_")) {
       return json(400, { error: "Verifikasi keamanan gagal atau kedaluwarsa. Silakan ulangi." });
     }
