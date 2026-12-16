@@ -29,7 +29,7 @@ function showMessage(text, success = false) {
 const { data: sessionData } = await supabase.auth.getSession();
 
 if (sessionData.session) {
-  window.location.replace("/dashboard.html");
+  window.location.replace((() => { const next = new URLSearchParams(location.search).get("next"); return next === "/catatnokos" ? next : "/dashboard"; })());
 }
 
 // Pendaftaran email dan password melalui backend.
@@ -148,7 +148,7 @@ googleButton.addEventListener("click", async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin + "/dashboard.html"
+        redirectTo: window.location.origin + (new URLSearchParams(location.search).get("next") === "/catatnokos" ? "/catatnokos" : "/dashboard.html")
       }
     });
 
