@@ -1,0 +1,52 @@
+name: Build Catat Nokos (APK + Web)
+
+on:
+  push:
+    paths:
+      - "catat-nokos/**"
+      - ".github/workflows/build-catat-nokos.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare standalone Flutter project
+        working-directory: catat-nokos
+        run: |
+          flutter create --project-name catat_nokos --platforms=android,web .
+          mkdir -p assets
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 1024 -h 1024 assets/app_icon.svg -o assets/app_icon.png
+          flutter pub get
+          dart run flutter_launcher_icons
+
+      - name: Build Android APK
+        working-directory: catat-nokos
+        run: flutter build apk --release
+
+      - name: Build Flutter Web
+        working-directory: catat-nokos
+        run: flutter build web --release --base-href /catat-nokos-app/
+
+      - name: Upload APK and Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: catat-nokos-build
+          path: |
+            catat-nokos/build/app/outputs/flutter-apk/app-release.apk
+            catat-nokos/build/web/
+          retention-days: 14
