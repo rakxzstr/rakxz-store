@@ -11,6 +11,14 @@
   ]);
   let navigationId = 0;
   let navigating = false;
+  let activePath = location.pathname;
+
+  document.head.querySelectorAll("style").forEach(style => {
+    style.dataset.rakxzPageStyle = "1";
+  });
+  document.head.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+    if (!link.href.endsWith("/style.css")) link.dataset.rakxzPageCss = "1";
+  });
 
   function supported(url) {
     return url.origin === location.origin && routes.has(url.pathname);
@@ -45,7 +53,7 @@
       return;
     }
 
-    if (url.pathname === location.pathname && url.search === location.search) {
+    if (url.pathname === activePath && url.search === location.search) {
       if (url.hash) location.hash = url.hash;
       return;
     }
@@ -91,6 +99,7 @@
       });
 
       currentMain.replaceWith(nextMain);
+      activePath = url.pathname;
       document.title = nextDoc.title || "RAKXZ STORE";
       const theme = nextDoc.querySelector('meta[name="theme-color"]');
       const currentTheme = document.querySelector('meta[name="theme-color"]');
@@ -132,6 +141,7 @@
 
   window.addEventListener("popstate", () => {
     if (supported(new URL(location.href))) navigate(location.href, false);
+    else location.reload();
   });
 
   window.rakxzNavigate = navigate;
