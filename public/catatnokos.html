@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+  <title>Catatan NOKOS — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body{background:#FBF3DE!important;color:#17130a}
+    .note-wrap{width:min(1000px,100%);margin:24px auto;padding:0 15px 35px;box-sizing:border-box}
+    .note-head,.note-panel{background:#FFFDF5;border:2px solid #17130a;border-radius:16px;padding:20px;margin-bottom:16px}
+    .note-head h1{margin:5px 0 8px;font-size:clamp(24px,5vw,34px)}
+    .note-head p,.muted{color:#716957}
+    .note-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end}
+    .note-form label{display:block;font-weight:800;font-size:13px}
+    .note-form input,.note-form select,.search-input{width:100%;min-height:45px;margin-top:7px;padding:10px 12px;border:1.5px solid #17130a;border-radius:10px;background:#fff;box-sizing:border-box;color:#17130a}
+    .note-btn{min-height:44px;padding:10px 15px;border:2px solid #17130a;border-radius:10px;background:#FFD93D;color:#17130a;font-weight:900;cursor:pointer}
+    .note-btn:disabled{opacity:.55;cursor:wait}
+    .note-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .search-input{max-width:320px;margin:0}
+    .table-scroll{overflow-x:auto;border:1px solid #e4dcc9;border-radius:12px}
+    table{width:100%;border-collapse:collapse;min-width:620px;background:#fff}
+    th,td{padding:13px 14px;text-align:left;border-bottom:1px solid #eee5d5;vertical-align:middle}
+    th{background:#FFD93D;font-size:13px}
+    td{font-size:14px}
+    tr:last-child td{border-bottom:0}
+    .status-pill{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:900;border:1px solid #17130a}
+    .status-available{background:#e4f5e8;color:#176b32}
+    .status-sold{background:#ffe4df;color:#a52b20}
+    .row-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .row-actions button{padding:7px 9px;border:1px solid #17130a;border-radius:8px;background:#fffdf5;font-weight:800;cursor:pointer}
+    #noteMessage{min-height:20px;font-size:13px;font-weight:700;margin:12px 0 0}
+    .count-line{font-size:13px;color:#716957}
+    @media(max-width:720px){.note-form{grid-template-columns:1fr 1fr}.note-form button{grid-column:1/-1}.note-head,.note-panel{padding:15px}}
+    @media(max-width:420px){.note-form{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">RAKXZ <span>STORE</span></a>
+    <span class="tag">ADMIN</span>
+  </header>
+  <main class="note-wrap">
+    <section class="note-head">
+      <p class="eyebrow">ADMIN TOOLS</p>
+      <h1>Catatan <span>NOKOS</span></h1>
+      <p>Catat nomor NOKOS yang tersedia dan yang sudah terjual.</p>
+      <a class="note-btn" href="/admin" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:5px">← Kembali ke Admin</a>
+    </section>
+
+    <section class="note-panel">
+      <h2>Tambah Catatan</h2>
+      <form id="recordForm" class="note-form">
+        <label>Nama
+          <input id="recordName" maxlength="80" placeholder="Nama pemilik / keterangan" required>
+        </label>
+        <label>Nomor
+          <input id="recordPhone" maxlength="30" inputmode="tel" placeholder="08xxxxxxxxxx" required>
+        </label>
+        <label>Status
+          <select id="recordStatus">
+            <option value="Tersedia">Tersedia</option>
+            <option value="Terjual">Terjual</option>
+          </select>
+        </label>
+        <button class="note-btn" id="saveRecord" type="submit">+ Simpan</button>
+      </form>
+      <p id="noteMessage" role="status"></p>
+    </section>
+
+    <section class="note-panel">
+      <div class="note-toolbar">
+        <div>
+          <h2 style="margin:0 0 5px">Daftar Catatan</h2>
+          <div class="count-line" id="recordCount">Memuat data...</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="search-input" id="recordSearch" type="search" placeholder="Cari nama atau nomor...">
+          <button class="note-btn" id="refreshRecords" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Nama</th><th>Nomor</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="recordsBody"><tr><td colspan="4">Memuat catatan...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+<script>
+(() => {
+  const token = localStorage.getItem("rakxz_admin_device_token") || "";
+  const deviceId = localStorage.getItem("rakxz_admin_device_id") || "";
+  const body = document.getElementById("recordsBody");
+  const message = document.getElementById("noteMessage");
+  const count = document.getElementById("recordCount");
+  let records = [];
+
+  if (!token || !deviceId) {
+    location.replace("/admin");
+    return;
+  }
+
+  const headers = () => ({
+    "Content-Type": "application/json",
+    "x-admin-device-token": token,
+    "x-admin-device-id": deviceId
+  });
+
+  async function api(method, data) {
+    const response = await fetch("/api/admin-nokos-records", {
+      method, headers: headers(), cache: "no-store",
+      ...(data ? { body: JSON.stringify(data) } : {})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      localStorage.removeItem("rakxz_admin_device_token");
+      location.replace("/admin");
+      throw new Error("Sesi admin berakhir. Silakan login kembali.");
+    }
+    if (!response.ok) throw new Error(result.error || "Permintaan gagal.");
+    return result;
+  }
+
+  function showMessage(text, isError=false) {
+    message.textContent = text;
+    message.style.color = isError ? "#b42318" : "#176b32";
+  }
+
+  function render() {
+    const q = document.getElementById("recordSearch").value.trim().toLowerCase();
+    const filtered = records.filter(item =>
+      String(item.name).toLowerCase().includes(q) ||
+      String(item.phone).toLowerCase().includes(q)
+    );
+    count.textContent = filtered.length + " catatan ditampilkan · " +
+      records.filter(x => x.status === "Tersedia").length + " tersedia · " +
+      records.filter(x => x.status === "Terjual").length + " terjual";
+    body.replaceChildren();
+    if (!filtered.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 4; td.textContent = q ? "Tidak ada catatan yang cocok." : "Belum ada catatan NOKOS.";
+      tr.appendChild(td); body.appendChild(tr); return;
+    }
+    filtered.forEach(item => {
+      const tr = document.createElement("tr");
+      const name = document.createElement("td"); name.textContent = item.name;
+      const phone = document.createElement("td"); phone.textContent = item.phone;
+      const statusCell = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "status-pill " + (item.status === "Tersedia" ? "status-available" : "status-sold");
+      pill.textContent = item.status; statusCell.appendChild(pill);
+      const actions = document.createElement("td");
+      const group = document.createElement("div"); group.className = "row-actions";
+      const edit = document.createElement("button");
+      edit.type = "button"; edit.textContent = "Edit";
+      edit.addEventListener("click", () => editRecord(item));
+      const toggle = document.createElement("button");
+      toggle.type = "button"; toggle.textContent = item.status === "Tersedia" ? "Tandai Terjual" : "Tandai Tersedia";
+      toggle.addEventListener("click", () => updateRecord(item.id, { status: item.status === "Tersedia" ? "Terjual" : "Tersedia" }));
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.textContent = "Hapus";
+      remove.addEventListener("click", () => deleteRecord(item));
+      group.append(edit, toggle, remove); actions.appendChild(group);
+      tr.append(name, phone, statusCell, actions); body.appendChild(tr);
+    });
+  }
+
+  async function loadRecords() {
+    body.innerHTML = '<tr><td colspan="4">Memuat catatan...</td></tr>';
+    try {
+      const data = await api("GET");
+      records = data.records || [];
+      render();
+    } catch (error) {
+      body.innerHTML = '<tr><td colspan="4">Gagal memuat data. ' + escapeHtml(error.message) + '</td></tr>';
+      showMessage(error.message, true);
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[ch]));
+  }
+
+  document.getElementById("recordForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = document.getElementById("saveRecord");
+    button.disabled = true; button.textContent = "Menyimpan...";
+    try {
+      await api("POST", {
+        name: document.getElementById("recordName").value,
+        phone: document.getElementById("recordPhone").value,
+        status: document.getElementById("recordStatus").value
+      });
+      event.target.reset();
+      document.getElementById("recordStatus").value = "Tersedia";
+      showMessage("Catatan NOKOS berhasil disimpan.");
+      await loadRecords();
+    } catch (error) { showMessage(error.message, true); }
+    finally { button.disabled = false; button.textContent = "+ Simpan"; }
+  });
+
+  async function updateRecord(id, changes) {
+    try {
+      await api("PATCH", { id, ...changes });
+      showMessage("Catatan berhasil diperbarui.");
+      await loadRecords();
+    } catch (error) { showMessage(error.message, true); }
+  }
+
+  async function editRecord(item) {
+    const name = prompt("Ubah nama:", item.name);
+    if (name === null) return;
+    const phone = prompt("Ubah nomor:", item.phone);
+    if (phone === null) return;
+    try {
+      await api("PATCH", { id: item.id, name, phone });
+      showMessage("Nama dan nomor berhasil diperbarui.");
+      await loadRecords();
+    } catch (error) { showMessage(error.message, true); }
+  }
+
+  async function deleteRecord(item) {
+    if (!confirm("Hapus catatan NOKOS untuk nomor " + item.phone + "?")) return;
+    try {
+      await api("DELETE", { id: item.id });
+      showMessage("Catatan berhasil dihapus.");
+      await loadRecords();
+    } catch (error) { showMessage(error.message, true); }
+  }
+
+  document.getElementById("recordSearch").addEventListener("input", render);
+  document.getElementById("refreshRecords").addEventListener("click", loadRecords);
+  loadRecords();
+})();
+</script>
+</body>
+</html>
