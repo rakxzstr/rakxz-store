@@ -1,6 +1,6 @@
 
 import { createHmac } from "node:crypto";
-import { db, json } from "./_shared.mjs";
+import { db, json, verifyTurnstile } from "./_shared.mjs";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -69,6 +69,9 @@ export async function handler(event) {
   }
 
   try {
+    const body = JSON.parse(event.body || "{}");
+    await verifyTurnstile(event, body.turnstileToken, "buyer_login");
+
     const secret = process.env.ADMIN_SESSION_SECRET;
 
     if (!secret) {
@@ -85,15 +88,6 @@ export async function handler(event) {
       });
     }
 
-    let body;
-
-    try {
-      body = JSON.parse(event.body || "{}");
-    } catch {
-      return json(400, {
-        error: "Format data tidak valid."
-      });
-    }
 
     const identity = String(body.identity || "")
       .trim()
@@ -264,6 +258,10 @@ export async function handler(event) {
 
   } catch (error) {
     console.error("BUYER LOGIN ERROR:", error);
+
+    if (error.message?.startsWith("TURNSTILE_")) {
+      return json(400, { error: "Verifikasi keamanan gagal atau kedaluwarsa. Silakan ulangi." });
+    }
 
     if (error.message === "RATE_LIMIT_DATABASE_ERROR") {
       return json(503, {
