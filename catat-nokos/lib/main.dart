@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 const blue = Color(0xFF0866E8);
 const navy = Color(0xFF092B70);
-const site = 'https://rakxzstore.web.id/catatnokos';
+const site = 'https://rakxzstore.my.id/catatnokos.html';
 
 void main() => runApp(const CatatNokosApp());
 
