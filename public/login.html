@@ -47,12 +47,14 @@
       cursor: pointer;
     }
   
-    .password-field{position:relative;width:100%}
-    .password-field input{padding-right:52px}
-    .password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:#716957;cursor:pointer}
+    .password-field{position:relative;display:block;width:100%;min-width:0;}
+    .password-field input{display:block;width:100%;box-sizing:border-box;padding-right:54px;}
+    .password-toggle{position:absolute!important;right:7px!important;top:50%!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;flex:0 0 38px;width:38px!important;min-width:38px;height:38px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#716957;cursor:pointer;line-height:1;}
     .password-toggle:hover{background:#f4ecd9}
-    .password-toggle svg{width:20px;height:20px;display:block}
+    .password-toggle svg{width:20px;height:20px;display:block;pointer-events:none;}
     .password-toggle:focus-visible{outline:2px solid #E63B2E;outline-offset:2px}
+    .forgot-password{display:block;width:max-content;margin:8px 0 16px auto;color:#d83c2e;font-size:12px;font-weight:800;text-decoration:none;}
+    .forgot-password:hover{text-decoration:underline;}
   </style>
 </head>
 <body>
@@ -84,6 +86,7 @@
         Password
         <div class="password-field"><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       </label>
+      <a class="forgot-password" id="forgotPassword" href="/reset-password.html">Lupa sandi?</a>
 
       <button class="primary" type="submit" id="loginButton">
         Login
