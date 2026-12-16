@@ -37,8 +37,8 @@ jobs:
           dependencies:
             flutter:
               sdk: flutter
-            url_launcher: ^6.3.1
-            webview_flutter: ^4.10.0
+            supabase_flutter: ^2.8.3
+            http: ^1.2.2
           dev_dependencies:
             flutter_test:
               sdk: flutter
@@ -71,7 +71,7 @@ jobs:
           rm -rf public/catatnokos/*
           cp -R catat-nokos/build/web/. public/catatnokos/
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add public/catatnokos
           if ! git diff --cached --quiet; then
             git commit -m "Deploy Catat Nokos Flutter Web"
