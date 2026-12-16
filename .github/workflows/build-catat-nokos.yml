@@ -65,7 +65,7 @@ jobs:
       - name: Publish Flutter Web into public folder
         run: |
           git fetch origin main
-          git rebase origin/main
+          git -c rebase.autoStash=true rebase origin/main
           mkdir -p public/catatnokos
           rm -rf public/catatnokos/*
           cp -R catat-nokos/build/web/. public/catatnokos/
