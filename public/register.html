@@ -99,6 +99,7 @@
         <div class="password-field"><input id="regConfirmPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Ulangi password"><button class="password-toggle" type="button" data-password-toggle="regConfirmPassword" aria-label="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       </label>
 
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGr0XRouB8Y41gqf" data-action="buyer_register" data-callback="onBuyerRegisterTurnstile" data-expired-callback="onBuyerRegisterTurnstileExpired" data-error-callback="onBuyerRegisterTurnstileExpired"></div>
       <button class="primary" id="registerButton" type="submit">
         Daftar Akun
       </button>
@@ -120,6 +121,8 @@
 </main>
 
 <script src="/supabase-config.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>window.buyerRegisterTurnstileToken="";window.onBuyerRegisterTurnstile=t=>window.buyerRegisterTurnstileToken=t;window.onBuyerRegisterTurnstileExpired=()=>window.buyerRegisterTurnstileToken="";</script>
 <script type="module" src="/register.js"></script>
 
 
