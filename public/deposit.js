@@ -326,6 +326,9 @@ function stopPolling() {
   }
 }
 
+// Hentikan pemeriksaan berkala saat pengguna berpindah halaman SPA.
+window.addEventListener("rakxz:beforeNavigate", stopPolling);
+
 async function init() {
   try {
     const session = await getSession();
