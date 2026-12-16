@@ -56,7 +56,8 @@ async function loadDashboard() {
         headers: {
           Authorization: `Bearer ${session.access_token}`
         },
-        cache: "no-store"
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000)
       }
     );
 
@@ -108,8 +109,15 @@ async function loadDashboard() {
   } catch (error) {
     console.error("DASHBOARD ERROR:", error);
 
+    $("buyerEmail").textContent = "Data akun belum berhasil dimuat.";
+    $("walletBalance").textContent = "Gagal dimuat";
+    $("orderCount").textContent = "—";
+    $("storeStatus").textContent = "—";
+    $("storeDescription").textContent = "Status toko tidak dapat dimuat.";
     showError(
-      error.message || "Terjadi kesalahan saat memuat dashboard."
+      error.name === "TimeoutError"
+        ? "Server terlalu lama merespons. Muat ulang halaman beberapa saat lagi."
+        : (error.message || "Terjadi kesalahan saat memuat dashboard.")
     );
   }
 }
