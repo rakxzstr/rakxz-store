@@ -69,13 +69,16 @@ form.addEventListener("submit", async event => {
     return;
   }
 
+  const turnstileToken = window.buyerRegisterTurnstileToken || "";
+  if (!turnstileToken) return showMessage("Selesaikan verifikasi keamanan terlebih dahulu.");
+
   button.disabled = true;
   button.textContent = "Membuat akun...";
   showMessage("Sedang membuat akun...", true);
 
   try {
     const response = await fetch(
-      "/.netlify/functions/buyer-register",
+      "/api/buyer-register",
       {
         method: "POST",
         headers: {
@@ -85,7 +88,8 @@ form.addEventListener("submit", async event => {
           username,
           phone,
           email,
-          password
+          password,
+          turnstileToken
         })
       }
     );
@@ -120,6 +124,8 @@ form.addEventListener("submit", async event => {
     );
 
   } catch (error) {
+    window.buyerRegisterTurnstileToken = "";
+    if (window.turnstile) window.turnstile.reset();
     console.error("Registration error:", error);
 
     showMessage(
