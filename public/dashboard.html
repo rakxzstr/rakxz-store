@@ -147,8 +147,31 @@
       box-shadow: 0 4px 0 #000;
     }
 
-    .dash-link .dash-icon { width:42px;height:42px;display:grid;place-items:center;margin:0 auto 12px;border:2px solid #000;border-radius:12px;background:#FFD93D;color:#17130a; }\n    .dash-link .dash-icon svg{width:18px;height:18px;display:block;}
-    .dash-link .dash-title{font-size:14px;line-height:1.25}
+    .dash-link .dash-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+      border: 2px solid #000;
+      border-radius: 12px;
+      background: #FFD93D;
+      color: #17130a;
+      box-sizing: border-box;
+    }
+
+    .dash-link .dash-icon svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      flex: none;
+    }
+
+    .dash-link .dash-title {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
     .dash-link small {font-size:11px}
     
 
@@ -207,16 +230,37 @@
     }
 
     @media (max-width: 700px) {
-      .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap:7px; }
-      .dash-link { min-height:100px; padding:7px; border-width:1.5px; }
-      .dash-link .dash-icon { width:28px;height:28px; margin:0 auto 6px;
-      .dash-link .dash-icon svg { width:15px;height:15px; }
-      .dash-link .dash-title { font-size:10px; overflow-wrap:anywhere; }
-      .dash-link { min-height:105px; padding:9px; }
-      .dash-link .dash-icon { width:30px;height:30px; margin:0 auto 7px; border-radius:9px;
-      .dash-link .dash-title {font-size:11px;}
-      .dash-link small {display:none;}
+      .dash-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 7px;
+      }
 
+      .dash-link {
+        min-height: 105px;
+        padding: 9px;
+        border-width: 1.5px;
+      }
+
+      .dash-link .dash-icon {
+        width: 32px;
+        height: 32px;
+        margin: 0 auto 7px;
+        border-radius: 9px;
+      }
+
+      .dash-link .dash-icon svg {
+        width: 11px;
+        height: 11px;
+      }
+
+      .dash-link .dash-title {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+      }
+
+      .dash-link small {
+        display: none;
+      }
 
       .dash-stats {
         gap: 9px;
