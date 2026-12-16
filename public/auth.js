@@ -46,6 +46,9 @@ loginForm?.addEventListener("submit", async event => {
     return;
   }
 
+  const turnstileToken = window.buyerLoginTurnstileToken || "";
+  if (!turnstileToken) return showMessage("Selesaikan verifikasi keamanan terlebih dahulu.");
+
   loginButton.disabled = true;
   loginButton.textContent = "Memeriksa...";
   showMessage("Sedang memproses login...", true);
@@ -58,7 +61,8 @@ loginForm?.addEventListener("submit", async event => {
       },
       body: JSON.stringify({
         identity,
-        password
+        password,
+        turnstileToken
       })
     });
 
@@ -66,6 +70,8 @@ loginForm?.addEventListener("submit", async event => {
 
     if (!response.ok) {
       showMessage(result.error || "Login gagal.");
+      window.buyerLoginTurnstileToken = "";
+      if (window.turnstile) window.turnstile.reset();
       return;
     }
 
@@ -89,41 +95,7 @@ loginForm?.addEventListener("submit", async event => {
   }
 });
 
-// Kirim email pemulihan password.
-const forgotPasswordButton = $("forgotPassword");
-forgotPasswordButton?.addEventListener("click", async event => {
-  event.preventDefault();
-
-  const identity = $("loginIdentity")?.value.trim() || "";
-  let email = identity.includes("@") ? identity : "";
-
-  if (!email) {
-    email = window.prompt("Masukkan email yang terdaftar pada akun RAKXZ STORE:") || "";
-  }
-
-  email = email.trim().toLowerCase();
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    showMessage("Masukkan alamat email terdaftar yang valid.");
-    return;
-  }
-
-  forgotPasswordButton.style.pointerEvents = "none";
-  showMessage("Sedang mengirim tautan pemulihan...", true);
-
-  try {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + "/reset-password"
-    });
-    if (error) throw error;
-    showMessage("Jika email terdaftar, tautan untuk mengatur ulang sandi akan dikirim. Periksa kotak masuk dan folder spam.", true);
-  } catch (error) {
-    console.error("RESET PASSWORD ERROR:", error);
-    showMessage("Gagal mengirim tautan pemulihan. Periksa konfigurasi email atau coba lagi.");
-  } finally {
-    forgotPasswordButton.style.pointerEvents = "";
-  }
-});
-
+// Tautan lupa sandi menuju halaman pemulihan yang dilindungi Turnstile.
 // Login menggunakan Google.
 googleButton?.addEventListener("click", async () => {
   googleButton.disabled = true;
