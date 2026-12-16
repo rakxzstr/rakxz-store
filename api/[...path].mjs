@@ -34,6 +34,7 @@ import * as updateOrder from "../netlify/functions/update-order.mjs";
 import * as updateStoreStatus from "../netlify/functions/update-store-status.mjs";
 import * as walletDepositHistory from "../netlify/functions/wallet-deposit-history.mjs";
 import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status.mjs";
+import * as passwordRecoveryRequest from "../netlify/functions/password-recovery-request.mjs";
 
 const functions = {
   "admin-device-list": adminDeviceList.handler,
@@ -70,7 +71,8 @@ const functions = {
   "update-order": updateOrder.handler,
   "update-store-status": updateStoreStatus.handler,
   "wallet-deposit-history": walletDepositHistory.handler,
-  "wallet-deposit-status": walletDepositStatus.handler
+  "wallet-deposit-status": walletDepositStatus.handler,
+  "password-recovery-request": passwordRecoveryRequest.handler
 };
 
 async function readRawBody(req) {
