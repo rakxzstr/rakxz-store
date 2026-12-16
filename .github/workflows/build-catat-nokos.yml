@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -16,14 +16,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
-      - name: Generate Flutter platform folders
+      - name: Generate Flutter platform folders and icon
         working-directory: catat-nokos
         run: |
           flutter create --project-name catat_nokos --platforms=android,web .
@@ -56,20 +54,27 @@ jobs:
           sed -i 's/android:label="catat_nokos"/android:label="Catat Nokos"/' android/app/src/main/AndroidManifest.xml
           flutter pub get
           dart run flutter_launcher_icons
-
       - name: Build Android APK
         working-directory: catat-nokos
         run: flutter build apk --release
-
-      - name: Build Flutter Web
+      - name: Build Flutter Web for /catatnokos
         working-directory: catat-nokos
-        run: flutter build web --release
-
-      - name: Upload APK and Web build
+        run: flutter build web --release --base-href /catatnokos/
+      - name: Publish Flutter Web into public folder
+        run: |
+          mkdir -p public/catatnokos
+          rm -rf public/catatnokos/*
+          cp -R catat-nokos/build/web/. public/catatnokos/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/catatnokos
+          if ! git diff --cached --quiet; then
+            git commit -m "Deploy Catat Nokos Flutter Web"
+            git push
+          fi
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: catat-nokos-build
-          path: |
-            catat-nokos/build/app/outputs/flutter-apk/app-release.apk
-            catat-nokos/build/web/
+          name: catat-nokos-apk
+          path: catat-nokos/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
