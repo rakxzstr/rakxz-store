@@ -115,7 +115,7 @@ form.addEventListener("submit", async event => {
         true
       );
 
-      window.location.replace("/dashboard.html");
+      window.location.replace(new URLSearchParams(location.search).get("next") === "/catatnokos" ? "/catatnokos" : "/dashboard.html");
       return;
     }
 
