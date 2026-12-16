@@ -4,7 +4,7 @@ const TABLE = "buyer_nokos_records";
 
 async function getBuyer(event, supabase) {
   const authorization = event.headers?.authorization || event.headers?.Authorization || "";
-  const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
   if (!token) return null;
   const { data, error } = await supabase.auth.getUser(token);
   return error || !data?.user ? null : data.user;
