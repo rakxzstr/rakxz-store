@@ -515,6 +515,16 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   let balanceLoading = false;
 
   async function refreshBalance() {
+    // Dashboard sudah memanggil API yang sama untuk profil dan saldo.
+    // Hindari dua request buyer-dashboard bersamaan pada halaman ini.
+    if (document.getElementById("walletBalance")) {
+      const cardBalance = document.getElementById("walletBalance");
+      const headerBalance = shell.querySelector("#rakxzGlobalBalance");
+      if (cardBalance && headerBalance && /^Rp[0-9.]+$/.test(cardBalance.textContent.trim())) {
+        headerBalance.textContent = "Saldo: " + cardBalance.textContent.trim();
+      }
+      return;
+    }
     if (balanceLoading) return;
 
     balanceLoading = true;
