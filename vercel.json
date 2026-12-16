@@ -15,6 +15,10 @@
       "destination": "/tokoraka/index.html"
     },
     {
+      "source": "/catatnokos",
+      "destination": "/catatnokos.html"
+    },
+    {
       "source": "/admin",
       "destination": "/admin.html"
     },
