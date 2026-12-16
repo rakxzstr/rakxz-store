@@ -43,7 +43,7 @@ async function getSession() {
 
 async function requestProfile(method = "GET", body = null) {
   const response = await fetch(
-    "/.netlify/functions/buyer-profile",
+    "/api/buyer-profile",
     {
       method,
       headers: {
@@ -55,7 +55,18 @@ async function requestProfile(method = "GET", body = null) {
     }
   );
 
-  const result = await response.json();
+  const raw = await response.text();
+  let result;
+  try {
+    result = raw ? JSON.parse(raw) : {};
+  } catch {
+    const preview = String(raw || "").replace(/\s+/g, " ").slice(0, 160);
+    throw new Error(
+      response.status === 404
+        ? "API profil tidak ditemukan di Vercel. Periksa deployment terbaru."
+        : "Server mengirim respons yang bukan JSON (" + response.status + "). " + preview
+    );
+  }
 
   if (response.status === 401) {
     await supabase.auth.signOut();
