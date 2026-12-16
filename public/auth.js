@@ -31,7 +31,7 @@ function showMessage(message, success = false) {
 const { data: sessionData } = await supabase.auth.getSession();
 
 if (sessionData.session) {
-  window.location.replace("/dashboard");
+  window.location.replace((() => { const next = new URLSearchParams(location.search).get("next"); return next === "/catatnokos" ? next : "/dashboard"; })());
 }
 
 // Login username/email dan password.
@@ -104,7 +104,7 @@ googleButton?.addEventListener("click", async () => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: window.location.origin + "/dashboard"
+      redirectTo: window.location.origin + (new URLSearchParams(location.search).get("next") === "/catatnokos" ? "/catatnokos" : "/dashboard")
     }
   });
 
