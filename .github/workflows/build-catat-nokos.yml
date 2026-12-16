@@ -71,7 +71,7 @@ jobs:
           rm -rf public/catatnokos/*
           cp -R catat-nokos/build/web/. public/catatnokos/
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/catatnokos
           if ! git diff --cached --quiet; then
             git commit -m "Deploy Catat Nokos Flutter Web"
