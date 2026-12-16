@@ -1,17 +1,23 @@
-import 'package:flutter/foundation.dart';
+import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:webview_flutter/webview_flutter.dart';
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-const blue = Color(0xFF1769E8);
-const navy = Color(0xFF102A56);
-const site = 'https://rakxzstore.my.id/catatnokos.html';
+const blue = Color(0xFF0875C9);
+const navy = Color(0xFF12324A);
+const bg = Color(0xFFF3F8FC);
+const supabaseUrl = 'https://ngkfuwkycldpylgdpdis.supabase.co';
+const supabaseKey = 'sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH';
+const apiUrl = 'https://rakxzstore.my.id/api/buyer-nokos-records';
 
-void main() => runApp(const CatatNokosApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
+  runApp(const CatatNokosApp());
+}
 
 class CatatNokosApp extends StatelessWidget {
   const CatatNokosApp({super.key});
-
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Catat Nokos',
@@ -19,157 +25,433 @@ class CatatNokosApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(seedColor: blue),
-      scaffoldBackgroundColor: const Color(0xFFF5F7FB),
+      scaffoldBackgroundColor: bg,
       appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
-        foregroundColor: navy,
-        elevation: 0,
-        centerTitle: false,
-        surfaceTintColor: Colors.white,
+        backgroundColor: Colors.white, foregroundColor: navy,
+        elevation: 0, surfaceTintColor: Colors.white,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true, fillColor: const Color(0xFFF8FBFE),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Color(0xFFDCE8F1))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: Color(0xFFDCE8F1))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
+          borderSide: const BorderSide(color: blue, width: 1.5)),
       ),
     ),
     home: const CatatNokosHome(),
   );
 }
 
+class NokosRecord {
+  final String id, name, phone, status;
+  const NokosRecord({required this.id, required this.name, required this.phone, required this.status});
+  factory NokosRecord.fromJson(Map<String, dynamic> j) => NokosRecord(
+    id: j['id'].toString(), name: (j['name'] ?? '').toString(),
+    phone: (j['phone'] ?? '').toString(), status: (j['status'] ?? 'Tersedia').toString(),
+  );
+}
+
 class CatatNokosHome extends StatefulWidget {
   const CatatNokosHome({super.key});
-
   @override
   State<CatatNokosHome> createState() => _CatatNokosHomeState();
 }
 
 class _CatatNokosHomeState extends State<CatatNokosHome> {
-  WebViewController? _controller;
-  bool _loading = true;
-  int _progress = 0;
+  final auth = Supabase.instance.client;
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final name = TextEditingController();
+  final phone = TextEditingController();
+  final search = TextEditingController();
+  List<NokosRecord> records = [];
+  bool loading = false, busy = false, obscure = true, editing = false;
+  String? editingId, notice;
+  bool noticeError = false;
+  String status = 'Tersedia';
+
+  User? get user => auth.auth.currentUser;
 
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb) {
-      _controller = WebViewController()
-        ..setJavaScriptMode(JavaScriptMode.unrestricted)
-        ..setBackgroundColor(const Color(0xFFF5F7FB))
-        ..setNavigationDelegate(
-          NavigationDelegate(
-            onProgress: (value) {
-              if (mounted) setState(() => _progress = value);
-            },
-            onPageStarted: (_) {
-              if (mounted) setState(() => _loading = true);
-            },
-            onPageFinished: (_) {
-              if (mounted) setState(() {
-                _loading = false;
-                _progress = 100;
-              });
-            },
-            onWebResourceError: (_) {
-              if (mounted) setState(() => _loading = false);
-            },
-          ),
-        )
-        ..loadRequest(Uri.parse(site));
-    }
-  }
-
-  Future<void> _openWebVersion() async {
-    await launchUrl(Uri.parse(site), mode: LaunchMode.platformDefault);
-  }
-
-  Future<bool> _handleBack() async {
-    final controller = _controller;
-    if (controller != null && await controller.canGoBack()) {
-      await controller.goBack();
-      return false;
-    }
-    return true;
+    if (user != null) loadRecords();
+    auth.auth.onAuthStateChange.listen((event) {
+      if (!mounted) return;
+      if (event.session == null) {
+        setState(() { records = []; notice = null; });
+      } else {
+        loadRecords();
+      }
+    });
   }
 
   @override
-  Widget build(BuildContext context) => WillPopScope(
-    onWillPop: _handleBack,
-    child: Scaffold(
-      appBar: AppBar(
-        title: const Row(
-          children: [
-            Icon(Icons.fact_check_rounded, color: blue, size: 27),
-            SizedBox(width: 10),
-            Text('Catat Nokos',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19)),
-          ],
-        ),
-        actions: [
-          if (!kIsWeb)
-            IconButton(
-              tooltip: 'Muat ulang',
-              onPressed: () => _controller?.reload(),
-              icon: const Icon(Icons.refresh_rounded),
-            ),
-          const SizedBox(width: 6),
-        ],
+  void dispose() {
+    email.dispose(); password.dispose(); name.dispose(); phone.dispose(); search.dispose();
+    super.dispose();
+  }
+
+  void say(String text, {bool error = false}) {
+    if (mounted) setState(() { notice = text; noticeError = error; });
+  }
+
+  Future<Map<String, dynamic>> api(String method, {Map<String, dynamic>? body}) async {
+    final session = auth.auth.currentSession;
+    if (session == null) throw Exception('Sesi login berakhir. Silakan login kembali.');
+    final headers = {
+      'Authorization': 'Bearer ' + session.accessToken,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    late http.Response response;
+    final uri = Uri.parse(apiUrl);
+    if (method == 'GET') {
+      response = await http.get(uri, headers: headers);
+    } else if (method == 'POST') {
+      response = await http.post(uri, headers: headers, body: jsonEncode(body ?? {}));
+    } else if (method == 'PATCH') {
+      response = await http.patch(uri, headers: headers, body: jsonEncode(body ?? {}));
+    } else {
+      response = await http.delete(uri, headers: headers, body: jsonEncode(body ?? {}));
+    }
+    final decoded = jsonDecode(response.body.isEmpty ? '{}' : response.body);
+    if (response.statusCode >= 200 && response.statusCode < 300 && decoded is Map<String, dynamic>) return decoded;
+    throw Exception(decoded is Map ? (decoded['error'] ?? 'Permintaan gagal').toString() : 'Permintaan gagal.');
+  }
+
+  Future<void> login() async {
+    if (email.text.trim().isEmpty || password.text.isEmpty) {
+      say('Email dan password wajib diisi.', error: true); return;
+    }
+    if (!email.text.trim().contains('@')) {
+      say('Gunakan email akun buyer untuk login melalui aplikasi.', error: true); return;
+    }
+    setState(() => busy = true);
+    try {
+      await auth.auth.signInWithPassword(email: email.text.trim(), password: password.text);
+      password.clear();
+      say('Login berhasil.');
+      await loadRecords();
+    } on AuthException catch (e) {
+      say(e.message, error: true);
+    } catch (e) {
+      say(e.toString().replaceFirst('Exception: ', ''), error: true);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> logout() async => auth.auth.signOut();
+
+  Future<void> loadRecords() async {
+    if (auth.auth.currentSession == null) return;
+    setState(() => loading = true);
+    try {
+      final data = await api('GET');
+      records = (data['records'] as List? ?? [])
+        .whereType<Map>().map((e) => NokosRecord.fromJson(Map<String, dynamic>.from(e))).toList();
+      if (mounted) setState(() {});
+    } catch (e) {
+      say(e.toString().replaceFirst('Exception: ', ''), error: true);
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> save() async {
+    if (name.text.trim().isEmpty || phone.text.trim().isEmpty) {
+      say('Nama dan nomor wajib diisi.', error: true); return;
+    }
+    setState(() => busy = true);
+    try {
+      final payload = {'name': name.text.trim(), 'phone': phone.text.trim(), 'status': status};
+      if (editingId == null) {
+        await api('POST', body: payload); say('Catatan berhasil ditambahkan.');
+      } else {
+        await api('PATCH', body: {'id': editingId, ...payload}); say('Catatan berhasil diperbarui.');
+      }
+      clearForm();
+      await loadRecords();
+    } catch (e) {
+      say(e.toString().replaceFirst('Exception: ', ''), error: true);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  void clearForm() {
+    name.clear(); phone.clear();
+    setState(() { editing = false; editingId = null; status = 'Tersedia'; });
+  }
+
+  void edit(NokosRecord r) {
+    setState(() {
+      editing = true; editingId = r.id; name.text = r.name; phone.text = r.phone; status = r.status;
+    });
+  }
+
+  Future<void> toggle(NokosRecord r) async {
+    try {
+      await api('PATCH', body: {'id': r.id, 'status': r.status == 'Tersedia' ? 'Terjual' : 'Tersedia'});
+      say('Status berhasil diperbarui.'); await loadRecords();
+    } catch (e) { say(e.toString().replaceFirst('Exception: ', ''), error: true); }
+  }
+
+  Future<void> remove(NokosRecord r) async {
+    final yes = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: const Text('Hapus catatan?'),
+      content: Text('Catatan nomor ' + r.phone + ' akan dihapus.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus')),
+      ],
+    ));
+    if (yes != true) return;
+    try { await api('DELETE', body: {'id': r.id}); say('Catatan berhasil dihapus.'); await loadRecords(); }
+    catch (e) { say(e.toString().replaceFirst('Exception: ', ''), error: true); }
+  }
+
+  List<NokosRecord> get filtered {
+    final q = search.text.trim().toLowerCase();
+    if (q.isEmpty) return records;
+    return records.where((r) => r.name.toLowerCase().contains(q) || r.phone.toLowerCase().contains(q)).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Row(children: [
+        Icon(Icons.fact_check_rounded, color: blue, size: 27),
+        SizedBox(width: 10),
+        Text('Catat Nokos', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
+      ]),
+      actions: [
+        if (user != null) IconButton(onPressed: loading ? null : loadRecords,
+          tooltip: 'Muat ulang', icon: const Icon(Icons.refresh_rounded)),
+        const SizedBox(width: 5),
+      ],
+    ),
+    body: SafeArea(child: user == null ? loginView() : dashboard()),
+  );
+
+  Widget loginView() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(22),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(width: 66, height: 66, alignment: Alignment.center,
+            decoration: BoxDecoration(color: const Color(0xFFE5F3FD), borderRadius: BorderRadius.circular(20)),
+            child: const Icon(Icons.lock_person_rounded, color: blue, size: 34)),
+          const SizedBox(height: 20),
+          const Text('Login akun buyer', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: navy)),
+          const SizedBox(height: 7),
+          const Text('Masuk menggunakan email dan password akun RAKXZ STORE.',
+            style: TextStyle(color: Color(0xFF718293), height: 1.5)),
+          const SizedBox(height: 22),
+          TextField(controller: email, keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline_rounded))),
+          const SizedBox(height: 13),
+          TextField(controller: password, obscureText: obscure, onSubmitted: (_) => login(),
+            decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline_rounded),
+              suffixIcon: IconButton(onPressed: () => setState(() => obscure = !obscure),
+                icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined)))),
+          if (notice != null) noticeBox(),
+          const SizedBox(height: 20),
+          SizedBox(height: 52, child: FilledButton(onPressed: busy ? null : login,
+            child: busy ? const SizedBox(width: 22, height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+              : const Text('LOGIN', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: .5)))),
+          const SizedBox(height: 13),
+          const Text('Gunakan email akun buyer. Tidak ada OTP email.',
+            textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF8493A2), fontSize: 12)),
+        ])),
       ),
-      body: kIsWeb
-          ? _buildWebFallback()
-          : Stack(
-              children: [
-                if (_controller != null)
-                  WebViewWidget(controller: _controller!),
-                if (_loading)
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: LinearProgressIndicator(
-                      value: _progress == 0 ? null : _progress / 100,
-                      minHeight: 2,
-                      backgroundColor: const Color(0xFFE8EEF8),
-                      color: blue,
-                    ),
-                  ),
-              ],
-            ),
     ),
   );
 
-  Widget _buildWebFallback() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(28),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8F0FF),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Icon(Icons.fact_check_rounded, color: blue, size: 42),
-            ),
-            const SizedBox(height: 20),
-            const Text('Catat Nokos',
-              style: TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8),
-            const Text(
-              'Buka halaman pencatatan untuk mulai mengelola data nokos.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Color(0xFF68758B), height: 1.5),
-            ),
-            const SizedBox(height: 22),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton.icon(
-                onPressed: _openWebVersion,
-                icon: const Icon(Icons.open_in_new_rounded),
-                label: const Text('BUKA CATAT NOKOS'),
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget dashboard() {
+    final available = records.where((r) => r.status == 'Tersedia').length;
+    final sold = records.where((r) => r.status == 'Terjual').length;
+    final shown = filtered;
+    return RefreshIndicator(onRefresh: loadRecords, child: ListView(
+      padding: const EdgeInsets.fromLTRB(17, 18, 17, 32),
+      children: [
+        hero(),
+        const SizedBox(height: 16),
+        Row(children: [
+          Expanded(child: statCard('Total', records.length, Icons.list_alt_rounded, const Color(0xFFEAF3FF))),
+          const SizedBox(width: 9),
+          Expanded(child: statCard('Tersedia', available, Icons.check_circle_outline_rounded, const Color(0xFFE8F7EF))),
+          const SizedBox(width: 9),
+          Expanded(child: statCard('Terjual', sold, Icons.shopping_bag_outlined, const Color(0xFFFFF1E8))),
+        ]),
+        const SizedBox(height: 17),
+        panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(editing ? 'Edit Catatan' : 'Tambah Catatan',
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: navy)),
+          const SizedBox(height: 5),
+          const Text('Masukkan nama, nomor, dan status NOKOS.',
+            style: TextStyle(color: Color(0xFF718293), fontSize: 13)),
+          const SizedBox(height: 17),
+          TextField(controller: name, maxLength: 80,
+            decoration: const InputDecoration(labelText: 'Nama / Keterangan', prefixIcon: Icon(Icons.person_outline_rounded), counterText: '')),
+          const SizedBox(height: 12),
+          TextField(controller: phone, maxLength: 30, keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(labelText: 'Nomor NOKOS', prefixIcon: Icon(Icons.phone_iphone_rounded), counterText: '')),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(value: status,
+            decoration: const InputDecoration(labelText: 'Status', prefixIcon: Icon(Icons.flag_outlined)),
+            items: const [
+              DropdownMenuItem(value: 'Tersedia', child: Text('Tersedia')),
+              DropdownMenuItem(value: 'Terjual', child: Text('Terjual')),
+            ],
+            onChanged: (v) => setState(() => status = v ?? 'Tersedia')),
+          const SizedBox(height: 15),
+          Row(children: [
+            if (editing) ...[
+              Expanded(child: OutlinedButton(onPressed: busy ? null : clearForm, child: const Text('BATAL'))),
+              const SizedBox(width: 9),
+            ],
+            Expanded(flex: 2, child: SizedBox(height: 49,
+              child: FilledButton.icon(onPressed: busy ? null : save,
+                icon: Icon(editing ? Icons.save_rounded : Icons.add_rounded),
+                label: Text(busy ? 'MENYIMPAN...' : editing ? 'SIMPAN PERUBAHAN' : 'SIMPAN CATATAN')))),
+          ]),
+          if (notice != null) noticeBox(),
+        ])),
+        const SizedBox(height: 17),
+        panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Daftar NOKOS', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: navy)),
+          const SizedBox(height: 5),
+          Text(shown.length.toString() + ' catatan ditampilkan',
+            style: const TextStyle(color: Color(0xFF718293), fontSize: 13)),
+          const SizedBox(height: 14),
+          TextField(controller: search, onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(hintText: 'Cari nama atau nomor...', prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: search.text.isEmpty ? null : IconButton(onPressed: () { search.clear(); setState(() {}); },
+                icon: const Icon(Icons.close_rounded)))),
+          const SizedBox(height: 12),
+          if (loading && records.isEmpty)
+            const Padding(padding: EdgeInsets.all(28), child: Center(child: CircularProgressIndicator()))
+          else if (shown.isEmpty)
+            Padding(padding: const EdgeInsets.symmetric(vertical: 30),
+              child: Column(children: [
+                Icon(Icons.inventory_2_outlined, size: 42, color: Colors.blueGrey.shade200),
+                const SizedBox(height: 9),
+                Text(search.text.isEmpty ? 'Belum ada catatan NOKOS.' : 'Catatan tidak ditemukan.',
+                  style: const TextStyle(color: Color(0xFF8493A2))),
+              ]))
+          else ...shown.map(recordCard),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(onPressed: loading ? null : loadRecords,
+            icon: const Icon(Icons.refresh_rounded), label: const Text('MUAT ULANG DATA')),
+        ])),
+        const SizedBox(height: 14),
+        OutlinedButton.icon(onPressed: logout, icon: const Icon(Icons.logout_rounded),
+          label: const Text('KELUAR AKUN'),
+          style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB84242))),
+        const SizedBox(height: 14),
+        const Center(child: Text('Catat Nokos • Data tersimpan di akun buyer',
+          style: TextStyle(color: Color(0xFF9AA8B5), fontSize: 11))),
+      ],
+    ));
+  }
+
+  Widget hero() => Container(
+    padding: const EdgeInsets.all(21),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(colors: [Color(0xFF0875C9), Color(0xFF07558A)],
+        begin: Alignment.topLeft, end: Alignment.bottomRight),
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: const [BoxShadow(color: Color(0x26045A91), blurRadius: 20, offset: Offset(0, 9))],
     ),
+    child: Row(children: [
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('NOKOS MANAGEMENT', style: TextStyle(color: Color(0xFFD7EDFF),
+          fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+        const SizedBox(height: 8),
+        const Text('Catatan NOKOS', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 6),
+        Text('Halo, ' + (user?.email ?? 'Buyer'), maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Color(0xFFE4F3FF), fontSize: 12)),
+      ])),
+      Container(width: 58, height: 58,
+        decoration: BoxDecoration(color: Colors.white.withOpacity(.16), borderRadius: BorderRadius.circular(18)),
+        child: const Icon(Icons.assignment_turned_in_rounded, color: Colors.white, size: 32)),
+    ]),
+  );
+
+  Widget statCard(String title, int value, IconData icon, Color tint) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 14),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFFE2EDF5))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(width: 31, height: 31,
+        decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(10)),
+        child: Icon(icon, color: blue, size: 17)),
+      const SizedBox(height: 10),
+      Text(value.toString(), style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: navy)),
+      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 10, color: Color(0xFF718293), fontWeight: FontWeight.w700)),
+    ]),
+  );
+
+  Widget recordCard(NokosRecord r) => Container(
+    margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(color: const Color(0xFFFAFCFE), borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0xFFE6EEF5))),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(child: Text(r.name, style: const TextStyle(fontWeight: FontWeight.w900, color: navy, fontSize: 14))),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          decoration: BoxDecoration(color: r.status == 'Tersedia' ? const Color(0xFFE5F7ED) : const Color(0xFFFFF0E8),
+            borderRadius: BorderRadius.circular(30)),
+          child: Text(r.status, style: TextStyle(
+            color: r.status == 'Tersedia' ? const Color(0xFF137847) : const Color(0xFFB85A25),
+            fontSize: 10, fontWeight: FontWeight.w900))),
+      ]),
+      const SizedBox(height: 5),
+      SelectableText(r.phone, style: const TextStyle(color: Color(0xFF607487), fontSize: 13)),
+      const SizedBox(height: 10),
+      Wrap(spacing: 7, runSpacing: 7, children: [
+        smallAction('Edit', Icons.edit_outlined, () => edit(r)),
+        smallAction(r.status == 'Tersedia' ? 'Tandai Terjual' : 'Tandai Tersedia',
+          Icons.swap_horiz_rounded, () => toggle(r)),
+        smallAction('Hapus', Icons.delete_outline_rounded, () => remove(r), danger: true),
+      ]),
+    ]),
+  );
+
+  Widget smallAction(String label, IconData icon, VoidCallback onTap, {bool danger = false}) =>
+    OutlinedButton.icon(onPressed: onTap, icon: Icon(icon, size: 15),
+      label: Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: danger ? const Color(0xFFBD3E3E) : blue,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7), minimumSize: const Size(0, 34),
+        side: BorderSide(color: danger ? const Color(0xFFF0D6D6) : const Color(0xFFD9E8F4)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+      ));
+
+  Widget panel(Widget child) => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFE2EDF5)),
+      boxShadow: const [BoxShadow(color: Color(0x08174B6B), blurRadius: 18, offset: Offset(0, 5))]),
+    child: child,
+  );
+
+  Widget noticeBox() => Container(
+    margin: const EdgeInsets.only(top: 13), padding: const EdgeInsets.all(11),
+    decoration: BoxDecoration(color: noticeError ? const Color(0xFFFFF0F0) : const Color(0xFFEAF8F0),
+      borderRadius: BorderRadius.circular(11)),
+    child: Text(notice!, style: TextStyle(
+      color: noticeError ? const Color(0xFFB53D3D) : const Color(0xFF187747),
+      fontSize: 12, fontWeight: FontWeight.w700)),
   );
 }
