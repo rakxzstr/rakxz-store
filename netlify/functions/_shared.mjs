@@ -115,6 +115,40 @@ export async function isAdmin(event) {
   }
 }
 
+
+export async function verifyTurnstile(event, token, expectedAction) {
+  const secret = process.env.TURNSTILE_SECRET_KEY || process.env.TURNSTILE_SECRET;
+  const hostnames = String(process.env.TURNSTILE_HOSTNAMES || "")
+    .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+  const headers = event.headers || {};
+  const host = String(headers.host || headers.Host || "").split(":")[0].toLowerCase();
+  if (!secret || !hostnames.length || !hostnames.includes(host)) {
+    throw new Error("TURNSTILE_CONFIGURATION_MISSING");
+  }
+  if (typeof token !== "string" || !token || token.length > 2048) {
+    throw new Error("TURNSTILE_TOKEN_MISSING");
+  }
+  const ip = headers["x-nf-client-connection-ip"] ||
+    headers["X-Nf-Client-Connection-Ip"] ||
+    headers["x-forwarded-for"] || headers["X-Forwarded-For"];
+  const params = new URLSearchParams({ secret, response: token });
+  if (typeof ip === "string" && ip.trim()) params.set("remoteip", ip.split(",")[0].trim().slice(0, 64));
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: params.toString(),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error("TURNSTILE_VERIFICATION_UNAVAILABLE");
+  const result = await response.json();
+  if (result.success !== true || result.action !== expectedAction ||
+      typeof result.hostname !== "string" ||
+      result.hostname.toLowerCase() !== host ||
+      !hostnames.includes(result.hostname.toLowerCase())) {
+    throw new Error("TURNSTILE_VERIFICATION_FAILED");
+  }
+}
+
 export function json(statusCode, body) {
   return {
     statusCode,
