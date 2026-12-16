@@ -98,6 +98,7 @@
         document.head.appendChild(copy);
       });
 
+      window.dispatchEvent(new CustomEvent("rakxz:beforeNavigate"));
       currentMain.replaceWith(nextMain);
       activePath = url.pathname;
       document.title = nextDoc.title || "RAKXZ STORE";
