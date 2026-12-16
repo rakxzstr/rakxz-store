@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
-const blue = Color(0xFF0866E8);
-const navy = Color(0xFF092B70);
+const blue = Color(0xFF1769E8);
+const navy = Color(0xFF102A56);
 const site = 'https://rakxzstore.my.id/catatnokos.html';
 
 void main() => runApp(const CatatNokosApp());
@@ -18,125 +19,157 @@ class CatatNokosApp extends StatelessWidget {
     theme: ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.fromSeed(seedColor: blue),
-      scaffoldBackgroundColor: const Color(0xFFF3F7FF),
+      scaffoldBackgroundColor: const Color(0xFFF5F7FB),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
         foregroundColor: navy,
         elevation: 0,
         centerTitle: false,
+        surfaceTintColor: Colors.white,
       ),
     ),
     home: const CatatNokosHome(),
   );
 }
 
-class CatatNokosHome extends StatelessWidget {
+class CatatNokosHome extends StatefulWidget {
   const CatatNokosHome({super.key});
 
-  Future<void> openCatatan() async {
-    final uri = Uri.parse(site);
-    await launchUrl(uri, mode: LaunchMode.platformDefault);
+  @override
+  State<CatatNokosHome> createState() => _CatatNokosHomeState();
+}
+
+class _CatatNokosHomeState extends State<CatatNokosHome> {
+  WebViewController? _controller;
+  bool _loading = true;
+  int _progress = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb) {
+      _controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(const Color(0xFFF5F7FB))
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onProgress: (value) {
+              if (mounted) setState(() => _progress = value);
+            },
+            onPageStarted: (_) {
+              if (mounted) setState(() => _loading = true);
+            },
+            onPageFinished: (_) {
+              if (mounted) setState(() {
+                _loading = false;
+                _progress = 100;
+              });
+            },
+            onWebResourceError: (_) {
+              if (mounted) setState(() => _loading = false);
+            },
+          ),
+        )
+        ..loadRequest(Uri.parse(site));
+    }
+  }
+
+  Future<void> _openWebVersion() async {
+    await launchUrl(Uri.parse(site), mode: LaunchMode.platformDefault);
+  }
+
+  Future<bool> _handleBack() async {
+    final controller = _controller;
+    if (controller != null && await controller.canGoBack()) {
+      await controller.goBack();
+      return false;
+    }
+    return true;
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Row(children: [
-        Icon(Icons.checklist_rounded, color: blue, size: 27),
-        SizedBox(width: 10),
-        Text('Catat Nokos', style: TextStyle(fontWeight: FontWeight.w900)),
-      ]),
+  Widget build(BuildContext context) => WillPopScope(
+    onWillPop: _handleBack,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Row(
+          children: [
+            Icon(Icons.fact_check_rounded, color: blue, size: 27),
+            SizedBox(width: 10),
+            Text('Catat Nokos',
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 19)),
+          ],
+        ),
+        actions: [
+          if (!kIsWeb)
+            IconButton(
+              tooltip: 'Muat ulang',
+              onPressed: () => _controller?.reload(),
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          const SizedBox(width: 6),
+        ],
+      ),
+      body: kIsWeb
+          ? _buildWebFallback()
+          : Stack(
+              children: [
+                if (_controller != null)
+                  WebViewWidget(controller: _controller!),
+                if (_loading)
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: LinearProgressIndicator(
+                      value: _progress == 0 ? null : _progress / 100,
+                      minHeight: 2,
+                      backgroundColor: const Color(0xFFE8EEF8),
+                      color: blue,
+                    ),
+                  ),
+              ],
+            ),
     ),
-    body: Center(
+  );
+
+  Widget _buildWebFallback() => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(28),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          shrinkWrap: true,
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(26),
+              width: 76,
+              height: 76,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF087BFF), Color(0xFF123B9B)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: const [BoxShadow(
-                  color: Color(0x332563EB), blurRadius: 28,
-                  offset: Offset(0, 14),
-                )],
+                color: const Color(0xFFE8F0FF),
+                borderRadius: BorderRadius.circular(24),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 72, height: 72,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.16),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: Colors.white24),
-                    ),
-                    child: const Icon(Icons.assignment_turned_in_rounded,
-                      color: Colors.white, size: 42),
-                  ),
-                  const SizedBox(height: 24),
-                  const Text('CATAT NOKOS',
-                    style: TextStyle(color: Colors.white, fontSize: 28,
-                      fontWeight: FontWeight.w900, letterSpacing: 1)),
-                  const SizedBox(height: 8),
-                  const Text('Kelola data nomor dengan lebih praktis.',
-                    style: TextStyle(color: Color(0xFFE5EEFF), fontSize: 15)),
-                  const SizedBox(height: 24),
-                  const _Feature(icon: Icons.person_outline, text: 'Catat nama dan nomor'),
-                  const SizedBox(height: 12),
-                  const _Feature(icon: Icons.sync_alt_rounded, text: 'Atur status tersedia atau terjual'),
-                  const SizedBox(height: 12),
-                  const _Feature(icon: Icons.cloud_done_outlined, text: 'Data tersimpan di akun kamu'),
-                ],
-              ),
+              child: const Icon(Icons.fact_check_rounded, color: blue, size: 42),
+            ),
+            const SizedBox(height: 20),
+            const Text('Catat Nokos',
+              style: TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            const Text(
+              'Buka halaman pencatatan untuk mulai mengelola data nokos.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Color(0xFF68758B), height: 1.5),
             ),
             const SizedBox(height: 22),
-            FilledButton.icon(
-              onPressed: openCatatan,
-              icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text('BUKA CATAT NOKOS'),
-              style: FilledButton.styleFrom(
-                backgroundColor: blue, foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-                textStyle: const TextStyle(fontWeight: FontWeight.w900),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton.icon(
+                onPressed: _openWebVersion,
+                icon: const Icon(Icons.open_in_new_rounded),
+                label: const Text('BUKA CATAT NOKOS'),
               ),
             ),
-            const SizedBox(height: 14),
-            const Center(child: Text('Catat Nokos • Versi 1.0.0',
-              style: TextStyle(color: Color(0xFF8493AD), fontSize: 12))),
-            if (kIsWeb)
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Text('Aplikasi web akan membuka halaman Catat Nokos pada tab browser.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFF718096), fontSize: 12)),
-              ),
           ],
         ),
       ),
     ),
   );
-}
-
-class _Feature extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  const _Feature({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) => Row(children: [
-    Icon(icon, color: Colors.white, size: 21),
-    const SizedBox(width: 12),
-    Expanded(child: Text(text,
-      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
-  ]);
 }
