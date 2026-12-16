@@ -35,6 +35,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     dashboard: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
+    islamic: '<path d="M15.8 18.2A8.2 8.2 0 0 1 8.1 5.1a8.4 8.4 0 1 0 7.7 13.1Z"/><path d="m18.2 2.8 1.05 2.13 2.35.34-1.7 1.66.4 2.34-2.1-1.1-2.1 1.1.4-2.34-1.7-1.66 2.35-.34 1.05-2.13Z"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     order: '<path d="M6 2h12l3 5v14H3V7l3-5Z"/><path d="M3 7h18M8 11h8M8 15h8"/>',
     wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/>',
