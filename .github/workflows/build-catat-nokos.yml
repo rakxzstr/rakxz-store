@@ -23,14 +23,37 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Prepare standalone Flutter project
+      - name: Generate Flutter platform folders
         working-directory: catat-nokos
         run: |
           flutter create --project-name catat_nokos --platforms=android,web .
-          mkdir -p assets
+          cat > pubspec.yaml <<'EOF'
+          name: catat_nokos
+          description: Aplikasi Catat Nokos.
+          publish_to: "none"
+          version: 1.0.0+1
+          environment:
+            sdk: ">=3.3.0 <4.0.0"
+          dependencies:
+            flutter:
+              sdk: flutter
+            url_launcher: ^6.3.1
+          dev_dependencies:
+            flutter_test:
+              sdk: flutter
+            flutter_lints: ^4.0.0
+            flutter_launcher_icons: ^0.14.4
+          flutter:
+            uses-material-design: true
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: "assets/app_icon.png"
+          EOF
           sudo apt-get update
           sudo apt-get install -y librsvg2-bin
           rsvg-convert -w 1024 -h 1024 assets/app_icon.svg -o assets/app_icon.png
+          sed -i 's/android:label="catat_nokos"/android:label="Catat Nokos"/' android/app/src/main/AndroidManifest.xml
           flutter pub get
           dart run flutter_launcher_icons
 
@@ -40,7 +63,7 @@ jobs:
 
       - name: Build Flutter Web
         working-directory: catat-nokos
-        run: flutter build web --release --base-href /catat-nokos-app/
+        run: flutter build web --release
 
       - name: Upload APK and Web build
         uses: actions/upload-artifact@v4
