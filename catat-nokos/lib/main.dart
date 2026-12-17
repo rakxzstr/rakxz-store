@@ -67,6 +67,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
   final name = TextEditingController();
   final phone = TextEditingController();
   final search = TextEditingController();
+  final ScrollController pageScroll = ScrollController();
   List<NokosRecord> records = [];
   bool loading = false, busy = false, obscure = true, editing = false;
   String? editingId, notice;
@@ -92,6 +93,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
   @override
   void dispose() {
     email.dispose(); password.dispose(); name.dispose(); phone.dispose(); search.dispose();
+    pageScroll.dispose();
     super.dispose();
   }
 
@@ -190,7 +192,17 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
 
   void edit(NokosRecord r) {
     setState(() {
-      editing = true; editingId = r.id; name.text = r.name; phone.text = r.phone; status = r.status;
+      editing = true;
+      editingId = r.id;
+      name.text = r.name;
+      phone.text = r.phone;
+      status = r.status;
+      notice = 'Mode edit aktif. Ubah data lalu tekan SIMPAN PERUBAHAN.';
+      noticeError = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !pageScroll.hasClients) return;
+      pageScroll.animateTo(0, duration: const Duration(milliseconds: 450), curve: Curves.easeInOutCubic);
     });
   }
 
@@ -280,6 +292,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
     final sold = records.where((r) => r.status == 'Terjual').length;
     final shown = filtered;
     return RefreshIndicator(onRefresh: loadRecords, child: ListView(
+      controller: pageScroll,
       padding: const EdgeInsets.fromLTRB(17, 18, 17, 32),
       children: [
         hero(),
