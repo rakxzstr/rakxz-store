@@ -55,6 +55,7 @@ jobs:
           sudo apt-get install -y librsvg2-bin
           rsvg-convert -w 1024 -h 1024 assets/app_icon.svg -o assets/app_icon.png
           sed -i 's/android:label="catat_nokos"/android:label="Catat Nokos"/' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml || sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' android/app/src/main/AndroidManifest.xml
           flutter pub get
           dart run flutter_launcher_icons
       - name: Build Android APK
