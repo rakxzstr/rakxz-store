@@ -908,6 +908,10 @@ html body #successPanel .success-payment-row{border-bottom:1px solid rgba(23,19,
 html body #successPanel .success-payment-row span{color:var(--rks-muted)!important}
 html body #successPanel .success-payment-row strong{color:var(--rks-ink)!important}
 html body .vorcelight-payment-options{display:grid;gap:12px;margin-top:17px}
+html body #vorcelightPayTelegram{background:#229ED9!important;color:#fff!important}
+html body #vorcelightPayTelegram small{color:#fff!important}
+html body .telegram-payment-button{display:block;width:100%;margin-top:12px;background:#229ED9!important;color:#fff!important;text-align:center;text-decoration:none;padding:14px 16px;border-radius:13px;font-weight:800}
+html body .telegram-payment-button:hover{filter:brightness(.96)!important}
 html body .vorcelight-payment-option{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;padding:14px!important;text-align:left;text-decoration:none;box-sizing:border-box}
 html body .vorcelight-payment-option>span:nth-child(2){display:grid;gap:4px;flex:1}
 html body .vorcelight-payment-option b{font-size:14px}
@@ -1165,11 +1169,11 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
       <div class="order-summary" id="villainCrashRequestSummary"></div>
       <form id="villainCrashRequestForm">
         <label for="villainCrashUsername">Username akun</label>
-        <input id="villainCrashUsername" name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required placeholder="Masukkan username">
-        <small>3–24 karakter, gunakan huruf, angka, titik, garis bawah, atau tanda hubung.</small>
+        <input id="villainCrashUsername" name="username" type="text" autocomplete="username" required placeholder="Masukkan username">
+        <small>Username bebas, isi sesuai keinginan.</small>
         <label for="villainCrashPassword">Password akun</label>
-        <input id="villainCrashPassword" name="password" type="password" minlength="8" maxlength="64" autocomplete="new-password" required placeholder="Buat password minimal 8 karakter">
-        <small>Gunakan password khusus untuk akun ini, jangan gunakan password akun lain.</small>
+        <input id="villainCrashPassword" name="password" type="password" autocomplete="new-password" required placeholder="Masukkan password">
+        <small>Password bebas, isi sesuai keinginan. Sebaiknya gunakan password khusus untuk akun ini.</small>
         <p id="villainCrashRequestMessage" class="game-purchase-message" role="status" aria-live="polite"></p>
         <button class="primary" id="villainCrashContinuePayment" type="submit">Lanjut ke Pembayaran</button>
       </form>
@@ -1200,6 +1204,11 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
           <span><b>Chat WhatsApp Admin</b><small>Konfirmasi pesanan dan instruksi pembayaran</small></span>
           <span class="vorcelight-option-arrow">›</span>
         </a>
+        <a id="vorcelightPayTelegram" class="secondary vorcelight-payment-option" href="https://t.me/rakxzstr" target="_blank" rel="noopener noreferrer">
+          <span class="vorcelight-option-icon">➤</span>
+          <span><b>Chat Telegram Admin</b><small>Konfirmasi pesanan dan instruksi pembayaran</small></span>
+          <span class="vorcelight-option-arrow">›</span>
+        </a>
       </div>
       <p id="vorcelightPurchaseMessage" class="game-purchase-message" role="status" aria-live="polite"></p>
     </section>
@@ -1225,6 +1234,9 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
       <a id="syamWhatsAppButton" class="primary syam-whatsapp-button"
         href="https://wa.me/6283839008764" target="_blank"
         rel="noopener noreferrer">Chat WhatsApp Admin</a>
+      <a id="syamTelegramButton" class="primary syam-whatsapp-button telegram-payment-button"
+        href="https://t.me/rakxzstr" target="_blank"
+        rel="noopener noreferrer">Chat Telegram Admin</a>
     </section>
   </section>
 
@@ -1251,6 +1263,9 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
       <a id="nokosWhatsAppButton" class="primary syam-whatsapp-button"
         href="https://wa.me/6283839008764" target="_blank"
         rel="noopener noreferrer">Chat WhatsApp Admin</a>
+      <a id="nokosTelegramButton" class="primary syam-whatsapp-button telegram-payment-button"
+        href="https://t.me/rakxzstr" target="_blank"
+        rel="noopener noreferrer">Chat Telegram Admin</a>
     </section>
   </section>
 <!-- HALAMAN LAYANAN SUNTIK SALURAN WHATSAPP -->
