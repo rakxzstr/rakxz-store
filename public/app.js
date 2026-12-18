@@ -50,6 +50,7 @@ const LAST_PAGE_ALLOWED = [
   "homeView",
   "apkBugView",
   "syamView",
+  "villainCrashView",
   "vorcelightView",
   "nokosTipsView",
   "successPanel"
@@ -205,6 +206,7 @@ function openSyamWhatsAppPayment(license) {
   const formattedPrice = money(price);
 
   selected = { product: "SYAM", license };
+  if ($("syamWhatsappEyebrow")) $("syamWhatsappEyebrow").textContent = "PEMBAYARAN SYAM";
 
   if ($("syamWhatsappIntro")) {
     $("syamWhatsappIntro").textContent =
@@ -232,6 +234,65 @@ function openSyamWhatsAppPayment(license) {
 
   show("syamWhatsappView");
 }
+
+function openVillainCrashWhatsAppPayment(license, price) {
+  const formattedPrice = money(price);
+  selected = { product: "VILLAIN CRASH", license };
+
+  if ($("syamWhatsappEyebrow")) {
+    $("syamWhatsappEyebrow").textContent = "PEMBAYARAN VILLAIN CRASH";
+  }
+  if ($("syamWhatsappIntro")) {
+    $("syamWhatsappIntro").textContent =
+      "Kamu memilih lisensi " + license + ". Lanjutkan ke WhatsApp untuk konfirmasi dan instruksi pembayaran.";
+  }
+  if ($("syamWhatsappInfoTitle")) {
+    $("syamWhatsappInfoTitle").textContent = "Detail pembelian VILLAIN CRASH";
+  }
+  if ($("syamWhatsappInfoText")) {
+    $("syamWhatsappInfoText").textContent =
+      "Produk: VILLAIN CRASH • Lisensi: " + license + " • Harga: " + formattedPrice +
+      ". Admin akan mengonfirmasi pembayaran dan proses aktivasi.";
+  }
+
+  const button = $("syamWhatsAppButton");
+  if (button) {
+    button.href = buildAdminWhatsAppUrl([
+      "Halo Admin RAKXZ STORE, saya ingin membeli:",
+      "Kategori: APK BUG",
+      "Produk: VILLAIN CRASH",
+      "Lisensi: " + license,
+      "Harga: " + formattedPrice,
+      "Mohon konfirmasi pembayaran dan proses selanjutnya."
+    ]);
+  }
+  show("syamWhatsappView");
+}
+
+function updateVillainCrashCustomPrice() {
+  const input = $("villainCrashDays");
+  if (!input) return null;
+  const days = Math.max(1, Math.min(30, Number(input.value) || 1));
+  input.value = String(days);
+  const price = days * 2000;
+  if ($("villainCrashCustomPrice")) $("villainCrashCustomPrice").textContent = money(price);
+  if ($("villainCrashCustomDays")) $("villainCrashCustomDays").textContent = days + " hari";
+  return { days, price };
+}
+
+$("villainCrashDays")?.addEventListener("input", updateVillainCrashCustomPrice);
+$("villainCrashDays")?.addEventListener("change", updateVillainCrashCustomPrice);
+$("villainCrashCustomChoose")?.addEventListener("click", () => {
+  const custom = updateVillainCrashCustomPrice();
+  if (!custom) return;
+  openVillainCrashWhatsAppPayment("MEMBER CUSTOM " + custom.days + " HARI", custom.price);
+});
+document.querySelectorAll(".villain-crash-plan[data-villain-license]").forEach(button => {
+  button.addEventListener("click", () => {
+    openVillainCrashWhatsAppPayment(button.dataset.villainLicense, Number(button.dataset.price));
+  });
+});
+updateVillainCrashCustomPrice();
 
 function openNokosWhatsAppPayment(stock = null) {
   selected = { product: "NOKOS", license: NOKOS_LICENSE };
@@ -335,6 +396,7 @@ function show(id) {
     "homeView",
     "apkBugView",
     "syamView",
+    "villainCrashView",
     "vorcelightView",
     "vorcelightPaymentView",
     "nokosView",
@@ -481,6 +543,8 @@ if ($("openSyam")) {
 if ($("backApkBugHome")) $("backApkBugHome").onclick = () => show("homeView");
 if ($("chooseSyam")) $("chooseSyam").onclick = () => show("syamView");
 if ($("chooseVorcelight")) $("chooseVorcelight").onclick = () => show("vorcelightView");
+if ($("chooseVillainCrash")) $("chooseVillainCrash").onclick = () => show("villainCrashView");
+if ($("backVillainCrash")) $("backVillainCrash").onclick = () => show("apkBugView");
 if ($("backVorcelight")) $("backVorcelight").onclick = () => show("apkBugView");
 
 if ($("openNokos")) {
@@ -501,7 +565,12 @@ if ($("backNokosHome")) {
 }
 
 if ($("backSyamWhatsapp")) {
-  $("backSyamWhatsapp").onclick = () => show("syamView");
+  $("backSyamWhatsapp").onclick = () => {
+    show(selected?.product === "VILLAIN CRASH" ? "villainCrashView" :
+      selected?.product === "VORCELIGHT" ? "vorcelightView" : "syamView");
+    if ($("syamWhatsappEyebrow")) $("syamWhatsappEyebrow").textContent =
+      selected?.product === "VILLAIN CRASH" ? "PEMBAYARAN VILLAIN CRASH" : "PEMBAYARAN SYAM";
+  };
 }
 
 if ($("backNokosWhatsapp")) {
