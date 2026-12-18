@@ -440,6 +440,7 @@ function show(id) {
     "apkBugView",
     "syamView",
     "villainCrashView",
+    "villainCrashRequestView",
     "vorcelightView",
     "vorcelightPaymentView",
     "nokosView",
@@ -474,13 +475,16 @@ function show(id) {
 
 window.rakxzHandleGlobalBack = () => {
   const visibleView = [
-    "homeView","apkBugView","syamView","vorcelightView","vorcelightPaymentView",
-    "nokosView","nokosTipsView","requestPanel","paymentPanel","successPanel",
-    "syamWhatsappView","nokosWhatsappView","gameCatalogView","gameTopupView","whatsappServiceView"
+    "homeView","apkBugView","syamView","villainCrashView","villainCrashRequestView",
+    "vorcelightView","vorcelightPaymentView","nokosView","nokosTipsView",
+    "requestPanel","paymentPanel","successPanel","syamWhatsappView","nokosWhatsappView",
+    "gameCatalogView","gameTopupView","whatsappServiceView"
   ].find(id => $(id) && !$(id).classList.contains("hidden"));
   const targets = {
     apkBugView: "homeView",
     syamView: "apkBugView",
+    villainCrashView: "apkBugView",
+    villainCrashRequestView: "villainCrashView",
     vorcelightView: "apkBugView",
     vorcelightPaymentView: "vorcelightView",
     nokosView: "homeView",
@@ -488,7 +492,7 @@ window.rakxzHandleGlobalBack = () => {
     requestPanel: selected?.product === "VORCELIGHT" ? "vorcelightView" : "syamView",
     paymentPanel: "requestPanel",
     successPanel: "homeView",
-    syamWhatsappView: "syamView",
+    syamWhatsappView: selected?.product === "VILLAIN CRASH" ? "villainCrashRequestView" : "syamView",
     nokosWhatsappView: "homeView",
     gameCatalogView: "homeView",
     gameTopupView: "gameCatalogView",
