@@ -1062,6 +1062,7 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
       <div class="plans product-choice-grid">
         <button id="chooseSyam" class="plan product-choice" type="button"><span>SYAM</span><b>LIHAT PAKET</b><small>Pilihan lisensi SYAM</small></button>
         <button id="chooseVorcelight" class="plan product-choice" type="button"><span>VORCELIGHT</span><b>LIHAT PAKET</b><small>Pilihan lisensi VORCELIGHT</small></button>
+        <button id="chooseVillainCrash" class="plan product-choice" type="button"><span>VILLAIN CRASH</span><b>LIHAT PAKET</b><small>Pilihan lisensi VILLAIN CRASH</small></button>
       </div>
     </section>
   </section>
@@ -1124,6 +1125,29 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
     </section>
   </section>
 
+  <!-- HALAMAN PAKET VILLAIN CRASH -->
+  <section id="villainCrashView" class="hidden">
+    <div class="page-navigation"><button id="backVillainCrash" class="icon-button" type="button" aria-label="Kembali ke pilihan produk APK BUG">←</button></div>
+    <section class="panel">
+      <p class="eyebrow">KATEGORI APK BUG</p>
+      <h2>Lisensi akses VILLAIN CRASH</h2>
+      <div class="plans">
+        <button class="plan villain-crash-plan" type="button" data-villain-license="MEMBER 7 HARI" data-price="7000"><span>MEMBER 7 HARI</span><b>Rp7.000</b><small>Akses 7 hari</small></button>
+        <button class="plan villain-crash-plan" type="button" data-villain-license="MEMBER 14 HARI" data-price="14000"><span>MEMBER 14 HARI</span><b>Rp14.000</b><small>Akses 14 hari</small></button>
+        <button class="plan villain-crash-plan" type="button" data-villain-license="MEMBER 30 HARI" data-price="30000"><span>MEMBER 30 HARI</span><b>Rp30.000</b><small>Akses 30 hari</small></button>
+        <button class="plan full villain-crash-plan" type="button" data-villain-license="FULL UP (PERMANEN)" data-price="40000"><span>FULL UP (PERMANEN)</span><b>Rp40.000</b><small>Akses permanen</small></button>
+        <div class="plan custom">
+          <span>MEMBER CUSTOM 1–30 HARI</span>
+          <b id="villainCrashCustomPrice">Rp2.000</b>
+          <small id="villainCrashCustomDays">1 hari</small>
+          <input id="villainCrashDays" type="range" min="1" max="30" value="1" step="1" aria-label="Pilih jumlah hari VILLAIN CRASH">
+          <div class="range-label"><span>1 hari</span><span>30 hari</span></div>
+          <button id="villainCrashCustomChoose" class="choose" type="button">Pilih custom</button>
+        </div>
+      </div>
+    </section>
+  </section>
+
   <!-- HALAMAN PAKET VORCELIGHT -->
   <section id="vorcelightView" class="hidden">
     <div class="page-navigation"><button id="backVorcelight" class="icon-button" type="button" aria-label="Kembali ke pilihan produk APK BUG">←</button></div>
@@ -1139,15 +1163,10 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
   <section id="vorcelightPaymentView" class="hidden">
     <section class="panel vorcelight-checkout-panel">
       <p class="eyebrow">PEMBAYARAN VORCELIGHT</p>
-      <h2>Pilih Metode Pembayaran</h2>
-      <p class="muted">Pilih pembayaran melalui saldo akun atau konfirmasi langsung dengan admin WhatsApp.</p>
+      <h2>Pembayaran melalui WhatsApp</h2>
+      <p class="muted">Konfirmasi pesanan dan ikuti instruksi pembayaran langsung dari admin WhatsApp.</p>
       <div id="vorcelightCheckoutSummary" class="order-summary"></div>
       <div class="vorcelight-payment-options">
-        <button id="vorcelightPayWallet" class="primary vorcelight-payment-option" type="button">
-          <span class="vorcelight-option-icon">◈</span>
-          <span><b>Bayar dengan Saldo</b><small>Saldo langsung dipotong setelah transaksi berhasil</small></span>
-          <span class="vorcelight-option-arrow">›</span>
-        </button>
         <a id="vorcelightPayWhatsapp" class="secondary vorcelight-payment-option" href="https://wa.me/6283839008764" target="_blank" rel="noopener noreferrer">
           <span class="vorcelight-option-icon">✆</span>
           <span><b>Chat WhatsApp Admin</b><small>Konfirmasi pesanan dan instruksi pembayaran</small></span>
