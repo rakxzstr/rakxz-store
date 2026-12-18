@@ -376,6 +376,11 @@
     }
 
     /* FORM DAN PEMBAYARAN */
+    #villainCrashRequestPanel label{display:block;margin:14px 0 7px;color:#17130A;font-size:13px;font-weight:800}
+    #villainCrashRequestPanel input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:11px 12px;border:1px solid #17130A;border-radius:10px;background:#FFFDF5;color:#17130A;font:inherit}
+    #villainCrashRequestPanel input:focus{border-color:#E63B2E;outline:3px solid rgba(230,59,46,.12)}
+    #villainCrashRequestPanel small{display:block;margin-top:6px;color:#716957;font-size:11px;line-height:1.5}
+    #villainCrashContinuePayment{width:100%;margin-top:17px}
     #requestPanel,
     #paymentPanel,
     #successPanel {
@@ -1145,6 +1150,29 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
           <button id="villainCrashCustomChoose" class="choose" type="button">Pilih custom</button>
         </div>
       </div>
+    </section>
+  </section>
+
+  <!-- FORM REQUEST AKUN VILLAIN CRASH -->
+  <section id="villainCrashRequestView" class="hidden">
+    <div class="page-navigation">
+      <button id="backVillainCrashRequest" class="icon-button" type="button" aria-label="Kembali memilih lisensi">←</button>
+    </div>
+    <section class="panel" id="villainCrashRequestPanel">
+      <p class="eyebrow">REQUEST PEMBUATAN AKUN</p>
+      <h2>Data akun VILLAIN CRASH</h2>
+      <p class="muted">Pilih lisensi terlebih dahulu, lalu isi username dan password yang ingin digunakan untuk akun aplikasi.</p>
+      <div class="order-summary" id="villainCrashRequestSummary"></div>
+      <form id="villainCrashRequestForm">
+        <label for="villainCrashUsername">Username akun</label>
+        <input id="villainCrashUsername" name="username" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required placeholder="Masukkan username">
+        <small>3–24 karakter, gunakan huruf, angka, titik, garis bawah, atau tanda hubung.</small>
+        <label for="villainCrashPassword">Password akun</label>
+        <input id="villainCrashPassword" name="password" type="password" minlength="8" maxlength="64" autocomplete="new-password" required placeholder="Buat password minimal 8 karakter">
+        <small>Gunakan password khusus untuk akun ini, jangan gunakan password akun lain.</small>
+        <p id="villainCrashRequestMessage" class="game-purchase-message" role="status" aria-live="polite"></p>
+        <button class="primary" id="villainCrashContinuePayment" type="submit">Lanjut ke Pembayaran</button>
+      </form>
     </section>
   </section>
 
