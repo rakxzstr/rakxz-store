@@ -178,6 +178,7 @@ const DOWNLOAD_URL =
 const NOKOS_LICENSE = "Nokos Whatsapp Indonesia";
 const SYAM_CUSTOM_DAILY_PRICE = 3000;
 const ADMIN_WHATSAPP_NUMBER = "6283839008764";
+const ADMIN_TELEGRAM_USERNAME = "rakxzstr";
 const VORCELIGHT_PRICES = {
   "Member 30 Hari": { price: 10000, original: 20000 },
   "FULL UP PERMANEN": { price: 20000, original: 30000 }
@@ -185,6 +186,11 @@ const VORCELIGHT_PRICES = {
 
 function buildAdminWhatsAppUrl(lines) {
   return "https://wa.me/" + ADMIN_WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(lines.join("\n"));
+}
+
+function buildAdminTelegramUrl(lines) {
+  return "https://t.me/" + ADMIN_TELEGRAM_USERNAME +
     "?text=" + encodeURIComponent(lines.join("\n"));
 }
 
@@ -222,16 +228,17 @@ function openSyamWhatsAppPayment(license) {
       ". Admin akan mengonfirmasi pembayaran dan proses aktivasi.";
   }
 
+  const paymentMessage = [
+    "Halo Admin RAKXZ STORE, saya ingin membeli:",
+    "Produk: SYAM",
+    "Lisensi: " + license,
+    "Harga: " + formattedPrice,
+    "Mohon konfirmasi pembayaran dan proses selanjutnya."
+  ];
   const button = $("syamWhatsAppButton");
-  if (button) {
-    button.href = buildAdminWhatsAppUrl([
-      "Halo Admin RAKXZ STORE, saya ingin membeli:",
-      "Produk: SYAM",
-      "Lisensi: " + license,
-      "Harga: " + formattedPrice,
-      "Mohon konfirmasi pembayaran dan proses selanjutnya."
-    ]);
-  }
+  if (button) button.href = buildAdminWhatsAppUrl(paymentMessage);
+  const telegram = $("syamTelegramButton");
+  if (telegram) telegram.href = buildAdminTelegramUrl(paymentMessage);
 
   show("syamWhatsappView");
 }
@@ -261,13 +268,13 @@ function submitVillainCrashRequest(event) {
     if (message) message.textContent = "Silakan pilih lisensi terlebih dahulu.";
     return;
   }
-  if (!/^[A-Za-z0-9_.-]{3,24}$/.test(username)) {
-    if (message) message.textContent = "Username harus 3–24 karakter dan hanya memakai huruf, angka, titik, garis bawah, atau tanda hubung.";
+  if (!username) {
+    if (message) message.textContent = "Masukkan username yang ingin digunakan.";
     $("villainCrashUsername")?.focus();
     return;
   }
-  if (password.length < 8 || password.length > 64) {
-    if (message) message.textContent = "Password harus terdiri dari 8–64 karakter.";
+  if (!password) {
+    if (message) message.textContent = "Masukkan password yang ingin digunakan.";
     $("villainCrashPassword")?.focus();
     return;
   }
@@ -284,19 +291,20 @@ function submitVillainCrashRequest(event) {
       "Username: " + username + " • Lisensi: " + chosen.license + " • Harga: " + formattedPrice +
       ". Admin akan memproses pembuatan akun setelah pembayaran dikonfirmasi.";
   }
+  const paymentMessage = [
+    "Halo Admin RAKXZ STORE, saya ingin request pembuatan akun:",
+    "Kategori: APK BUG",
+    "Produk: VILLAIN CRASH",
+    "Username: " + username,
+    "Password akun: " + password,
+    "Lisensi: " + chosen.license,
+    "Harga: " + formattedPrice,
+    "Mohon konfirmasi pembayaran dan proses pembuatan akun."
+  ];
   const button = $("syamWhatsAppButton");
-  if (button) {
-    button.href = buildAdminWhatsAppUrl([
-      "Halo Admin RAKXZ STORE, saya ingin request pembuatan akun:",
-      "Kategori: APK BUG",
-      "Produk: VILLAIN CRASH",
-      "Username: " + username,
-      "Password akun: " + password,
-      "Lisensi: " + chosen.license,
-      "Harga: " + formattedPrice,
-      "Mohon konfirmasi pembayaran dan proses pembuatan akun."
-    ]);
-  }
+  if (button) button.href = buildAdminWhatsAppUrl(paymentMessage);
+  const telegram = $("syamTelegramButton");
+  if (telegram) telegram.href = buildAdminTelegramUrl(paymentMessage);
   show("syamWhatsappView");
 }
 
@@ -342,15 +350,16 @@ function openNokosWhatsAppPayment(stock = null) {
     }
   }
 
+  const paymentMessage = [
+    "Halo Admin RAKXZ STORE, saya ingin membeli:",
+    "Produk: NOKOS WhatsApp Indonesia",
+    "Harga tertera: Rp5.000",
+    "Mohon konfirmasi ketersediaan stok dan instruksi pembayaran."
+  ];
   const button = $("nokosWhatsAppButton");
-  if (button) {
-    button.href = buildAdminWhatsAppUrl([
-      "Halo Admin RAKXZ STORE, saya ingin membeli:",
-      "Produk: NOKOS WhatsApp Indonesia",
-      "Harga tertera: Rp5.000",
-      "Mohon konfirmasi ketersediaan stok dan instruksi pembayaran."
-    ]);
-  }
+  if (button) button.href = buildAdminWhatsAppUrl(paymentMessage);
+  const telegram = $("nokosTelegramButton");
+  if (telegram) telegram.href = buildAdminTelegramUrl(paymentMessage);
 
   show("nokosWhatsappView");
 }
@@ -778,19 +787,20 @@ function openVorcelightPayment(license) {
       row.append(a,b); summary.appendChild(row);
     });
   }
+  const paymentMessage = [
+    "Halo Admin RAKXZ STORE, saya ingin membeli VORCELIGHT.",
+    "Lisensi: " + license,
+    "Username yang diminta: " + (requestData?.username || "-"),
+    "Password yang diminta: " + (requestData?.password || "-"),
+    "Harga asli: " + money(pricing.original),
+    "Harga promo: " + money(pricing.price),
+    "Metode pembayaran: konfirmasi melalui chat admin.",
+    "Mohon panduan pembayaran dan proses aktivasi."
+  ];
   const whatsapp = $("vorcelightPayWhatsapp");
-  if (whatsapp) {
-    whatsapp.href = buildAdminWhatsAppUrl([
-      "Halo Admin RAKXZ STORE, saya ingin membeli VORCELIGHT.",
-      "Lisensi: " + license,
-      "Username yang diminta: " + (requestData?.username || "-"),
-      "Password yang diminta: " + (requestData?.password || "-"),
-      "Harga asli: " + money(pricing.original),
-      "Harga promo: " + money(pricing.price),
-      "Metode pembayaran: konfirmasi melalui WhatsApp.",
-      "Mohon panduan pembayaran dan proses aktivasi."
-    ]);
-  }
+  if (whatsapp) whatsapp.href = buildAdminWhatsAppUrl(paymentMessage);
+  const telegram = $("vorcelightPayTelegram");
+  if (telegram) telegram.href = buildAdminTelegramUrl(paymentMessage);
   if ($("vorcelightPurchaseMessage")) $("vorcelightPurchaseMessage").textContent = "";
   show("vorcelightPaymentView");
 }
