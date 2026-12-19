@@ -210,29 +210,55 @@ function getSyamPrice(license) {
 
 function openSyamWhatsAppPayment(license) {
   const price = getSyamPrice(license);
-  const formattedPrice = money(price);
-
   selected = { product: "SYAM", license };
   if ($("syamWhatsappEyebrow")) $("syamWhatsappEyebrow").textContent = "PEMBAYARAN SYAM";
-
   if ($("syamWhatsappIntro")) {
     $("syamWhatsappIntro").textContent =
-      "Kamu memilih " + license + ". Konfirmasikan detail pembelian dan ikuti petunjuk pembayaran dari admin.";
+      "Kamu memilih " + license + ". Isi username dan password yang ingin digunakan untuk akun SYAM.";
   }
-  const paymentMessage = [
-    "Halo Admin RAKXZ STORE, saya ingin membeli:",
-    "Produk: SYAM",
-    "Lisensi: " + license,
-    "Harga: " + formattedPrice,
-    "Mohon konfirmasi pembayaran dan proses selanjutnya."
-  ];
-  const button = $("syamWhatsAppButton");
-  if (button) button.href = buildAdminWhatsAppUrl(paymentMessage);
-  const telegram = $("syamTelegramButton");
-  if (telegram) telegram.href = buildAdminTelegramUrl(paymentMessage);
-
+  if ($("syamAccountUsername")) $("syamAccountUsername").value = "";
+  if ($("syamAccountPassword")) $("syamAccountPassword").value = "";
+  if ($("syamAccountRequestMessage")) $("syamAccountRequestMessage").textContent = "";
+  if ($("syamWhatsAppButton")) $("syamWhatsAppButton").href = "#";
+  if ($("syamTelegramButton")) $("syamTelegramButton").href = "#";
   show("syamWhatsappView");
 }
+
+function prepareSyamAccountChat(event, platform) {
+  if (selected?.product !== "SYAM") return;
+  const form = $("syamAccountRequestForm");
+  const usernameInput = $("syamAccountUsername");
+  const passwordInput = $("syamAccountPassword");
+  const username = usernameInput?.value.trim() || "";
+  const password = passwordInput?.value || "";
+  const message = $("syamAccountRequestMessage");
+  if (!form || !form.reportValidity()) {
+    event.preventDefault();
+    return;
+  }
+  if (!username || !password) {
+    event.preventDefault();
+    if (message) message.textContent = "Lengkapi username dan password akun terlebih dahulu.";
+    return;
+  }
+  const paymentMessage = [
+    "Halo Admin RAKXZ STORE, saya ingin request pembuatan akun:",
+    "Produk: SYAM",
+    "Username: " + username,
+    "Password akun: " + password,
+    "Lisensi: " + selected.license,
+    "Harga: " + money(getSyamPrice(selected.license)),
+    "Mohon konfirmasi pembayaran dan proses pembuatan akun."
+  ];
+  const button = $("syamWhatsAppButton");
+  const telegram = $("syamTelegramButton");
+  if (button) button.href = buildAdminWhatsAppUrl(paymentMessage);
+  if (telegram) telegram.href = buildAdminTelegramUrl(paymentMessage);
+  if (message) message.textContent = "Data siap dikirim ke admin melalui " + platform + ".";
+}
+
+$("syamWhatsAppButton")?.addEventListener("click", event => prepareSyamAccountChat(event, "WhatsApp"));
+$("syamTelegramButton")?.addEventListener("click", event => prepareSyamAccountChat(event, "Telegram"));
 
 let villainCrashSelectedLicense = null;
 
