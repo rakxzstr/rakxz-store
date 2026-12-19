@@ -1148,7 +1148,7 @@ if ($("requestForm")) {
       requestData.password.length < 4 ||
       /\s/.test(requestData.password)
     ) {
-      alert("Password minimal 4 karakter dan tidak boleh mengandung spasi.");
+      alert("Password minimal 6 karakter dan tidak boleh mengandung spasi.");
       return;
     }
 
