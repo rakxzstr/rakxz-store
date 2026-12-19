@@ -1218,8 +1218,17 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
     <section class="panel syam-whatsapp-panel">
       <p class="eyebrow" id="syamWhatsappEyebrow">PEMBAYARAN SYAM</p>
       <h2>Chat WhatsApp Admin</h2>
-      <p class="muted payment-intro" id="syamWhatsappIntro">Pilih paket SYAM, konfirmasi detailnya bersama admin, lalu selesaikan pembayaran dengan panduan langsung.</p>
+      <p class="muted payment-intro" id="syamWhatsappIntro">Pilih paket SYAM, isi username dan password akun yang ingin dibuat, lalu lanjutkan ke chat admin.</p>
 
+      <form id="syamAccountRequestForm" class="syam-account-request-form">
+        <label for="syamAccountUsername">Username akun</label>
+        <input id="syamAccountUsername" name="username" type="text" autocomplete="username" maxlength="40" required placeholder="Masukkan username">
+        <small>Isi username yang ingin digunakan untuk akun SYAM.</small>
+        <label for="syamAccountPassword">Password akun</label>
+        <input id="syamAccountPassword" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="64" required placeholder="Masukkan password">
+        <small>Gunakan password khusus untuk akun ini, jangan gunakan password akun pribadi.</small>
+        <p id="syamAccountRequestMessage" class="game-purchase-message" role="status" aria-live="polite"></p>
+      </form>
 
       <a id="syamWhatsAppButton" class="primary syam-whatsapp-button"
         href="https://wa.me/6283839008764" target="_blank"
@@ -1942,6 +1951,14 @@ html body #vorcelightPayTelegram:hover{
   background:#E63B2E!important;
   color:#FFFDF5!important;
 }
+</style>
+
+<style id="rakxz-syam-account-request-form">
+#syamAccountRequestForm{display:grid;gap:8px;margin:8px 0 4px}
+#syamAccountRequestForm label{font-weight:800;margin-top:5px}
+#syamAccountRequestForm input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(23,19,10,.2);border-radius:10px;background:#FFFDF5;color:#17130A;font:inherit}
+#syamAccountRequestForm small{font-size:12px;color:var(--rks-muted);line-height:1.45}
+#syamAccountRequestMessage{margin:0}
 </style>
 </body>
 </html>
