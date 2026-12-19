@@ -1842,7 +1842,30 @@ input::placeholder,textarea::placeholder{color:#716957!important}
   #syamCatalog .license-selection-banner,#villainCrashView .license-selection-banner,#vorcelightView .license-selection-banner{border-radius:12px}
   #villainCrashView .plans,#vorcelightView .plans{gap:10px}
 }
+
+/* Banner hanya untuk dilihat: nonaktifkan interaksi mouse dan pemilihan gambar */
+#syamCatalog .license-selection-banner,
+#villainCrashView .license-selection-banner,
+#vorcelightView .license-selection-banner{
+  pointer-events:none !important;
+  -webkit-user-drag:none !important;
+  user-select:none !important;
+  -webkit-user-select:none !important;
+  -webkit-touch-callout:none !important;
+}
 </style>
 
+
+<script id="rakxz-protect-license-banners">
+(() => {
+  const selector = '#syamCatalog .license-selection-banner, #villainCrashView .license-selection-banner, #vorcelightView .license-selection-banner';
+  document.querySelectorAll(selector).forEach((img) => {
+    img.draggable = false;
+    img.addEventListener('contextmenu', (event) => event.preventDefault());
+    img.addEventListener('dragstart', (event) => event.preventDefault());
+    img.addEventListener('click', (event) => event.preventDefault());
+  });
+})();
+</script>
 </body>
 </html>
