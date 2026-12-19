@@ -1973,14 +1973,27 @@ html body #vorcelightPayTelegram:hover{
 #syamAccountRequestMessage,
 #villainCrashRequestMessage{margin:0}
 
-/* Dekatkan kolom input ke judul masing-masing */
+/* Jarak label ke kolom input — berlaku untuk label terpisah maupun label pembungkus */
 #syamAccountRequestForm label,
 #villainCrashRequestForm label,
 #requestForm label{
-  gap:3px!important;
-  margin-top:0!important;
-  margin-bottom:-5px!important;
+  display:block!important;
+  margin:0 0 2px!important;
+  padding:0!important;
+  line-height:1.25!important;
 }
+#syamAccountRequestForm label + input,
+#villainCrashRequestForm label + input{
+  display:block!important;
+  margin-top:0!important;
+}
+#requestForm label input{
+  display:block!important;
+  margin-top:2px!important;
+}
+#syamAccountRequestForm,
+#villainCrashRequestForm,
+#requestForm{row-gap:3px!important}
 </style>
 </body>
 </html>
