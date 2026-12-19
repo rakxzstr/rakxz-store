@@ -219,15 +219,6 @@ function openSyamWhatsAppPayment(license) {
     $("syamWhatsappIntro").textContent =
       "Kamu memilih " + license + ". Konfirmasikan detail pembelian dan ikuti petunjuk pembayaran dari admin.";
   }
-  if ($("syamWhatsappInfoTitle")) {
-    $("syamWhatsappInfoTitle").textContent = "Detail pembelian SYAM";
-  }
-  if ($("syamWhatsappInfoText")) {
-    $("syamWhatsappInfoText").textContent =
-      "Produk: SYAM • Lisensi: " + license + " • Harga: " + formattedPrice +
-      ". Admin akan mengonfirmasi pembayaran dan proses aktivasi.";
-  }
-
   const paymentMessage = [
     "Halo Admin RAKXZ STORE, saya ingin membeli:",
     "Produk: SYAM",
