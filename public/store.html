@@ -1973,27 +1973,60 @@ html body #vorcelightPayTelegram:hover{
 #syamAccountRequestMessage,
 #villainCrashRequestMessage{margin:0}
 
-/* Jarak label ke kolom input — berlaku untuk label terpisah maupun label pembungkus */
-#syamAccountRequestForm label,
-#villainCrashRequestForm label,
-#requestForm label{
-  display:block!important;
-  margin:0 0 2px!important;
+/* Tata letak form request akun: label dekat input, jarak antar kolom tetap lega */
+html body #syamAccountRequestForm,
+html body #villainCrashRequestForm,
+html body #requestForm{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  row-gap:12px!important;
+  column-gap:0!important;
+}
+html body #syamAccountRequestForm label,
+html body #villainCrashRequestForm label,
+html body #requestForm label{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:5px!important;
+  margin:0!important;
   padding:0!important;
-  line-height:1.25!important;
+  line-height:1.3!important;
+  font-weight:800!important;
 }
-#syamAccountRequestForm label + input,
-#villainCrashRequestForm label + input{
+/* SYAM dan VILLAIN: label terpisah dari input */
+html body #syamAccountRequestForm label + input,
+html body #villainCrashRequestForm label + input{
   display:block!important;
-  margin-top:0!important;
+  width:100%!important;
+  margin: -8px 0 0!important;
 }
-#requestForm label input{
+html body #syamAccountRequestForm small,
+html body #villainCrashRequestForm small{
   display:block!important;
-  margin-top:2px!important;
+  margin:-7px 0 0!important;
+  line-height:1.45!important;
 }
-#syamAccountRequestForm,
-#villainCrashRequestForm,
-#requestForm{row-gap:3px!important}
+/* Tambahkan ruang khusus sebelum kolom password agar tidak berhimpitan */
+html body #syamAccountRequestForm label[for="syamAccountPassword"],
+html body #villainCrashRequestForm label[for="villainCrashPassword"]{
+  margin-top:8px!important;
+}
+/* VORCELIGHT: input berada di dalam label masing-masing */
+html body #requestForm label{
+  gap:6px!important;
+  margin:0!important;
+}
+html body #requestForm label input{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+}
+html body #requestForm .actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  margin-top:4px!important;
+}
 </style>
 </body>
 </html>
