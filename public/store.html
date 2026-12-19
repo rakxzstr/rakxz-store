@@ -1869,7 +1869,7 @@ input::placeholder,textarea::placeholder{color:#716957!important}
 </script>
 <style id="rakxz-mobile-product-text-fix">
 @media (max-width:600px){
-  /* Kartu pilihan produk dan paket dibuat lebih pendek, teks tetap terbaca */
+  /* Ubah ukuran dan ruang kartu saja; ukuran serta tampilan teks mengikuti CSS asli */
   html body #syamCatalog .plans,
   html body #villainCrashView .plans,
   html body #vorcelightView .plans,
@@ -1881,74 +1881,20 @@ input::placeholder,textarea::placeholder{color:#716957!important}
   html body #villainCrashView .plans .plan,
   html body #vorcelightView .plans .plan,
   html body .product-choice-grid .product-choice{
-    display:flex!important;
     min-width:0!important;
-    min-height:70px!important;
+    min-height:0!important;
     height:auto!important;
-    padding:8px 5px!important;
     box-sizing:border-box!important;
-    flex-direction:column!important;
-    align-items:center!important;
-    justify-content:center!important;
-    gap:4px!important;
-    overflow:hidden!important;
+    padding:10px 8px!important;
+    gap:5px!important;
   }
 
-  html body .product-choice-grid .product-choice{
-    min-height:82px!important;
-    padding:8px 4px!important;
-  }
-
-  html body #syamCatalog .plans .plan span,
-  html body #villainCrashView .plans .plan span,
-  html body #vorcelightView .plans .plan span,
-  html body .product-choice-grid .product-choice span{
-    display:block!important;
-    width:100%!important;
-    min-width:0!important;
-    margin:0!important;
-    font-size:clamp(9px,2.5vw,10.5px)!important;
-    line-height:1.15!important;
-    letter-spacing:-.2px!important;
-    white-space:nowrap!important;
-    overflow:hidden!important;
-    text-overflow:ellipsis!important;
-    text-align:center!important;
-  }
-
-  html body #syamCatalog .plans .plan b,
-  html body #villainCrashView .plans .plan b,
-  html body #vorcelightView .plans .plan b,
-  html body .product-choice-grid .product-choice b{
-    display:block!important;
-    max-width:100%!important;
-    margin:0!important;
-    font-size:clamp(10px,2.8vw,12px)!important;
-    line-height:1.15!important;
-    white-space:nowrap!important;
-    text-align:center!important;
-  }
-
-  html body #syamCatalog .plans .plan small,
-  html body #villainCrashView .plans .plan small,
-  html body #vorcelightView .plans .plan small,
-  html body .product-choice-grid .product-choice small{
-    display:block!important;
-    max-width:100%!important;
-    margin:0!important;
-    font-size:8px!important;
-    line-height:1.15!important;
-    white-space:nowrap!important;
-    overflow:hidden!important;
-    text-overflow:ellipsis!important;
-    text-align:center!important;
-  }
-
-  /* Kartu custom tetap cukup tinggi agar pengatur durasi tidak terpotong */
+  /* Kartu custom tetap mengikuti kebutuhan kontrol durasi */
   html body #syamCatalog .plans .plan.custom{
     min-width:0!important;
-    padding:9px 7px!important;
+    height:auto!important;
     box-sizing:border-box!important;
+    padding:10px 8px!important;
   }
 }
 </style>
