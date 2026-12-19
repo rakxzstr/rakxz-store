@@ -176,7 +176,7 @@ const DOWNLOAD_URL =
   "https://github.com/yaitata01-ux/syam-apk-release/releases/latest/download/app-release.apk";
 
 const NOKOS_LICENSE = "Nokos Whatsapp Indonesia";
-const SYAM_CUSTOM_DAILY_PRICE = 3000;
+const SYAM_CUSTOM_DAILY_PRICE = 2000;
 const ADMIN_WHATSAPP_NUMBER = "6283839008764";
 const ADMIN_TELEGRAM_USERNAME = "rakxzstr";
 const VORCELIGHT_PRICES = {
@@ -196,8 +196,8 @@ function buildAdminTelegramUrl(lines) {
 
 function getSyamPrice(license) {
   const fixedPrices = {
-    "Member 1 Hari": 3000,
     "Member 7 Hari": 15000,
+    "Member 14 Hari": 20000,
     "Member 30 Hari": 25000,
     "FULL UP (PERMANENT)": 40000
   };
