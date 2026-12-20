@@ -145,3 +145,135 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 @media(prefers-reduced-motion:reduce){
  .admin-wrap .hero,.admin-clock,.admin-wrap .admin-view>.panel:first-of-type{animation:none!important}
 }
+
+
+/* =========================================================
+   FINAL ADMIN OVERRIDE — BLUE ONLY, TRANSPARENT ICONS, FLOATING CARDS
+   Scope is limited to /admin via .admin-wrap and #dashboard.
+========================================================= */
+html,body{
+  background-color:#061226!important;
+  background-image:
+    radial-gradient(ellipse at 14% 8%,rgba(23,111,190,.22),transparent 38%),
+    radial-gradient(ellipse at 88% 22%,rgba(0,211,255,.10),transparent 32%)!important;
+}
+.admin-wrap{--accent:#168cff;--accent2:#35cfff;--adm-danger:#258cff}
+.admin-wrap #dashboard,
+.admin-wrap #loginPanel,
+.admin-wrap #dashboard .panel,
+.admin-wrap #dashboardView>.panel,
+.admin-wrap .admin-view .panel,
+.admin-wrap .admin-view>.panel,
+.admin-wrap .device-card,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card{
+  background:linear-gradient(145deg,rgba(10,37,70,.98),rgba(5,21,43,.98))!important;
+  color:#eaf6ff!important;
+  border:1px solid rgba(59,198,255,.32)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.30),0 0 26px rgba(0,153,255,.12),inset 0 1px rgba(180,235,255,.07)!important;
+  outline:0!important;
+}
+/* Matikan pseudo-element lama yang membentuk garis/aksen merah. */
+.admin-wrap #dashboard:before,
+.admin-wrap #dashboard:after,
+.admin-wrap #dashboard .panel:before,
+.admin-wrap #dashboard .panel:after,
+.admin-wrap #dashboardView>.panel:before,
+.admin-wrap #dashboardView>.panel:after{
+  background:transparent!important;
+  border-color:rgba(55,205,255,.18)!important;
+  box-shadow:none!important;
+}
+/* Card dashboard benar-benar bergerak naik-turun dengan jeda berbeda. */
+.admin-wrap #dashboardView>.panel{
+  animation:rkzCardHover 6.2s ease-in-out infinite!important;
+  will-change:transform;
+}
+.admin-wrap #dashboardView>.panel:nth-of-type(2){animation-delay:-2.1s!important}
+.admin-wrap #dashboardView>.panel:nth-of-type(3){animation-delay:-4.2s!important}
+.admin-wrap .order-card,
+.admin-wrap .buyer-card,
+.admin-wrap .device-card{
+  animation:rkzItemFloat 5.4s ease-in-out infinite!important;
+  will-change:transform;
+}
+.admin-wrap .order-card:nth-child(3n+2),
+.admin-wrap .buyer-card:nth-child(3n+2),
+.admin-wrap .device-card:nth-child(3n+2){animation-delay:-1.8s!important}
+.admin-wrap .order-card:nth-child(3n),
+.admin-wrap .buyer-card:nth-child(3n),
+.admin-wrap .device-card:nth-child(3n){animation-delay:-3.6s!important}
+@keyframes rkzCardHover{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-7px,0)}
+}
+@keyframes rkzItemFloat{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-4px,0)}
+}
+/* Hapus seluruh latar putih pada ikon; garis SVG dibuat hitam sesuai permintaan. */
+.admin-wrap .admin-menu .menu-icon,
+.admin-wrap .admin-menu .menu-icon *,
+.admin-wrap .admin-menu button .menu-icon,
+.admin-wrap .admin-menu-link .menu-icon{
+  background:transparent!important;
+  background-color:transparent!important;
+  fill:none!important;
+  stroke:#020914!important;
+  color:#020914!important;
+  filter:none!important;
+  box-shadow:none!important;
+  border:0!important;
+  border-radius:0!important;
+}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu-link{
+  background:linear-gradient(135deg,#102f53,#0a2342)!important;
+  color:#d8efff!important;
+  border:1px solid rgba(62,195,255,.18)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.20)!important;
+}
+.admin-wrap .admin-menu button.active,
+.admin-wrap .admin-menu button.active:hover{
+  background:linear-gradient(115deg,#087acb,#08a4c7)!important;
+  color:#fff!important;
+  border:1px solid rgba(92,235,255,.75)!important;
+  box-shadow:0 0 24px rgba(0,188,255,.24)!important;
+}
+.admin-wrap .admin-menu button.active .menu-icon{stroke:#020914!important;color:#020914!important}
+.admin-wrap .admin-menu button:hover,
+.admin-wrap .admin-menu-link:hover{
+  background:linear-gradient(115deg,#124a78,#0b759b)!important;
+  color:#fff!important;
+}
+/* Semua tombol admin memakai biru, termasuk hover dan tombol keluar. */
+.admin-wrap button,
+.admin-wrap button.primary,
+.admin-wrap button.secondary,
+.admin-wrap button:hover,
+.admin-wrap button.primary:hover,
+.admin-wrap button.secondary:hover,
+.admin-wrap #logout{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  color:#f4fbff!important;
+  border-color:rgba(70,205,255,.55)!important;
+  box-shadow:0 8px 22px rgba(0,115,220,.22)!important;
+}
+.admin-wrap button.danger,
+.admin-wrap button.danger:hover{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  border-color:rgba(70,205,255,.55)!important;
+}
+/* Hilangkan bidang putih yang mungkin diwariskan pada elemen ikon/ornamen admin. */
+.admin-wrap svg,
+.admin-wrap svg *,
+.admin-wrap .menu-icon{
+  background-color:transparent!important;
+}
+.admin-wrap :focus-visible{outline:2px solid #35cfff!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .admin-wrap #dashboardView>.panel,
+  .admin-wrap .order-card,
+  .admin-wrap .buyer-card,
+  .admin-wrap .device-card{animation:none!important;transform:none!important}
+}
