@@ -986,3 +986,59 @@ html,body{
     margin: 0 !important;
   }
 }
+
+
+/* KOLOM WAKTU MEMENUHI LEBAR DI BAWAH JUDUL PANEL ADMIN */
+.admin-wrap #dashboard .admin-toolbar{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:14px!important;
+  width:100%!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+  order:1!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock{
+  order:2!important;
+  display:grid!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  padding:16px 20px!important;
+  text-align:right!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminClockTime,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminClockDate,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminLocationStatus,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminIpStatus{
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+  order:3!important;
+  align-self:flex-end!important;
+  flex:0 0 46px!important;
+  margin:0!important;
+}
+@media(max-width:560px){
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block{text-align:center!important}
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block h2,
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block .hint{text-align:center!important}
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    text-align:left!important;
+    padding:14px!important;
+  }
+}
