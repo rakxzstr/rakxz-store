@@ -6,9 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin — RAKXZ STORE</title>
   <meta name="theme-color" content="#07162F">
-  <link rel="stylesheet" href="/admin-theme.css?v=remove-red-source-20261220">
+  <link rel="stylesheet" href="/admin-theme.css?v=title-right-fix-20261220b">
 
   <style>
+    @media (max-width:700px){.admin-title-block{left:22px!important}}
     .admin-toolbar {
       display:flex;
       align-items:center;
@@ -152,7 +153,7 @@
   <section class="panel hidden" id="dashboard">
 
     <div class="admin-toolbar">
-      <div>
+      <div class="admin-title-block" style="position:relative;left:60px">
         <h2 style="margin:0">Panel Admin</h2>
         <p class="hint" style="margin:4px 0 0">RAKXZ STORE · CONTROL CENTER</p>
       </div>
