@@ -1087,11 +1087,36 @@ function money(value) {
 // ========================================
 
 function formatDate(value) {
-  const date = new Date(value);
+  // Nilai kosong/null/0 bukan tanggal valid; jangan tampilkan epoch 1970.
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    value === 0 ||
+    value === "0"
+  ) {
+    return "Belum ada data";
+  }
 
-  if (Number.isNaN(date.getTime())) return "-";
+  let date;
 
-  return date.toLocaleString("id-ID");
+  // Timestamp numerik 10 digit = detik; 13 digit = milidetik.
+  if (typeof value === "number" || /^\d{10,13}$/.test(String(value))) {
+    const numeric = Number(value);
+    date = new Date(String(Math.trunc(numeric)).length <= 10 ? numeric * 1000 : numeric);
+  } else {
+    date = new Date(value);
+  }
+
+  if (!Number.isFinite(date.getTime()) || date.getTime() <= 0) {
+    return "Belum ada data";
+  }
+
+  return date.toLocaleString("id-ID", {
+    timeZone: "Asia/Jakarta",
+    dateStyle: "short",
+    timeStyle: "medium"
+  });
 }
 
 // ========================================
