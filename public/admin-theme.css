@@ -879,3 +879,35 @@ html,body{
     align-self:center!important;
   }
 }
+
+
+/* POSISI KANAN PAKSA — termasuk lebar tablet, tidak mengikuti kolom kiri */
+@media(min-width:561px){
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    justify-self:end!important;
+    width:min(470px,100%)!important;
+    max-width:470px!important;
+    margin-left:auto!important;
+    margin-right:0!important;
+    text-align:right!important;
+  }
+}
+@media(min-width:561px) and (max-width:1000px){
+  .admin-wrap #dashboard .admin-toolbar{
+    grid-template-columns:minmax(0,1fr) 46px!important;
+    column-gap:14px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    grid-column:1!important;
+    grid-row:2!important;
+    justify-self:end!important;
+    width:min(470px,100%)!important;
+    max-width:470px!important;
+    margin:0!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+    grid-column:2!important;
+    grid-row:2!important;
+    align-self:start!important;
+  }
+}
