@@ -2,15 +2,96 @@
 const $ = id => document.getElementById(id);
 
 (function initAdminClock(){
-  const timeEl=$("adminClockTime"), dateEl=$("adminClockDate");
-  if(!timeEl || !dateEl) return;
-  const update=()=>{
-    const now=new Date();
-    timeEl.textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
-    dateEl.textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(now);
-  };
-  update();
-  setInterval(update,1000);
+  const timeEl = $("adminClockTime");
+  const dateEl = $("adminClockDate");
+  const locationEl = $("adminLocationStatus");
+  const ipEl = $("adminIpStatus");
+
+  if (!timeEl || !dateEl) return;
+
+  // Gunakan zona waktu perangkat sebagai fallback awal.
+  let timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
+  let zoneLabel = "Zona waktu perangkat";
+
+  function updateClock() {
+    const now = new Date();
+    try {
+      timeEl.textContent = new Intl.DateTimeFormat("id-ID", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(now);
+      dateEl.textContent = new Intl.DateTimeFormat("id-ID", {
+        timeZone,
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      }).format(now);
+      if (locationEl) locationEl.textContent = zoneLabel;
+    } catch {
+      timeZone = "Asia/Jakarta";
+      zoneLabel = "Menggunakan WIB";
+    }
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // GPS hanya dipakai untuk mencari zona waktu, bukan menyimpan koordinat.
+  if (!navigator.geolocation) {
+    zoneLabel = "GPS tidak didukung browser · memakai zona waktu perangkat";
+    updateClock();
+  } else {
+    navigator.geolocation.getCurrentPosition(
+      async position => {
+        if (locationEl) locationEl.textContent = "Lokasi diizinkan · menentukan zona waktu...";
+        try {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          const response = await fetch(
+            "https://timeapi.io/api/timezone/coordinate?latitude=" +
+            encodeURIComponent(lat) +
+            "&longitude=" +
+            encodeURIComponent(lon)
+          );
+          if (!response.ok) throw new Error("Zona waktu tidak tersedia");
+          const data = await response.json();
+          if (!data.timeZone) throw new Error("Zona waktu tidak ditemukan");
+          timeZone = data.timeZone;
+          zoneLabel = "Zona waktu GPS: " + timeZone;
+        } catch {
+          zoneLabel = "GPS aktif · memakai zona waktu perangkat";
+        }
+        updateClock();
+      },
+      () => {
+        zoneLabel = "Izin lokasi ditolak · memakai zona waktu perangkat";
+        updateClock();
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
+    );
+  }
+
+  // IP publik berasal dari jaringan/ISP; lokasi IP hanya perkiraan.
+  if (ipEl) {
+    fetch("https://ipapi.co/json/", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error("IP tidak tersedia");
+        return response.json();
+      })
+      .then(data => {
+        if (data.error) throw new Error("IP tidak tersedia");
+        const area = [data.city, data.region, data.country_name].filter(Boolean).join(", ");
+        ipEl.textContent = "IP publik: " + (data.ip || "Tidak diketahui") +
+          (area ? " · Perkiraan: " + area : "");
+      })
+      .catch(() => {
+        ipEl.textContent = "IP publik/lokasi jaringan tidak tersedia";
+      });
+  }
 })();
 
 
