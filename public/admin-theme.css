@@ -772,3 +772,110 @@ html,body{
     text-align:left!important;
   }
 }
+
+
+/* FIX FINAL KOLOM WAKTU ADMIN — lebar penuh, rata kanan, IP tidak terpotong */
+.admin-wrap #dashboard .admin-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(180px,1fr) minmax(400px,470px) 46px!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:18px!important;
+  row-gap:14px!important;
+  width:100%!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+  grid-column:1!important;
+  grid-row:1!important;
+  min-width:0!important;
+  width:100%!important;
+  margin:0!important;
+  transform:none!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock{
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:14px 18px!important;
+  text-align:right!important;
+  overflow:visible!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminIpStatus{
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  font-size:11px!important;
+  line-height:1.55!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminLocationStatus,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminClockDate{
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.5!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  align-self:start!important;
+  width:46px!important;
+  min-width:46px!important;
+  margin:0!important;
+}
+@media(max-width:1000px){
+  .admin-wrap #dashboard .admin-toolbar{
+    grid-template-columns:minmax(0,1fr) 46px!important;
+    column-gap:14px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+    grid-column:1 / -1!important;
+    grid-row:1!important;
+    text-align:center!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block h2,
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block .hint{
+    text-align:center!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    text-align:right!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+    grid-column:2!important;
+    grid-row:2!important;
+    align-self:start!important;
+  }
+}
+@media(max-width:560px){
+  .admin-wrap #dashboard .admin-toolbar{
+    grid-template-columns:minmax(0,1fr)!important;
+    row-gap:12px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    grid-column:1!important;
+    grid-row:2!important;
+    text-align:left!important;
+    padding:13px 14px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+    grid-column:1!important;
+    grid-row:3!important;
+    justify-self:end!important;
+    align-self:center!important;
+  }
+}
