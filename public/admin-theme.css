@@ -614,3 +614,44 @@ html,body{
   min-height:0!important;
   margin:0!important;
 }
+
+
+/* FINAL POSITION: pusatkan blok judul di tengah lebar dashboard */
+.admin-wrap #dashboard .admin-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:16px!important;
+  row-gap:12px!important;
+}
+.admin-wrap #dashboard .admin-toolbar>div:first-child{
+  grid-column:1 / -1!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:14px 24px!important;
+  text-align:center!important;
+}
+.admin-wrap #dashboard .admin-toolbar>div:first-child h2,
+.admin-wrap #dashboard .admin-toolbar>div:first-child .hint{
+  width:100%!important;
+  text-align:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.admin-wrap #dashboard .admin-toolbar .admin-clock{
+  grid-column:1!important;
+  justify-self:start!important;
+  margin:0!important;
+}
+.admin-wrap #dashboard .admin-toolbar .admin-menu-button{
+  grid-column:2!important;
+  justify-self:end!important;
+}
+@media(max-width:700px){
+  .admin-wrap #dashboard .admin-toolbar>div:first-child{
+    padding:12px 14px!important;
+  }
+}
