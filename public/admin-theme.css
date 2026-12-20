@@ -413,3 +413,38 @@ html,body{
   stroke:#020914!important;
   fill:none!important;
 }
+
+
+/* STORE STATUS PANEL — paksa seluruh elemen kolom status hanya memakai biru */
+.admin-wrap #storeStatusPanel,
+.admin-wrap #storeStatusPanel.panel{
+  background:linear-gradient(145deg,#0b2c50 0%,#071b35 100%)!important;
+  border:1px solid #238bd8!important;
+  box-shadow:0 0 0 1px rgba(35,139,216,.16),0 14px 34px rgba(0,75,150,.22)!important;
+  color:#eaf6ff!important;
+}
+.admin-wrap #storeStatusPanel h2,
+.admin-wrap #storeStatusPanel p,
+.admin-wrap #storeStatusPanel #storeStatusText,
+.admin-wrap #storeStatusPanel #storeStatusMessage{
+  color:#a9ddff!important;
+}
+.admin-wrap #storeStatusPanel #storeStatusText{
+  background:rgba(18,105,189,.18)!important;
+  border:1px solid rgba(59,175,255,.32)!important;
+  border-radius:9px!important;
+  padding:10px 12px!important;
+}
+.admin-wrap #storeStatusPanel #toggleStoreButton,
+.admin-wrap #storeStatusPanel #toggleStoreButton:visited,
+.admin-wrap #storeStatusPanel #toggleStoreButton:hover,
+.admin-wrap #storeStatusPanel #toggleStoreButton:focus,
+.admin-wrap #storeStatusPanel #toggleStoreButton:active,
+.admin-wrap #storeStatusPanel #toggleStoreButton:disabled{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  background-color:#1269bd!important;
+  color:#f4fbff!important;
+  border:1px solid #45c8ff!important;
+  box-shadow:0 7px 18px rgba(0,107,213,.28)!important;
+  opacity:1!important;
+}
