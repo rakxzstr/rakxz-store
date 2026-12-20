@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css">
-  <meta name="theme-color" content="#FBF3DE">
+  <meta name="theme-color" content="#07162F">
+  <link rel="stylesheet" href="/admin-theme.css?v=blue-tech-20261220">
 
   <style>
     .admin-toolbar {
@@ -151,11 +152,14 @@
     <div class="admin-toolbar">
       <div>
         <h2 style="margin:0">Panel Admin</h2>
-        <p class="hint" style="margin:4px 0 0">
-          RAKXZ STORE
-        </p>
+        <p class="hint" style="margin:4px 0 0">RAKXZ STORE · CONTROL CENTER</p>
       </div>
 
+      <div class="admin-clock" aria-live="off">
+        <span class="admin-clock-label">WAKTU INDONESIA · WIB</span>
+        <strong id="adminClockTime">00:00:00</strong>
+        <small id="adminClockDate">Memuat tanggal...</small>
+      </div>
       <button
         type="button"
         class="admin-menu-button"
@@ -177,6 +181,8 @@
       >
         🏠 Dashboard
       </button>
+
+      <button type="button" data-admin-view="ordersView">🧾 Pesanan</button>
 
       <button
         type="button"
@@ -205,6 +211,8 @@
       >
         📱 Perangkat Admin
       </button>
+      <a class="admin-menu-link" href="/tools">🧰 Tools</a>
+      <a class="admin-menu-link" href="/tools-islamic">🕌 Tools Islami</a>
 
 
 
@@ -232,41 +240,6 @@
         <p class="hint" id="storeStatusMessage"></p>
       </section>
 
-      <div class="section-head">
-        <h2>Daftar Pesanan</h2>
-
-        <button
-          class="secondary small"
-          id="refresh"
-          type="button"
-        >
-          Refresh
-        </button>
-      </div>
-
-     <p class="hint" id="count">0 pesanan</p>
-
-<section class="panel" id="orderNotificationPanel">
-  <div class="section-head">
-    <h2>Notifikasi Pesanan Baru</h2>
-    <span class="hint" id="newOrderCount">0 baru</span>
-  </div>
-
-  <p class="hint" id="notificationStatus">
-    Menunggu pemeriksaan pesanan...
-  </p>
-
-  <div id="orderNotifications" class="orders">
-    <p class="muted">Belum ada notifikasi pesanan baru.</p>
-  </div>
-</section>
-
-<div id="orders" class="orders"></div>
-<section class="panel" id="whatsappServiceAdminPanel" style="margin-top:18px">
-  <div class="section-head"><h2>Pesanan Suntik Saluran</h2><button class="secondary small" id="refreshWhatsappServiceOrders" type="button">Refresh</button></div>
-  <p class="hint" id="whatsappServiceAdminMessage">Memuat pesanan Suntik Saluran...</p>
-  <div id="whatsappServiceAdminOrders" class="orders"></div>
-</section>
       <div class="actions">
         <button
           class="secondary"
@@ -277,6 +250,26 @@
         </button>
       </div>
 
+    </div>
+
+    <!-- MENU PESANAN -->
+    <div class="admin-view" id="ordersView">
+      <button type="button" class="secondary small admin-back-button" data-admin-view="dashboardView">← Kembali ke Dashboard</button>
+      <section class="panel">
+        <div class="section-head"><div><h2>Manajemen Pesanan</h2><p class="hint">Pantau, perbarui, dan hapus pesanan.</p></div><button class="secondary small" id="refresh" type="button">Refresh</button></div>
+        <p class="hint" id="count">0 pesanan</p>
+        <div id="orders" class="orders"><p class="muted">Memuat pesanan...</p></div>
+      </section>
+      <section class="panel" id="orderNotificationPanel">
+        <div class="section-head"><h2>Notifikasi Pesanan Baru</h2><span class="hint" id="newOrderCount">0 baru</span></div>
+        <p class="hint" id="notificationStatus">Menunggu pemeriksaan pesanan...</p>
+        <div id="orderNotifications" class="orders"><p class="muted">Belum ada notifikasi pesanan baru.</p></div>
+      </section>
+      <section class="panel" id="whatsappServiceAdminPanel">
+        <div class="section-head"><div><h2>Pesanan Suntik Saluran</h2><p class="hint">Kelola pesanan layanan saluran WhatsApp.</p></div><button class="secondary small" id="refreshWhatsappServiceOrders" type="button">Refresh</button></div>
+        <p class="hint" id="whatsappServiceAdminMessage">Memuat pesanan Suntik Saluran...</p>
+        <div id="whatsappServiceAdminOrders" class="orders"></div>
+      </section>
     </div>
 
     <!-- MENU STOK NOKOS -->
@@ -471,142 +464,9 @@
 
 </main>
 
-<style id="admin-no-red-background">
-html,body{background:#FBF3DE!important;background-image:none!important;color:#17130a!important}
-body .hero,body #loginPanel,body #dashboard,body .admin-view>.panel{background:#FFFDF5!important;color:#17130a!important}
-.admin-wrap{background:transparent!important}
-#dashboard .admin-menu button,
-#dashboard .admin-menu button.active,
-#dashboard .admin-menu button:hover,
-#dashboard .admin-view button,
-#dashboard .admin-view button:hover,
-#dashboard .admin-toolbar button,
-#loginPanel button,
-#loginPanel button:hover{
- background:#FFD93D!important;
- background-image:none!important;
- color:#17130a!important;
- border-color:#17130a!important;
-}
-#dashboard .admin-menu button.active,
-#dashboard .admin-menu button[aria-current="page"],
-#dashboard .admin-view .active,
-#dashboard .admin-view .btn-primary,
-#dashboard .admin-view .btn-blue{
- background:#FFD93D!important;
- color:#17130a!important;
-}
-#dashboard .admin-menu button:hover,
-#dashboard .admin-view button:hover,
-#dashboard .admin-toolbar button:hover,
-#loginPanel button:hover{transform:translateY(-1px)!important}
-#dashboard .device-status.inactive{color:#FFFDF5!important}
-
-/* TEMA KREM ADMIN — TANPA AKSEN MERAH */
-.admin-wrap .primary:hover,
-.admin-wrap .btn-blue,
-.admin-wrap .btn-primary,
-.admin-wrap .status,
-.admin-wrap .device-status.inactive,
-.admin-wrap .live,
-.admin-wrap .nokos-stock-notice b{
-  background:#FFFFFF!important;
-  background-image:none!important;
-  color:#17130a!important;
-  border-color:#17130a!important;
-  box-shadow:0 4px 0 rgba(0,0,0,.12)!important;
-  text-shadow:none!important;
-}
-.admin-wrap button:focus-visible,
-.admin-wrap a:focus-visible,
-.admin-wrap input:focus-visible,
-.admin-wrap select:focus-visible,
-.admin-wrap textarea:focus-visible{
-  outline-color:#FFFFFF!important;
-}
-.admin-wrap .primary:active,
-.admin-wrap .btn-blue:active,
-.admin-wrap .btn-primary:active{
-  background:#FFFFFF!important;
-  color:#17130a!important;
-  box-shadow:0 2px 0 rgba(0,0,0,.12)!important;
-}
-/* Hilangkan latar merah dari class .active global pada area dashboard admin */
-.admin-wrap .admin-view,
-.admin-wrap .admin-view.active,
-.admin-wrap #dashboardView.active{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-}
-.admin-wrap #dashboardView > .section-head,
-.admin-wrap #dashboardView > #count,
-.admin-wrap #dashboardView > #orders{
-  background:transparent!important;
-  background-color:transparent!important;
-}
-</style>
-<script src="/admin.js?v=admin-fast-session-20261214"></script>
+<script src="/admin.js?v=blue-tech-20261220"></script>
 <script src="/admin-menu.js"></script>
 
-
-<style id="admin-cream-only">
-/* Seluruh tampilan halaman admin menggunakan warna krem, tanpa aksen merah */
-.admin-wrap .brand span,
-.admin-wrap .hero h1 span,
-.admin-wrap .live,
-.admin-wrap .status,
-.admin-wrap .device-status.inactive,
-.admin-wrap .nokos-stock-notice b,
-.admin-wrap a,
-.admin-wrap button,
-.admin-wrap button:hover,
-.admin-wrap .primary,
-.admin-wrap .primary:hover,
-.admin-wrap .btn,
-.admin-wrap .btn-primary,
-.admin-wrap .btn-blue,
-.admin-wrap .admin-menu button.active,
-.admin-wrap input:focus,
-.admin-wrap select:focus,
-.admin-wrap textarea:focus,
-.admin-wrap button:focus-visible,
-.admin-wrap a:focus-visible,
-.admin-wrap input:focus-visible,
-.admin-wrap select:focus-visible,
-.admin-wrap textarea:focus-visible {
-  background-color: #FFFDF5 !important;
-  background-image: none !important;
-  color: #17130a !important;
-  border-color: #17130a !important;
-  outline-color: #FFFDF5 !important;
-  box-shadow: 0 4px 0 rgba(214,181,47,.35) !important;
-  text-shadow: none !important;
-}
-.admin-wrap .brand span {
-  background: transparent !important;
-  color: #FFFDF5 !important;
-  box-shadow: none !important;
-}
-.admin-wrap .admin-menu button,
-.admin-wrap .admin-menu button.active,
-.admin-wrap .admin-menu button:hover,
-.admin-wrap .admin-view button,
-.admin-wrap .admin-view button:hover,
-.admin-wrap .admin-toolbar button,
-.admin-wrap #loginPanel button,
-.admin-wrap #loginPanel button:hover {
-  background: #FFFDF5 !important;
-  color: #17130a !important;
-  border-color: #17130a !important;
-}
-.admin-wrap .device-status.active {
-  color: #16803c !important;
-}
-
-/* Warna teks STORE pada logo header */
-.top .brand span { color: #17130a !important; }
-</style>
 
 </body>
 </html>
