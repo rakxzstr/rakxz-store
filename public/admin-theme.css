@@ -345,3 +345,71 @@ html,body{
  .admin-wrap .admin-view .panel,.admin-wrap #dashboardView>.panel,
  .admin-wrap .order-card,.admin-wrap .buyer-card,.admin-wrap .device-card{animation:none!important}
 }
+
+
+/* DEEP CLEAN: override all remaining legacy red, orange, cream and white admin states */
+:root{--adm-danger:#258cff!important}
+.admin-wrap{
+  --accent:#168cff!important;
+  --accent2:#35cfff!important;
+  --danger:#258cff!important;
+  --adm-danger:#258cff!important;
+}
+.admin-wrap .device-status.inactive,
+.admin-wrap .device-status.active,
+.admin-wrap .status,
+.admin-wrap .badge,
+.admin-wrap .tag{
+  border-color:rgba(59,198,255,.35)!important;
+}
+.admin-wrap .device-status.inactive,
+.admin-wrap .status.error,
+.admin-wrap .badge-danger,
+.admin-wrap .text-danger,
+.admin-wrap .error,
+.admin-wrap .danger-text{
+  color:#8edcff!important;
+  background:rgba(18,105,189,.18)!important;
+}
+.admin-wrap .admin-menu,
+.admin-wrap .admin-menu.open{
+  background:rgba(5,19,40,.97)!important;
+  border-color:rgba(59,198,255,.28)!important;
+}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu button:visited,
+.admin-wrap .admin-menu-link{
+  background:#0e2747!important;
+  color:#d8efff!important;
+  border-color:rgba(59,198,255,.2)!important;
+}
+.admin-wrap .admin-menu button.active,
+.admin-wrap .admin-menu button.active:hover{
+  background:linear-gradient(115deg,#087acb,#08a4c7)!important;
+  color:#fff!important;
+  border-color:#55dfff!important;
+}
+.admin-wrap .admin-menu-button{
+  background:linear-gradient(135deg,#102f53,#0a2342)!important;
+  color:#d8efff!important;
+  border-color:rgba(59,198,255,.35)!important;
+}
+.admin-wrap .device-card,
+.admin-wrap .admin-view .panel,
+.admin-wrap .admin-view>.panel,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card{
+  background:linear-gradient(145deg,rgba(10,37,70,.98),rgba(5,21,43,.98))!important;
+  color:#eaf6ff!important;
+  border-color:rgba(59,198,255,.32)!important;
+}
+.admin-wrap svg,.admin-wrap svg *,.admin-wrap .menu-icon,
+.admin-wrap [class*="icon"],.admin-wrap [class*="Icon"]{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+.admin-wrap .admin-menu svg,.admin-wrap .admin-menu svg *,
+.admin-wrap .menu-icon{
+  stroke:#020914!important;
+  fill:none!important;
+}
