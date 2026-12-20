@@ -655,3 +655,14 @@ html,body{
     padding:12px 14px!important;
   }
 }
+
+
+/* Geser judul Panel Admin dan CONTROL CENTER ke kanan */
+.admin-wrap #dashboard .admin-toolbar>div:first-child{
+  transform:translateX(42px)!important;
+}
+@media(max-width:700px){
+  .admin-wrap #dashboard .admin-toolbar>div:first-child{
+    transform:translateX(18px)!important;
+  }
+}
