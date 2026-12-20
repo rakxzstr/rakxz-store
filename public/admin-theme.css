@@ -277,3 +277,71 @@ html,body{
   .admin-wrap .buyer-card,
   .admin-wrap .device-card{animation:none!important;transform:none!important}
 }
+
+
+/* FINAL FIX: hapus sisa merah/pink dan bidang putih di seluruh elemen ikon admin */
+:root{--adm-danger:#258cff!important}
+.admin-wrap{--adm-danger:#258cff!important;--danger:#258cff!important;--accent:#168cff!important;--accent2:#35cfff!important}
+.admin-wrap button.danger,
+.admin-wrap button.danger:hover,
+.admin-wrap .device-status.inactive,
+.admin-wrap .status.error,
+.admin-wrap .badge.danger{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  color:#eaf6ff!important;
+  border-color:rgba(70,205,255,.55)!important;
+}
+.admin-wrap .device-status.inactive{background:rgba(18,105,189,.2)!important;color:#8edcff!important}
+.admin-wrap .icon,
+.admin-wrap [class*="icon"],
+.admin-wrap [class*="Icon"],
+.admin-wrap .admin-menu svg,
+.admin-wrap .admin-menu svg *,
+.admin-wrap button svg,
+.admin-wrap a svg{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+.admin-wrap .admin-menu svg,
+.admin-wrap .admin-menu svg *,
+.admin-wrap button svg,
+.admin-wrap a svg{
+  stroke:#020914!important;
+  fill:none!important;
+}
+.admin-wrap .admin-menu .menu-icon{stroke:#020914!important;color:#020914!important}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu-link,
+.admin-wrap .admin-menu button *,
+.admin-wrap .admin-menu-link *{
+  background-color:transparent!important;
+}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu-link{
+  background:linear-gradient(135deg,#102f53,#0a2342)!important;
+}
+.admin-wrap .admin-menu button.active,
+.admin-wrap .admin-menu button.active:hover{
+  background:linear-gradient(115deg,#087acb,#08a4c7)!important;
+}
+.admin-wrap .admin-view .panel,
+.admin-wrap #dashboardView>.panel,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card,
+.admin-wrap .device-card{
+  animation:rkzCardHover 6s ease-in-out infinite!important;
+  will-change:transform;
+}
+.admin-wrap .admin-view .panel:nth-of-type(3n+2),
+.admin-wrap .order-card:nth-child(3n+2),
+.admin-wrap .buyer-card:nth-child(3n+2),
+.admin-wrap .device-card:nth-child(3n+2){animation-delay:-2s!important}
+.admin-wrap .admin-view .panel:nth-of-type(3n),
+.admin-wrap .order-card:nth-child(3n),
+.admin-wrap .buyer-card:nth-child(3n),
+.admin-wrap .device-card:nth-child(3n){animation-delay:-4s!important}
+@media(prefers-reduced-motion:reduce){
+ .admin-wrap .admin-view .panel,.admin-wrap #dashboardView>.panel,
+ .admin-wrap .order-card,.admin-wrap .buyer-card,.admin-wrap .device-card{animation:none!important}
+}
