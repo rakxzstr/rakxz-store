@@ -448,3 +448,88 @@ html,body{
   box-shadow:0 7px 18px rgba(0,107,213,.28)!important;
   opacity:1!important;
 }
+
+
+/* LAYOUT REPAIR — cegah judul, teks, tombol, dan isi kolom saling menabrak */
+.admin-wrap,
+.admin-wrap *{box-sizing:border-box}
+.admin-wrap{min-width:0}
+.admin-wrap .admin-toolbar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  flex-wrap:wrap!important;
+  padding:4px 2px 12px!important;
+  min-width:0!important;
+}
+.admin-wrap .admin-toolbar>div:first-child{
+  flex:1 1 250px!important;
+  min-width:0!important;
+  padding:3px 4px!important;
+}
+.admin-wrap .admin-toolbar h2{
+  margin:0!important;
+  line-height:1.3!important;
+  overflow-wrap:anywhere!important;
+}
+.admin-wrap .admin-toolbar .hint{
+  margin:6px 0 0!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+.admin-wrap .admin-clock{
+  flex:0 1 230px!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  padding:12px 14px!important;
+  text-align:right!important;
+}
+.admin-wrap .admin-clock-label,
+.admin-wrap .admin-clock small{
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.5!important;
+}
+.admin-wrap .admin-menu-button{flex:0 0 46px!important}
+.admin-wrap .admin-view,
+.admin-wrap .admin-view>.panel,
+.admin-wrap .admin-view .panel,
+.admin-wrap .admin-view .section-head,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card,
+.admin-wrap .device-card{min-width:0!important;max-width:100%!important}
+.admin-wrap .admin-view>.panel,
+.admin-wrap .admin-view .panel{padding:clamp(14px,2.5vw,22px)!important}
+.admin-wrap h1,.admin-wrap h2,.admin-wrap h3,.admin-wrap p,
+.admin-wrap label,.admin-wrap strong,.admin-wrap span,
+.admin-wrap small,.admin-wrap a{
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.admin-wrap .section-head{align-items:flex-start!important}
+.admin-wrap .section-head>div{flex:1 1 220px;min-width:0}
+.admin-wrap .section-head h2{line-height:1.3!important;margin-top:0!important}
+.admin-wrap button,.admin-wrap .admin-menu-link{
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.35!important;
+}
+.admin-wrap input,.admin-wrap select,.admin-wrap textarea{max-width:100%!important;min-width:0!important}
+.admin-wrap .order-actions{min-width:0!important}
+@media(max-width:700px){
+  .admin-wrap .admin-toolbar{align-items:stretch!important;gap:12px!important}
+  .admin-wrap .admin-toolbar>div:first-child{flex:1 1 100%!important;padding:4px 2px!important}
+  .admin-wrap .admin-clock{flex:1 1 calc(100% - 62px)!important;width:auto!important;margin:0!important;text-align:left!important}
+  .admin-wrap .admin-menu-button{margin-left:auto!important}
+}
+@media(max-width:420px){
+  .admin-wrap{width:calc(100% - 16px)!important}
+  .admin-wrap .admin-toolbar h2{font-size:20px!important}
+  .admin-wrap .admin-clock strong{font-size:22px!important}
+  .admin-wrap .admin-view>.panel,.admin-wrap .admin-view .panel{padding:13px!important}
+  .admin-wrap .section-head{gap:9px!important}
+}
