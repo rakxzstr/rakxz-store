@@ -548,3 +548,23 @@ html,body{
     text-align:center!important;
   }
 }
+
+
+/* Tombol keluar: posisikan lebih tinggi dan tepat di tengah dashboard */
+.admin-wrap #dashboardView>.actions{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  margin:0 auto 18px!important;
+  padding:0!important;
+}
+.admin-wrap #dashboardView>#logout,
+.admin-wrap #dashboardView>.actions #logout{
+  display:inline-flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:min(280px,100%)!important;
+  min-height:44px!important;
+  margin:0 auto!important;
+}
