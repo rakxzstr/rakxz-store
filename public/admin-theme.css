@@ -64,3 +64,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 .admin-wrap .admin-menu button.active,.admin-wrap .admin-menu button.active:hover{background:linear-gradient(110deg,#1265b7,#0d8eaf)!important;color:#fff!important;border-color:#55eaff88!important;box-shadow:0 0 22px #168dff38!important}
 .admin-wrap .admin-menu-link{background:#0e2747!important;color:#c8e4ff!important}
 .admin-wrap .admin-menu-link:hover{background:#12375d!important;color:#fff!important;border-color:#35cfff66!important}
+
+
+/* Status lokasi dan IP pada jam admin */
+.admin-clock small{display:block;font-size:10px;line-height:1.5;color:#76dfff;overflow-wrap:anywhere}
+#adminIpStatus{color:#9bb8d8}
