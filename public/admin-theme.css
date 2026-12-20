@@ -597,3 +597,20 @@ html,body{
 .admin-wrap .admin-toolbar>div:first-child .hint{
   padding:0 10px!important;
 }
+
+
+/* RESET: tombol keluar kembali ke posisi dan ukuran awal */
+.admin-wrap #dashboardView>.actions{
+  display:flex!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  width:auto!important;
+  margin:0 0 18px!important;
+  padding:0!important;
+}
+.admin-wrap #dashboardView>.actions #logout{
+  display:inline-flex!important;
+  width:auto!important;
+  min-height:0!important;
+  margin:0!important;
+}
