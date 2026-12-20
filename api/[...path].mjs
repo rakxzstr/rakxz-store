@@ -7,6 +7,7 @@ import * as adminDeviceLoginVerify from "../netlify/functions/admin-device-login
 import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
 import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
 import * as adminDeleteBuyer from "../netlify/functions/admin-delete-buyer.mjs";
+import * as adminDeleteOrder from "../netlify/functions/admin-delete-order.mjs";
 import * as adminNokosRecords from "../netlify/functions/admin-nokos-records.mjs";
 import * as buyerNokosRecords from "../netlify/functions/buyer-nokos-records.mjs";
 import * as adminDeviceRevoke from "../netlify/functions/admin-device-revoke.mjs";
@@ -47,6 +48,7 @@ const functions = {
   "admin-buyer-list": adminBuyerList.handler,
   "admin-wallet-adjust": adminWalletAdjust.handler,
   "admin-delete-buyer": adminDeleteBuyer.handler,
+  "admin-delete-order": adminDeleteOrder.handler,
   "admin-nokos-records": adminNokosRecords.handler,
   "buyer-nokos-records": buyerNokosRecords.handler,
   "admin-device-revoke": adminDeviceRevoke.handler,
