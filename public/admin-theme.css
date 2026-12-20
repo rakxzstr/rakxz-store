@@ -58,3 +58,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 @keyframes adminRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 @media(max-width:620px){.admin-wrap{width:calc(100% - 20px)!important;margin-top:12px!important}.admin-wrap .hero{padding:21px!important}.admin-clock{order:3;width:100%;text-align:left;margin-left:0}.admin-menu-button{margin-left:auto}.admin-menu{grid-template-columns:1fr 1fr!important}.admin-menu button,.admin-menu-link{font-size:11px!important;padding:10px!important;min-width:0}.admin-view>.panel,.admin-view .panel{padding:15px!important}.admin-toolbar{align-items:center!important}}
 @media(prefers-reduced-motion:reduce){.admin-wrap *,.admin-wrap *:before,.admin-wrap *:after{animation:none!important;transition:none!important}}
+
+/* Prioritas visual navigasi hamburger di atas gaya tombol global */
+.admin-wrap .admin-menu button,.admin-wrap .admin-menu button:hover{background:#0e2747!important;color:#c8e4ff!important;border:1px solid transparent!important;box-shadow:none!important}
+.admin-wrap .admin-menu button.active,.admin-wrap .admin-menu button.active:hover{background:linear-gradient(110deg,#1265b7,#0d8eaf)!important;color:#fff!important;border-color:#55eaff88!important;box-shadow:0 0 22px #168dff38!important}
+.admin-wrap .admin-menu-link{background:#0e2747!important;color:#c8e4ff!important}
+.admin-wrap .admin-menu-link:hover{background:#12375d!important;color:#fff!important;border-color:#35cfff66!important}
