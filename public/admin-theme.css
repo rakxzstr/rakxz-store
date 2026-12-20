@@ -568,3 +568,32 @@ html,body{
   min-height:44px!important;
   margin:0 auto!important;
 }
+
+
+/* Rapikan posisi awal judul Panel Admin — beri ruang kiri/kanan dan pusatkan */
+.admin-wrap .admin-toolbar{
+  justify-content:center!important;
+}
+.admin-wrap .admin-toolbar>div:first-child{
+  flex:1 1 100%!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0 auto 8px!important;
+  padding:12px 20px!important;
+  text-align:center!important;
+}
+.admin-wrap .admin-toolbar>div:first-child h2,
+.admin-wrap .admin-toolbar>div:first-child .hint{
+  display:block!important;
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+}
+.admin-wrap .admin-toolbar>div:first-child h2{
+  padding:0 8px!important;
+}
+.admin-wrap .admin-toolbar>div:first-child .hint{
+  padding:0 10px!important;
+}
