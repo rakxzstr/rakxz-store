@@ -1,6 +1,19 @@
 
 const $ = id => document.getElementById(id);
 
+(function initAdminClock(){
+  const timeEl=$("adminClockTime"), dateEl=$("adminClockDate");
+  if(!timeEl || !dateEl) return;
+  const update=()=>{
+    const now=new Date();
+    timeEl.textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);
+    dateEl.textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(now);
+  };
+  update();
+  setInterval(update,1000);
+})();
+
+
 // ========================================
 // SESI ADMIN BERBASIS TOKEN PERANGKAT
 // ========================================
@@ -472,6 +485,34 @@ async function loadWhatsappServiceOrders() {
         }
       });
       card.append(heading, details, link, quantity, total, created, statusLabel, status, startLabel, start, deliveredLabel, delivered, save);
+      const deleteService = document.createElement("button");
+      deleteService.type = "button";
+      deleteService.className = "danger small";
+      deleteService.textContent = "Hapus Pesanan";
+      deleteService.addEventListener("click", async () => {
+        const typed = prompt("Ketik HAPUS untuk menghapus pesanan " + order.order_id + ":");
+        if (typed !== "HAPUS") {
+          if (typed !== null) alert("Konfirmasi tidak cocok.");
+          return;
+        }
+        if (!confirm("Hapus pesanan Suntik Saluran ini secara permanen?")) return;
+        deleteService.disabled = true;
+        deleteService.textContent = "Menghapus...";
+        try {
+          const response = await fetch("/api/admin-delete-order", {
+            method: "POST", headers: authHeaders(),
+            body: JSON.stringify({ id: order.id, type: "whatsapp" })
+          });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "Gagal menghapus pesanan.");
+          await loadWhatsappServiceOrders();
+        } catch (error) {
+          alert(error.message);
+          deleteService.disabled = false;
+          deleteService.textContent = "Hapus Pesanan";
+        }
+      });
+      card.append(deleteService);
       root.appendChild(card);
     });
   } catch (error) {
@@ -1370,9 +1411,10 @@ function render(orders) {
         <small>Maksimal 500 karakter.</small>
       </div>
 
-      <button class="secondary small save-order" type="button">
-        Simpan perubahan
-      </button>
+      <div class="order-actions">
+        <button class="secondary small save-order" type="button">Simpan perubahan</button>
+        <button class="danger small delete-order" type="button">Hapus Pesanan</button>
+      </div>
     `;
 
     const select = card.querySelector(".order-status");
@@ -1471,6 +1513,34 @@ function render(orders) {
         button.textContent = "Simpan perubahan";
       }
     };
+
+
+    const deleteButton = card.querySelector(".delete-order");
+    deleteButton.addEventListener("click", async () => {
+      const confirmation = prompt("Untuk menghapus pesanan " + order.order_id + ", ketik HAPUS:");
+      if (confirmation !== "HAPUS") {
+        if (confirmation !== null) alert("Konfirmasi tidak cocok. Pesanan tidak dihapus.");
+        return;
+      }
+      if (!confirm("Hapus pesanan " + order.order_id + " secara permanen? Tindakan ini tidak dapat dibatalkan.")) return;
+      deleteButton.disabled = true;
+      deleteButton.textContent = "Menghapus...";
+      try {
+        const response = await fetch("/api/admin-delete-order", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({ id: order.id, type: "order" })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || "Gagal menghapus pesanan.");
+        alert(result.message || "Pesanan berhasil dihapus.");
+        await loadOrders();
+      } catch (error) {
+        alert(error.message);
+        deleteButton.disabled = false;
+        deleteButton.textContent = "Hapus Pesanan";
+      }
+    });
 
     root.appendChild(card);
   });
