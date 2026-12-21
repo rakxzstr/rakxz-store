@@ -44170,36 +44170,38 @@ break
 case 6:case 1:return A.J(q,r)
 case 2:return A.I(o.at(-1),r)}})
 return A.K($async$kP,r)},
-iH(){var s=0,r=A.L(t.H),q,p=2,o=[],n=[],m=this,l,k,j,i,h,g,f,e
+iH(){var s=0,r=A.L(t.H),q,p=2,o=[],n=[],m=this,l,k,j,i,h,g,f,e,d,c
 var $async$iH=A.M(function(a,b){if(a===1){o.push(b)
-s=p}for(;;)switch(s){case 0:f=m.r
-if(B.d.eS(f.a.a).length===0||B.d.eS(m.w.a.a).length===0){m.l9("Nama dan nomor wajib diisi.",!0)
+s=p}for(;;)switch(s){case 0:d=m.r
+if(B.d.eS(d.a.a).length===0||B.d.eS(m.w.a.a).length===0){m.l9("Nama dan nomor wajib diisi.",!0)
 s=1
 break}m.ah(new A.al5(m))
 p=4
-i=m.ch
-l=i==null?"local-"+1000*Date.now():i
-h=t.N
-k=A.a3(["name",B.d.eS(f.a.a),"phone",B.d.eS(m.w.a.a),"status",m.cy],h,h)
-B.c.dr(m.z,new A.al6(l))
-B.c.kM(m.z,0,m.RS(l,k))
-f=m.Q
-f.m(0,l,A.a3(["action","upsert","data",k],h,t.z))
+h=m.ch
+g=h==null
+l=!g
+k=g?"local-"+1000*Date.now():h
+f=t.N
+j=A.a3(["name",B.d.eS(d.a.a),"phone",B.d.eS(m.w.a.a),"status",m.cy],f,f)
+B.c.dr(m.z,new A.al6(k))
+B.c.kM(m.z,0,m.RS(k,j))
+d=m.Q
+d.m(0,k,A.a3(["action","upsert","data",j],f,t.z))
 s=7
 return A.A(m.kU(),$async$iH)
 case 7:m.VN()
 s=8
 return A.A(m.jz(),$async$iH)
-case 8:if(f.aj(l))f="Tersimpan di perangkat. Akan disinkronkan saat internet tersedia."
-else f=m.ch==null?"Catatan berhasil ditambahkan.":"Catatan berhasil diperbarui."
-m.pG(f)
+case 8:if(d.aj(k))d="Tersimpan di perangkat. Akan disinkronkan saat internet tersedia."
+else d=l?"Catatan berhasil diperbarui.":"Catatan berhasil ditambahkan."
+m.pG(d)
 n.push(6)
 s=5
 break
 case 4:p=3
-e=o.pop()
-j=A.a_(e)
-m.l9("Gagal menyimpan data lokal: "+J.bN(j),!0)
+c=o.pop()
+i=A.a_(c)
+m.l9("Gagal menyimpan data lokal: "+J.bN(i),!0)
 n.push(6)
 s=5
 break
