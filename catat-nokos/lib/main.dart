@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const blue = Color(0xFF0875C9);
@@ -8,7 +9,7 @@ const navy = Color(0xFF12324A);
 const bg = Color(0xFFF3F8FC);
 const supabaseUrl = 'https://ngkfuwkycldpylgdpdis.supabase.co';
 const supabaseKey = 'sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH';
-const apiUrl = 'https://rakxzstore.web.id/api/buyer-nokos-records';
+const apiUrl = 'https://rakxzstore.my.id/api/buyer-nokos-records';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,7 +61,7 @@ class CatatNokosHome extends StatefulWidget {
   State<CatatNokosHome> createState() => _CatatNokosHomeState();
 }
 
-class _CatatNokosHomeState extends State<CatatNokosHome> {
+class _CatatNokosHomeState extends State<CatatNokosHome> with WidgetsBindingObserver {
   final auth = Supabase.instance.client;
   final email = TextEditingController();
   final password = TextEditingController();
@@ -69,6 +70,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
   final search = TextEditingController();
   final ScrollController pageScroll = ScrollController();
   List<NokosRecord> records = [];
+  final Map<String, Map<String, dynamic>> pending = {};
   bool loading = false, busy = false, obscure = true, editing = false;
   String? editingId, notice;
   bool noticeError = false;
@@ -79,6 +81,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (user != null) loadRecords();
     auth.auth.onAuthStateChange.listen((event) {
       if (!mounted) return;
@@ -91,7 +94,13 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && user != null) syncPending();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     email.dispose(); password.dispose(); name.dispose(); phone.dispose(); search.dispose();
     pageScroll.dispose();
     super.dispose();
@@ -147,18 +156,113 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
     }
   }
 
-  Future<void> logout() async => auth.auth.signOut();
+  Future<void> logout() async {
+    // Cache per akun sengaja dipertahankan; hanya sesi aktif yang diakhiri.
+    await auth.auth.signOut();
+  }
+
+  String get _recordsKey => 'catat_nokos_records_${user!.id}';
+  String get _pendingKey => 'catat_nokos_pending_${user!.id}';
+
+  Future<void> loadLocalData() async {
+    if (user == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    final rawRecords = prefs.getString(_recordsKey);
+    final rawPending = prefs.getString(_pendingKey);
+    if (rawRecords != null) {
+      try {
+        final list = jsonDecode(rawRecords) as List;
+        records = list.whereType<Map>().map((e) =>
+          NokosRecord.fromJson(Map<String, dynamic>.from(e))).toList();
+      } catch (_) {}
+    }
+    pending.clear();
+    if (rawPending != null) {
+      try {
+        final map = jsonDecode(rawPending) as Map;
+        for (final entry in map.entries) {
+          if (entry.value is Map) {
+            pending[entry.key.toString()] = Map<String, dynamic>.from(entry.value as Map);
+          }
+        }
+      } catch (_) {}
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> persistLocalData() async {
+    if (user == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_recordsKey, jsonEncode(records.map((r) => {
+      'id': r.id, 'name': r.name, 'phone': r.phone, 'status': r.status,
+    }).toList()));
+    await prefs.setString(_pendingKey, jsonEncode(pending));
+  }
+
+  NokosRecord _recordFromPayload(String id, Map<String, dynamic> p) =>
+    NokosRecord(id: id, name: p['name'].toString(), phone: p['phone'].toString(),
+      status: p['status'].toString());
+
+  Future<void> syncPending() async {
+    if (user == null || pending.isEmpty) return;
+    final keys = pending.keys.toList();
+    for (final oldId in keys) {
+      final task = pending[oldId];
+      if (task == null) continue;
+      try {
+        final action = task['action'];
+        if (action == 'delete') {
+          if (!oldId.startsWith('local-')) await api('DELETE', body: {'id': oldId});
+          pending.remove(oldId);
+        } else if (action == 'upsert') {
+          final payload = Map<String, dynamic>.from(task['data'] as Map);
+          if (oldId.startsWith('local-')) {
+            final result = await api('POST', body: payload);
+            final saved = NokosRecord.fromJson(Map<String, dynamic>.from(result['record']));
+            records.removeWhere((r) => r.id == oldId);
+            records.add(saved);
+            pending.remove(oldId);
+          } else {
+            await api('PATCH', body: {'id': oldId, ...payload});
+            pending.remove(oldId);
+          }
+        }
+        await persistLocalData();
+      } catch (_) {
+        // Simpan antrean; lanjutkan saat internet tersedia lagi.
+        break;
+      }
+    }
+  }
 
   Future<void> loadRecords() async {
     if (auth.auth.currentSession == null) return;
     setState(() => loading = true);
     try {
+      await loadLocalData();
+      await syncPending();
       final data = await api('GET');
-      records = (data['records'] as List? ?? [])
+      final remote = (data['records'] as List? ?? [])
         .whereType<Map>().map((e) => NokosRecord.fromJson(Map<String, dynamic>.from(e))).toList();
-      if (mounted) setState(() {});
+      final remoteById = {for (final r in remote) r.id: r};
+      for (final entry in pending.entries) {
+        if (entry.value['action'] == 'delete') {
+          remoteById.remove(entry.key);
+        } else if (entry.value['action'] == 'upsert') {
+          remoteById[entry.key] = _recordFromPayload(entry.key,
+            Map<String, dynamic>.from(entry.value['data'] as Map));
+        }
+      }
+      records = remoteById.values.toList();
+      await persistLocalData();
+      if (mounted) say(pending.isEmpty ? 'Data berhasil disinkronkan.' :
+        'Data lokal tampil. ${pending.length} perubahan menunggu internet.');
     } catch (e) {
-      say(e.toString().replaceFirst('Exception: ', ''), error: true);
+      if (records.isNotEmpty) {
+        say('Mode offline aktif. Data lokal tetap tersedia. ${pending.length} perubahan menunggu sinkronisasi.');
+      } else {
+        say(e.toString().replaceFirst('Exception: ', ''), error: true);
+      }
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -170,16 +274,19 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
     }
     setState(() => busy = true);
     try {
+      final id = editingId ?? 'local-${DateTime.now().microsecondsSinceEpoch}';
       final payload = {'name': name.text.trim(), 'phone': phone.text.trim(), 'status': status};
-      if (editingId == null) {
-        await api('POST', body: payload); say('Catatan berhasil ditambahkan.');
-      } else {
-        await api('PATCH', body: {'id': editingId, ...payload}); say('Catatan berhasil diperbarui.');
-      }
+      records.removeWhere((r) => r.id == id);
+      records.insert(0, _recordFromPayload(id, payload));
+      pending[id] = {'action': 'upsert', 'data': payload};
+      await persistLocalData();
       clearForm();
-      await loadRecords();
+      await syncPending();
+      say(pending.containsKey(id)
+        ? 'Tersimpan di perangkat. Akan disinkronkan saat internet tersedia.'
+        : (editingId == null ? 'Catatan berhasil ditambahkan.' : 'Catatan berhasil diperbarui.'));
     } catch (e) {
-      say(e.toString().replaceFirst('Exception: ', ''), error: true);
+      say('Gagal menyimpan data lokal: ${e.toString()}', error: true);
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -207,10 +314,14 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
   }
 
   Future<void> toggle(NokosRecord r) async {
-    try {
-      await api('PATCH', body: {'id': r.id, 'status': r.status == 'Tersedia' ? 'Terjual' : 'Tersedia'});
-      say('Status berhasil diperbarui.'); await loadRecords();
-    } catch (e) { say(e.toString().replaceFirst('Exception: ', ''), error: true); }
+    final next = r.status == 'Tersedia' ? 'Terjual' : 'Tersedia';
+    final payload = {'name': r.name, 'phone': r.phone, 'status': next};
+    records[records.indexWhere((x) => x.id == r.id)] = _recordFromPayload(r.id, payload);
+    pending[r.id] = {'action': 'upsert', 'data': payload};
+    await persistLocalData();
+    await syncPending();
+    if (mounted) setState(() {});
+    say(pending.containsKey(r.id) ? 'Status tersimpan offline dan menunggu sinkronisasi.' : 'Status berhasil diperbarui.');
   }
 
   Future<void> remove(NokosRecord r) async {
@@ -223,8 +334,14 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
       ],
     ));
     if (yes != true) return;
-    try { await api('DELETE', body: {'id': r.id}); say('Catatan berhasil dihapus.'); await loadRecords(); }
-    catch (e) { say(e.toString().replaceFirst('Exception: ', ''), error: true); }
+    try {
+      records.removeWhere((x) => x.id == r.id);
+      pending[r.id] = {'action': 'delete'};
+      await persistLocalData();
+      await syncPending();
+      if (mounted) setState(() {});
+      say(pending.containsKey(r.id) ? 'Penghapusan disimpan dan menunggu internet.' : 'Catatan berhasil dihapus.');
+    } catch (e) { say('Gagal menyimpan perubahan: ${e.toString()}', error: true); }
   }
 
   List<NokosRecord> get filtered {
@@ -370,7 +487,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> {
           label: const Text('KELUAR AKUN'),
           style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB84242))),
         const SizedBox(height: 14),
-        const Center(child: Text('Catat Nokos • Data tersimpan di akun buyer',
+        const Center(child: Text('Catat Nokos • Data lokal + sinkronisasi akun buyer',
           style: TextStyle(color: Color(0xFF9AA8B5), fontSize: 11))),
       ],
     ));
