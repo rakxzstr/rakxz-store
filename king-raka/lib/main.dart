@@ -13,35 +13,70 @@ class KingRakaApp extends StatelessWidget {
 class HomePage extends StatelessWidget {
  const HomePage({super.key});
  void open(BuildContext c,bool bot,[int level=1])=>Navigator.push(c,MaterialPageRoute(builder:(_)=>GamePage(vsBot:bot,level:level)));
- @override Widget build(BuildContext context)=>Scaffold(body:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(24),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:460),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
- const SizedBox(height:25),
- Container(width:112,height:112,decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(30),border:Border.all(color:gold,width:2),boxShadow:[BoxShadow(color:gold.withOpacity(.16),blurRadius:26)]),child:const Center(child:Text('♛',style:TextStyle(fontSize:76,color:gold,height:1)))),
- const SizedBox(height:22),const Text('KING RAKA',style:TextStyle(fontSize:34,fontWeight:FontWeight.w900,letterSpacing:3,color:gold)),
- const SizedBox(height:8),Text('THE ROYAL CHESS EXPERIENCE',style:TextStyle(fontSize:11,letterSpacing:2.2,color:Colors.white.withOpacity(.55))),
- const SizedBox(height:42),
- _MenuButton(icon:Icons.smart_toy_rounded,title:'PLAY VS BOT',subtitle:'Challenge the computer',onTap:()=>levels(context)),
- const SizedBox(height:14),
- _MenuButton(icon:Icons.people_alt_rounded,title:'LOCAL 1 VS 1',subtitle:'Two players · one device · offline',onTap:()=>open(context,false)),
- const SizedBox(height:14),
- _MenuButton(icon:Icons.info_outline_rounded,title:'ABOUT KING RAKA',subtitle:'Classic chess, anytime',onTap:()=>showAboutDialog(context:context,applicationName:'KING RAKA',applicationVersion:'1.0.0',children:const[Text('A chess game that can be played without an internet connection.')])),
- const SizedBox(height:38),Text('THINK. MOVE. CONQUER.',style:TextStyle(color:Colors.white.withOpacity(.35),letterSpacing:2,fontSize:10)),
-]))))));
+ @override Widget build(BuildContext context)=>Scaffold(
+  body:Container(
+   decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF243746),Color(0xFF101820),Color(0xFF090F15)])),
+   child:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.fromLTRB(22,24,22,28),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:470),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+    Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+     const Text('CHESS • OFFLINE READY',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.8,color:Color(0xFFB9C7D2))),
+     Container(padding:const EdgeInsets.symmetric(horizontal:11,vertical:7),decoration:BoxDecoration(color:Colors.white.withOpacity(.08),borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.white.withOpacity(.1))),child:const Row(children:[Icon(Icons.wifi_off_rounded,size:13,color:gold),SizedBox(width:6),Text('OFFLINE',style:TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1,color:gold))]))
+    ]),
+    const SizedBox(height:26),
+    TweenAnimationBuilder<double>(tween:Tween(begin:.82,end:1),duration:const Duration(milliseconds:850),curve:Curves.easeOutBack,builder:(context,value,child)=>Transform.scale(scale:value,child:child),child:Container(height:214,decoration:BoxDecoration(borderRadius:BorderRadius.circular(30),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF344B5B),Color(0xFF17232D)]),border:Border.all(color:gold.withOpacity(.45)),boxShadow:[BoxShadow(color:gold.withOpacity(.12),blurRadius:35,spreadRadius:1)]),child:Stack(children:[
+     Positioned(right:-16,top:-38,child:Icon(Icons.auto_awesome,size:160,color:Colors.white.withOpacity(.035))),
+     Positioned(right:22,bottom:-15,child(Icon(Icons.grid_4x4_rounded,size:128,color:gold.withOpacity(.07)))),
+     Center(child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+      Container(width:78,height:78,decoration:BoxDecoration(color:gold.withOpacity(.13),shape:BoxShape.circle,border:Border.all(color:gold.withOpacity(.6))),child:const Icon(Icons.workspace_premium_rounded,size:48,color:gold)),
+      const SizedBox(height:13),const Text('KING RAKA',style:TextStyle(fontSize:31,fontWeight:FontWeight.w900,letterSpacing:3,color:Color(0xFFFFE9AE))),
+      const SizedBox(height:5),Text('RULE THE BOARD',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800,letterSpacing:3,color:Colors.white.withOpacity(.65))),
+     ]))
+    ]))),
+    const SizedBox(height:24),
+    const Text('CHOOSE YOUR BATTLE',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,letterSpacing:1.2)),
+    const SizedBox(height:6),Text('Sharpen your strategy. Make every move count.',style:TextStyle(fontSize:12,color:Colors.white.withOpacity(.55))),
+    const SizedBox(height:17),
+    _MenuButton(icon:Icons.smart_toy_rounded,title:'PLAY VS BOT',subtitle:'4 difficulty levels · Play anytime',tag:'SOLO',onTap:()=>levels(context)),
+    const SizedBox(height:12),
+    _MenuButton(icon:Icons.people_alt_rounded,title:'LOCAL 1 VS 1',subtitle:'Two players · one device · no internet',tag:'2 PLAYERS',onTap:()=>open(context,false)),
+    const SizedBox(height:20),
+    Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:Colors.white.withOpacity(.045),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white.withOpacity(.07))),child:Row(children:[
+     const Icon(Icons.lightbulb_outline_rounded,color:gold,size:22),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const Text('A CLASSIC GAME, YOUR WAY',style:TextStyle(fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1,color:gold)),
+      const SizedBox(height:4),Text('Play against KING RAKA or challenge a friend on the same phone.',style:TextStyle(fontSize:11,height:1.4,color:Colors.white.withOpacity(.65)))
+     ]))
+    ])),
+    const SizedBox(height:22),Center(child:Text('KING RAKA  •  THINK. PLAN. CONQUER.',style:TextStyle(fontSize:9,letterSpacing:1.4,color:Colors.white.withOpacity(.3))))
+   ])))))
+  )
+ );
  void levels(BuildContext context){
-  showModalBottomSheet(context:context,backgroundColor:panel,showDragHandle:true,builder:(ctx)=>Padding(padding:const EdgeInsets.fromLTRB(22,8,22,28),child:Column(mainAxisSize:MainAxisSize.min,children:[
-   const Text('CHOOSE YOUR OPPONENT',style:TextStyle(fontWeight:FontWeight.w900,color:gold,letterSpacing:1.5,fontSize:16)),const SizedBox(height:18),
-   for(final item in [(1,'BEGINNER','Easy moves'),(2,'INTERMEDIATE','More thoughtful'),(3,'ADVANCED','Looks for tactics'),(4,'MASTER','Strongest available level')])
-    Padding(padding:const EdgeInsets.only(bottom:9),child:OutlinedButton(style:OutlinedButton.styleFrom(foregroundColor:Colors.white,side:BorderSide(color:gold.withOpacity(.45)),padding:const EdgeInsets.symmetric(vertical:14)),onPressed:(){Navigator.pop(ctx);open(context,true,item.$1);},child:Row(children:[const SizedBox(width:10),const Icon(Icons.auto_awesome,color:gold),const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(item.$2,style:const TextStyle(fontWeight:FontWeight.w800,letterSpacing:1)),Text(item.$3,style:TextStyle(fontSize:11,color:Colors.white.withOpacity(.55)))])),const Icon(Icons.chevron_right,color:gold)]))),
+  const choices=[(1,'BEGINNER','Relaxed game','A good place to start',Icons.sentiment_satisfied_alt_rounded),(2,'INTERMEDIATE','Balanced challenge','A little more thoughtful',Icons.psychology_alt_rounded),(3,'ADVANCED','Tactical opponent','Expect sharper moves',Icons.bolt_rounded),(4,'MASTER','Top challenge','Bring your best strategy',Icons.workspace_premium_rounded)];
+  showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B2935),showDragHandle:true,isScrollControlled:true,builder:(ctx)=>Padding(padding:const EdgeInsets.fromLTRB(20,8,20,30),child:Column(mainAxisSize:MainAxisSize.min,children:[
+   const Text('CHOOSE BOT LEVEL',style:TextStyle(fontWeight:FontWeight.w900,color:gold,letterSpacing:1.7,fontSize:16)),
+   const SizedBox(height:6),Text('Select how challenging your opponent will be.',style:TextStyle(fontSize:11,color:Colors.white.withOpacity(.55))),
+   const SizedBox(height:18),
+   for(final item in choices)Padding(padding:const EdgeInsets.only(bottom:10),child:Material(color:const Color(0xFF263847),borderRadius:BorderRadius.circular(16),child:InkWell(borderRadius:BorderRadius.circular(16),onTap:(){Navigator.pop(ctx);open(context,true,item.$1);},child:Padding(padding:const EdgeInsets.all(15),child:Row(children:[
+    Container(width:45,height:45,decoration:BoxDecoration(color:gold.withOpacity(.13),borderRadius:BorderRadius.circular(13)),child:Icon(item.$5,color:gold)),
+    const SizedBox(width:13),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     Text(item.$2,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w900,letterSpacing:1)),const SizedBox(height:3),Text(item.$3+' · '+item.$4,style:TextStyle(fontSize:10,color:Colors.white.withOpacity(.55)))
+    ])),const Icon(Icons.arrow_forward_ios_rounded,size:14,color:gold)
+   ]))))),
   ])));
  }
 }
 
 class _MenuButton extends StatelessWidget{
- final IconData icon;final String title,subtitle;final VoidCallback onTap;
- const _MenuButton({required this.icon,required this.title,required this.subtitle,required this.onTap});
- @override Widget build(BuildContext context)=>Material(color:panel,borderRadius:BorderRadius.circular(20),child:InkWell(borderRadius:BorderRadius.circular(20),onTap:onTap,child:Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(borderRadius:BorderRadius.circular(20),border:Border.all(color:Colors.white.withOpacity(.07))),child:Row(children:[
-  Container(width:50,height:50,decoration:BoxDecoration(color:gold.withOpacity(.13),borderRadius:BorderRadius.circular(15)),child:Icon(icon,color:gold,size:26)),const SizedBox(width:15),
-  Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w900,letterSpacing:.8,fontSize:14)),const SizedBox(height:4),Text(subtitle,style:TextStyle(color:Colors.white.withOpacity(.55),fontSize:11))])),
-  const Icon(Icons.arrow_forward_ios_rounded,size:15,color:gold),
+ final IconData icon;final String title,subtitle,tag;final VoidCallback onTap;
+ const _MenuButton({required this.icon,required this.title,required this.subtitle,required this.tag,required this.onTap});
+ @override Widget build(BuildContext context)=>Material(color:const Color(0xFF1B2935),borderRadius:BorderRadius.circular(19),child:InkWell(borderRadius:BorderRadius.circular(19),onTap:onTap,child:Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),border:Border.all(color:gold.withOpacity(.19)),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.12),blurRadius:14,offset:const Offset(0,6))]),child:Row(children:[
+  Container(width:53,height:53,decoration:BoxDecoration(gradient:LinearGradient(colors:[gold.withOpacity(.24),gold.withOpacity(.07)]),borderRadius:BorderRadius.circular(16)),child:Icon(icon,color:gold,size:27)),
+  const SizedBox(width:14),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+   Text(title,style:const TextStyle(fontWeight:FontWeight.w900,letterSpacing:.9,fontSize:14)),const SizedBox(height:5),Text(subtitle,style:TextStyle(color:Colors.white.withOpacity(.56),fontSize:10))
+  ])),
+  const SizedBox(width:6),Column(crossAxisAlignment:CrossAxisAlignment.end,children:[
+   Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(color:gold.withOpacity(.13),borderRadius:BorderRadius.circular(20)),child:Text(tag,style:const TextStyle(color:gold,fontSize:8,fontWeight:FontWeight.w900,letterSpacing:.7))),
+   const SizedBox(height:7),const Icon(Icons.arrow_forward_rounded,color:gold,size:18)
+  ])
  ]))));
 }
 
