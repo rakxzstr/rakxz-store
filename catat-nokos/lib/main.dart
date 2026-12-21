@@ -274,6 +274,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> with WidgetsBindingObse
     }
     setState(() => busy = true);
     try {
+      final wasEditing = editingId != null;
       final id = editingId ?? 'local-${DateTime.now().microsecondsSinceEpoch}';
       final payload = {'name': name.text.trim(), 'phone': phone.text.trim(), 'status': status};
       records.removeWhere((r) => r.id == id);
@@ -284,7 +285,7 @@ class _CatatNokosHomeState extends State<CatatNokosHome> with WidgetsBindingObse
       await syncPending();
       say(pending.containsKey(id)
         ? 'Tersimpan di perangkat. Akan disinkronkan saat internet tersedia.'
-        : (editingId == null ? 'Catatan berhasil ditambahkan.' : 'Catatan berhasil diperbarui.'));
+        : (wasEditing ? 'Catatan berhasil diperbarui.' : 'Catatan berhasil ditambahkan.'));
     } catch (e) {
       say('Gagal menyimpan data lokal: ${e.toString()}', error: true);
     } finally {
