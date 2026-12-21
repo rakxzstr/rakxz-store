@@ -202,11 +202,25 @@ class _GamePageState extends State<GamePage>{
    )
   );
  }
- Widget playerBar(String name,String detail,bool active,bool top)=>Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:10),decoration:BoxDecoration(color:active?gold.withOpacity(.13):panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:active?gold.withOpacity(.7):Colors.white.withOpacity(.05))),child:Row(children:[
-  CircleAvatar(radius:15,backgroundColor:top?const Color(0xFF29323B):cream,child:Icon(Icons.person,size:17,color:top?Colors.white:bg)),const SizedBox(width:10),
-  Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(name,style:TextStyle(fontWeight:FontWeight.w900,fontSize:11,color:active?gold:Colors.white)),Text(detail,style:TextStyle(fontSize:9,color:Colors.white.withOpacity(.48)))])),
-  if(active)const Icon(Icons.play_arrow_rounded,color:gold),
- ]));
+ Widget playerBar(String name,String detail,bool active,bool top)=>AnimatedContainer(
+  duration:const Duration(milliseconds:220),
+  padding:const EdgeInsets.symmetric(horizontal:14,vertical:12),
+  decoration:BoxDecoration(
+   gradient:LinearGradient(colors:active?[const Color(0xFF594A27),const Color(0xFF293847)]:[const Color(0xFF1B2935),const Color(0xFF17232D)]),
+   borderRadius:BorderRadius.circular(15),
+   border:Border.all(color:active?gold.withOpacity(.75):Colors.white.withOpacity(.07)),
+   boxShadow:active?[BoxShadow(color:gold.withOpacity(.09),blurRadius:15)]:[],
+  ),
+  child:Row(children:[
+   Container(width:38,height:38,decoration:BoxDecoration(color:top?const Color(0xFF344451):cream,borderRadius:BorderRadius.circular(12),border:Border.all(color:top?Colors.white24:gold.withOpacity(.45))),child:Icon(top?Icons.smart_toy_rounded:Icons.person_rounded,size:21,color:top?Colors.white:const Color(0xFF263746))),
+   const SizedBox(width:11),
+   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Text(name,style:TextStyle(fontWeight:FontWeight.w900,fontSize:11,letterSpacing:1,color:active?gold:Colors.white)),
+    const SizedBox(height:3),Text(detail,style:TextStyle(fontSize:9,color:Colors.white.withOpacity(.55)))
+   ])),
+   if(active)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.14),borderRadius:BorderRadius.circular(20)),child:const Row(children:[Icon(Icons.circle,size:6,color:gold),SizedBox(width:5),Text('TURN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:8,letterSpacing:.8))]))
+  ]),
+ );
  Widget board(double size){
   final cell=size/8;
   return Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(border:Border.all(color:gold,width:2),borderRadius:BorderRadius.circular(5),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.35),blurRadius:18,offset:const Offset(0,8))]),child:Column(children:List.generate(8,(r)=>Row(children:List.generate(8,(f){
