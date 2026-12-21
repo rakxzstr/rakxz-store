@@ -89,7 +89,12 @@ class _GamePlayPageState extends State<GamePlayPage> {
 
   void _unoDraw() {
     if (finished || turn != 0 && widget.vsBot) return;
-    setState(() { hands[turn].add(_drawUno()); turn = (turn + 1) % _players; message = 'Kartu diambil. Giliran ${_playerName}.'; });
+    setState(() {
+      final drawn = _drawUno();
+      hands[turn].add(drawn);
+      if (_unoLegal(drawn)) { message = 'Kartu cocok. Kamu boleh memainkannya sekarang.'; }
+      else { turn = (turn + 1) % _players; message = 'Kartu tidak cocok. Giliran ${_playerName}.'; }
+    });
     _runUnoBots();
   }
 
@@ -287,7 +292,7 @@ class _GamePlayPageState extends State<GamePlayPage> {
     Expanded(child: SingleChildScrollView(child: Center(child: Wrap(spacing: 5, runSpacing: 7, alignment: WrapAlignment.center, children: dominoChain.map((d) => _DominoView(tile: d)).toList())))),
     const Text('DOMINO DI TANGANMU · ketuk untuk memasang di kanan', style: TextStyle(color: _ink, fontSize: 10, fontWeight: FontWeight.w800)),
     const SizedBox(height: 10),
-    Wrap(spacing: 6, runSpacing: 7, alignment: WrapAlignment.center, children: List.generate(_dominoPlayerHands[_visiblePlayer].length, (i) => GestureDetector(onTap: () => _dominoPlay(i, false), child: _DominoView(tile: _dominoPlayerHands[0][i])))),
+    Wrap(spacing: 6, runSpacing: 7, alignment: WrapAlignment.center, children: List.generate(_dominoPlayerHands[_visiblePlayer].length, (i) => GestureDetector(onTap: () => _dominoPlay(i, false), child: _DominoView(tile: _dominoPlayerHands[_visiblePlayer][i])))),
   ]));
 
   Widget _remiBoard() => Padding(padding: const EdgeInsets.all(12), child: Column(children: [
@@ -323,7 +328,7 @@ class _GamePlayPageState extends State<GamePlayPage> {
   ]));
 
   Widget _buildActions() {
-    if (widget.game == 'UNO') return Row(children: [Expanded(child: OutlinedButton.icon(onPressed: _unoDraw, icon: const Icon(Icons.add), label: const Text('AMBIL KARTU'))), const SizedBox(width: 8), Expanded(child: FilledButton(onPressed: hands[_visiblePlayer].any(_unoLegal) ? null : _unoDraw, child: const Text('LEWATI GILIRAN')))]);
+    if (widget.game == 'UNO') return SizedBox(width: double.infinity, child: FilledButton(onPressed: _unoDraw, child: const Text('AMBIL KARTU')));
     if (widget.game == 'Gapleh') return Row(children: [Expanded(child: FilledButton(onPressed: _dominoDraw, child: const Text('AMBIL / LEWATI'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: () => setState(() => message = 'Ujung kiri ${dominoChain.first.a} · ujung kanan ${dominoChain.last.b}'), child: const Text('LIHAT UJUNG')))]);
     if (widget.game == 'Remi Bebas') return Row(children: [Expanded(child: FilledButton(onPressed: _remiDraw, child: const Text('AMBIL KARTU'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: () => _say('Pilih kartu di tangan untuk membuangnya.'), child: const Text('BUANG KARTU')))]);
     return SizedBox(width: double.infinity, child: FilledButton(onPressed: _carromHit, child: const Text('PUKUL STRIKER')));
