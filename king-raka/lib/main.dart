@@ -24,7 +24,7 @@ class HomePage extends StatelessWidget {
     const SizedBox(height:26),
     TweenAnimationBuilder<double>(tween:Tween(begin:.82,end:1),duration:const Duration(milliseconds:850),curve:Curves.easeOutBack,builder:(context,value,child)=>Transform.scale(scale:value,child:child),child:Container(height:214,decoration:BoxDecoration(borderRadius:BorderRadius.circular(30),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF344B5B),Color(0xFF17232D)]),border:Border.all(color:gold.withOpacity(.45)),boxShadow:[BoxShadow(color:gold.withOpacity(.12),blurRadius:35,spreadRadius:1)]),child:Stack(children:[
      Positioned(right:-16,top:-38,child:Icon(Icons.auto_awesome,size:160,color:Colors.white.withOpacity(.035))),
-     Positioned(right:22,bottom:-15,child(Icon(Icons.grid_4x4_rounded,size:128,color:gold.withOpacity(.07)))),
+     Positioned(right:22,bottom:-15,child:Icon(Icons.grid_4x4_rounded,size:128,color:gold.withOpacity(.07))),
      Center(child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
       Container(width:78,height:78,decoration:BoxDecoration(color:gold.withOpacity(.13),shape:BoxShape.circle,border:Border.all(color:gold.withOpacity(.6))),child:const Icon(Icons.workspace_premium_rounded,size:48,color:gold)),
       const SizedBox(height:13),const Text('KING RAKA',style:TextStyle(fontSize:31,fontWeight:FontWeight.w900,letterSpacing:3,color:Color(0xFFFFE9AE))),
@@ -160,24 +160,46 @@ class _GamePageState extends State<GamePage>{
  }
  @override Widget build(BuildContext context){
   final whiteTurn=game.turn==chess.WHITE;
-  return Scaffold(appBar:AppBar(backgroundColor:bg,title:const Text('KING RAKA',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:2,fontSize:16)),leading:IconButton(icon:const Icon(Icons.arrow_back),onPressed:()=>Navigator.pop(context)),actions:[IconButton(tooltip:'Restart',onPressed:restart,icon:const Icon(Icons.refresh_rounded,color:gold))]),
-   body:SafeArea(child:LayoutBuilder(builder:(context,box){
-    final boardSize=min(box.maxWidth-24,box.maxHeight-190).clamp(260.0,560.0).toDouble();
-    return SingleChildScrollView(padding:const EdgeInsets.fromLTRB(12,8,12,20),child:Center(child:SizedBox(width:boardSize,child:Column(children:[
-     playerBar('BLACK',widget.vsBot?'KING RAKA BOT · '+['','BEGINNER','INTERMEDIATE','ADVANCED','MASTER'][widget.level]:'PLAYER 2',!whiteTurn,true),
-     const SizedBox(height:10),board(boardSize),const SizedBox(height:10),playerBar('WHITE','PLAYER 1',whiteTurn,false),const SizedBox(height:14),
-     Container(width:double.infinity,padding:const EdgeInsets.symmetric(horizontal:16,vertical:13),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(14),border:Border.all(color:gold.withOpacity(.18))),child:Row(children:[
-      Icon(finished?Icons.flag_rounded:Icons.circle,size:12,color:finished?gold:(game.in_check?Colors.redAccent:Colors.greenAccent)),const SizedBox(width:10),
-      Expanded(child:Text(botThinking?'KING RAKA BOT IS THINKING…':status,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800,letterSpacing:.6))),
-      if(widget.vsBot)Text('LV '+widget.level.toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:11)),
-     ])),
-     const SizedBox(height:12),Row(children:[
-      Expanded(child:OutlinedButton.icon(onPressed:previousFens.isEmpty||botThinking?null:undo,icon:const Icon(Icons.undo),label:const Text('UNDO'))),
-      const SizedBox(width:10),Expanded(child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:bg),onPressed:restart,icon:const Icon(Icons.restart_alt),label:const Text('NEW GAME'))),
-     ]),
-     const SizedBox(height:12),Text('KING RAKA · PLAY ANYTIME, EVEN OFFLINE',style:TextStyle(fontSize:9,letterSpacing:1.1,color:Colors.white.withOpacity(.35))),
-    ]))));
-   })),
+  final levelName=['','BEGINNER','INTERMEDIATE','ADVANCED','MASTER'][widget.level];
+  return Scaffold(
+   body:Container(
+    decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF1D303E),bg,Color(0xFF090F15)])),
+    child:SafeArea(child:LayoutBuilder(builder:(context,box){
+     final boardSize=min(box.maxWidth-28,box.maxHeight-230).clamp(250.0,560.0).toDouble();
+     return SingleChildScrollView(padding:const EdgeInsets.fromLTRB(14,8,14,22),child:Center(child:SizedBox(width:boardSize,child:Column(children:[
+      Row(children:[
+       IconButton(onPressed:()=>Navigator.pop(context),style:IconButton.styleFrom(backgroundColor:Colors.white.withOpacity(.07)),icon:const Icon(Icons.arrow_back_rounded)),
+       const SizedBox(width:8),const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('KING RAKA',style:TextStyle(color:gold,fontSize:15,fontWeight:FontWeight.w900,letterSpacing:2)),
+        Text('MATCH IN PROGRESS',style:TextStyle(color:Color(0xFF9BAAB5),fontSize:9,letterSpacing:1.5,fontWeight:FontWeight.w700))
+       ])),
+       IconButton(onPressed:restart,style:IconButton.styleFrom(backgroundColor:Colors.white.withOpacity(.07)),icon:const Icon(Icons.refresh_rounded,color:gold))
+      ]),
+      const SizedBox(height:13),
+      playerBar('BLACK',widget.vsBot?'KING RAKA BOT · '+levelName:'PLAYER 2',!whiteTurn,true),
+      const SizedBox(height:12),
+      Container(padding:const EdgeInsets.all(5),decoration:BoxDecoration(color:const Color(0xFF263847),borderRadius:BorderRadius.circular(13),border:Border.all(color:gold.withOpacity(.55)),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.28),blurRadius:22,offset:const Offset(0,10))]),child:board(boardSize-10)),
+      const SizedBox(height:12),
+      playerBar('WHITE','PLAYER 1',whiteTurn,false),
+      const SizedBox(height:14),
+      Container(width:double.infinity,padding:const EdgeInsets.symmetric(horizontal:15,vertical:14),decoration:BoxDecoration(color:const Color(0xFF1B2935),borderRadius:BorderRadius.circular(16),border:Border.all(color:gold.withOpacity(.16))),child:Row(children:[
+       Container(width:34,height:34,decoration:BoxDecoration(color:(finished?gold:(game.in_check?Colors.redAccent:Colors.greenAccent)).withOpacity(.13),borderRadius:BorderRadius.circular(11)),child:Icon(finished?Icons.flag_rounded:(game.in_check?Icons.warning_amber_rounded:Icons.hourglass_top_rounded),size:18,color:finished?gold:(game.in_check?Colors.redAccent:Colors.greenAccent))),
+       const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(finished?'GAME FINISHED':botThinking?'BOT IS THINKING':game.in_check?'CHECK!':'YOUR TURN',style:const TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2,color:gold)),
+        const SizedBox(height:3),Text(botThinking?'KING RAKA is calculating a move…':status,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800))
+       ])),
+       if(widget.vsBot)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.12),borderRadius:BorderRadius.circular(9)),child:Text('LV '+widget.level.toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:10)))
+      ])),
+      const SizedBox(height:12),
+      Row(children:[
+       Expanded(child:OutlinedButton.icon(style:OutlinedButton.styleFrom(foregroundColor:Colors.white,side:BorderSide(color:Colors.white.withOpacity(.18)),padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:previousFens.isEmpty||botThinking?null:undo,icon:const Icon(Icons.undo_rounded,size:18),label:const Text('UNDO'))),
+       const SizedBox(width:10),
+       Expanded(child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:bg,padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:restart,icon:const Icon(Icons.casino_outlined,size:18),label:const Text('NEW GAME',style:TextStyle(fontWeight:FontWeight.w900))))
+      ]),
+      const SizedBox(height:14),Text('KING RAKA  •  PLAY OFFLINE',style:TextStyle(fontSize:9,letterSpacing:1.5,color:Colors.white.withOpacity(.32)))
+     ]))));
+    }))
+   )
   );
  }
  Widget playerBar(String name,String detail,bool active,bool top)=>Container(padding:const EdgeInsets.symmetric(horizontal:13,vertical:10),decoration:BoxDecoration(color:active?gold.withOpacity(.13):panel,borderRadius:BorderRadius.circular(12),border:Border.all(color:active?gold.withOpacity(.7):Colors.white.withOpacity(.05))),child:Row(children:[
