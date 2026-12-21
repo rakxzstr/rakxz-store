@@ -50,7 +50,7 @@ class HomePage extends StatelessWidget {
     const SizedBox(height:17),
     _MenuButton(icon:Icons.smart_toy_rounded,title:'LAWAN KOMPUTER',subtitle:'4 tingkat kesulitan · Bisa dimainkan kapan saja',tag:'SOLO',onTap:()=>levels(context)),
     const SizedBox(height:12),
-    _MenuButton(icon:Icons.people_alt_rounded,title:'DUA PEMAIN (1 HP)',subtitle:'Dua pemain · satu perangkat · tanpa internet',tag:'2 PLAYERS',onTap:()=>open(context,false)),
+    _MenuButton(icon:Icons.people_alt_rounded,title:'DUA PEMAIN (1 HP)',subtitle:'Dua pemain · satu perangkat · tanpa internet',tag:'2 PEMAIN',onTap:()=>open(context,false)),
     const SizedBox(height:20),
     Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:Colors.white.withOpacity(.045),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white.withOpacity(.07))),child:Row(children:[
      const Icon(Icons.lightbulb_outline_rounded,color:gold,size:22),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -173,7 +173,7 @@ class _GamePageState extends State<GamePage>{
  }
  @override Widget build(BuildContext context){
   final whiteTurn=isWhiteTurn(game);
-  final levelName=['','BEGINNER','INTERMEDIATE','ADVANCED','MASTER'][widget.level];
+  final levelName=['','PEMULA','MENENGAH','MAHIR','AHLI'][widget.level];
   return Scaffold(
    body:Container(
     decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF1D303E),bg,Color(0xFF090F15)])),
@@ -198,10 +198,10 @@ class _GamePageState extends State<GamePage>{
       Container(width:double.infinity,padding:const EdgeInsets.symmetric(horizontal:15,vertical:14),decoration:BoxDecoration(color:const Color(0xFF1B2935),borderRadius:BorderRadius.circular(16),border:Border.all(color:gold.withOpacity(.16))),child:Row(children:[
        Container(width:34,height:34,decoration:BoxDecoration(color:(finished?gold:(game.in_check?Colors.redAccent:Colors.greenAccent)).withOpacity(.13),borderRadius:BorderRadius.circular(11)),child:Icon(finished?Icons.flag_rounded:(game.in_check?Icons.warning_amber_rounded:Icons.hourglass_top_rounded),size:18,color:finished?gold:(game.in_check?Colors.redAccent:Colors.greenAccent))),
        const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(finished?'PERMAINAN SELESAI':botThinking?'KOMPUTER SEDANG BERPIKIR':game.in_check?'CHECK!':'GILIRAN BERMAIN',style:const TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2,color:gold)),
+        Text(finished?'PERMAINAN SELESAI':botThinking?'KOMPUTER SEDANG BERPIKIR':game.in_check?'SKAK!':'GILIRAN BERMAIN',style:const TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2,color:gold)),
         const SizedBox(height:3),Text(botThinking?'KING RAKA sedang menentukan langkah…':status,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800))
        ])),
-       if(widget.vsBot)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.12),borderRadius:BorderRadius.circular(9)),child:Text('LEVEL '+widget.level.toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:10)))
+       if(widget.vsBot)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.12),borderRadius:BorderRadius.circular(9)),child:Text('TINGKAT '+widget.level.toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:10)))
       ])),
       const SizedBox(height:12),
       Row(children:[
