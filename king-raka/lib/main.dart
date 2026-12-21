@@ -102,19 +102,19 @@ class _GamePageState extends State<GamePage>{
  List<Map<String,dynamic>> legalMoves()=>(game.moves({'verbose':true}) as List).map((e)=>Map<String,dynamic>.from(e as Map)).toList();
  bool get finished=>game.game_over;
  String get status{
-  if(game.in_checkmate)return game.turn==chess.WHITE?'CHECKMATE · BLACK WINS':'CHECKMATE · WHITE WINS';
+  if(game.in_checkmate)return game.turn=='w'?'CHECKMATE · BLACK WINS':'CHECKMATE · WHITE WINS';
   if(game.in_stalemate)return 'DRAW · STALEMATE';
   if(game.in_draw)return 'DRAW';
-  if(game.in_check)return (game.turn==chess.WHITE?'WHITE':'BLACK')+' TO MOVE · CHECK!';
-  return (game.turn==chess.WHITE?'WHITE':'BLACK')+' TO MOVE';
+  if(game.in_check)return (game.turn=='w'?'WHITE':'BLACK')+' TO MOVE · CHECK!';
+  return (game.turn=='w'?'WHITE':'BLACK')+' TO MOVE';
  }
  void tapSquare(String sq){
-  if(finished||botThinking||(widget.vsBot&&game.turn==chess.BLACK))return;
+  if(finished||botThinking||(widget.vsBot&&game.turn=='b'))return;
   final piece=pieceAt(sq);
   if(selected!=null){final found=destinations.where((m)=>m['to']==sq).toList();if(found.isNotEmpty){makeMove(selected!,sq,found.first);return;}}
-  if(piece!=null&&((game.turn==chess.WHITE&&piece==piece.toUpperCase())||(game.turn==chess.BLACK&&piece==piece.toLowerCase()))){
+  if(piece!=null&&((game.turn=='w'&&piece==piece.toUpperCase())||(game.turn=='b'&&piece==piece.toLowerCase()))){
    setState((){selected=sq;destinations=legalMoves().where((m)=>m['from']==sq).toList();});
-  }else{setState((){selected=null;destinations=[];}}
+  }else{setState((){selected=null;destinations=[];});}
  }
  Future<void> makeMove(String from,String to,Map<String,dynamic> move)async{
   String? promotion=move['promotion'] as String?;
@@ -123,7 +123,7 @@ class _GamePageState extends State<GamePage>{
    if(promotion==null||!mounted)return;
   }
   setState(() { previousFens.add(game.fen); game.move({'from':from,'to':to,if(promotion!=null)'promotion':promotion}); lastFrom=from; lastTo=to; selected=null; destinations=[]; });
-  if(widget.vsBot&&!finished&&game.turn==chess.BLACK)await botMove();
+  if(widget.vsBot&&!finished&&game.turn=='b')await botMove();
  }
  double material(chess.Chess pos){
   var score=0.0;
@@ -139,9 +139,9 @@ class _GamePageState extends State<GamePage>{
   for(final m in options){
    final copy=chess.Chess.fromFEN(game.fen);copy.move(m['san']);var score=-material(copy);
    final dest=m['to'] as String;final file=dest.codeUnitAt(0)-97;final rank=int.parse(dest[1]);
-   score+=((3.5-(file-3.5).abs())+(3.5-(rank-4.5).abs()))*(widget.level>=3?.08:.025);
-   if(m['captured']!=null)score+=widget.level==1?.2:.8;
-   if((m['san'] as String).contains('+'))score+=widget.level>=3?.5:.15;
+   score+=((3.5-(file-3.5).abs())+(3.5-(rank-4.5).abs()))*(widget.level >= 3 ? 0.08 : 0.025);
+   if(m['captured']!=null)score+=widget.level == 1 ? 0.2 : 0.8;
+   if((m['san'] as String).contains('+'))score+=widget.level >= 3 ? 0.5 : 0.15;
    scored.add((move:m,score:score));
   }
   scored.sort((a,b)=>b.score.compareTo(a.score));final rng=Random();
@@ -159,7 +159,7 @@ class _GamePageState extends State<GamePage>{
   });
  }
  @override Widget build(BuildContext context){
-  final whiteTurn=game.turn==chess.WHITE;
+  final whiteTurn=game.turn=='w';
   final levelName=['','BEGINNER','INTERMEDIATE','ADVANCED','MASTER'][widget.level];
   return Scaffold(
    body:Container(
