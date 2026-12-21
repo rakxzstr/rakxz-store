@@ -1,8 +1,21 @@
 import 'dart:math';
+import 'dart:async';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:chess/chess.dart' as chess;
 
 const gold=Color(0xFFE5B84B), bg=Color(0xFF101820), panel=Color(0xFF1B2935), cream=Color(0xFFF0D9B5), brown=Color(0xFF9B6B45);
+bool isWhiteTurn(chess.Chess game)=>game.turn.index==0;
+
+class _NetworkBadge extends StatefulWidget { const _NetworkBadge(); @override State<_NetworkBadge> createState()=>_NetworkBadgeState(); }
+class _NetworkBadgeState extends State<_NetworkBadge> {
+ bool connected=false; StreamSubscription<List<ConnectivityResult>>? sub;
+ @override void initState(){super.initState(); _check(); sub=Connectivity().onConnectivityChanged.listen(_update);}
+ Future<void> _check() async {try{_update(await Connectivity().checkConnectivity());}catch(_){}}
+ void _update(List<ConnectivityResult> results){if(!mounted)return;setState(()=>connected=results.any((r)=>r!=ConnectivityResult.none));}
+ @override void dispose(){sub?.cancel();super.dispose();}
+ @override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:11,vertical:7),decoration:BoxDecoration(color:Colors.white.withOpacity(.08),borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.white.withOpacity(.1))),child:Row(children:[Icon(connected?Icons.wifi_rounded:Icons.wifi_off_rounded,size:13,color:connected?Colors.greenAccent:gold),const SizedBox(width:6),Text(connected?'TERHUBUNG':'TANPA JARINGAN',style:TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:.7,color:connected?Colors.greenAccent:gold))]));
+}
 void main()=>runApp(const KingRakaApp());
 
 class KingRakaApp extends StatelessWidget {
@@ -18,8 +31,8 @@ class HomePage extends StatelessWidget {
    decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF243746),Color(0xFF101820),Color(0xFF090F15)])),
    child:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.fromLTRB(22,24,22,28),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:470),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
     Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
-     const Text('CHESS • OFFLINE READY',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.8,color:Color(0xFFB9C7D2))),
-     Container(padding:const EdgeInsets.symmetric(horizontal:11,vertical:7),decoration:BoxDecoration(color:Colors.white.withOpacity(.08),borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.white.withOpacity(.1))),child:const Row(children:[Icon(Icons.wifi_off_rounded,size:13,color:gold),SizedBox(width:6),Text('OFFLINE',style:TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1,color:gold))]))
+     const Text('CATUR • SIAP DIMAINKAN',style:TextStyle(fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.8,color:Color(0xFFB9C7D2))),
+     const _NetworkBadge()
     ]),
     const SizedBox(height:26),
     TweenAnimationBuilder<double>(tween:Tween(begin:.82,end:1),duration:const Duration(milliseconds:850),curve:Curves.easeOutBack,builder:(context,value,child)=>Transform.scale(scale:value,child:child),child:Container(height:214,decoration:BoxDecoration(borderRadius:BorderRadius.circular(30),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF344B5B),Color(0xFF17232D)]),border:Border.all(color:gold.withOpacity(.45)),boxShadow:[BoxShadow(color:gold.withOpacity(.12),blurRadius:35,spreadRadius:1)]),child:Stack(children:[
@@ -32,28 +45,28 @@ class HomePage extends StatelessWidget {
      ]))
     ]))),
     const SizedBox(height:24),
-    const Text('CHOOSE YOUR BATTLE',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,letterSpacing:1.2)),
-    const SizedBox(height:6),Text('Sharpen your strategy. Make every move count.',style:TextStyle(fontSize:12,color:Colors.white.withOpacity(.55))),
+    const Text('PILIH MODE PERMAINAN',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,letterSpacing:1.2)),
+    const SizedBox(height:6),Text('Asah strategi dan menangkan setiap pertandingan.',style:TextStyle(fontSize:12,color:Colors.white.withOpacity(.55))),
     const SizedBox(height:17),
-    _MenuButton(icon:Icons.smart_toy_rounded,title:'PLAY VS BOT',subtitle:'4 difficulty levels · Play anytime',tag:'SOLO',onTap:()=>levels(context)),
+    _MenuButton(icon:Icons.smart_toy_rounded,title:'LAWAN KOMPUTER',subtitle:'4 tingkat kesulitan · Bisa dimainkan kapan saja',tag:'SOLO',onTap:()=>levels(context)),
     const SizedBox(height:12),
-    _MenuButton(icon:Icons.people_alt_rounded,title:'LOCAL 1 VS 1',subtitle:'Two players · one device · no internet',tag:'2 PLAYERS',onTap:()=>open(context,false)),
+    _MenuButton(icon:Icons.people_alt_rounded,title:'DUA PEMAIN (1 HP)',subtitle:'Dua pemain · satu perangkat · tanpa internet',tag:'2 PLAYERS',onTap:()=>open(context,false)),
     const SizedBox(height:20),
     Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(color:Colors.white.withOpacity(.045),borderRadius:BorderRadius.circular(18),border:Border.all(color:Colors.white.withOpacity(.07))),child:Row(children:[
      const Icon(Icons.lightbulb_outline_rounded,color:gold,size:22),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      const Text('A CLASSIC GAME, YOUR WAY',style:TextStyle(fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1,color:gold)),
-      const SizedBox(height:4),Text('Play against KING RAKA or challenge a friend on the same phone.',style:TextStyle(fontSize:11,height:1.4,color:Colors.white.withOpacity(.65)))
+      const Text('CATUR KLASIK, CARA KAMU',style:TextStyle(fontSize:10,fontWeight:FontWeight.w900,letterSpacing:1,color:gold)),
+      const SizedBox(height:4),Text('Lawan komputer KING RAKA atau tantang teman di satu HP.',style:TextStyle(fontSize:11,height:1.4,color:Colors.white.withOpacity(.65)))
      ]))
     ])),
-    const SizedBox(height:22),Center(child:Text('KING RAKA  •  THINK. PLAN. CONQUER.',style:TextStyle(fontSize:9,letterSpacing:1.4,color:Colors.white.withOpacity(.3))))
+    const SizedBox(height:22),Center(child:Text('KING RAKA  •  BERPIKIR. ATUR STRATEGI. MENANG.',style:TextStyle(fontSize:9,letterSpacing:1.4,color:Colors.white.withOpacity(.3))))
    ])))))
   )
  );
  void levels(BuildContext context){
-  const choices=[(1,'BEGINNER','Relaxed game','A good place to start',Icons.sentiment_satisfied_alt_rounded),(2,'INTERMEDIATE','Balanced challenge','A little more thoughtful',Icons.psychology_alt_rounded),(3,'ADVANCED','Tactical opponent','Expect sharper moves',Icons.bolt_rounded),(4,'MASTER','Top challenge','Bring your best strategy',Icons.workspace_premium_rounded)];
+  const choices=[(1,'PEMULA','Permainan santai','Cocok untuk mulai bermain',Icons.sentiment_satisfied_alt_rounded),(2,'MENENGAH','Tantangan seimbang','Butuh sedikit strategi',Icons.psychology_alt_rounded),(3,'MAHIR','Lawan taktis','Siapkan strategi lebih matang',Icons.bolt_rounded),(4,'AHLI','Tantangan tertinggi','Gunakan strategi terbaikmu',Icons.workspace_premium_rounded)];
   showModalBottomSheet(context:context,backgroundColor:const Color(0xFF1B2935),showDragHandle:true,isScrollControlled:true,builder:(ctx)=>Padding(padding:const EdgeInsets.fromLTRB(20,8,20,30),child:Column(mainAxisSize:MainAxisSize.min,children:[
-   const Text('CHOOSE BOT LEVEL',style:TextStyle(fontWeight:FontWeight.w900,color:gold,letterSpacing:1.7,fontSize:16)),
-   const SizedBox(height:6),Text('Select how challenging your opponent will be.',style:TextStyle(fontSize:11,color:Colors.white.withOpacity(.55))),
+   const Text('PILIH LEVEL KOMPUTER',style:TextStyle(fontWeight:FontWeight.w900,color:gold,letterSpacing:1.7,fontSize:16)),
+   const SizedBox(height:6),Text('Pilih tingkat kesulitan lawan.',style:TextStyle(fontSize:11,color:Colors.white.withOpacity(.55))),
    const SizedBox(height:18),
    for(final item in choices)Padding(padding:const EdgeInsets.only(bottom:10),child:Material(color:const Color(0xFF263847),borderRadius:BorderRadius.circular(16),child:InkWell(borderRadius:BorderRadius.circular(16),onTap:(){Navigator.pop(ctx);open(context,true,item.$1);},child:Padding(padding:const EdgeInsets.all(15),child:Row(children:[
     Container(width:45,height:45,decoration:BoxDecoration(color:gold.withOpacity(.13),borderRadius:BorderRadius.circular(13)),child:Icon(item.$5,color:gold)),
@@ -102,28 +115,28 @@ class _GamePageState extends State<GamePage>{
  List<Map<String,dynamic>> legalMoves()=>(game.moves({'verbose':true}) as List).map((e)=>Map<String,dynamic>.from(e as Map)).toList();
  bool get finished=>game.game_over;
  String get status{
-  if(game.in_checkmate)return game.turn=='w'?'CHECKMATE · BLACK WINS':'CHECKMATE · WHITE WINS';
-  if(game.in_stalemate)return 'DRAW · STALEMATE';
-  if(game.in_draw)return 'DRAW';
-  if(game.in_check)return (game.turn=='w'?'WHITE':'BLACK')+' TO MOVE · CHECK!';
-  return (game.turn=='w'?'WHITE':'BLACK')+' TO MOVE';
+  if(game.in_checkmate)return isWhiteTurn(game)?'SKAKMAT · HITAM MENANG':'SKAKMAT · PUTIH MENANG';
+  if(game.in_stalemate)return 'REMIS · PAT';
+  if(game.in_draw)return 'REMIS';
+  if(game.in_check)return (isWhiteTurn(game)?'PUTIH':'HITAM')+' JALAN · SKAK!';
+  return (isWhiteTurn(game)?'PUTIH':'HITAM')+' JALAN';
  }
  void tapSquare(String sq){
-  if(finished||botThinking||(widget.vsBot&&game.turn=='b'))return;
+  if(finished||botThinking||(widget.vsBot&&!isWhiteTurn(game)))return;
   final piece=pieceAt(sq);
   if(selected!=null){final found=destinations.where((m)=>m['to']==sq).toList();if(found.isNotEmpty){makeMove(selected!,sq,found.first);return;}}
-  if(piece!=null&&((game.turn=='w'&&piece==piece.toUpperCase())||(game.turn=='b'&&piece==piece.toLowerCase()))){
+  if(piece!=null&&((isWhiteTurn(game)&&piece==piece.toUpperCase())||(!isWhiteTurn(game)&&piece==piece.toLowerCase()))){
    setState((){selected=sq;destinations=legalMoves().where((m)=>m['from']==sq).toList();});
   }else{setState((){selected=null;destinations=[];});}
  }
  Future<void> makeMove(String from,String to,Map<String,dynamic> move)async{
   String? promotion=move['promotion'] as String?;
   if(promotion!=null){
-   promotion=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(backgroundColor:panel,title:const Text('PROMOTE PAWN'),content:Wrap(spacing:8,children:[for(final p in ['q','r','b','n'])TextButton(onPressed:()=>Navigator.pop(ctx,p),child:Text(p.toUpperCase(),style:const TextStyle(color:gold,fontSize:24)))])));
+   promotion=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(backgroundColor:panel,title:const Text('NAIKKAN PION'),content:Wrap(spacing:8,children:[for(final p in ['q','r','b','n'])TextButton(onPressed:()=>Navigator.pop(ctx,p),child:Text(p.toUpperCase(),style:const TextStyle(color:gold,fontSize:24)))])));
    if(promotion==null||!mounted)return;
   }
   setState(() { previousFens.add(game.fen); game.move({'from':from,'to':to,if(promotion!=null)'promotion':promotion}); lastFrom=from; lastTo=to; selected=null; destinations=[]; });
-  if(widget.vsBot&&!finished&&game.turn=='b')await botMove();
+  if(widget.vsBot&&!finished&&!isWhiteTurn(game))await botMove();
  }
  double material(chess.Chess pos){
   var score=0.0;
@@ -159,7 +172,7 @@ class _GamePageState extends State<GamePage>{
   });
  }
  @override Widget build(BuildContext context){
-  final whiteTurn=game.turn=='w';
+  final whiteTurn=isWhiteTurn(game);
   final levelName=['','BEGINNER','INTERMEDIATE','ADVANCED','MASTER'][widget.level];
   return Scaffold(
    body:Container(
@@ -171,32 +184,32 @@ class _GamePageState extends State<GamePage>{
        IconButton(onPressed:()=>Navigator.pop(context),style:IconButton.styleFrom(backgroundColor:Colors.white.withOpacity(.07)),icon:const Icon(Icons.arrow_back_rounded)),
        const SizedBox(width:8),const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
         Text('KING RAKA',style:TextStyle(color:gold,fontSize:15,fontWeight:FontWeight.w900,letterSpacing:2)),
-        Text('MATCH IN PROGRESS',style:TextStyle(color:Color(0xFF9BAAB5),fontSize:9,letterSpacing:1.5,fontWeight:FontWeight.w700))
+        Text('PERTANDINGAN BERLANGSUNG',style:TextStyle(color:Color(0xFF9BAAB5),fontSize:9,letterSpacing:1.5,fontWeight:FontWeight.w700))
        ])),
        IconButton(onPressed:restart,style:IconButton.styleFrom(backgroundColor:Colors.white.withOpacity(.07)),icon:const Icon(Icons.refresh_rounded,color:gold))
       ]),
       const SizedBox(height:13),
-      playerBar('BLACK',widget.vsBot?'KING RAKA BOT · '+levelName:'PLAYER 2',!whiteTurn,true),
+      playerBar('HITAM',widget.vsBot?'KOMPUTER KING RAKA · '+levelName:'PEMAIN 2',!whiteTurn,true),
       const SizedBox(height:12),
       Container(padding:const EdgeInsets.all(5),decoration:BoxDecoration(color:const Color(0xFF263847),borderRadius:BorderRadius.circular(13),border:Border.all(color:gold.withOpacity(.55)),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.28),blurRadius:22,offset:const Offset(0,10))]),child:board(boardSize-10)),
       const SizedBox(height:12),
-      playerBar('WHITE','PLAYER 1',whiteTurn,false),
+      playerBar('PUTIH','PEMAIN 1',whiteTurn,false),
       const SizedBox(height:14),
       Container(width:double.infinity,padding:const EdgeInsets.symmetric(horizontal:15,vertical:14),decoration:BoxDecoration(color:const Color(0xFF1B2935),borderRadius:BorderRadius.circular(16),border:Border.all(color:gold.withOpacity(.16))),child:Row(children:[
        Container(width:34,height:34,decoration:BoxDecoration(color:(finished?gold:(game.in_check?Colors.redAccent:Colors.greenAccent)).withOpacity(.13),borderRadius:BorderRadius.circular(11)),child:Icon(finished?Icons.flag_rounded:(game.in_check?Icons.warning_amber_rounded:Icons.hourglass_top_rounded),size:18,color:finished?gold:(game.in_check?Colors.redAccent:Colors.greenAccent))),
        const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(finished?'GAME FINISHED':botThinking?'BOT IS THINKING':game.in_check?'CHECK!':'YOUR TURN',style:const TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2,color:gold)),
-        const SizedBox(height:3),Text(botThinking?'KING RAKA is calculating a move…':status,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800))
+        Text(finished?'PERMAINAN SELESAI':botThinking?'KOMPUTER SEDANG BERPIKIR':game.in_check?'CHECK!':'GILIRAN BERMAIN',style:const TextStyle(fontSize:9,fontWeight:FontWeight.w900,letterSpacing:1.2,color:gold)),
+        const SizedBox(height:3),Text(botThinking?'KING RAKA sedang menentukan langkah…':status,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w800))
        ])),
-       if(widget.vsBot)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.12),borderRadius:BorderRadius.circular(9)),child:Text('LV '+widget.level.toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:10)))
+       if(widget.vsBot)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.12),borderRadius:BorderRadius.circular(9)),child:Text('LEVEL '+widget.level.toString(),style:const TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:10)))
       ])),
       const SizedBox(height:12),
       Row(children:[
-       Expanded(child:OutlinedButton.icon(style:OutlinedButton.styleFrom(foregroundColor:Colors.white,side:BorderSide(color:Colors.white.withOpacity(.18)),padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:previousFens.isEmpty||botThinking?null:undo,icon:const Icon(Icons.undo_rounded,size:18),label:const Text('UNDO'))),
+       Expanded(child:OutlinedButton.icon(style:OutlinedButton.styleFrom(foregroundColor:Colors.white,side:BorderSide(color:Colors.white.withOpacity(.18)),padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:previousFens.isEmpty||botThinking?null:undo,icon:const Icon(Icons.undo_rounded,size:18),label:const Text('URUNG'))),
        const SizedBox(width:10),
-       Expanded(child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:bg,padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:restart,icon:const Icon(Icons.casino_outlined,size:18),label:const Text('NEW GAME',style:TextStyle(fontWeight:FontWeight.w900))))
+       Expanded(child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:bg,padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:restart,icon:const Icon(Icons.casino_outlined,size:18),label:const Text('PERMAINAN BARU',style:TextStyle(fontWeight:FontWeight.w900))))
       ]),
-      const SizedBox(height:14),Text('KING RAKA  •  PLAY OFFLINE',style:TextStyle(fontSize:9,letterSpacing:1.5,color:Colors.white.withOpacity(.32)))
+      const SizedBox(height:14),Text('KING RAKA  •  MODE LOKAL',style:TextStyle(fontSize:9,letterSpacing:1.5,color:Colors.white.withOpacity(.32)))
      ]))));
     }))
    )
@@ -218,7 +231,7 @@ class _GamePageState extends State<GamePage>{
     Text(name,style:TextStyle(fontWeight:FontWeight.w900,fontSize:11,letterSpacing:1,color:active?gold:Colors.white)),
     const SizedBox(height:3),Text(detail,style:TextStyle(fontSize:9,color:Colors.white.withOpacity(.55)))
    ])),
-   if(active)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.14),borderRadius:BorderRadius.circular(20)),child:const Row(children:[Icon(Icons.circle,size:6,color:gold),SizedBox(width:5),Text('TURN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:8,letterSpacing:.8))]))
+   if(active)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.14),borderRadius:BorderRadius.circular(20)),child:const Row(children:[Icon(Icons.circle,size:6,color:gold),SizedBox(width:5),Text('JALAN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:8,letterSpacing:.8))]))
   ]),
  );
  Widget board(double size){
@@ -226,9 +239,9 @@ class _GamePageState extends State<GamePage>{
   return Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(border:Border.all(color:gold,width:2),borderRadius:BorderRadius.circular(5),boxShadow:[BoxShadow(color:Colors.black.withOpacity(.35),blurRadius:18,offset:const Offset(0,8))]),child:Column(children:List.generate(8,(r)=>Row(children:List.generate(8,(f){
    final sq=String.fromCharCode(97+f)+(8-r).toString(),piece=pieceAt(sq);final light=(r+f).isEven;
    final isSelected=selected==sq,target=destinations.any((m)=>m['to']==sq),last=lastFrom==sq||lastTo==sq,whitePiece=piece!=null&&piece==piece.toUpperCase();
-   return GestureDetector(onTap:()=>tapSquare(sq),child:Container(width:cell,height:cell,color:isSelected?gold:last?const Color(0xFFD9C16C):light?cream:brown,child:Stack(alignment:Alignment.center,children:[
+   return GestureDetector(onTap:()=>tapSquare(sq),child:Container(width:cell,height:cell,color:isSelected?gold:last?const Color(0xFFD8B96A):light?cream:brown,child:Stack(alignment:Alignment.center,children:[
     if(target)Container(width:piece==null?cell*.24:cell*.82,height:piece==null?cell*.24:cell*.82,decoration:BoxDecoration(shape:BoxShape.circle,color:piece==null?const Color(0x990B3928):Colors.transparent,border:piece==null?null:Border.all(color:const Color(0xAA0B3928),width:3))),
-    if(piece!=null)Text(glyph[piece]??'',style:TextStyle(fontSize:cell*.76,height:1,color:whitePiece?Colors.white:const Color(0xFF171717),shadows:[Shadow(color:whitePiece?Colors.black87:Colors.white54,blurRadius:1,offset:const Offset(1,1))])),
+    if(piece!=null)Text(glyph[piece]??'',style:TextStyle(fontSize:cell*.76,height:1,color:whitePiece?Colors.white:const Color(0xFF171717),shadows:const [])),
     if(f==0)Positioned(left:3,top:2,child:Text((8-r).toString(),style:TextStyle(fontSize:8,fontWeight:FontWeight.bold,color:light?brown:cream))),
     if(r==7)Positioned(right:3,bottom:1,child:Text(String.fromCharCode(97+f),style:TextStyle(fontSize:8,fontWeight:FontWeight.bold,color:light?brown:cream))),
    ])));
