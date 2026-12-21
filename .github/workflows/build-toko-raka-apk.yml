@@ -1,4 +1,4 @@
-name: Build Toko Raka Web dan APK WebView
+name: Build Toko Raka Flutter Offline APK
 
 on:
   workflow_dispatch:
@@ -33,9 +33,17 @@ jobs:
         working-directory: warung-raka
         run: flutter create --platforms=web,android --org com.rakxz --project-name warung_raka .
 
-      - name: Install dependencies
+      - name: Prepare launcher icon from Toko Raka logo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 1024 -h 1024 warung-raka/assets/toko_raka_icon.svg -o warung-raka/assets/toko_raka_icon.png
+
+      - name: Install dependencies and generate Android launcher icons
         working-directory: warung-raka
-        run: flutter pub get
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Build Toko Raka website
         working-directory: warung-raka
@@ -51,14 +59,14 @@ jobs:
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build optimized ARM64 release APK (retry on Maven rate limit)
+      - name: Build native Flutter ARM64 release APK (retry on Maven rate limit)
         working-directory: warung-raka
         shell: bash
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4; do
             echo "ARM64 release APK build attempt $attempt of 4"
-            if flutter build apk --release --target lib/main_webview.dart --target-platform android-arm64; then
+            if flutter build apk --release --target lib/main.dart --target-platform android-arm64; then
               exit 0
             fi
             if [ "$attempt" -lt 4 ]; then
@@ -85,7 +93,7 @@ jobs:
       - name: Upload optimized ARM64 APK
         uses: actions/upload-artifact@v4
         with:
-          name: toko-raka-webview-apk-arm64
+          name: toko-raka-flutter-offline-apk-arm64
           path: warung-raka/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
