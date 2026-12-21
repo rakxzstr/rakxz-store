@@ -50,6 +50,7 @@ class _GamePlayPageState extends State<GamePlayPage> {
 
   int get _players => widget.players.clamp(2, widget.game == 'Karambol' ? 4 : widget.game == 'Gapleh' ? 4 : 10);
   String get _playerName => widget.vsBot ? (turn == 0 ? 'KAMU' : 'BOT ${turn}') : 'PEMAIN ${turn + 1}';
+  int get _visiblePlayer => widget.vsBot ? 0 : turn;
 
   void _setupUno() {
     const colors = ['R', 'G', 'B', 'Y'];
@@ -69,7 +70,7 @@ class _GamePlayPageState extends State<GamePlayPage> {
   String _drawUno() { if (unoDeck.isEmpty && unoDiscard.length > 1) { final top = unoDiscard.removeLast(); unoDeck.addAll(unoDiscard); unoDeck.shuffle(_random); unoDiscard..clear()..add(top); } return unoDeck.isEmpty ? 'R:0' : unoDeck.removeLast(); }
   String _unoColor(String card) => card.split(':').first;
   String _unoValue(String card) => card.split(':').last;
-  bool _unoLegal(String card) { final top = unoDiscard.last; return _unoColor(card) == 'W' || _unoColor(card) == _unoColor(top) || _unoValue(card) == _unoValue(top); }
+  bool _unoLegal(String card) { final top = unoDiscard.last; return _unoColor(card) == 'W' || _unoColor(top) == 'W' || _unoColor(card) == _unoColor(top) || _unoValue(card) == _unoValue(top); }
 
   void _unoPlay(int index) {
     if (finished || turn != 0 && widget.vsBot) return;
@@ -228,10 +229,10 @@ class _GamePlayPageState extends State<GamePlayPage> {
       carromCoins = max(0, carromCoins - 1); score++;
       carromTarget = null;
       if (carromCoins == 0) { finished = true; message = 'SEMUA KOIN MASUK! KAMU MENANG.'; }
-      else { carromTurn = (carromTurn + 1) % _players; message = 'Koin berhasil dipukul. Giliran ${widget.vsBot ? 'BOT' : 'pemain berikutnya'}.'; }
+      else { carromTurn = (carromTurn + 1) % _players; turn = carromTurn; message = 'Koin berhasil dipukul. Giliran ${widget.vsBot ? 'BOT' : 'pemain berikutnya'}.'; }
     });
     if (widget.vsBot && !finished && carromTurn != 0) {
-      Future.delayed(const Duration(milliseconds: 700), () { if (!mounted || finished) return; setState(() { carromCoins = max(0, carromCoins - 1); if (carromCoins == 0) { finished = true; message = 'BOT menyelesaikan papan.'; } else { carromTurn = 0; message = 'Giliran kamu.'; } }); });
+      Future.delayed(const Duration(milliseconds: 700), () { if (!mounted || finished) return; setState(() { carromCoins = max(0, carromCoins - 1); if (carromCoins == 0) { finished = true; message = 'BOT menyelesaikan papan.'; } else { carromTurn = 0; turn = 0; message = 'Giliran kamu.'; } }); });
     }
   }
 
@@ -273,9 +274,9 @@ class _GamePlayPageState extends State<GamePlayPage> {
     const SizedBox(height: 12),
     _UnoCard(card: unoDiscard.last, large: true),
     const Spacer(),
-    Text('KARTU KAMU · ${hands[0].length}', style: const TextStyle(color: _ink, fontWeight: FontWeight.w900, fontSize: 11)),
+    Text('KARTU ${widget.vsBot ? 'KAMU' : 'PEMAIN ${turn + 1}'} · ${hands[_visiblePlayer].length}', style: const TextStyle(color: _ink, fontWeight: FontWeight.w900, fontSize: 11)),
     const SizedBox(height: 10),
-    Wrap(spacing: 7, runSpacing: 9, alignment: WrapAlignment.center, children: List.generate(hands[0].length, (i) => GestureDetector(onTap: () => _unoPlay(i), child: _UnoCard(card: hands[0][i])))),
+    Wrap(spacing: 7, runSpacing: 9, alignment: WrapAlignment.center, children: List.generate(hands[_visiblePlayer].length, (i) => GestureDetector(onTap: () => _unoPlay(i), child: _UnoCard(card: hands[_visiblePlayer][i])))),
   ]));
 
   Widget _dominoBoard() => Padding(padding: const EdgeInsets.all(14), child: Column(children: [
@@ -286,7 +287,7 @@ class _GamePlayPageState extends State<GamePlayPage> {
     Expanded(child: SingleChildScrollView(child: Center(child: Wrap(spacing: 5, runSpacing: 7, alignment: WrapAlignment.center, children: dominoChain.map((d) => _DominoView(tile: d)).toList())))),
     const Text('DOMINO DI TANGANMU · ketuk untuk memasang di kanan', style: TextStyle(color: _ink, fontSize: 10, fontWeight: FontWeight.w800)),
     const SizedBox(height: 10),
-    Wrap(spacing: 6, runSpacing: 7, alignment: WrapAlignment.center, children: List.generate(_dominoPlayerHands[0].length, (i) => GestureDetector(onTap: () => _dominoPlay(i, false), child: _DominoView(tile: _dominoPlayerHands[0][i])))),
+    Wrap(spacing: 6, runSpacing: 7, alignment: WrapAlignment.center, children: List.generate(_dominoPlayerHands[_visiblePlayer].length, (i) => GestureDetector(onTap: () => _dominoPlay(i, false), child: _DominoView(tile: _dominoPlayerHands[0][i])))),
   ]));
 
   Widget _remiBoard() => Padding(padding: const EdgeInsets.all(12), child: Column(children: [
@@ -297,11 +298,11 @@ class _GamePlayPageState extends State<GamePlayPage> {
     if (remiDiscard.isNotEmpty) _PlayingCard(card: remiDiscard.last),
     const Spacer(),
     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text('KARTU KAMU · ${remiHands[0].length}', style: const TextStyle(color: _ink, fontSize: 10, fontWeight: FontWeight.w900)),
+      Text('KARTU KAMU · ${remiHands[_visiblePlayer].length}', style: const TextStyle(color: _ink, fontSize: 10, fontWeight: FontWeight.w900)),
       Text('DECK ${remiDeck.length}', style: const TextStyle(color: _ink, fontSize: 10, fontWeight: FontWeight.w800)),
     ]),
     const SizedBox(height: 9),
-    Expanded(child: SingleChildScrollView(child: Wrap(spacing: 5, runSpacing: 7, alignment: WrapAlignment.center, children: List.generate(remiHands[0].length, (i) => GestureDetector(onTap: () => _remiDiscard(i), child: _PlayingCard(card: remiHands[0][i], small: true))))),
+    Expanded(child: SingleChildScrollView(child: Wrap(spacing: 5, runSpacing: 7, alignment: WrapAlignment.center, children: List.generate(remiHands[_visiblePlayer].length, (i) => GestureDetector(onTap: () => _remiDiscard(i), child: _PlayingCard(card: remiHands[_visiblePlayer][i], small: true))))),
   ]));
 
   Widget _carromBoard() => Padding(padding: const EdgeInsets.all(16), child: Column(children: [
@@ -322,7 +323,7 @@ class _GamePlayPageState extends State<GamePlayPage> {
   ]));
 
   Widget _buildActions() {
-    if (widget.game == 'UNO') return Row(children: [Expanded(child: OutlinedButton.icon(onPressed: _unoDraw, icon: const Icon(Icons.add), label: const Text('AMBIL KARTU'))), const SizedBox(width: 8), Expanded(child: FilledButton(onPressed: hands[0].any(_unoLegal) ? null : _unoDraw, child: const Text('LEWATI GILIRAN')))]);
+    if (widget.game == 'UNO') return Row(children: [Expanded(child: OutlinedButton.icon(onPressed: _unoDraw, icon: const Icon(Icons.add), label: const Text('AMBIL KARTU'))), const SizedBox(width: 8), Expanded(child: FilledButton(onPressed: hands[_visiblePlayer].any(_unoLegal) ? null : _unoDraw, child: const Text('LEWATI GILIRAN')))]);
     if (widget.game == 'Gapleh') return Row(children: [Expanded(child: FilledButton(onPressed: _dominoDraw, child: const Text('AMBIL / LEWATI'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: () => setState(() => message = 'Ujung kiri ${dominoChain.first.a} · ujung kanan ${dominoChain.last.b}'), child: const Text('LIHAT UJUNG')))]);
     if (widget.game == 'Remi Bebas') return Row(children: [Expanded(child: FilledButton(onPressed: _remiDraw, child: const Text('AMBIL KARTU'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: () => _say('Pilih kartu di tangan untuk membuangnya.'), child: const Text('BUANG KARTU')))]);
     return SizedBox(width: double.infinity, child: FilledButton(onPressed: _carromHit, child: const Text('PUKUL STRIKER')));
