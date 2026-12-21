@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:chess/chess.dart' as chess;
 import 'game_hub.dart';
 
-const gold=Color(0xFFE5B84B), bg=Color(0xFF101820), panel=Color(0xFF1B2935), cream=Color(0xFFF0D9B5), brown=Color(0xFF9B6B45);
+const gold=Color(0xFFD5A52E), bg=Color(0xFFFFF8E9), panel=Color(0xFFFFFFFF), cream=Color(0xFFFFF3D7), brown=Color(0xFFB88755);
 bool isWhiteTurn(chess.Chess game)=>game.turn.index==0;
 
 class _NetworkBadge extends StatefulWidget { const _NetworkBadge(); @override State<_NetworkBadge> createState()=>_NetworkBadgeState(); }
@@ -21,7 +21,7 @@ void main()=>runApp(const KingRakaApp());
 
 class KingRakaApp extends StatelessWidget {
  const KingRakaApp({super.key});
- @override Widget build(BuildContext context)=>MaterialApp(title:'KING RAKA',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:bg,colorScheme:ColorScheme.fromSeed(seedColor:gold,brightness:Brightness.dark)),home:GameHubPage(onOpenChess:(context,vsBot,level)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>GamePage(vsBot:vsBot,level:level)))));
+ @override Widget build(BuildContext context)=>MaterialApp(title:'KING RAKA',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,brightness:Brightness.light,scaffoldBackgroundColor:bg,colorScheme:ColorScheme.fromSeed(seedColor:gold,brightness:Brightness.light)),home:GameHubPage(onOpenChess:(context,vsBot,level)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>GamePage(vsBot:vsBot,level:level)))));
 }
 
 class HomePage extends StatelessWidget {
@@ -47,7 +47,7 @@ class HomePage extends StatelessWidget {
     ]))),
     const SizedBox(height:24),
     const Text('PILIH MODE PERMAINAN',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900,letterSpacing:1.2)),
-    const SizedBox(height:6),Text('Asah strategi dan menangkan setiap pertandingan.',style:TextStyle(fontSize:12,color:Colors.white.withOpacity(.55))),
+    const SizedBox(height:6),Text('Asah strategi dan menangkan setiap pertandingan.',style:TextStyle(fontSize:12,color:const Color(0xFF77818A))),
     const SizedBox(height:17),
     _MenuButton(icon:Icons.smart_toy_rounded,title:'LAWAN KOMPUTER',subtitle:'4 tingkat kesulitan · Bisa dimainkan kapan saja',tag:'SOLO',onTap:()=>levels(context)),
     const SizedBox(height:12),
@@ -231,7 +231,7 @@ class _GamePageState extends State<GamePage>{
   final levelName=['','PEMULA','MENENGAH','MAHIR','AHLI'][widget.level];
   return Scaffold(
    body:Container(
-    decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFF1D303E),bg,Color(0xFF090F15)])),
+    decoration:const BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xFFFFFDF7),bg,Color(0xFFF0E4CE)])),
     child:SafeArea(child:LayoutBuilder(builder:(context,box){
      final boardSize=min(box.maxWidth-28,box.maxHeight-230).clamp(250.0,560.0).toDouble();
      return SingleChildScrollView(padding:const EdgeInsets.fromLTRB(14,8,14,22),child:Center(child:SizedBox(width:boardSize,child:Column(children:[
@@ -260,11 +260,11 @@ class _GamePageState extends State<GamePage>{
       ])),
       const SizedBox(height:12),
       Row(children:[
-       Expanded(child:OutlinedButton.icon(style:OutlinedButton.styleFrom(foregroundColor:Colors.white,side:BorderSide(color:Colors.white.withOpacity(.18)),padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:previousFens.isEmpty||botThinking?null:undo,icon:const Icon(Icons.undo_rounded,size:18),label:const Text('URUNG'))),
+       Expanded(child:OutlinedButton.icon(style:OutlinedButton.styleFrom(foregroundColor:const Color(0xFF263746),side:const BorderSide(color:Color(0xFFD8D0C1)),padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:previousFens.isEmpty||botThinking?null:undo,icon:const Icon(Icons.undo_rounded,size:18),label:const Text('URUNG'))),
        const SizedBox(width:10),
        Expanded(child:FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:gold,foregroundColor:bg,padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))),onPressed:restart,icon:const Icon(Icons.casino_outlined,size:18),label:const Text('PERMAINAN BARU',style:TextStyle(fontWeight:FontWeight.w900))))
       ]),
-      const SizedBox(height:14),Text('KING RAKA  •  MODE LOKAL',style:TextStyle(fontSize:9,letterSpacing:1.5,color:Colors.white.withOpacity(.32)))
+      const SizedBox(height:14),Text('KING RAKA  •  MODE LOKAL',style:TextStyle(fontSize:9,letterSpacing:1.5,color:const Color(0xFF8E887C)))
      ]))));
     }))
    )
@@ -280,10 +280,10 @@ class _GamePageState extends State<GamePage>{
    boxShadow:active?[BoxShadow(color:gold.withOpacity(.09),blurRadius:15)]:[],
   ),
   child:Row(children:[
-   Container(width:38,height:38,decoration:BoxDecoration(color:top?const Color(0xFF344451):cream,borderRadius:BorderRadius.circular(12),border:Border.all(color:top?Colors.white24:gold.withOpacity(.45))),child:Icon(top?Icons.smart_toy_rounded:Icons.person_rounded,size:21,color:top?Colors.white:const Color(0xFF263746))),
+   Container(width:38,height:38,decoration:BoxDecoration(color:top?const Color(0xFFFFE7A8):cream,borderRadius:BorderRadius.circular(12),border:Border.all(color:top?Colors.white24:gold.withOpacity(.45))),child:Icon(top?Icons.smart_toy_rounded:Icons.person_rounded,size:21,color:const Color(0xFF263746))),
    const SizedBox(width:11),
    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    Text(name,style:TextStyle(fontWeight:FontWeight.w900,fontSize:11,letterSpacing:1,color:active?gold:Colors.white)),
+    Text(name,style:TextStyle(fontWeight:FontWeight.w900,fontSize:11,letterSpacing:1,color:active?const Color(0xFF8A6417):const Color(0xFF263746))),
     const SizedBox(height:3),Text(detail,style:TextStyle(fontSize:9,color:Colors.white.withOpacity(.55)))
    ])),
    if(active)Container(padding:const EdgeInsets.symmetric(horizontal:9,vertical:6),decoration:BoxDecoration(color:gold.withOpacity(.14),borderRadius:BorderRadius.circular(20)),child:const Row(children:[Icon(Icons.circle,size:6,color:gold),SizedBox(width:5),Text('JALAN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:8,letterSpacing:.8))]))
