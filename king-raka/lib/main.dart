@@ -87,7 +87,7 @@ class _GamePageState extends State<GamePage>{
    promotion=await showDialog<String>(context:context,builder:(ctx)=>AlertDialog(backgroundColor:panel,title:const Text('PROMOTE PAWN'),content:Wrap(spacing:8,children:[for(final p in ['q','r','b','n'])TextButton(onPressed:()=>Navigator.pop(ctx,p),child:Text(p.toUpperCase(),style:const TextStyle(color:gold,fontSize:24)))])));
    if(promotion==null||!mounted)return;
   }
-  setState(()=>{previousFens.add(game.fen),game.move({'from':from,'to':to,if(promotion!=null)'promotion':promotion}),lastFrom=from,lastTo=to,selected=null,destinations=[]});
+  setState(() { previousFens.add(game.fen); game.move({'from':from,'to':to,if(promotion!=null)'promotion':promotion}); lastFrom=from; lastTo=to; selected=null; destinations=[]; });
   if(widget.vsBot&&!finished&&game.turn==chess.BLACK)await botMove();
  }
  double material(chess.Chess pos){
@@ -112,9 +112,9 @@ class _GamePageState extends State<GamePage>{
   scored.sort((a,b)=>b.score.compareTo(a.score));final rng=Random();
   final chosen=widget.level==1?options[rng.nextInt(options.length)]:widget.level==2?scored[rng.nextInt(min(3,scored.length))].move:scored.first.move;
   if(!mounted)return;
-  setState(()=>{previousFens.add(game.fen),game.move(chosen['san']),lastFrom=chosen['from'],lastTo=chosen['to'],botThinking=false,selected=null,destinations=[]});
+  setState(() { previousFens.add(game.fen); game.move(chosen['san']); lastFrom=chosen['from']; lastTo=chosen['to']; botThinking=false; selected=null; destinations=[]; });
  }
- void restart()=>setState(()=>{game=chess.Chess(),selected=null,destinations=[],previousFens.clear(),lastFrom=null,lastTo=null,botThinking=false});
+ void restart()=>setState(() { game=chess.Chess(); selected=null; destinations=[]; previousFens.clear(); lastFrom=null; lastTo=null; botThinking=false; });
  void undo(){
   if(previousFens.isEmpty||botThinking)return;
   setState((){
