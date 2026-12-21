@@ -137,12 +137,14 @@ class _GamePlayPageState extends State<GamePlayPage> {
     final hand = _dominoPlayerHands[turn];
     if (index < 0 || index >= hand.length) return;
     final tile = hand[index];
-    final edge = left ? dominoChain.first.a : dominoChain.last.b;
-    if (tile.a != edge && tile.b != edge && dominoChain.isNotEmpty) { _say('Angka domino tidak cocok dengan ujung rantai.'); return; }
+    var placeLeft = left;
+    if (dominoChain.isNotEmpty && !placeLeft && tile.a != dominoChain.last.b && tile.b != dominoChain.last.b && (tile.a == dominoChain.first.a || tile.b == dominoChain.first.a)) placeLeft = true;
+    final edge = dominoChain.isEmpty ? tile.a : placeLeft ? dominoChain.first.a : dominoChain.last.b;
+    if (dominoChain.isNotEmpty && tile.a != edge && tile.b != edge) { _say('Angka domino tidak cocok dengan ujung rantai.'); return; }
     setState(() {
       hand.removeAt(index);
       if (dominoChain.isEmpty) dominoChain.add(tile);
-      else if (left) dominoChain.insert(0, tile.a == edge ? tile : tile.flip());
+      else if (placeLeft) dominoChain.insert(0, tile.a == edge ? tile : tile.flip());
       else dominoChain.add(tile.a == edge ? tile.flip() : tile);
       if (hand.isEmpty) { finished = true; message = 'PEMAIN ${turn + 1} MENANG!'; return; }
       turn = (turn + 1) % _players; message = 'Giliran ${_playerName}.';
