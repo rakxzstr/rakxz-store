@@ -204,11 +204,38 @@ class _GamePlayPageState extends State<GamePlayPage> {
     return sameRank || sequence;
   }
 
+  bool _isWinningRemiHand(List<_Card> cards) {
+    if (cards.length != 13) return false;
+    final groups = <int>[];
+    for (var i = 0; i < cards.length; i++) {
+      for (var j = i + 1; j < cards.length; j++) {
+        for (var k = j + 1; k < cards.length; k++) {
+          final three = [cards[i], cards[j], cards[k]];
+          if (_validMeld(three)) groups.add((1 << i) | (1 << j) | (1 << k));
+          for (var l = k + 1; l < cards.length; l++) {
+            if (_validMeld([...three, cards[l]])) groups.add((1 << i) | (1 << j) | (1 << k) | (1 << l));
+          }
+        }
+      }
+    }
+    final full = (1 << cards.length) - 1;
+    bool cover(int mask) {
+      if (mask == full) return true;
+      var first = 0;
+      while ((mask & (1 << first)) != 0) { first++; }
+      for (final group in groups) {
+        if ((group & (1 << first)) != 0 && (group & mask) == 0 && cover(mask | group)) return true;
+      }
+      return false;
+    }
+    return cover(0);
+  }
+
   void _remiDiscard(int index) {
     if (finished || turn != 0 && widget.vsBot) return;
     setState(() {
       final card = remiHands[turn].removeAt(index); remiDiscard.add(card);
-      if (remiHands[turn].isEmpty) { finished = true; message = 'PEMAIN ${turn + 1} MENANG!'; }
+      if (remiHands[turn].isEmpty || _isWinningRemiHand(remiHands[turn])) { finished = true; message = 'PEMAIN ${turn + 1} MENANG! Kombinasi kartu lengkap.'; }
       else { turn = (turn + 1) % _players; message = 'Giliran ${_playerName} mengambil kartu.'; }
     });
     _runRemiBots();
