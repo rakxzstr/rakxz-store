@@ -336,22 +336,107 @@ class _GamePlayPageState extends State<GamePlayPage> {
       Text('DECK ${remiDeck.length}', style: const TextStyle(color: _ink, fontSize: 10, fontWeight: FontWeight.w800)),
     ]),
     const SizedBox(height: 9),
-    Expanded(child: SingleChildScrollView(child: Wrap(spacing: 5, runSpacing: 7, alignment: WrapAlignment.center, children: List.generate(remiHands[_visiblePlayer].length, (i) => GestureDetector(onTap: () => _remiDiscard(i), child: _PlayingCard(card: remiHands[_visiblePlayer][i], small: true))))),
+    Expanded(
+      child: SingleChildScrollView(
+        child: Wrap(
+          spacing: 5,
+          runSpacing: 7,
+          alignment: WrapAlignment.center,
+          children: List.generate(
+            remiHands[_visiblePlayer].length,
+            (i) => GestureDetector(
+              onTap: () => _remiDiscard(i),
+              child: _PlayingCard(
+                card: remiHands[_visiblePlayer][i],
+                small: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
   ]));
 
   Widget _carromBoard() => Padding(padding: const EdgeInsets.all(16), child: Column(children: [
     Wrap(spacing: 7, children: List.generate(_players, (i) => _playerChip(i, i == 0 ? score.toString() : '0'))),
     const SizedBox(height: 14),
-    Expanded(child: AspectRatio(aspectRatio: 1, child: Container(decoration: BoxDecoration(color: const Color(0xFFD6A66B), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFF8C5B2D), width: 8), boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 5))]), child: Stack(alignment: Alignment.center, children: [
-      Positioned.fill(child: Padding(padding: const EdgeInsets.all(22), child: DecoratedBox(decoration: BoxDecoration(border: Border.all(color: const Color(0xFF8C5B2D), width: 2), borderRadius: BorderRadius.circular(8))))),
-      Container(width: 100, height: 100, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFF8C5B2D), width: 2))),
-      for (var i = 0; i < carromCoins; i++) Positioned(left: 30 + (i % 3) * 25.0, top: 35 + (i ~/ 3) * 25.0, child: Container(width: 19, height: 19, decoration: BoxDecoration(shape: BoxShape.circle, color: i.isEven ? Colors.black87 : Colors.white, border: Border.all(color: const Color(0xFF8C5B2D), width: 2)))),
-      const Positioned(left: 5, top: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
-      const Positioned(right: 5, top: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
-      const Positioned(left: 5, bottom: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
-      const Positioned(right: 5, bottom: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
-      Positioned(bottom: 18, child: GestureDetector(onTap: () => setState(() => carromTarget = carromTarget == null ? 0 : null), child: Container(width: 38, height: 38, decoration: BoxDecoration(shape: BoxShape.circle, color: carromTarget == null ? const Color(0xFFDA3E37) : _gold, border: Border.all(color: Colors.white, width: 3)), child: const Icon(Icons.touch_app, color: Colors.white, size: 18)))),
-    ]))),
+    Expanded(
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFD6A66B),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFF8C5B2D), width: 8),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x22000000),
+                blurRadius: 12,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.all(22),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFF8C5B2D), width: 2),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFF8C5B2D), width: 2),
+                ),
+              ),
+              for (var i = 0; i < carromCoins; i++)
+                Positioned(
+                  left: 30 + (i % 3) * 25.0,
+                  top: 35 + (i ~/ 3) * 25.0,
+                  child: Container(
+                    width: 19,
+                    height: 19,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i.isEven ? Colors.black87 : Colors.white,
+                      border: Border.all(color: const Color(0xFF8C5B2D), width: 2),
+                    ),
+                  ),
+                ),
+              const Positioned(left: 5, top: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
+              const Positioned(right: 5, top: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
+              const Positioned(left: 5, bottom: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
+              const Positioned(right: 5, bottom: 5, child: Icon(Icons.circle, size: 23, color: Color(0xFF4A2616))),
+              Positioned(
+                bottom: 18,
+                child: GestureDetector(
+                  onTap: () => setState(() => carromTarget = carromTarget == null ? 0 : null),
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: carromTarget == null ? const Color(0xFFDA3E37) : _gold,
+                      border: Border.all(color: Colors.white, width: 3),
+                    ),
+                    child: const Icon(Icons.touch_app, color: Colors.white, size: 18),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
     const SizedBox(height: 12),
     Text('KOIN TERSISA: $carromCoins · Ketuk striker untuk membidik.', style: const TextStyle(color: _ink, fontWeight: FontWeight.w800, fontSize: 10)),
   ]));
@@ -371,12 +456,62 @@ class _GamePlayPageState extends State<GamePlayPage> {
 }
 
 class _UnoCard extends StatelessWidget {
-  final String card; final bool large;
+  final String card;
+  final bool large;
+
   const _UnoCard({required this.card, this.large = false});
+
   @override
   Widget build(BuildContext context) {
-    final parts = card.split(':'); final color = switch (parts.first) {'R' => const Color(0xFFE64B45), 'G' => const Color(0xFF2DAD72), 'B' => const Color(0xFF3987D8), 'Y' => const Color(0xFFE8BD36), _ => const Color(0xFF35333A)};
-    return Container(width: large ? 88 : 48, height: large ? 132 : 76, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 4, offset: Offset(0, 3))]), child: Center(child: Transform.rotate(angle: -.12, child: Container(width: large ? 65 : 37, height: large ? 100 : 56, decoration: BoxDecoration(color: Colors.white.withOpacity(.2), borderRadius: BorderRadius.circular(50)), child: Center(child: Text(parts.last, textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: large ? 23 : 12, fontWeight: FontWeight.w900))))));
+    final parts = card.split(':');
+    final color = switch (parts.first) {
+      'R' => const Color(0xFFE64B45),
+      'G' => const Color(0xFF2DAD72),
+      'B' => const Color(0xFF3987D8),
+      'Y' => const Color(0xFFE8BD36),
+      _ => const Color(0xFF35333A),
+    };
+
+    return Container(
+      width: large ? 88 : 48,
+      height: large ? 132 : 76,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 4,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Transform.rotate(
+          angle: -.12,
+          child: Container(
+            width: large ? 65 : 37,
+            height: large ? 100 : 56,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(.2),
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: Center(
+              child: Text(
+                parts.last,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: large ? 23 : 12,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
