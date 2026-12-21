@@ -93,6 +93,60 @@ class _MenuButton extends StatelessWidget{
  ]))));
 }
 
+
+class ChessPiecePainter extends CustomPainter {
+ final String piece;
+ ChessPiecePainter(this.piece);
+ @override
+ void paint(Canvas canvas, Size size) {
+  canvas.save();
+  canvas.scale(size.width/100,size.height/100);
+  final white=piece==piece.toUpperCase();
+  final fill=Paint()..color=white?const Color(0xFFFFF8E9):const Color(0xFF202124)..style=PaintingStyle.fill;
+  final line=Paint()..color=white?const Color(0xFF8B765B):const Color(0xFF090B0D)..style=PaintingStyle.stroke..strokeWidth=3.2..strokeJoin=StrokeJoin.round..strokeCap=StrokeCap.round;
+  void shape(List<Offset> pts) {
+   final p=Path()..moveTo(pts.first.dx,pts.first.dy);
+   for(final pt in pts.skip(1)) { p.lineTo(pt.dx,pt.dy); }
+   p.close(); canvas.drawPath(p,fill); canvas.drawPath(p,line);
+  }
+  void circle(double x,double y,double r) { canvas.drawCircle(Offset(x,y),r,fill); canvas.drawCircle(Offset(x,y),r,line); }
+  void base() {
+   shape([const Offset(20,88),const Offset(25,81),const Offset(75,81),const Offset(80,88),const Offset(78,94),const Offset(22,94)]);
+   shape([const Offset(27,80),const Offset(32,75),const Offset(68,75),const Offset(73,80)]);
+  }
+  switch(piece.toLowerCase()) {
+   case 'p':
+    circle(50,22,12);
+    shape([const Offset(43,35),const Offset(57,35),const Offset(61,48),const Offset(68,72),const Offset(32,72),const Offset(39,48)]);
+    base();
+   case 'r':
+    shape([const Offset(29,18),const Offset(40,18),const Offset(40,28),const Offset(60,28),const Offset(60,18),const Offset(71,18),const Offset(71,39),const Offset(65,44),const Offset(65,73),const Offset(35,73),const Offset(35,44),const Offset(29,39)]);
+    shape([const Offset(24,10),const Offset(39,10),const Offset(39,18),const Offset(50,18),const Offset(50,10),const Offset(61,10),const Offset(61,18),const Offset(76,18),const Offset(76,10),const Offset(83,10),const Offset(83,32),const Offset(17,32),const Offset(17,10)]);
+    base();
+   case 'n':
+    shape([const Offset(25,75),const Offset(30,59),const Offset(24,43),const Offset(35,23),const Offset(55,10),const Offset(52,25),const Offset(69,35),const Offset(77,57),const Offset(70,75)]);
+    circle(58,32,3);
+    base();
+   case 'b':
+    shape([const Offset(50,10),const Offset(63,25),const Offset(58,39),const Offset(69,67),const Offset(31,67),const Offset(42,39),const Offset(37,25)]);
+    circle(50,12,4);
+    canvas.drawLine(const Offset(42,48),const Offset(58,31),line);
+    base();
+   case 'q':
+    shape([const Offset(30,35),const Offset(23,70),const Offset(77,70),const Offset(70,35),const Offset(61,45),const Offset(50,31),const Offset(39,45)]);
+    shape([const Offset(18,25),const Offset(31,39),const Offset(50,27),const Offset(69,39),const Offset(82,25),const Offset(74,55),const Offset(26,55)]);
+    circle(18,20,5); circle(31,12,5); circle(50,9,5); circle(69,12,5); circle(82,20,5);
+    base();
+   case 'k':
+    shape([const Offset(31,34),const Offset(69,34),const Offset(64,49),const Offset(72,72),const Offset(28,72),const Offset(36,49)]);
+    shape([const Offset(45,5),const Offset(55,5),const Offset(55,16),const Offset(66,16),const Offset(66,25),const Offset(55,25),const Offset(55,31),const Offset(45,31),const Offset(45,25),const Offset(34,25),const Offset(34,16),const Offset(45,16)]);
+    base();
+  }
+  canvas.restore();
+ }
+ @override bool shouldRepaint(covariant ChessPiecePainter oldDelegate)=>oldDelegate.piece!=piece;
+}
+
 class GamePage extends StatefulWidget{
  final bool vsBot;final int level;
  const GamePage({super.key,required this.vsBot,required this.level});
@@ -241,7 +295,7 @@ class _GamePageState extends State<GamePage>{
    final isSelected=selected==sq,target=destinations.any((m)=>m['to']==sq),last=lastFrom==sq||lastTo==sq,whitePiece=piece!=null&&piece==piece.toUpperCase();
    return GestureDetector(onTap:()=>tapSquare(sq),child:Container(width:cell,height:cell,color:isSelected?gold:last?const Color(0xFFD8B96A):light?cream:brown,child:Stack(alignment:Alignment.center,children:[
     if(target)Container(width:piece==null?cell*.24:cell*.82,height:piece==null?cell*.24:cell*.82,decoration:BoxDecoration(shape:BoxShape.circle,color:piece==null?const Color(0x990B3928):Colors.transparent,border:piece==null?null:Border.all(color:const Color(0xAA0B3928),width:3))),
-    if(piece!=null)Text(glyph[piece]??'',style:TextStyle(fontSize:cell*.76,height:1,color:whitePiece?Colors.white:const Color(0xFF171717),shadows:const [])),
+    if(piece!=null)CustomPaint(size:Size.square(cell*.78),painter:ChessPiecePainter(piece)),
     if(f==0)Positioned(left:3,top:2,child:Text((8-r).toString(),style:TextStyle(fontSize:8,fontWeight:FontWeight.bold,color:light?brown:cream))),
     if(r==7)Positioned(right:3,bottom:1,child:Text(String.fromCharCode(97+f),style:TextStyle(fontSize:8,fontWeight:FontWeight.bold,color:light?brown:cream))),
    ])));
