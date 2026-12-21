@@ -5,14 +5,15 @@ const _bg = Color(0xFF101820);
 const _panel = Color(0xFF1B2935);
 
 class GameHubPage extends StatelessWidget {
-  const GameHubPage({super.key});
+  final void Function(BuildContext context, bool vsBot, int level) onOpenChess;
+  const GameHubPage({super.key, required this.onOpenChess});
 
   static const _games = <_GameInfo>[
     _GameInfo('Catur', 'Strategi klasik di atas papan', Icons.grid_4x4_rounded, '2 pemain', Color(0xFFD9B56A)),
     _GameInfo('Karambol', 'Bidik koin dan masukkan ke lubang', Icons.circle_outlined, '1–4 pemain', Color(0xFF66C7A5)),
     _GameInfo('UNO', 'Kartu warna dan aksi seru', Icons.style_rounded, '2–10 pemain', Color(0xFFE66C65)),
     _GameInfo('Gapleh', 'Susun domino dan habiskan kartu', Icons.extension_rounded, '2–4 pemain', Color(0xFF78A9E8)),
-    _GameInfo('Remi Bebas', 'Bentuk set dan urutan kartu', Icons playing_cards_rounded, '2–10 pemain', Color(0xFFB99AE8)),
+    _GameInfo('Remi Bebas', 'Bentuk set dan urutan kartu', Icons.style_rounded, '2–10 pemain', Color(0xFFB99AE8)),
   ];
 
   @override
@@ -104,20 +105,54 @@ class GameHubPage extends StatelessWidget {
           const SizedBox(height: 20),
           _ModeTile(icon: Icons.smart_toy_rounded, title: 'LAWAN BOT', detail: 'Bermain offline melawan komputer', onTap: () {
             Navigator.pop(sheetContext);
-            if (game.name == 'Catur') Navigator.push(context, MaterialPageRoute(builder: (_) => const _ChessModeLauncher()));
-            else _showComingSoon(context, game.name, 'Mode BOT');
+            if (game.name == 'Catur') {
+              _openChessLevels(context);
+            } else {
+              _showComingSoon(context, game.name, 'Mode BOT');
+            }
           }),
           const SizedBox(height: 9),
           _ModeTile(icon: Icons.people_alt_rounded, title: 'MAIN LOKAL', detail: 'Bergantian menggunakan satu perangkat', onTap: () {
             Navigator.pop(sheetContext);
-            if (game.name == 'Catur') Navigator.push(context, MaterialPageRoute(builder: (_) => const _ChessModeLauncher(local: true)));
-            else _showComingSoon(context, game.name, 'Mode lokal');
+            if (game.name == 'Catur') {
+              onOpenChess(context, false, 1);
+            } else {
+              _showComingSoon(context, game.name, 'Mode lokal');
+            }
           }),
           const SizedBox(height: 9),
           _ModeTile(icon: Icons.public_rounded, title: 'MAIN ONLINE', detail: 'Buat ruang atau gabung dengan kode teman', onTap: () {
             Navigator.pop(sheetContext);
             _showComingSoon(context, game.name, 'Multiplayer online');
           }),
+        ]),
+      ),
+    );
+  }
+
+  void _openChessLevels(BuildContext context) {
+    const levels = <(int, String, String)>[
+      (1, 'PEMULA', 'Santai untuk mulai belajar'),
+      (2, 'MENENGAH', 'Tantangan seimbang'),
+      (3, 'MAHIR', 'Lawan lebih taktis'),
+      (4, 'AHLI', 'Tantangan tertinggi'),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF1B2935),
+      showDragHandle: true,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 25),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('PILIH LEVEL KOMPUTER', style: TextStyle(color: _gold, fontWeight: FontWeight.w900, letterSpacing: 1)),
+          const SizedBox(height: 14),
+          for (final level in levels) Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _ModeTile(icon: Icons.smart_toy_rounded, title: level.$2, detail: level.$3, onTap: () {
+              Navigator.pop(sheetContext);
+              onOpenChess(context, true, level.$1);
+            }),
+          ),
         ]),
       ),
     );
@@ -131,44 +166,6 @@ class GameHubPage extends StatelessWidget {
       actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('MENGERTI', style: TextStyle(color: _gold)))],
     ));
   }
-}
-
-class _ChessModeLauncher extends StatelessWidget {
-  final bool local;
-  const _ChessModeLauncher({this.local = false});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: _bg,
-    appBar: AppBar(backgroundColor: _bg, title: const Text('CATUR · PILIH MODE', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1))),
-    body: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
-      _ModeTile(icon: Icons.smart_toy_rounded, title: 'LAWAN BOT', detail: 'Pilih satu dari empat tingkat kesulitan', onTap: () {
-        Navigator.pop(context);
-        // The existing chess screen remains available from the original launcher.
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const _ChessInfoPage()));
-      }),
-      const SizedBox(height: 10),
-      _ModeTile(icon: Icons.people_alt_rounded, title: 'DUA PEMAIN', detail: 'Dua pemain pada satu perangkat', onTap: () {
-        Navigator.pop(context);
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const _ChessInfoPage()));
-      }),
-    ])),
-  );
-}
-
-class _ChessInfoPage extends StatelessWidget {
-  const _ChessInfoPage();
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: _bg,
-    appBar: AppBar(backgroundColor: _bg, title: const Text('CATUR')),
-    body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Icon(Icons.construction_rounded, size: 44, color: _gold),
-      const SizedBox(height: 12),
-      const Text('Penghubung mode catur sedang disesuaikan.', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w800)),
-      const SizedBox(height: 8),
-      Text('Mode catur yang sudah ada tetap dipertahankan. Integrasi menu baru akan diselesaikan bersama tahap gameplay.', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white.withOpacity(.6))),
-    ]))),
-  );
 }
 
 class _GameInfo {
