@@ -21,7 +21,7 @@ void main()=>runApp(const KingRakaApp());
 
 class KingRakaApp extends StatelessWidget {
  const KingRakaApp({super.key});
- @override Widget build(BuildContext context)=>MaterialApp(title:'KING RAKA',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:bg,colorScheme:ColorScheme.fromSeed(seedColor:gold,brightness:Brightness.dark)),home:const GameHubPage());
+ @override Widget build(BuildContext context)=>MaterialApp(title:'KING RAKA',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:bg,colorScheme:ColorScheme.fromSeed(seedColor:gold,brightness:Brightness.dark)),home:GameHubPage(onOpenChess:(context,vsBot,level)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>GamePage(vsBot:vsBot,level:level)))));
 }
 
 class HomePage extends StatelessWidget {
