@@ -67,17 +67,17 @@ class _GamePageState extends State<GamePage>{
  List<Map<String,dynamic>> legalMoves()=>(game.moves({'verbose':true}) as List).map((e)=>Map<String,dynamic>.from(e as Map)).toList();
  bool get finished=>game.game_over;
  String get status{
-  if(game.in_checkmate)return game.turn=='w'?'CHECKMATE · BLACK WINS':'CHECKMATE · WHITE WINS';
+  if(game.in_checkmate)return game.turn==chess.WHITE?'CHECKMATE · BLACK WINS':'CHECKMATE · WHITE WINS';
   if(game.in_stalemate)return 'DRAW · STALEMATE';
   if(game.in_draw)return 'DRAW';
-  if(game.in_check)return (game.turn=='w'?'WHITE':'BLACK')+' TO MOVE · CHECK!';
-  return (game.turn=='w'?'WHITE':'BLACK')+' TO MOVE';
+  if(game.in_check)return (game.turn==chess.WHITE?'WHITE':'BLACK')+' TO MOVE · CHECK!';
+  return (game.turn==chess.WHITE?'WHITE':'BLACK')+' TO MOVE';
  }
  void tapSquare(String sq){
-  if(finished||botThinking||(widget.vsBot&&game.turn=='b'))return;
+  if(finished||botThinking||(widget.vsBot&&game.turn==chess.BLACK))return;
   final piece=pieceAt(sq);
   if(selected!=null){final found=destinations.where((m)=>m['to']==sq).toList();if(found.isNotEmpty){makeMove(selected!,sq,found.first);return;}}
-  if(piece!=null&&((game.turn=='w'&&piece==piece.toUpperCase())||(game.turn=='b'&&piece==piece.toLowerCase()))){
+  if(piece!=null&&((game.turn==chess.WHITE&&piece==piece.toUpperCase())||(game.turn==chess.BLACK&&piece==piece.toLowerCase()))){
    setState((){selected=sq;destinations=legalMoves().where((m)=>m['from']==sq).toList();});
   }else{setState((){selected=null;destinations=[];}}
  }
@@ -88,7 +88,7 @@ class _GamePageState extends State<GamePage>{
    if(promotion==null||!mounted)return;
   }
   setState(()=>{previousFens.add(game.fen),game.move({'from':from,'to':to,if(promotion!=null)'promotion':promotion}),lastFrom=from,lastTo=to,selected=null,destinations=[]});
-  if(widget.vsBot&&!finished&&game.turn=='b')await botMove();
+  if(widget.vsBot&&!finished&&game.turn==chess.BLACK)await botMove();
  }
  double material(chess.Chess pos){
   var score=0.0;
@@ -124,7 +124,7 @@ class _GamePageState extends State<GamePage>{
   });
  }
  @override Widget build(BuildContext context){
-  final whiteTurn=game.turn=='w';
+  final whiteTurn=game.turn==chess.WHITE;
   return Scaffold(appBar:AppBar(backgroundColor:bg,title:const Text('KING RAKA',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:2,fontSize:16)),leading:IconButton(icon:const Icon(Icons.arrow_back),onPressed:()=>Navigator.pop(context)),actions:[IconButton(tooltip:'Restart',onPressed:restart,icon:const Icon(Icons.refresh_rounded,color:gold))]),
    body:SafeArea(child:LayoutBuilder(builder:(context,box){
     final boardSize=min(box.maxWidth-24,box.maxHeight-190).clamp(260.0,560.0).toDouble();
