@@ -8,7 +8,7 @@ const navy = Color(0xFF12324A);
 const bg = Color(0xFFF3F8FC);
 const supabaseUrl = 'https://ngkfuwkycldpylgdpdis.supabase.co';
 const supabaseKey = 'sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH';
-const apiUrl = 'https://rakxzstore.my.id/api/buyer-nokos-records';
+const apiUrl = 'https://rakxzstore.web.id/api/buyer-nokos-records';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
