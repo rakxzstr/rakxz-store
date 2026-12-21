@@ -23,6 +23,14 @@
       "destination": "/admin.html"
     },
     {
+      "source": "/tools-admin",
+      "destination": "/tools-admin.html"
+    },
+    {
+      "source": "/toolsislamic-admin",
+      "destination": "/toolsislamic-admin.html"
+    },
+    {
       "source": "/tools-islamic",
       "destination": "/tools-islamic.html"
     },
