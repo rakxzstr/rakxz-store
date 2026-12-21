@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:chess/chess.dart' as chess;
+import 'game_hub.dart';
 
 const gold=Color(0xFFE5B84B), bg=Color(0xFF101820), panel=Color(0xFF1B2935), cream=Color(0xFFF0D9B5), brown=Color(0xFF9B6B45);
 bool isWhiteTurn(chess.Chess game)=>game.turn.index==0;
@@ -20,7 +21,7 @@ void main()=>runApp(const KingRakaApp());
 
 class KingRakaApp extends StatelessWidget {
  const KingRakaApp({super.key});
- @override Widget build(BuildContext context)=>MaterialApp(title:'KING RAKA',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:bg,colorScheme:ColorScheme.fromSeed(seedColor:gold,brightness:Brightness.dark)),home:const HomePage());
+ @override Widget build(BuildContext context)=>MaterialApp(title:'KING RAKA',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:bg,colorScheme:ColorScheme.fromSeed(seedColor:gold,brightness:Brightness.dark)),home:const GameHubPage());
 }
 
 class HomePage extends StatelessWidget {
