@@ -158,6 +158,13 @@
 @keyframes awTextReveal{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#adminWelcomeFx .aw-shards i{animation:none!important;display:none!important}#adminWelcomeFx .aw-card,#adminWelcomeFx .aw-label,#adminWelcomeFx .aw-title,#adminWelcomeFx .aw-sub,#adminWelcomeFx .aw-symbol{animation:none!important;opacity:1!important}}
 </style>
+<style id="admin-login-initial-state">
+/* Prevent login panel flash while saved admin session is restored. */
+#loginPanel{display:none!important}
+#loginPanel.admin-login-visible{display:block!important}
+#dashboard.admin-dashboard-visible{display:block!important}
+#dashboard:not(.admin-dashboard-visible){display:none!important}
+</style>
 </head>
 
 <body>
