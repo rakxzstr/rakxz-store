@@ -168,18 +168,6 @@ function showDashboard() {
   dashboard.style.removeProperty("display");
 }
 
-function showAdminWelcome() {
-  const overlay = $("adminWelcomeFx");
-  if (!overlay) return;
-  overlay.classList.remove("active");
-  void overlay.offsetWidth;
-  overlay.classList.add("active");
-  overlay.setAttribute("aria-hidden", "false");
-  window.setTimeout(() => {
-    overlay.classList.remove("active");
-    overlay.setAttribute("aria-hidden", "true");
-  }, 5000);
-}
 
 // ========================================
 // LOGIN ADMIN
@@ -222,7 +210,6 @@ $("loginForm").addEventListener("submit", async e => {
     localStorage.setItem("rakxz_admin_device_id",adminDeviceId);
     $("adminPassword").value="";
     showDashboard();
-    showAdminWelcome();
     // Autentikasi sudah berhasil dan token tersimpan. Jangan membatalkan sesi
     // hanya karena endpoint daftar pesanan lambat/gagal sementara.
     loadOrders();
