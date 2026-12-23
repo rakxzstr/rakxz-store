@@ -222,9 +222,10 @@ $("loginForm").addEventListener("submit", async e => {
     $("adminPassword").value="";
     showDashboard();
     showAdminWelcome();
-    const success=await loadOrders(false);
-    if(!success){clearAdminToken();showLogin("Login berhasil, tetapi dashboard gagal dimuat.");}
-    else { /* welcome already shown after verified token */ }
+    // Autentikasi sudah berhasil dan token tersimpan. Jangan membatalkan sesi
+    // hanya karena endpoint daftar pesanan lambat/gagal sementara.
+    loadOrders();
+    // Welcome sudah berjalan di atas dashboard. Data pendukung dimuat setelahnya.
   }catch(error){clearAdminToken();$("loginError").textContent=error.message;}
   finally{button.disabled=false;button.textContent="Masuk Dashboard";}
 });
@@ -515,7 +516,12 @@ async function loadOrders() {
     return true;
 
   } catch (error) {
-    alert(error.message);
+    // Gangguan jaringan/server sementara bukan berarti token admin tidak valid.
+    const status = $("orders");
+    if (status) {
+      status.innerHTML = '<p class="muted">Dashboard terbuka, tetapi pesanan gagal dimuat. Periksa koneksi lalu muat ulang data.</p>';
+    }
+    console.error("Admin orders load failed:", error);
     return false;
   }
 }
