@@ -1042,3 +1042,76 @@ html,body{
     padding:14px!important;
   }
 }
+
+
+/* LOGIN ADMIN — desktop and laptop layout correction */
+.admin-wrap #loginPanel{
+  display:block!important;
+  width:min(100%,760px)!important;
+  max-width:760px!important;
+  margin:24px auto 28px!important;
+  padding:clamp(22px,3vw,34px)!important;
+  position:relative!important;
+  z-index:2!important;
+}
+.admin-wrap #loginPanel h2{
+  margin:0 0 22px!important;
+  font-size:clamp(22px,2vw,28px)!important;
+  line-height:1.25!important;
+}
+.admin-wrap #loginForm{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:16px!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.admin-wrap #loginForm label{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  line-height:1.4!important;
+  font-size:14px!important;
+}
+.admin-wrap #loginForm input,
+.admin-wrap #loginForm select{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:12px 15px!important;
+  font-size:14px!important;
+}
+.admin-wrap #loginForm button[type="submit"]{
+  justify-self:start!important;
+  min-width:190px!important;
+  min-height:46px!important;
+  padding:12px 22px!important;
+  margin-top:2px!important;
+}
+.admin-wrap #loginError{
+  min-height:0!important;
+  margin:0!important;
+}
+@media(min-width:900px){
+  .admin-wrap{margin-top:28px!important}
+  .admin-wrap .hero{padding:32px 36px!important}
+  .admin-wrap #loginPanel{margin-top:24px!important}
+}
+@media(max-width:700px){
+  .admin-wrap #loginPanel{
+    width:100%!important;
+    max-width:none!important;
+    margin:16px auto 22px!important;
+    padding:20px!important;
+  }
+  .admin-wrap #loginForm button[type="submit"]{
+    width:100%!important;
+    justify-self:stretch!important;
+  }
+}
