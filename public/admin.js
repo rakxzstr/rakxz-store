@@ -155,6 +155,19 @@ function showDashboard() {
   $("dashboard").classList.remove("hidden");
 }
 
+function showAdminWelcome() {
+  const overlay = $("adminWelcomeFx");
+  if (!overlay) return;
+  overlay.classList.remove("active");
+  void overlay.offsetWidth;
+  overlay.classList.add("active");
+  overlay.setAttribute("aria-hidden", "false");
+  window.setTimeout(() => {
+    overlay.classList.remove("active");
+    overlay.setAttribute("aria-hidden", "true");
+  }, 4000);
+}
+
 // ========================================
 // LOGIN ADMIN
 // ========================================
@@ -197,6 +210,7 @@ $("loginForm").addEventListener("submit", async e => {
     $("adminPassword").value="";
     const success=await loadOrders(false);
     if(!success){clearAdminToken();showLogin("Login berhasil, tetapi dashboard gagal dimuat.");}
+    else { showAdminWelcome(); }
   }catch(error){clearAdminToken();$("loginError").textContent=error.message;}
   finally{button.disabled=false;button.textContent="Masuk Dashboard";}
 });
