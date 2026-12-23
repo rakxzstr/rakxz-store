@@ -1,0 +1,1044 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark;--adm-bg:#061226;--adm-panel:#0b1d38;--adm-card:#102747;--adm-line:rgba(92,177,255,.19);--adm-text:#e8f4ff;--adm-muted:#91abc8;--adm-blue:#258cff;--adm-cyan:#39e6ff;}
+html,body{min-height:100%;background:radial-gradient(ellipse at 12% 0%,#12396a 0,transparent 38%),radial-gradient(ellipse at 92% 15%,#102c52 0,transparent 32%),#061226!important;color:var(--adm-text)!important;font-family:Inter,system-ui,sans-serif!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.2;background-image:linear-gradient(rgba(81,174,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(81,174,255,.08) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.top,.admin-wrap{position:relative;z-index:1}
+.top{background:rgba(5,17,36,.78)!important;border-bottom:1px solid var(--adm-line)!important;backdrop-filter:blur(18px);padding:15px max(18px,calc((100vw - 1160px)/2))!important}
+.brand,.top .brand span{color:#eaf7ff!important;font-family:"Space Grotesk",sans-serif!important}
+.tag{background:rgba(37,140,255,.14)!important;color:#72d8ff!important;border:1px solid var(--adm-line)!important;border-radius:999px;padding:7px 12px!important}
+.admin-wrap{width:min(1160px,calc(100% - 30px))!important;margin:24px auto 40px!important}
+.admin-wrap .hero{padding:28px!important;border:1px solid var(--adm-line)!important;border-radius:22px!important;background:linear-gradient(125deg,rgba(16,54,96,.95),rgba(9,26,52,.94))!important;box-shadow:0 22px 65px #0005!important;overflow:hidden;position:relative}
+.admin-wrap .hero:after{content:"";position:absolute;width:280px;height:280px;right:-90px;top:-150px;border:1px solid #47dfff55;border-radius:50%;box-shadow:0 0 0 25px #39cfff0a,0 0 0 55px #39cfff08;animation:adminOrbit 18s linear infinite}
+.admin-wrap .hero h1{font-family:"Space Grotesk",sans-serif!important;color:#f2f9ff!important;letter-spacing:-1.4px}
+.admin-wrap .hero h1 span{color:var(--adm-cyan)!important}
+.admin-wrap .hero p,.admin-wrap .muted,.admin-wrap .hint{color:var(--adm-muted)!important}
+.admin-wrap .eyebrow{color:#58dfff!important;letter-spacing:2px}
+#loginPanel,#dashboard,.admin-view>.panel,.admin-view .panel{background:rgba(10,29,55,.88)!important;color:var(--adm-text)!important;border:1px solid var(--adm-line)!important;border-radius:18px!important;box-shadow:0 16px 42px #0003,inset 0 1px #ffffff09!important;backdrop-filter:blur(14px)}
+#loginPanel{max-width:540px;margin:0 auto}
+.admin-wrap h2,.admin-wrap h3{font-family:"Space Grotesk",sans-serif!important;color:#e9f6ff!important}
+.admin-toolbar{align-items:center!important;gap:14px!important;flex-wrap:wrap!important;margin-bottom:22px!important}
+.admin-toolbar h2{font-size:23px!important}
+.admin-clock{margin-left:auto;min-width:190px;padding:10px 16px;border:1px solid #36dfff55;border-radius:14px;background:linear-gradient(120deg,#0c2a4b,#0b1d39);box-shadow:0 0 25px #22cfff1c,inset 0 0 20px #27bfff0a;display:grid;gap:1px;text-align:right;position:relative;overflow:hidden}
+.admin-clock:after{content:"";position:absolute;top:0;left:-65%;width:45%;height:100%;background:linear-gradient(90deg,transparent,#8ff5ff22,transparent);transform:skewX(-20deg);animation:adminScan 5s ease-in-out infinite}
+.admin-clock-label{font-size:9px;letter-spacing:1.6px;font-weight:800;color:#5de5ff}
+.admin-clock strong{font:700 25px/1.2 "Space Grotesk",monospace;letter-spacing:1px;color:#f1fbff;font-variant-numeric:tabular-nums;text-shadow:0 0 18px #42dfff88}
+.admin-clock small{font-size:10px;color:#9db9d5}
+.admin-menu-button{width:46px!important;height:46px!important;border:1px solid #48cfff55!important;border-radius:13px!important;background:#102c4c!important;color:#8ceeff!important;font-size:23px!important;box-shadow:0 0 20px #24bfff19!important;transition:.25s!important}
+.admin-menu-button:hover{transform:rotate(90deg)!important;background:#16436c!important}
+.admin-menu{padding:13px!important;gap:9px!important;margin-bottom:20px!important;border:1px solid var(--adm-line)!important;border-radius:17px!important;background:rgba(5,19,40,.94)!important;box-shadow:0 18px 45px #0005!important;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important;animation:adminDrop .24s ease both}
+.admin-menu button,.admin-menu-link{min-height:46px!important;display:flex!important;align-items:center!important;gap:8px!important;padding:12px 14px!important;text-align:left!important;text-decoration:none!important;border:1px solid transparent!important;border-radius:12px!important;background:#0e2747!important;color:#c8e4ff!important;font:600 13px Inter,sans-serif!important;cursor:pointer!important;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s!important}
+.admin-menu button:hover,.admin-menu-link:hover{transform:translateY(-2px)!important;border-color:#35cfff66!important;background:#12375d!important;box-shadow:0 8px 22px #008dff20!important}
+.admin-menu button.active{background:linear-gradient(110deg,#1265b7,#0d8eaf)!important;color:white!important;border-color:#55eaff88!important;box-shadow:0 0 22px #168dff38!important}
+.admin-view{animation:adminRise .32s ease both}
+.admin-view>.panel,.admin-view .panel{padding:21px!important;margin-bottom:16px!important}
+.admin-view .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-wrap button,.admin-wrap .primary,.admin-wrap .secondary{font-family:Inter,sans-serif!important;font-weight:700!important;border-radius:11px!important;transition:transform .18s,filter .18s,box-shadow .18s!important}
+.admin-wrap button.primary,.admin-wrap button.secondary,.admin-wrap button:not(.admin-menu-button){background:linear-gradient(110deg,#1269bd,#087fbd)!important;color:#f4fbff!important;border:1px solid #45c8ff66!important;box-shadow:0 7px 18px #006bd52b!important}
+.admin-wrap button:hover{filter:brightness(1.15)!important;transform:translateY(-2px)!important}
+.admin-wrap button:active{transform:translateY(0) scale(.98)!important}
+.admin-wrap button.danger{background:linear-gradient(110deg,,)!important;border-color:!important;color:white!important}
+.admin-wrap input,.admin-wrap select,.admin-wrap textarea{background:#071a32!important;color:#eaf6ff!important;border:1px solid #4d86b766!important;border-radius:11px!important;padding:12px 14px!important}
+.admin-wrap input::placeholder,.admin-wrap textarea::placeholder{color:#718eac!important}
+.admin-wrap input:focus,.admin-wrap select:focus,.admin-wrap textarea:focus{border-color:#39dfff!important;box-shadow:0 0 0 3px #1dbfff22!important;outline:none!important}
+.admin-wrap label{color:#b8d5ef!important;font-weight:700!important}
+.admin-wrap .order-card,.admin-wrap .buyer-card,.admin-wrap .device-card{background:linear-gradient(145deg,#102b4d,#0a1c35)!important;color:var(--adm-text)!important;border:1px solid var(--adm-line)!important;border-radius:15px!important;box-shadow:0 10px 28px #0003!important;padding:17px!important;margin:0 0 13px!important;animation:adminRise .35s ease both}
+.admin-wrap .order-card p,.admin-wrap .buyer-card p,.admin-wrap .device-card p{color:#a9c2dc!important;overflow-wrap:anywhere}
+.admin-wrap .status{color:#71e6ff!important;background:#123e5b!important;border:1px solid #36dfff44!important;border-radius:999px;padding:4px 8px!important}
+.admin-wrap .device-status.active{color:#6cf0b0!important}
+.admin-wrap .device-status.inactive{color:!important}
+.admin-wrap hr{border-color:var(--adm-line)!important}
+.admin-wrap .order-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.admin-wrap .admin-back-button{margin-bottom:14px!important}
+.admin-wrap .actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-wrap .hidden{display:none!important}
+.admin-wrap footer{color:#6786a5!important;text-align:center;padding:24px}
+@keyframes adminOrbit{to{transform:rotate(360deg)}}
+@keyframes adminScan{0%,20%{left:-65%}70%,100%{left:130%}}
+@keyframes adminDrop{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:none}}
+@keyframes adminRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(max-width:620px){.admin-wrap{width:calc(100% - 20px)!important;margin-top:12px!important}.admin-wrap .hero{padding:21px!important}.admin-clock{order:3;width:100%;text-align:left;margin-left:0}.admin-menu-button{margin-left:auto}.admin-menu{grid-template-columns:1fr 1fr!important}.admin-menu button,.admin-menu-link{font-size:11px!important;padding:10px!important;min-width:0}.admin-view>.panel,.admin-view .panel{padding:15px!important}.admin-toolbar{align-items:center!important}}
+@media(prefers-reduced-motion:reduce){.admin-wrap *,.admin-wrap *:before,.admin-wrap *:after{animation:none!important;transition:none!important}}
+
+/* Prioritas visual navigasi hamburger di atas gaya tombol global */
+.admin-wrap .admin-menu button,.admin-wrap .admin-menu button:hover{background:#0e2747!important;color:#c8e4ff!important;border:1px solid transparent!important;box-shadow:none!important}
+.admin-wrap .admin-menu button.active,.admin-wrap .admin-menu button.active:hover{background:linear-gradient(110deg,#1265b7,#0d8eaf)!important;color:#fff!important;border-color:#55eaff88!important;box-shadow:0 0 22px #168dff38!important}
+.admin-wrap .admin-menu-link{background:#0e2747!important;color:#c8e4ff!important}
+.admin-wrap .admin-menu-link:hover{background:#12375d!important;color:#fff!important;border-color:#35cfff66!important}
+
+
+/* Status lokasi dan IP pada jam admin */
+.admin-clock small{display:block;font-size:10px;line-height:1.5;color:#76dfff;overflow-wrap:anywhere}
+#adminIpStatus{color:#9bb8d8}
+
+
+/* --- Admin visual refresh: cyan glass, no red accents --- */
+:root{
+  
+}
+.admin-wrap .panel,
+#dashboard.panel,
+#dashboard .panel,
+.admin-view .panel,
+#loginPanel{
+  background:linear-gradient(145deg,rgba(11,35,66,.97),rgba(7,22,44,.97))!important;
+  border:1px solid rgba(70,205,255,.25)!important;
+  outline:0!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.28),0 0 28px rgba(31,174,255,.07),inset 0 1px rgba(180,235,255,.06)!important;
+}
+.admin-wrap .panel:before,
+.admin-wrap .panel:after,
+#dashboard:before,
+#dashboard:after{
+  border-color:rgba(58,210,255,.18)!important;
+  box-shadow:none!important;
+}
+.admin-wrap .panel{position:relative;overflow:hidden}
+.admin-wrap .panel:after{
+  content:""!important;
+  position:absolute;
+  width:180px;height:180px;
+  right:-115px;top:-120px;
+  border:1px solid rgba(69,220,255,.15)!important;
+  border-radius:50%;
+  pointer-events:none;
+  animation:adminFloatOrb 9s ease-in-out infinite alternate;
+}
+.admin-wrap .admin-view>.panel:first-of-type{animation:adminFloatPanel 7s ease-in-out infinite}
+.admin-wrap .actions button,
+.admin-wrap #logout,
+.admin-wrap button.secondary:not(.admin-menu button){
+  border-color:rgba(65,207,255,.35)!important;
+  box-shadow:0 8px 24px rgba(0,115,220,.18)!important;
+}
+.admin-wrap button.danger{background:linear-gradient(110deg,,)!important}
+.admin-wrap footer{
+  background:rgba(7,22,44,.72)!important;
+  border:1px solid rgba(70,205,255,.15)!important;
+  border-radius:14px!important;
+  color:#7898b8!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2)!important;
+}
+.admin-menu .menu-icon{
+  width:19px;height:19px;flex:0 0 19px;
+  color:#70e5ff;
+  filter:drop-shadow(0 0 6px rgba(57,220,255,.3));
+  transition:transform .25s ease,color .25s ease;
+}
+.admin-menu button:hover .menu-icon,
+.admin-menu-link:hover .menu-icon{transform:translateY(-2px) scale(1.08);color:#d2fbff}
+.admin-menu button.active .menu-icon{color:#fff}
+.admin-menu button,.admin-menu-link{position:relative;overflow:hidden}
+.admin-menu button:before,.admin-menu-link:before{
+  content:"";position:absolute;inset:0;opacity:0;
+  background:linear-gradient(110deg,transparent,rgba(75,225,255,.1),transparent);
+  transform:translateX(-100%);transition:transform .55s ease,opacity .2s ease;
+}
+.admin-menu button:hover:before,.admin-menu-link:hover:before{opacity:1;transform:translateX(100%)}
+.admin-clock{animation:adminFloatClock 6s ease-in-out infinite}
+.admin-clock:after{pointer-events:none}
+.admin-wrap .hero{animation:adminFloatHero 8s ease-in-out infinite}
+.admin-wrap .hero:after{border-color:rgba(72,224,255,.32)}
+@keyframes adminFloatHero{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes adminFloatClock{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes adminFloatPanel{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes adminFloatOrb{0%{transform:translate(0,0) scale(.92);opacity:.35}100%{transform:translate(-20px,24px) scale(1.12);opacity:.9}}
+@media(prefers-reduced-motion:reduce){
+ .admin-wrap .hero,.admin-clock,.admin-wrap .admin-view>.panel:first-of-type{animation:none!important}
+}
+
+
+/* =========================================================
+   FINAL ADMIN OVERRIDE — BLUE ONLY, TRANSPARENT ICONS, FLOATING CARDS
+   Scope is limited to /admin via .admin-wrap and #dashboard.
+========================================================= */
+html,body{
+  background-color:#061226!important;
+  background-image:
+    radial-gradient(ellipse at 14% 8%,rgba(23,111,190,.22),transparent 38%),
+    radial-gradient(ellipse at 88% 22%,rgba(0,211,255,.10),transparent 32%)!important;
+}
+.admin-wrap{--accent:#168cff;--accent2:#35cfff;#258cff}
+.admin-wrap #dashboard,
+.admin-wrap #loginPanel,
+.admin-wrap #dashboard .panel,
+.admin-wrap #dashboardView>.panel,
+.admin-wrap .admin-view .panel,
+.admin-wrap .admin-view>.panel,
+.admin-wrap .device-card,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card{
+  background:linear-gradient(145deg,rgba(10,37,70,.98),rgba(5,21,43,.98))!important;
+  color:#eaf6ff!important;
+  border:1px solid rgba(59,198,255,.32)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.30),0 0 26px rgba(0,153,255,.12),inset 0 1px rgba(180,235,255,.07)!important;
+  outline:0!important;
+}
+/* Matikan pseudo-element lama yang membentuk garis/aksen merah. */
+.admin-wrap #dashboard:before,
+.admin-wrap #dashboard:after,
+.admin-wrap #dashboard .panel:before,
+.admin-wrap #dashboard .panel:after,
+.admin-wrap #dashboardView>.panel:before,
+.admin-wrap #dashboardView>.panel:after{
+  background:transparent!important;
+  border-color:rgba(55,205,255,.18)!important;
+  box-shadow:none!important;
+}
+/* Card dashboard benar-benar bergerak naik-turun dengan jeda berbeda. */
+.admin-wrap #dashboardView>.panel{
+  animation:rkzCardHover 6.2s ease-in-out infinite!important;
+  will-change:transform;
+}
+.admin-wrap #dashboardView>.panel:nth-of-type(2){animation-delay:-2.1s!important}
+.admin-wrap #dashboardView>.panel:nth-of-type(3){animation-delay:-4.2s!important}
+.admin-wrap .order-card,
+.admin-wrap .buyer-card,
+.admin-wrap .device-card{
+  animation:rkzItemFloat 5.4s ease-in-out infinite!important;
+  will-change:transform;
+}
+.admin-wrap .order-card:nth-child(3n+2),
+.admin-wrap .buyer-card:nth-child(3n+2),
+.admin-wrap .device-card:nth-child(3n+2){animation-delay:-1.8s!important}
+.admin-wrap .order-card:nth-child(3n),
+.admin-wrap .buyer-card:nth-child(3n),
+.admin-wrap .device-card:nth-child(3n){animation-delay:-3.6s!important}
+@keyframes rkzCardHover{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-7px,0)}
+}
+@keyframes rkzItemFloat{
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(0,-4px,0)}
+}
+/* Hapus seluruh latar putih pada ikon; garis SVG dibuat hitam sesuai permintaan. */
+.admin-wrap .admin-menu .menu-icon,
+.admin-wrap .admin-menu .menu-icon *,
+.admin-wrap .admin-menu button .menu-icon,
+.admin-wrap .admin-menu-link .menu-icon{
+  background:transparent!important;
+  background-color:transparent!important;
+  fill:none!important;
+  stroke:#020914!important;
+  color:#020914!important;
+  filter:none!important;
+  box-shadow:none!important;
+  border:0!important;
+  border-radius:0!important;
+}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu-link{
+  background:linear-gradient(135deg,#102f53,#0a2342)!important;
+  color:#d8efff!important;
+  border:1px solid rgba(62,195,255,.18)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.20)!important;
+}
+.admin-wrap .admin-menu button.active,
+.admin-wrap .admin-menu button.active:hover{
+  background:linear-gradient(115deg,#087acb,#08a4c7)!important;
+  color:#fff!important;
+  border:1px solid rgba(92,235,255,.75)!important;
+  box-shadow:0 0 24px rgba(0,188,255,.24)!important;
+}
+.admin-wrap .admin-menu button.active .menu-icon{stroke:#020914!important;color:#020914!important}
+.admin-wrap .admin-menu button:hover,
+.admin-wrap .admin-menu-link:hover{
+  background:linear-gradient(115deg,#124a78,#0b759b)!important;
+  color:#fff!important;
+}
+/* Semua tombol admin memakai biru, termasuk hover dan tombol keluar. */
+.admin-wrap button,
+.admin-wrap button.primary,
+.admin-wrap button.secondary,
+.admin-wrap button:hover,
+.admin-wrap button.primary:hover,
+.admin-wrap button.secondary:hover,
+.admin-wrap #logout{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  color:#f4fbff!important;
+  border-color:rgba(70,205,255,.55)!important;
+  box-shadow:0 8px 22px rgba(0,115,220,.22)!important;
+}
+.admin-wrap button.danger,
+.admin-wrap button.danger:hover{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  border-color:rgba(70,205,255,.55)!important;
+}
+/* Hilangkan bidang putih yang mungkin diwariskan pada elemen ikon/ornamen admin. */
+.admin-wrap svg,
+.admin-wrap svg *,
+.admin-wrap .menu-icon{
+  background-color:transparent!important;
+}
+.admin-wrap :focus-visible{outline:2px solid #35cfff!important;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .admin-wrap #dashboardView>.panel,
+  .admin-wrap .order-card,
+  .admin-wrap .buyer-card,
+  .admin-wrap .device-card{animation:none!important;transform:none!important}
+}
+
+
+/* FINAL FIX: hapus sisa merah/pink dan bidang putih di seluruh elemen ikon admin */
+:root{#258cff!important}
+.admin-wrap{#258cff!important;--danger:#258cff!important;--accent:#168cff!important;--accent2:#35cfff!important}
+.admin-wrap button.danger,
+.admin-wrap button.danger:hover,
+.admin-wrap .device-status.inactive,
+.admin-wrap .status.error,
+.admin-wrap .badge.danger{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  color:#eaf6ff!important;
+  border-color:rgba(70,205,255,.55)!important;
+}
+.admin-wrap .device-status.inactive{background:rgba(18,105,189,.2)!important;color:#8edcff!important}
+.admin-wrap .icon,
+.admin-wrap [class*="icon"],
+.admin-wrap [class*="Icon"],
+.admin-wrap .admin-menu svg,
+.admin-wrap .admin-menu svg *,
+.admin-wrap button svg,
+.admin-wrap a svg{
+  background:transparent!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+}
+.admin-wrap .admin-menu svg,
+.admin-wrap .admin-menu svg *,
+.admin-wrap button svg,
+.admin-wrap a svg{
+  stroke:#020914!important;
+  fill:none!important;
+}
+.admin-wrap .admin-menu .menu-icon{stroke:#020914!important;color:#020914!important}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu-link,
+.admin-wrap .admin-menu button *,
+.admin-wrap .admin-menu-link *{
+  background-color:transparent!important;
+}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu-link{
+  background:linear-gradient(135deg,#102f53,#0a2342)!important;
+}
+.admin-wrap .admin-menu button.active,
+.admin-wrap .admin-menu button.active:hover{
+  background:linear-gradient(115deg,#087acb,#08a4c7)!important;
+}
+.admin-wrap .admin-view .panel,
+.admin-wrap #dashboardView>.panel,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card,
+.admin-wrap .device-card{
+  animation:rkzCardHover 6s ease-in-out infinite!important;
+  will-change:transform;
+}
+.admin-wrap .admin-view .panel:nth-of-type(3n+2),
+.admin-wrap .order-card:nth-child(3n+2),
+.admin-wrap .buyer-card:nth-child(3n+2),
+.admin-wrap .device-card:nth-child(3n+2){animation-delay:-2s!important}
+.admin-wrap .admin-view .panel:nth-of-type(3n),
+.admin-wrap .order-card:nth-child(3n),
+.admin-wrap .buyer-card:nth-child(3n),
+.admin-wrap .device-card:nth-child(3n){animation-delay:-4s!important}
+@media(prefers-reduced-motion:reduce){
+ .admin-wrap .admin-view .panel,.admin-wrap #dashboardView>.panel,
+ .admin-wrap .order-card,.admin-wrap .buyer-card,.admin-wrap .device-card{animation:none!important}
+}
+
+
+/* DEEP CLEAN: override all remaining legacy red, orange, cream and white admin states */
+:root{#258cff!important}
+.admin-wrap{
+  --accent:#168cff!important;
+  --accent2:#35cfff!important;
+  --danger:#258cff!important;
+  #258cff!important;
+}
+.admin-wrap .device-status.inactive,
+.admin-wrap .device-status.active,
+.admin-wrap .status,
+.admin-wrap .badge,
+.admin-wrap .tag{
+  border-color:rgba(59,198,255,.35)!important;
+}
+.admin-wrap .device-status.inactive,
+.admin-wrap .status.error,
+.admin-wrap .badge-danger,
+.admin-wrap .text-danger,
+.admin-wrap .error,
+.admin-wrap .danger-text{
+  color:#8edcff!important;
+  background:rgba(18,105,189,.18)!important;
+}
+.admin-wrap .admin-menu,
+.admin-wrap .admin-menu.open{
+  background:rgba(5,19,40,.97)!important;
+  border-color:rgba(59,198,255,.28)!important;
+}
+.admin-wrap .admin-menu button,
+.admin-wrap .admin-menu button:visited,
+.admin-wrap .admin-menu-link{
+  background:#0e2747!important;
+  color:#d8efff!important;
+  border-color:rgba(59,198,255,.2)!important;
+}
+.admin-wrap .admin-menu button.active,
+.admin-wrap .admin-menu button.active:hover{
+  background:linear-gradient(115deg,#087acb,#08a4c7)!important;
+  color:#fff!important;
+  border-color:#55dfff!important;
+}
+.admin-wrap .admin-menu-button{
+  background:linear-gradient(135deg,#102f53,#0a2342)!important;
+  color:#d8efff!important;
+  border-color:rgba(59,198,255,.35)!important;
+}
+.admin-wrap .device-card,
+.admin-wrap .admin-view .panel,
+.admin-wrap .admin-view>.panel,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card{
+  background:linear-gradient(145deg,rgba(10,37,70,.98),rgba(5,21,43,.98))!important;
+  color:#eaf6ff!important;
+  border-color:rgba(59,198,255,.32)!important;
+}
+.admin-wrap svg,.admin-wrap svg *,.admin-wrap .menu-icon,
+.admin-wrap [class*="icon"],.admin-wrap [class*="Icon"]{
+  background:transparent!important;
+  background-color:transparent!important;
+}
+.admin-wrap .admin-menu svg,.admin-wrap .admin-menu svg *,
+.admin-wrap .menu-icon{
+  stroke:#020914!important;
+  fill:none!important;
+}
+
+
+/* STORE STATUS PANEL — paksa seluruh elemen kolom status hanya memakai biru */
+.admin-wrap #storeStatusPanel,
+.admin-wrap #storeStatusPanel.panel{
+  background:linear-gradient(145deg,#0b2c50 0%,#071b35 100%)!important;
+  border:1px solid #238bd8!important;
+  box-shadow:0 0 0 1px rgba(35,139,216,.16),0 14px 34px rgba(0,75,150,.22)!important;
+  color:#eaf6ff!important;
+}
+.admin-wrap #storeStatusPanel h2,
+.admin-wrap #storeStatusPanel p,
+.admin-wrap #storeStatusPanel #storeStatusText,
+.admin-wrap #storeStatusPanel #storeStatusMessage{
+  color:#a9ddff!important;
+}
+.admin-wrap #storeStatusPanel #storeStatusText{
+  background:rgba(18,105,189,.18)!important;
+  border:1px solid rgba(59,175,255,.32)!important;
+  border-radius:9px!important;
+  padding:10px 12px!important;
+}
+.admin-wrap #storeStatusPanel #toggleStoreButton,
+.admin-wrap #storeStatusPanel #toggleStoreButton:visited,
+.admin-wrap #storeStatusPanel #toggleStoreButton:hover,
+.admin-wrap #storeStatusPanel #toggleStoreButton:focus,
+.admin-wrap #storeStatusPanel #toggleStoreButton:active,
+.admin-wrap #storeStatusPanel #toggleStoreButton:disabled{
+  background:linear-gradient(110deg,#1269bd,#087fbd)!important;
+  background-color:#1269bd!important;
+  color:#f4fbff!important;
+  border:1px solid #45c8ff!important;
+  box-shadow:0 7px 18px rgba(0,107,213,.28)!important;
+  opacity:1!important;
+}
+
+
+/* LAYOUT REPAIR — cegah judul, teks, tombol, dan isi kolom saling menabrak */
+.admin-wrap,
+.admin-wrap *{box-sizing:border-box}
+.admin-wrap{min-width:0}
+.admin-wrap .admin-toolbar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:16px!important;
+  flex-wrap:wrap!important;
+  padding:4px 2px 12px!important;
+  min-width:0!important;
+}
+.admin-wrap .admin-toolbar>div:first-child{
+  flex:1 1 250px!important;
+  min-width:0!important;
+  padding:3px 4px!important;
+}
+.admin-wrap .admin-toolbar h2{
+  margin:0!important;
+  line-height:1.3!important;
+  overflow-wrap:anywhere!important;
+}
+.admin-wrap .admin-toolbar .hint{
+  margin:6px 0 0!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+.admin-wrap .admin-clock{
+  flex:0 1 230px!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin-left:auto!important;
+  padding:12px 14px!important;
+  text-align:right!important;
+}
+.admin-wrap .admin-clock-label,
+.admin-wrap .admin-clock small{
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.5!important;
+}
+.admin-wrap .admin-menu-button{flex:0 0 46px!important}
+.admin-wrap .admin-view,
+.admin-wrap .admin-view>.panel,
+.admin-wrap .admin-view .panel,
+.admin-wrap .admin-view .section-head,
+.admin-wrap .order-card,
+.admin-wrap .buyer-card,
+.admin-wrap .device-card{min-width:0!important;max-width:100%!important}
+.admin-wrap .admin-view>.panel,
+.admin-wrap .admin-view .panel{padding:clamp(14px,2.5vw,22px)!important}
+.admin-wrap h1,.admin-wrap h2,.admin-wrap h3,.admin-wrap p,
+.admin-wrap label,.admin-wrap strong,.admin-wrap span,
+.admin-wrap small,.admin-wrap a{
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.admin-wrap .section-head{align-items:flex-start!important}
+.admin-wrap .section-head>div{flex:1 1 220px;min-width:0}
+.admin-wrap .section-head h2{line-height:1.3!important;margin-top:0!important}
+.admin-wrap button,.admin-wrap .admin-menu-link{
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.35!important;
+}
+.admin-wrap input,.admin-wrap select,.admin-wrap textarea{max-width:100%!important;min-width:0!important}
+.admin-wrap .order-actions{min-width:0!important}
+@media(max-width:700px){
+  .admin-wrap .admin-toolbar{align-items:stretch!important;gap:12px!important}
+  .admin-wrap .admin-toolbar>div:first-child{flex:1 1 100%!important;padding:4px 2px!important}
+  .admin-wrap .admin-clock{flex:1 1 calc(100% - 62px)!important;width:auto!important;margin:0!important;text-align:left!important}
+  .admin-wrap .admin-menu-button{margin-left:auto!important}
+}
+@media(max-width:420px){
+  .admin-wrap{width:calc(100% - 16px)!important}
+  .admin-wrap .admin-toolbar h2{font-size:20px!important}
+  .admin-wrap .admin-clock strong{font-size:22px!important}
+  .admin-wrap .admin-view>.panel,.admin-wrap .admin-view .panel{padding:13px!important}
+  .admin-wrap .section-head{gap:9px!important}
+}
+
+
+/* CENTER LABEL: RAKXZ STORE · CONTROL CENTER */
+.admin-wrap .admin-toolbar>div:first-child{
+  text-align:center!important;
+}
+.admin-wrap .admin-toolbar>div:first-child .hint{
+  text-align:center!important;
+  letter-spacing:.7px!important;
+}
+@media(max-width:700px){
+  .admin-wrap .admin-toolbar>div:first-child{
+    text-align:center!important;
+  }
+}
+
+
+/* Tombol keluar: posisikan lebih tinggi dan tepat di tengah dashboard */
+.admin-wrap #dashboardView>.actions{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  margin:0 auto 18px!important;
+  padding:0!important;
+}
+.admin-wrap #dashboardView>#logout,
+.admin-wrap #dashboardView>.actions #logout{
+  display:inline-flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:min(280px,100%)!important;
+  min-height:44px!important;
+  margin:0 auto!important;
+}
+
+
+/* Rapikan posisi awal judul Panel Admin — beri ruang kiri/kanan dan pusatkan */
+.admin-wrap .admin-toolbar{
+  justify-content:center!important;
+}
+.admin-wrap .admin-toolbar>div:first-child{
+  flex:1 1 100%!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  margin:0 auto 8px!important;
+  padding:12px 20px!important;
+  text-align:center!important;
+}
+.admin-wrap .admin-toolbar>div:first-child h2,
+.admin-wrap .admin-toolbar>div:first-child .hint{
+  display:block!important;
+  width:100%!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  text-align:center!important;
+}
+.admin-wrap .admin-toolbar>div:first-child h2{
+  padding:0 8px!important;
+}
+.admin-wrap .admin-toolbar>div:first-child .hint{
+  padding:0 10px!important;
+}
+
+
+/* RESET: tombol keluar kembali ke posisi dan ukuran awal */
+.admin-wrap #dashboardView>.actions{
+  display:flex!important;
+  justify-content:flex-start!important;
+  align-items:center!important;
+  width:auto!important;
+  margin:0 0 18px!important;
+  padding:0!important;
+}
+.admin-wrap #dashboardView>.actions #logout{
+  display:inline-flex!important;
+  width:auto!important;
+  min-height:0!important;
+  margin:0!important;
+}
+
+
+/* FINAL POSITION: pusatkan blok judul di tengah lebar dashboard */
+.admin-wrap #dashboard .admin-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:16px!important;
+  row-gap:12px!important;
+}
+.admin-wrap #dashboard .admin-toolbar>div:first-child{
+  grid-column:1 / -1!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:14px 24px!important;
+  text-align:center!important;
+}
+.admin-wrap #dashboard .admin-toolbar>div:first-child h2,
+.admin-wrap #dashboard .admin-toolbar>div:first-child .hint{
+  width:100%!important;
+  text-align:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+.admin-wrap #dashboard .admin-toolbar .admin-clock{
+  grid-column:1!important;
+  justify-self:start!important;
+  margin:0!important;
+}
+.admin-wrap #dashboard .admin-toolbar .admin-menu-button{
+  grid-column:2!important;
+  justify-self:end!important;
+}
+@media(max-width:700px){
+  .admin-wrap #dashboard .admin-toolbar>div:first-child{
+    padding:12px 14px!important;
+  }
+}
+
+
+/* Geser judul Panel Admin dan CONTROL CENTER ke kanan */
+.admin-wrap #dashboard .admin-toolbar>div:first-child{
+  transform:translateX(42px)!important;
+}
+@media(max-width:700px){
+  .admin-wrap #dashboard .admin-toolbar>div:first-child{
+    transform:translateX(18px)!important;
+  }
+}
+
+
+/* FINAL LAYOUT RESET: judul sedikit ke kanan, jam kembali ke sisi kanan */
+.admin-wrap #dashboard .admin-toolbar{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  column-gap:16px!important;
+  row-gap:12px!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+  order:0!important;
+  flex:0 1 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  justify-self:auto!important;
+  margin:0 0 0 18px!important;
+  padding:0!important;
+  text-align:left!important;
+  transform:none!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-title-block h2,
+.admin-wrap #dashboard .admin-toolbar>.admin-title-block .hint{
+  display:block!important;
+  width:auto!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  padding:0!important;
+  text-align:left!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock{
+  order:1!important;
+  grid-column:auto!important;
+  flex:0 1 250px!important;
+  margin-left:auto!important;
+  justify-self:auto!important;
+  text-align:right!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+  order:2!important;
+  grid-column:auto!important;
+  margin-left:0!important;
+  justify-self:auto!important;
+}
+@media(max-width:700px){
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+    margin-left:10px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    order:3!important;
+    flex:1 1 100%!important;
+    width:100%!important;
+    margin-left:0!important;
+    text-align:left!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+    order:2!important;
+    margin-left:auto!important;
+  }
+}
+
+
+/* POSISI KOLOM WAKTU: rata kanan dengan jarak aman dari hamburger */
+.admin-wrap #dashboard .admin-toolbar>.admin-clock{
+  order:1!important;
+  flex:0 1 340px!important;
+  width:min(340px,100%)!important;
+  max-width:calc(100% - 64px)!important;
+  min-width:220px!important;
+  margin-left:auto!important;
+  margin-right:8px!important;
+  text-align:right!important;
+  padding:12px 16px!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+  order:2!important;
+  flex:0 0 46px!important;
+  width:46px!important;
+  margin-left:0!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock small{
+  display:block!important;
+  line-height:1.45!important;
+  overflow-wrap:anywhere!important;
+}
+@media(min-width:701px) and (max-width:900px){
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    flex-basis:300px!important;
+    min-width:190px!important;
+    margin-right:6px!important;
+  }
+}
+@media(max-width:700px){
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    order:3!important;
+    flex:1 1 100%!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    text-align:left!important;
+  }
+}
+
+
+/* FIX FINAL KOLOM WAKTU ADMIN — lebar penuh, rata kanan, IP tidak terpotong */
+.admin-wrap #dashboard .admin-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(180px,1fr) minmax(400px,470px) 46px!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:18px!important;
+  row-gap:14px!important;
+  width:100%!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+  grid-column:1!important;
+  grid-row:1!important;
+  min-width:0!important;
+  width:100%!important;
+  margin:0!important;
+  transform:none!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock{
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:14px 18px!important;
+  text-align:right!important;
+  overflow:visible!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminIpStatus{
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  font-size:11px!important;
+  line-height:1.55!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminLocationStatus,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminClockDate{
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.5!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  align-self:start!important;
+  width:46px!important;
+  min-width:46px!important;
+  margin:0!important;
+}
+@media(max-width:1000px){
+  .admin-wrap #dashboard .admin-toolbar{
+    grid-template-columns:minmax(0,1fr) 46px!important;
+    column-gap:14px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+    grid-column:1 / -1!important;
+    grid-row:1!important;
+    text-align:center!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block h2,
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block .hint{
+    text-align:center!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    grid-column:1!important;
+    grid-row:2!important;
+    width:100%!important;
+    text-align:right!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+    grid-column:2!important;
+    grid-row:2!important;
+    align-self:start!important;
+  }
+}
+@media(max-width:560px){
+  .admin-wrap #dashboard .admin-toolbar{
+    grid-template-columns:minmax(0,1fr)!important;
+    row-gap:12px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    grid-column:1!important;
+    grid-row:2!important;
+    text-align:left!important;
+    padding:13px 14px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+    grid-column:1!important;
+    grid-row:3!important;
+    justify-self:end!important;
+    align-self:center!important;
+  }
+}
+
+
+/* POSISI KANAN PAKSA — termasuk lebar tablet, tidak mengikuti kolom kiri */
+@media(min-width:561px){
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    justify-self:end!important;
+    width:min(470px,100%)!important;
+    max-width:470px!important;
+    margin-left:auto!important;
+    margin-right:0!important;
+    text-align:right!important;
+  }
+}
+@media(min-width:561px) and (max-width:1000px){
+  .admin-wrap #dashboard .admin-toolbar{
+    grid-template-columns:minmax(0,1fr) 46px!important;
+    column-gap:14px!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    grid-column:1!important;
+    grid-row:2!important;
+    justify-self:end!important;
+    width:min(470px,100%)!important;
+    max-width:470px!important;
+    margin:0!important;
+  }
+  .admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+    grid-column:2!important;
+    grid-row:2!important;
+    align-self:start!important;
+  }
+}
+
+
+/* POSISI FINAL TOOLBAR ADMIN — jam/lokasi/IP selalu terdorong ke kanan */
+@media (min-width: 561px) {
+  .admin-wrap #dashboard .admin-toolbar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  .admin-wrap #dashboard .admin-toolbar > .admin-title-block {
+    order: 1 !important;
+    flex: 0 1 auto !important;
+    min-width: 180px !important;
+    width: auto !important;
+    margin: 0 auto 0 0 !important;
+    text-align: left !important;
+    transform: none !important;
+  }
+  .admin-wrap #dashboard .admin-toolbar > .admin-clock {
+    order: 2 !important;
+    flex: 0 1 470px !important;
+    width: min(470px, 100%) !important;
+    max-width: 470px !important;
+    min-width: 0 !important;
+    margin: 0 0 0 auto !important;
+    justify-self: auto !important;
+    text-align: right !important;
+    padding: 14px 18px !important;
+    overflow: visible !important;
+  }
+  .admin-wrap #dashboard .admin-toolbar > .admin-menu-button {
+    order: 3 !important;
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    min-width: 46px !important;
+    margin: 0 !important;
+    justify-self: auto !important;
+  }
+}
+@media (max-width: 560px) {
+  .admin-wrap #dashboard .admin-toolbar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  .admin-wrap #dashboard .admin-toolbar > .admin-title-block {
+    order: 1 !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin: 0 !important;
+  }
+  .admin-wrap #dashboard .admin-toolbar > .admin-title-block h2,
+  .admin-wrap #dashboard .admin-toolbar > .admin-title-block .hint {
+    text-align: center !important;
+  }
+  .admin-wrap #dashboard .admin-toolbar > .admin-clock {
+    order: 2 !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    text-align: left !important;
+  }
+  .admin-wrap #dashboard .admin-toolbar > .admin-menu-button {
+    order: 3 !important;
+    align-self: flex-end !important;
+    margin: 0 !important;
+  }
+}
+
+
+/* KOLOM WAKTU MEMENUHI LEBAR DI BAWAH JUDUL PANEL ADMIN */
+.admin-wrap #dashboard .admin-toolbar{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:14px!important;
+  width:100%!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-title-block{
+  order:1!important;
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:left!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock{
+  order:2!important;
+  display:grid!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  padding:16px 20px!important;
+  text-align:right!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminClockTime,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminClockDate,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminLocationStatus,
+.admin-wrap #dashboard .admin-toolbar>.admin-clock #adminIpStatus{
+  display:block!important;
+  width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.admin-wrap #dashboard .admin-toolbar>.admin-menu-button{
+  order:3!important;
+  align-self:flex-end!important;
+  flex:0 0 46px!important;
+  margin:0!important;
+}
+@media(max-width:560px){
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block{text-align:center!important}
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block h2,
+  .admin-wrap #dashboard .admin-toolbar>.admin-title-block .hint{text-align:center!important}
+  .admin-wrap #dashboard .admin-toolbar>.admin-clock{
+    text-align:left!important;
+    padding:14px!important;
+  }
+}

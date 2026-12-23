@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+  <title>Login — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .auth-card {
+      max-width: 430px;
+      margin: 45px auto;
+    }
+    .auth-card h2 {
+      margin-bottom: 8px;
+    }
+    .auth-description {
+      color: #82765f;
+      font-size: 13px;
+      margin-bottom: 25px;
+    }
+    .auth-links {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+    .auth-links a {
+      color: #d83c2e;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .auth-message {
+      margin-top: 15px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .google-button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      border: 1px solid #ddd2bd;
+      border-radius: 12px;
+      background: white;
+      color: #29251d;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  
+    .password-field{position:relative;display:block;width:100%;min-width:0;}
+    .password-field input{display:block;width:100%;box-sizing:border-box;padding-right:54px;}
+    .password-toggle{position:absolute!important;right:7px!important;top:50%!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;flex:0 0 38px;width:38px!important;min-width:38px;height:38px!important;margin:0!important;padding:0!important;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#716957;cursor:pointer;line-height:1;}
+    .password-toggle:hover{background:#f4ecd9}
+    .password-toggle svg{width:20px;height:20px;display:block;pointer-events:none;}
+    .password-toggle:focus-visible{outline:2px solid #E63B2E;outline-offset:2px}
+    .forgot-password{display:block;width:max-content;margin:8px 0 16px auto;color:#d83c2e;font-size:12px;font-weight:800;text-decoration:none;}
+    .forgot-password:hover{text-decoration:underline;}
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
+</header>
+
+<main class="wrap">
+  <section class="panel auth-card">
+    <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
+    <h2>Login Akun</h2>
+    <p class="auth-description">
+      Masuk untuk melanjutkan ke dashboard RAKXZ STORE.
+    </p>
+
+    <form id="loginForm">
+      <label>
+        Username atau Email
+        <input
+          id="loginIdentity"
+          type="text"
+          required
+          autocomplete="username"
+          placeholder="Masukkan username atau email">
+      </label>
+
+      <label>
+        Password
+        <div class="password-field"><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan password"><button class="password-toggle" type="button" data-password-toggle="loginPassword" aria-label="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      </label>
+      <a class="forgot-password" id="forgotPassword" href="/reset-password">Lupa sandi?</a>
+
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGr0XRouB8Y41gqf" data-action="buyer_login" data-callback="onBuyerLoginTurnstile" data-expired-callback="onBuyerLoginTurnstileExpired" data-error-callback="onBuyerLoginTurnstileExpired"></div>
+      <button class="primary" type="submit" id="loginButton">
+        Login
+      </button>
+    </form>
+
+    <button class="google-button" id="googleLogin" type="button">
+      Lanjutkan dengan Google
+    </button>
+
+    <p class="auth-message" id="loginMessage"></p>
+
+    <div class="auth-links">
+      Belum punya akun?
+      <a href="/register">Daftar akun</a>
+    </div>
+  </section>
+
+  <footer>© 2026 RAKXZ STORE</footer>
+</main>
+
+<script src="/supabase-config.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>window.buyerLoginTurnstileToken="";window.onBuyerLoginTurnstile=t=>window.buyerLoginTurnstileToken=t;window.onBuyerLoginTurnstileExpired=()=>window.buyerLoginTurnstileToken="";</script>
+<script type="module" src="/auth.js?v=turnstile-20261216"></script>
+
+
+<script>
+(() => {
+  const eyeOn="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>";
+  const eyeOff="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 3 18 18\"/><path d=\"M10.6 10.6a2 2 0 0 0 2.8 2.8\"/><path d=\"M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8\"/><path d=\"M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.6-.8\"/></svg>";
+  document.querySelectorAll('[data-password-toggle]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const input=document.getElementById(button.dataset.passwordToggle);
+      if(!input)return;
+      const reveal=input.type==='password';
+      input.type=reveal?'text':'password';
+      button.innerHTML=reveal?eyeOff:eyeOn;
+      button.setAttribute('aria-label',reveal?'Sembunyikan password':'Tampilkan password');
+      button.setAttribute('aria-pressed',String(reveal));
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
