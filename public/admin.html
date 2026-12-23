@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin — RAKXZ STORE</title>
   <meta name="theme-color" content="#07162F">
-  <link rel="stylesheet" href="/admin-theme.css?v=admin-welcome-glass-5s-20261223">
+  <link rel="stylesheet" href="/admin-theme.css?v=admin-no-welcome-20261223">
 
   <style>
     @media (max-width:700px){.admin-title-block{left:22px!important}}
@@ -121,43 +121,6 @@
     }
   </style>
 <style id="admin-input-fix">#loginPanel,#loginForm,#loginForm label{position:relative;z-index:2}#adminPassword{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:10!important;width:100%;min-height:48px;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation!important}#loginForm button{position:relative;z-index:2}</style>
-
-<style id="admin-welcome-fx-style">
-#adminWelcomeFx{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#102d4b 0%,#071629 48%,#020711 100%);color:#f4fbff;font-family:inherit}
-#adminWelcomeFx.active{visibility:visible;opacity:1;animation:awFade .35s ease-out both}
-#adminWelcomeFx .aw-grid{position:absolute;inset:-35%;background-image:linear-gradient(rgba(77,190,255,.095) 1px,transparent 1px),linear-gradient(90deg,rgba(77,190,255,.095) 1px,transparent 1px);background-size:48px 48px;transform:perspective(700px) rotateX(58deg) scale(1.25);transform-origin:center 65%;animation:awGrid 7s linear infinite}
-#adminWelcomeFx .aw-glow{position:absolute;width:min(72vw,680px);aspect-ratio:1;border:1px solid rgba(63,193,255,.18);border-radius:50%;box-shadow:0 0 80px rgba(0,153,255,.12),inset 0 0 80px rgba(0,153,255,.08);animation:awRotate 18s linear infinite}
-#adminWelcomeFx .aw-glow:before,#adminWelcomeFx .aw-glow:after{content:"";position:absolute;inset:9%;border:1px dashed rgba(85,209,255,.3);border-radius:50%}
-#adminWelcomeFx .aw-glow:after{inset:20%;border-style:solid;border-color:rgba(85,209,255,.2)}
-#adminWelcomeFx .aw-card{position:relative;z-index:2;width:min(88vw,660px);box-sizing:border-box;padding:clamp(28px,5vw,48px) 22px;text-align:center;border:1px solid rgba(93,205,255,.42);border-radius:22px;background:linear-gradient(145deg,rgba(10,35,59,.94),rgba(3,14,27,.94));box-shadow:0 24px 90px rgba(0,0,0,.4),0 0 45px rgba(0,156,255,.16),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:awCard .65s cubic-bezier(.2,.8,.2,1) both}
-#adminWelcomeFx .aw-symbol{width:72px;height:72px;margin:0 auto 22px;display:grid;place-items:center;border:1px solid #53cfff;border-radius:20px;background:linear-gradient(145deg,rgba(20,140,215,.22),rgba(4,28,48,.7));box-shadow:0 0 26px rgba(35,177,255,.25),inset 0 0 18px rgba(35,177,255,.15)}
-#adminWelcomeFx .aw-symbol svg{width:35px;height:35px;stroke:#a4eaff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#adminWelcomeFx .aw-label{font-size:10px;font-weight:800;letter-spacing:4px;color:#69d9ff}
-#adminWelcomeFx .aw-title{margin:13px 0 8px;font-size:clamp(25px,5vw,43px);line-height:1.15;font-weight:950;letter-spacing:1px;text-shadow:0 0 24px rgba(59,190,255,.28)}
-#adminWelcomeFx .aw-title span{color:#67d8ff}
-#adminWelcomeFx .aw-sub{color:#a9c4d8;font-size:13px;letter-spacing:.4px}
-#adminWelcomeFx .aw-progress{height:3px;max-width:300px;margin:28px auto 0;overflow:hidden;border-radius:8px;background:rgba(122,193,226,.18)}
-#adminWelcomeFx .aw-progress i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#138dff,#7ceaff);transform:scaleX(0);transform-origin:left;box-shadow:0 0 12px #43cfff;animation:awProgress 5s linear forwards}
-@keyframes awFade{to{opacity:1}}@keyframes awCard{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}@keyframes awGrid{to{background-position:0 48px,48px 0}}@keyframes awRotate{to{transform:rotate(360deg)}}@keyframes awProgress{to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){#adminWelcomeFx *,#adminWelcomeFx:before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
-
-/* 5-second glass particle convergence welcome */
-#loginPanel.hidden{display:none!important}
-#dashboard.hidden{display:none!important}
-#adminWelcomeFx .aw-shards{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-#adminWelcomeFx .aw-shards i{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;background:linear-gradient(135deg,rgba(211,247,255,.72),rgba(50,174,255,.12) 55%,rgba(120,224,255,.48));border:1px solid rgba(175,238,255,.55);box-shadow:0 0 14px rgba(74,193,255,.2);clip-path:polygon(12% 0,100% 18%,82% 100%,0 74%);backdrop-filter:blur(2px);animation:awShardGather 2.7s cubic-bezier(.2,.75,.2,1) both;animation-delay:var(--d)}
-#adminWelcomeFx .aw-card{animation:awCard 1s cubic-bezier(.16,1,.3,1) 1.8s both}
-#adminWelcomeFx .aw-label,#adminWelcomeFx .aw-title,#adminWelcomeFx .aw-sub,#adminWelcomeFx .aw-symbol{opacity:0;animation:awTextReveal .8s ease-out 2.1s forwards}
-#adminWelcomeFx .aw-progress i{animation:awProgress 5s linear forwards}
-@keyframes awShardGather{
-  0%{opacity:0;transform:translate3d(0,0,0) rotate(var(--r)) scale(.25);filter:blur(5px)}
-  18%{opacity:.9}
-  72%{opacity:.85;transform:translate3d(calc(50vw - var(--x)),calc(50vh - var(--y)),0) rotate(0) scale(1.05);filter:blur(0)}
-  100%{opacity:0;transform:translate3d(calc(50vw - var(--x)),calc(50vh - var(--y)),0) scale(.15);filter:blur(3px)}
-}
-@keyframes awTextReveal{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#adminWelcomeFx .aw-shards i{animation:none!important;display:none!important}#adminWelcomeFx .aw-card,#adminWelcomeFx .aw-label,#adminWelcomeFx .aw-title,#adminWelcomeFx .aw-sub,#adminWelcomeFx .aw-symbol{animation:none!important;opacity:1!important}}
-</style>
 <style id="admin-login-initial-state">
 /* Prevent login panel flash while saved admin session is restored. */
 #loginPanel{display:none!important}
@@ -168,17 +131,6 @@
 </head>
 
 <body>
-
-<div id="adminWelcomeFx" aria-hidden="true">
- <div class="aw-grid"></div><div class="aw-glow"></div><div class="aw-shards" aria-hidden="true"><i style="--x:74%;--y:50%;--w:14px;--h:20px;--d:0s;--r:-50deg"></i><i style="--x:22.72073853802541%;--y:74.99683768177943%;--w:23px;--h:32px;--d:0.045s;--r:-21deg"></i><i style="--x:54.35778713738289%;--y:0.19026509541271963%;--w:32px;--h:44px;--d:0.09s;--r:8deg"></i><i style="--x:88.35197002754938%;--y:99.98126043834785%;--w:41px;--h:20px;--d:0.135s;--r:37deg"></i><i style="--x:-24.845389228927814%;--y:36.802738497313335%;--w:14px;--h:32px;--d:0.18s;--r:-34deg"></i><i style="--x:70.24139469950923%;--y:37.10480939967618%;--w:23px;--h:44px;--d:0.22499999999999998s;--r:-5deg"></i><i style="--x:40.4236953312067%;--y:85.73925557269553%;--w:32px;--h:20px;--d:0.27s;--r:24deg"></i><i style="--x:26.91256933824834%;--y:5.649458341088895%;--w:41px;--h:32px;--d:0.315s;--r:-47deg"></i><i style="--x:109.20063510951226%;--y:71.54726902951705%;--w:14px;--h:44px;--d:0s;--r:-18deg"></i><i style="--x:-20.214844470857813%;--y:79.08394085974679%;--w:23px;--h:20px;--d:0.045s;--r:11deg"></i><i style="--x:60.142838281776676%;--y:28.24861311112035%;--w:32px;--h:32px;--d:0.09s;--r:40deg"></i><i style="--x:61.1261145816581%;--y:85.2875271776844%;--w:41px;--h:44px;--d:0.135s;--r:-31deg"></i><i style="--x:6.6987298107781115%;--y:24.999999999999922%;--w:14px;--h:20px;--d:0.18s;--r:-2deg"></i><i style="--x:111.50664844855581%;--y:36.36430432189951%;--w:23px;--h:32px;--d:0.22499999999999998s;--r:27deg"></i><i style="--x:6.408190837320397%;--y:112.25555536596332%;--w:32px;--h:44px;--d:0.27s;--r:-44deg"></i><i style="--x:46.86737138671875%;--y:26.20532332702855%;--w:41px;--h:20px;--d:0.315s;--r:-15deg"></i><i style="--x:78.34364439540224%;--y:73.7831415584019%;--w:14px;--h:32px;--d:0s;--r:14deg"></i><i style="--x:0.04758892090712408%;--y:52.18096936826701%;--w:23px;--h:44px;--d:0.045s;--r:43deg"></i><i style="--x:94.54772721475254%;--y:5.452272785247551%;--w:32px;--h:20px;--d:0.09s;--r:-28deg"></i><i style="--x:46.68492656023454%;--y:125.9276648402212%;--w:41px;--h:32px;--d:0.135s;--r:1deg"></i><i style="--x:34.57309736752288%;--y:31.61493336514468%;--w:14px;--h:44px;--d:0.18s;--r:30deg"></i><i style="--x:86.683459870831%;--y:54.82946911214174%;--w:23px;--h:20px;--d:0.22499999999999998s;--r:-41deg"></i><i style="--x:9.0423977855504%;--y:78.67882181755229%;--w:32px;--h:32px;--d:0.27s;--r:-12deg"></i><i style="--x:63.63569567810039%;--y:-11.506648448555822%;--w:41px;--h:44px;--d:0.315s;--r:17deg"></i><i style="--x:87.99999999999976%;--y:115.81793068761748%;--w:14px;--h:20px;--d:0s;--r:46deg"></i><i style="--x:27.110793182042517%;--y:42.78306081189757%;--w:23px;--h:32px;--d:0.045s;--r:-25deg"></i><i style="--x:83.53338812035605%;--y:34.36312431559411%;--w:32px;--h:44px;--d:0.09s;--r:4deg"></i><i style="--x:30.865828381745935%;--y:96.19397662556452%;--w:41px;--h:20px;--d:0.135s;--r:33deg"></i></div>
- <div class="aw-card">
-  <div class="aw-symbol"><svg viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5"/><path d="M12 2.5 14.5 4l2.8-.1.8 2.7 2.2 1.8-.9 2.7.9 2.7-2.2 1.8-.8 2.7-2.8-.1L12 21.5l-2.5-1.3-2.8.1-.8-2.7-2.2-1.8.9-2.7-.9-2.7 2.2-1.8.8-2.7 2.8.1Z" opacity=".35"/></svg></div>
-  <div class="aw-label">SECURE ADMIN ACCESS</div>
-  <div class="aw-title">WELCOME BACK<br><span>RAKXZ ADMIN</span></div>
-  <div class="aw-sub">Akses terverifikasi · Menyiapkan Control Center</div>
-  <div class="aw-progress"><i></i></div>
- </div>
-</div>
 
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
