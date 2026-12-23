@@ -52,56 +52,54 @@ export async function isAdmin(event) {
     ])
   );
 
-  const token = headers["x-admin-device-token"];
-  const deviceId = headers["x-admin-device-id"];
+  // Terima token dari header khusus maupun Authorization standar.
+  // Authorization lebih konsisten diteruskan oleh proxy/serverless adapter.
+  const authorization = headers.authorization;
+  const token = headers["x-admin-device-token"] ||
+    (typeof authorization === "string" && authorization.startsWith("Bearer ")
+      ? authorization.slice(7).trim()
+      : "");
 
-  if (
-    !secret ||
-    typeof token !== "string" ||
-    typeof deviceId !== "string"
-  ) {
-    return false;
-  }
+  if (!secret || typeof token !== "string" || !token) return false;
 
   try {
     const parts = token.split(".");
     if (parts.length !== 2) return false;
 
     const [encoded, suppliedSignature] = parts;
-
     const expectedSignature = createHmac("sha256", secret)
       .update(encoded)
       .digest("base64url");
 
     const expectedBuffer = Buffer.from(expectedSignature);
     const suppliedBuffer = Buffer.from(suppliedSignature);
-
     if (
       expectedBuffer.length !== suppliedBuffer.length ||
       !timingSafeEqual(expectedBuffer, suppliedBuffer)
-    ) {
-      return false;
-    }
+    ) return false;
 
     const payload = JSON.parse(
       Buffer.from(encoded, "base64url").toString("utf8")
     );
 
+    // Device ID berasal dari payload bertanda tangan jika proxy tidak
+    // meneruskan custom header. Jika header tersedia, tetap harus cocok.
+    const headerDeviceId = headers["x-admin-device-id"];
+    const deviceId = payload.deviceId;
+
     if (
-      payload.deviceId !== deviceId ||
+      typeof deviceId !== "string" ||
+      (typeof headerDeviceId === "string" && headerDeviceId !== deviceId) ||
       typeof payload.rawToken !== "string" ||
       typeof payload.exp !== "number" ||
       payload.exp <= Date.now()
-    ) {
-      return false;
-    }
+    ) return false;
 
     const tokenHash = createHash("sha256")
       .update(payload.rawToken)
       .digest("hex");
 
     const supabase = db();
-
     const { data, error } = await supabase
       .from("admin_devices")
       .select("id")
@@ -110,9 +108,14 @@ export async function isAdmin(event) {
       .eq("is_active", true)
       .maybeSingle();
 
-    return !error && !!data;
+    if (error) {
+      console.error("ADMIN_SESSION_DATABASE_CHECK_FAILED:", error.message);
+      return false;
+    }
 
-  } catch {
+    return !!data;
+  } catch (error) {
+    console.error("ADMIN_SESSION_VALIDATION_FAILED:", error?.message || error);
     return false;
   }
 }
