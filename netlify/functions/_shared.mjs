@@ -43,15 +43,17 @@ export function createAdminToken(deviceId, rawToken) {
 
 export async function isAdmin(event) {
   const secret = process.env.ADMIN_SESSION_SECRET;
-  const headers = event.headers || {};
+  // Header HTTP dari Node/Vercel umumnya lowercase, tetapi normalisasi
+  // eksplisit membuat validasi tetap konsisten pada semua adapter.
+  const headers = Object.fromEntries(
+    Object.entries(event.headers || {}).map(([key, value]) => [
+      String(key).toLowerCase(),
+      Array.isArray(value) ? value[0] : value
+    ])
+  );
 
-  const token =
-    headers["x-admin-device-token"] ||
-    headers["X-Admin-Device-Token"];
-
-  const deviceId =
-    headers["x-admin-device-id"] ||
-    headers["X-Admin-Device-Id"];
+  const token = headers["x-admin-device-token"];
+  const deviceId = headers["x-admin-device-id"];
 
   if (
     !secret ||
