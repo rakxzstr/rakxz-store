@@ -130,7 +130,8 @@ function authHeaders() {
   return {
     "Content-Type": "application/json",
     "x-admin-device-token": adminToken,
-    "x-admin-device-id": adminDeviceId
+    "x-admin-device-id": adminDeviceId,
+    "Authorization": "Bearer " + adminToken
   };
 }
 
