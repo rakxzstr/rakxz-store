@@ -121,9 +121,40 @@
     }
   </style>
 <style id="admin-input-fix">#loginPanel,#loginForm,#loginForm label{position:relative;z-index:2}#adminPassword{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:10!important;width:100%;min-height:48px;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation!important}#loginForm button{position:relative;z-index:2}</style>
+
+<style id="admin-welcome-fx-style">
+#adminWelcomeFx{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#102d4b 0%,#071629 48%,#020711 100%);color:#f4fbff;font-family:inherit}
+#adminWelcomeFx.active{visibility:visible;opacity:1;animation:awFade .35s ease-out both}
+#adminWelcomeFx .aw-grid{position:absolute;inset:-35%;background-image:linear-gradient(rgba(77,190,255,.095) 1px,transparent 1px),linear-gradient(90deg,rgba(77,190,255,.095) 1px,transparent 1px);background-size:48px 48px;transform:perspective(700px) rotateX(58deg) scale(1.25);transform-origin:center 65%;animation:awGrid 7s linear infinite}
+#adminWelcomeFx .aw-glow{position:absolute;width:min(72vw,680px);aspect-ratio:1;border:1px solid rgba(63,193,255,.18);border-radius:50%;box-shadow:0 0 80px rgba(0,153,255,.12),inset 0 0 80px rgba(0,153,255,.08);animation:awRotate 18s linear infinite}
+#adminWelcomeFx .aw-glow:before,#adminWelcomeFx .aw-glow:after{content:"";position:absolute;inset:9%;border:1px dashed rgba(85,209,255,.3);border-radius:50%}
+#adminWelcomeFx .aw-glow:after{inset:20%;border-style:solid;border-color:rgba(85,209,255,.2)}
+#adminWelcomeFx .aw-card{position:relative;z-index:2;width:min(88vw,660px);box-sizing:border-box;padding:clamp(28px,5vw,48px) 22px;text-align:center;border:1px solid rgba(93,205,255,.42);border-radius:22px;background:linear-gradient(145deg,rgba(10,35,59,.94),rgba(3,14,27,.94));box-shadow:0 24px 90px rgba(0,0,0,.4),0 0 45px rgba(0,156,255,.16),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:awCard .65s cubic-bezier(.2,.8,.2,1) both}
+#adminWelcomeFx .aw-symbol{width:72px;height:72px;margin:0 auto 22px;display:grid;place-items:center;border:1px solid #53cfff;border-radius:20px;background:linear-gradient(145deg,rgba(20,140,215,.22),rgba(4,28,48,.7));box-shadow:0 0 26px rgba(35,177,255,.25),inset 0 0 18px rgba(35,177,255,.15)}
+#adminWelcomeFx .aw-symbol svg{width:35px;height:35px;stroke:#a4eaff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#adminWelcomeFx .aw-label{font-size:10px;font-weight:800;letter-spacing:4px;color:#69d9ff}
+#adminWelcomeFx .aw-title{margin:13px 0 8px;font-size:clamp(25px,5vw,43px);line-height:1.15;font-weight:950;letter-spacing:1px;text-shadow:0 0 24px rgba(59,190,255,.28)}
+#adminWelcomeFx .aw-title span{color:#67d8ff}
+#adminWelcomeFx .aw-sub{color:#a9c4d8;font-size:13px;letter-spacing:.4px}
+#adminWelcomeFx .aw-progress{height:3px;max-width:300px;margin:28px auto 0;overflow:hidden;border-radius:8px;background:rgba(122,193,226,.18)}
+#adminWelcomeFx .aw-progress i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#138dff,#7ceaff);transform:scaleX(0);transform-origin:left;box-shadow:0 0 12px #43cfff;animation:awProgress 4s linear forwards}
+@keyframes awFade{to{opacity:1}}@keyframes awCard{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}@keyframes awGrid{to{background-position:0 48px,48px 0}}@keyframes awRotate{to{transform:rotate(360deg)}}@keyframes awProgress{to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#adminWelcomeFx *,#adminWelcomeFx:before{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
 </head>
 
 <body>
+
+<div id="adminWelcomeFx" aria-hidden="true">
+ <div class="aw-grid"></div><div class="aw-glow"></div>
+ <div class="aw-card">
+  <div class="aw-symbol"><svg viewBox="0 0 24 24"><path d="m5 12 4.2 4.2L19 6.5"/><path d="M12 2.5 14.5 4l2.8-.1.8 2.7 2.2 1.8-.9 2.7.9 2.7-2.2 1.8-.8 2.7-2.8-.1L12 21.5l-2.5-1.3-2.8.1-.8-2.7-2.2-1.8.9-2.7-.9-2.7 2.2-1.8.8-2.7 2.8.1Z" opacity=".35"/></svg></div>
+  <div class="aw-label">ADMIN AUTHENTICATED</div>
+  <div class="aw-title">WELCOME BACK<br><span>RAKXZ ADMIN</span></div>
+  <div class="aw-sub">Akses terverifikasi · Menyiapkan Control Center</div>
+  <div class="aw-progress"><i></i></div>
+ </div>
+</div>
 
 <header class="top">
   <a class="brand" href="/">RAKXZ <span>STORE</span></a>
