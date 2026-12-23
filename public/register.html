@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+  <title>Daftar Akun — RAKXZ STORE</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .auth-card {
+      max-width: 430px;
+      margin: 35px auto;
+    }
+    .auth-description {
+      color: #82765f;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+    .auth-message {
+      margin-top: 15px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .auth-links {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+    .auth-links a {
+      color: #d83c2e;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .google-button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px;
+      border: 1px solid #ddd2bd;
+      border-radius: 12px;
+      background: white;
+      color: #29251d;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  
+    .password-field{position:relative;width:100%}
+    .password-field input{padding-right:52px}
+    .password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:#716957;cursor:pointer}
+    .password-toggle:hover{background:#f4ecd9}
+    .password-toggle svg{width:20px;height:20px;display:block}
+    .password-toggle:focus-visible{outline:2px solid #E63B2E;outline-offset:2px}
+  </style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="/">RAKXZ <span>STORE</span></a>
+</header>
+
+<main class="wrap">
+  <section class="panel auth-card">
+    <p class="eyebrow">RAKXZ STORE ACCOUNT</p>
+    <h2>Daftar Akun</h2>
+    <p class="auth-description">
+      Buat akun untuk mulai menggunakan layanan RAKXZ STORE.
+    </p>
+
+    <form id="registerForm">
+      <label>
+        Username
+        <input id="regUsername" type="text" required
+          minlength="3" maxlength="24"
+          autocomplete="username"
+          placeholder="Buat username">
+      </label>
+
+      <label>
+        Nomor Handphone
+        <input id="regPhone" type="tel" required
+          autocomplete="tel"
+          placeholder="Contoh: 081234567890">
+      </label>
+
+      <label>
+        Email
+        <input id="regEmail" type="email" required
+          autocomplete="email"
+          placeholder="Masukkan email">
+      </label>
+
+      <label>
+        Password
+        <div class="password-field"><input id="regPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter"><button class="password-toggle" type="button" data-password-toggle="regPassword" aria-label="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      </label>
+
+      <label>
+        Konfirmasi Password
+        <div class="password-field"><input id="regConfirmPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Ulangi password"><button class="password-toggle" type="button" data-password-toggle="regConfirmPassword" aria-label="Tampilkan password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      </label>
+
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGr0XRouB8Y41gqf" data-action="buyer_register" data-callback="onBuyerRegisterTurnstile" data-expired-callback="onBuyerRegisterTurnstileExpired" data-error-callback="onBuyerRegisterTurnstileExpired"></div>
+      <button class="primary" id="registerButton" type="submit">
+        Daftar Akun
+      </button>
+    </form>
+
+    <button class="google-button" id="googleRegister" type="button">
+      Daftar dengan Google
+    </button>
+
+    <p class="auth-message" id="registerMessage"></p>
+
+    <div class="auth-links">
+      Sudah punya akun?
+      <a href="/login.html">Login di sini</a>
+    </div>
+  </section>
+
+  <footer>© 2026 RAKXZ STORE</footer>
+</main>
+
+<script src="/supabase-config.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>window.buyerRegisterTurnstileToken="";window.onBuyerRegisterTurnstile=t=>window.buyerRegisterTurnstileToken=t;window.onBuyerRegisterTurnstileExpired=()=>window.buyerRegisterTurnstileToken="";</script>
+<script type="module" src="/register.js?v=turnstile-20261216"></script>
+
+
+<script>
+(() => {
+  const eyeOn="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>";
+  const eyeOff="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 3 18 18\"/><path d=\"M10.6 10.6a2 2 0 0 0 2.8 2.8\"/><path d=\"M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8\"/><path d=\"M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.3 0 2.5-.3 3.6-.8\"/></svg>";
+  document.querySelectorAll('[data-password-toggle]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const input=document.getElementById(button.dataset.passwordToggle);
+      if(!input)return;
+      const reveal=input.type==='password';
+      input.type=reveal?'text':'password';
+      button.innerHTML=reveal?eyeOff:eyeOn;
+      button.setAttribute('aria-label',reveal?'Sembunyikan password':'Tampilkan password');
+      button.setAttribute('aria-pressed',String(reveal));
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

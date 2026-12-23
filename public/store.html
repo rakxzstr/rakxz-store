@@ -1,0 +1,2032 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF3DE">
+  <meta name="description" content="RAKXZ STORE - Layanan produk digital SYAM dan NOKOS.">
+  <title>RAKXZ STORE — Digital Store</title>
+
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    /* Hilangkan ornamen lingkaran di latar kartu kategori */
+    .category-bar::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    body.auth-checking {
+      visibility: hidden;
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 22px !important;
+      border: 1px solid #17130A !important;
+      border-radius: 22px !important;
+      background: #FFFDF5 !important;
+      box-shadow: 0 12px 30px rgba(230,59,46,.08) !important;
+    }
+
+    .hero .eyebrow {
+      color: #E63B2E !important;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .hero h1 {
+      color: #17130A !important;
+      font-weight: 950;
+      letter-spacing: -1px;
+    }
+
+    .hero h1 span {
+      color: #E63B2E !important;
+    }
+
+    .hero .muted {
+      color: #716957 !important;
+      line-height: 1.7;
+    }
+
+    /* KATALOG */
+    #catalog {
+      border: 1px solid #17130A !important;
+      background: #FFFDF5 !important;
+    }
+
+    .section-head {
+      margin-bottom: 20px;
+    }
+
+    .section-head h2 {
+      color: #17130A !important;
+    }
+
+    .live {
+      padding: 8px 12px;
+      border-radius: 30px;
+      background: #FFD93D;
+      color: #E63B2E !important;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* KATEGORI */
+    .category-bar {
+      position: relative;
+      overflow: hidden;
+      min-height: 105px;
+      margin-top: 13px;
+      padding: 17px !important;
+      border: 1px solid #17130A !important;
+      border-radius: 18px !important;
+      background: #FFFDF5 !important;
+      box-shadow: 0 7px 20px rgba(23,19,10,.05) !important;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .category-bar:hover {
+      transform: translateY(-4px);
+      border-color: #E63B2E !important;
+      box-shadow: 0 13px 27px rgba(230,59,46,.13) !important;
+    }
+
+    .category-bar:active {
+      transform: scale(.985);
+    }
+
+    .category-icon {
+      display: grid;
+      place-items: center;
+      width: 51px;
+      height: 51px;
+      border-radius: 15px !important;
+      background: #E63B2E;
+      color: #FFFDF5 !important;
+      font-size: 20px;
+      font-weight: 950;
+      box-shadow: 0 7px 16px rgba(230,59,46,.2);
+    }
+
+    .category-number {
+      color: #716957 !important;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+    }
+
+    .category-name {
+      color: #17130A !important;
+      font-size: 17px;
+      font-weight: 950;
+    }
+
+    .category-description {
+      color: #716957 !important;
+      font-size: 11px;
+    }
+
+    .category-arrow {
+      color: #E63B2E !important;
+      font-size: 29px;
+      font-weight: 900;
+      transition: transform .2s;
+    }
+
+    .category-bar:hover .category-arrow {
+      transform: translateX(4px);
+    }
+
+    /* RIWAYAT */
+    .history-home {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-top: 17px;
+      padding: 15px;
+      border: 1px solid #17130A !important;
+      border-radius: 15px !important;
+      background: #FFFDF5 !important;
+      color: #17130A !important;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .history-home:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 9px 20px rgba(230,59,46,.12);
+    }
+
+    .history-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #E63B2E !important;
+      color: #FFFDF5 !important;
+    }
+
+    .history-content b {
+      color: #17130A !important;
+    }
+
+    .history-content small {
+      color: #716957 !important;
+    }
+
+    .history-arrow {
+      margin-left: auto;
+      color: #E63B2E !important;
+      font-size: 24px;
+    }
+
+    /* KARTU PAKET */
+    .plans {
+      gap: 13px !important;
+    }
+
+    .plan {
+      border: 1px solid #17130A !important;
+      border-radius: 16px !important;
+      background: #FFFDF5 !important;
+      box-shadow: 0 6px 17px rgba(23,19,10,.05) !important;
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+    }
+
+    .plan:hover {
+      transform: translateY(-4px);
+      border-color: #E63B2E !important;
+      box-shadow: 0 12px 24px rgba(230,59,46,.12) !important;
+    }
+
+    .plan:active {
+      transform: scale(.985);
+    }
+
+    .plan b {
+      color: #E63B2E !important;
+    }
+
+    .plan span {
+      color: #17130A !important;
+    }
+
+    .plan small {
+      color: #716957 !important;
+    }
+
+    .plan.custom {
+      background: #E63B2E;
+      border-color: #17130A !important;
+    }
+
+    .range-label {
+      color: #716957 !important;
+    }
+
+    /* STOK NOKOS */
+    .nokos-stock-notice {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 15px;
+      border: 1px solid #17130A;
+      border-radius: 12px;
+      background: #FFFDF5;
+      color: #17130A;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .nokos-stock-notice.show {
+      display: block;
+    }
+
+    .nokos-stock-notice b {
+      display: block;
+      margin-bottom: 3px;
+      color: #E63B2E;
+      font-size: 14px;
+    }
+
+    #nokosProduct:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* TIPS NOKOS */
+    .nokos-tips-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 15px;
+      border: 1px solid #17130A;
+      border-radius: 13px;
+      background: #FFFDF5;
+      color: #17130A;
+      text-align: left;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .nokos-tips-link:hover {
+      background: #FFD93D;
+      transform: translateY(-2px);
+    }
+
+    .nokos-tips-link span:first-child {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nokos-tips-link b {
+      color: #17130A;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .nokos-tips-link small {
+      color: #716957;
+      font-size: 10px;
+    }
+
+    .nokos-tips-arrow {
+      color: #E63B2E;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .nokos-tips-card {
+      position: relative;
+      overflow: hidden;
+      padding: 22px;
+      border: 1px solid #17130A;
+      border-radius: 18px;
+      background: #E63B2E;
+      box-shadow: 0 8px 24px rgba(230,59,46,.07);
+    }
+
+    .nokos-tips-heading {
+      margin: 0 0 8px;
+      color: #17130A;
+      font-size: 19px;
+      line-height: 1.5;
+      font-weight: 900;
+    }
+
+    .nokos-tips-subtitle {
+      margin: 0 0 20px;
+      color: #716957;
+      font-size: 12px;
+    }
+
+    .nokos-tips-list {
+      display: grid;
+      gap: 11px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .nokos-tips-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px;
+      border: 1px solid #FFD93D;
+      border-radius: 12px;
+      background: #FFFDF5;
+      color: #17130A;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .nokos-tips-number {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 25px;
+      height: 25px;
+      border-radius: 8px;
+      background: #E63B2E;
+      color: #FFFDF5;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    /* NAVIGASI */
+    .page-navigation .icon-button {
+      transition: transform .2s, background .2s;
+    }
+
+    .page-navigation .icon-button:hover {
+      transform: translateX(-3px);
+    }
+
+    .page-navigation .icon-button:active {
+      transform: scale(.95);
+    }
+
+    /* FORM DAN PEMBAYARAN */
+    #villainCrashRequestPanel label{display:block;margin:14px 0 7px;color:#17130A;font-size:13px;font-weight:800}
+    #villainCrashRequestPanel input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:11px 12px;border:1px solid #17130A;border-radius:10px;background:#FFFDF5;color:#17130A;font:inherit}
+    #villainCrashRequestPanel input:focus{border-color:#E63B2E;outline:3px solid rgba(230,59,46,.12)}
+    #villainCrashRequestPanel small{display:block;margin-top:6px;color:#716957;font-size:11px;line-height:1.5}
+    #villainCrashContinuePayment{width:100%;margin-top:17px}
+    #requestPanel,
+    #paymentPanel,
+    #successPanel {
+      border: 1px solid #17130A;
+      background: #FFFDF5;
+    }
+
+    #requestPanel h2,
+    #paymentPanel h2,
+    #successPanel h2 {
+      color: #17130A;
+    }
+
+    #requestPanel label {
+      color: #17130A;
+    }
+
+    #requestPanel input {
+      border-color: #17130A;
+      background: #FFFDF5;
+      color: #17130A;
+    }
+
+    #requestPanel input:focus {
+      border-color: #E63B2E;
+      outline: 3px solid rgba(230,59,46,.12);
+    }
+
+    .order-summary {
+      border-color: #17130A;
+      background: #FFFDF5;
+      color: #17130A;
+    }
+
+    .success-mark {
+      background: #FFD93D;
+      color: #E63B2E;
+    }
+
+    .nokos-result-card {
+      border-color: #17130A !important;
+      background: #FFFDF5 !important;
+      box-shadow: 0 5px 18px rgba(230,59,46,.07) !important;
+    }
+
+    .nokos-result-title {
+      color: #17130A !important;
+    }
+
+    .nokos-field {
+      background: #FFFDF5 !important;
+      border-color: #FFD93D !important;
+    }
+
+    .nokos-field-label {
+      color: #716957 !important;
+    }
+
+    .nokos-field-value {
+      color: #17130A !important;
+    }
+
+    .nokos-copy-button {
+      background: #E63B2E !important;
+      color: #FFFDF5 !important;
+    }
+
+    .nokos-copy-button:hover {
+      background: #E63B2E !important;
+    }
+
+    .nokos-result-note {
+      color: #17130A !important;
+    }
+
+    footer {
+      color: #716957;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 23px 17px !important;
+      }
+
+      .category-bar {
+        min-height: 95px;
+        padding: 14px !important;
+      }
+
+      .category-icon {
+        width: 45px;
+        height: 45px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .category-bar,
+      .plan,
+      .history-home,
+      .nokos-tips-link,
+      .page-navigation .icon-button {
+        transition: none !important;
+      }
+    }
+  
+
+    .wa-example-actions{display:flex;align-items:center;gap:7px;margin:6px 0 3px}
+.wa-example-trigger{width:auto;max-width:220px;display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:7px 10px;border:1px solid #17130A;border-radius:9px;background:#FFFDF5;color:#E63B2E;text-align:left;cursor:pointer}
+    .wa-example-trigger span:first-child{display:grid;gap:4px}
+    .wa-example-trigger b{font-size:10px;font-weight:900}
+    .wa-example-trigger small{font-size:9px;color:#716957}
+    .wa-example-trigger span:last-child{font-size:16px;font-weight:900}
+    .wa-example-dialog{width:min(560px,calc(100% - 28px));max-height:85vh;overflow:auto;padding:20px;border:1px solid #17130A;border-radius:19px;background:#fff;color:#17130A;box-shadow:0 22px 70px rgba(23,19,10,.3)}
+    .wa-example-dialog::backdrop{background:rgba(8,20,42,.68);backdrop-filter:blur(3px)}
+    .wa-example-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:15px}
+    .wa-example-header h3{margin:4px 0;color:#17130A;font-size:18px}
+    .wa-example-close{width:36px;height:36px;border:0;border-radius:10px;background:#FFFDF5;color:#E63B2E;font-size:25px;cursor:pointer}
+    .wa-example-section{padding:14px;margin-top:12px;border:1px solid #FFD93D;border-radius:14px;background:#FFFDF5}
+    .wa-example-section h4{margin:0 0 10px;color:#E63B2E;font-size:13px;line-height:1.5}
+    .wa-example-url{padding:11px;border-radius:9px;background:#FFD93D;color:#E63B2E;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+    .wa-example-conclusion{margin:10px 0 0;color:#166534;font-size:12px;line-height:1.6}
+    .wa-example-visual{overflow:hidden;border:1px solid #17130A;border-radius:13px;background:#FFFDF5;color:#17130A;padding:12px;font-size:11px}
+    .wa-visual-top{display:flex;justify-content:space-between;align-items:center;padding:5px 3px 13px;font-size:12px}
+    .wa-visual-link{display:grid;place-items:center;width:34px;height:34px;border:2px solid #F97316;border-radius:50%;font-size:20px;color:#fff}
+    .wa-visual-notice{padding:10px;border-radius:9px;background:#FFD93D;color:#17130A;text-align:center;line-height:1.5}
+    .wa-visual-channel{min-height:145px;margin-top:10px;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#FFD93D;border:1px solid #17130A;border-radius:10px}
+    .wa-visual-avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#716957;color:#17130A;font-size:24px}
+    .wa-visual-channel small{color:#716957}
+    .wa-visual-message{display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding:10px;border-radius:9px;background:#FFD93D;color:#17130A}
+    .wa-visual-caption{margin-top:9px;color:#17130A;font-size:10px;line-height:1.5}
+    @media(max-width:480px){.wa-example-dialog{padding:15px}.wa-example-section{padding:11px}}
+
+  
+    /* KATEGORI PRODUK — OVERRIDE FINAL */
+/* IKON KATEGORI PRODUK — tampil jelas di setiap kartu */
+#catalog .category-grid .category-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 32px!important;
+  width:32px!important;
+  height:32px!important;
+  min-width:32px!important;
+  min-height:32px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  color:#E63B2E!important;
+  background:#FFD93D!important;
+  background-image:none!important;
+  border:1px solid #17130A!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+#catalog .category-grid .category-icon svg{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:19px!important;
+  height:19px!important;
+  max-width:19px!important;
+  max-height:19px!important;
+  color:#E63B2E!important;
+  stroke:#E63B2E!important;
+}
+#catalog .category-grid .category-number{display:none!important}
+#catalog .section-head>div{display:none!important}
+
+/* KATALOG STORE — diperbesar agar mengisi panel */
+#catalog{width:100%!important;box-sizing:border-box!important;padding:22px!important}
+#catalog .category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;width:100%!important;max-width:none!important;margin:0!important;align-items:stretch!important}
+#catalog .category-grid>button.category-bar{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:150px!important;height:100%!important;margin:0!important;padding:17px 10px!important;gap:11px!important;text-align:center!important;border-radius:16px!important;overflow:hidden!important}
+#catalog .category-grid .category-icon{display:grid!important;place-items:center!important;flex:0 0 58px!important;width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;margin:0 auto!important;padding:0!important;border-radius:15px!important;font-size:0!important;box-shadow:none!important}
+#catalog .category-grid .category-icon svg{display:block!important;width:33px!important;height:33px!important;max-width:33px!important;max-height:33px!important}
+#catalog .category-grid .category-content{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;gap:6px!important}
+#catalog .category-grid .category-number{font-size:9px!important;line-height:1.2!important;letter-spacing:.5px!important}
+#catalog .category-grid .category-name{display:block!important;font-size:15px!important;line-height:1.25!important;overflow-wrap:anywhere!important}
+#catalog .category-grid .category-description{display:block!important;font-size:11px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+#catalog .category-grid .category-arrow{display:none!important}
+@media(max-width:600px){
+ #catalog{padding:15px!important}
+ #catalog .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ #catalog .category-grid>button.category-bar{min-height:138px!important;padding:14px 8px!important;gap:9px!important}
+ #catalog .category-grid .category-icon{flex-basis:52px!important;width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important}
+ #catalog .category-grid .category-icon svg{width:29px!important;height:29px!important}
+ #catalog .category-grid .category-name{font-size:14px!important}
+ #catalog .category-grid .category-description{font-size:10px!important}
+}
+
+
+    /* KATALOG TOP UP GAME — kartu ringkas, 3 kolom */
+    .game-catalog-panel,.game-topup-panel{border:1px solid #17130A!important;background:#fff!important}
+    .game-subtitle{margin:6px 0 14px;color:#716957;font-size:11px;line-height:1.5}
+    .game-catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,96px));justify-content:space-evenly;gap:9px;width:100%;max-width:330px;margin:0 auto}
+    .game-card{display:flex;box-sizing:border-box;width:100%;min-width:0;aspect-ratio:1/1;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;border:1px solid #17130A;border-radius:10px;background:#fff;color:#17130A;cursor:pointer;box-shadow:0 2px 7px rgba(23,19,10,.05);transition:transform .18s,border-color .18s,box-shadow .18s}
+    .game-card:hover{transform:translateY(-2px);border-color:#E63B2E;box-shadow:0 5px 12px rgba(230,59,46,.1)}
+    .game-card:active{transform:scale(.97)}
+    .game-card img{display:block;width:68px;height:68px;max-width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#FBF3DE}
+    .game-card span{display:block;width:100%;font-size:10px;font-weight:850;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+    /* Perbesar kartu game saja; ukuran panel katalog tetap mengikuti layout semula */
+    .game-catalog-panel{
+      min-height:0!important;
+      height:auto!important;
+      padding:20px 18px 22px!important;
+      display:block!important;
+    }
+    .game-catalog-panel>.eyebrow{
+      display:block;
+      margin:0 0 7px!important;
+      padding:0!important;
+      font-size:12px!important;
+      line-height:1.2!important;
+      letter-spacing:2px
+    }
+    .game-catalog-panel>h2{
+      font-size:25px!important;
+      line-height:1.15!important;
+      margin:0 0 7px!important;
+    }
+    .game-catalog-panel .game-subtitle{
+      font-size:14px!important;
+      line-height:1.3!important;
+      margin:0 0 14px!important;
+    }
+    .game-catalog-grid{
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      gap:13px!important;
+      width:100%!important;
+      max-width:510px!important;
+      margin:0 auto!important;
+      flex:none!important;
+      align-content:initial!important;
+    }
+    .game-card{
+      min-height:136px!important;
+      aspect-ratio:auto!important;
+      gap:9px!important;
+      padding:12px 8px!important;
+      border-radius:15px!important;
+    }
+    .game-card img{width:82px!important;height:82px!important;border-radius:12px!important}
+    .game-card span{font-size:13px!important;line-height:1.25!important}
+    @media(max-width:380px){
+      .game-catalog-grid{gap:10px!important}
+      .game-card{min-height:122px!important;padding:9px 5px!important}
+      .game-card img{width:72px!important;height:72px!important}
+      .game-card span{font-size:12px!important}
+    }
+    .game-selected-head{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+    .game-selected-logo{width:66px;height:66px;flex:0 0 66px;object-fit:cover;border-radius:12px;border:1px solid #17130A}
+    .game-selected-head h2{margin:3px 0;color:#17130A;font-size:19px}
+    .game-id-label{display:block;margin:13px 0 7px;color:#E63B2E;font-size:12px;font-weight:900}
+    .game-account-input{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:11px 12px;border:1px solid #17130A;border-radius:10px;background:#fff;color:#17130A;font:inherit;font-size:13px;outline:none}
+    .game-account-input:focus{border-color:#E63B2E;box-shadow:0 0 0 3px rgba(230,59,46,.1)}
+    .game-price-section{margin-top:20px;padding-top:16px;border-top:1px solid #FFD93D}
+    .game-price-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .game-price-heading h3{margin:0;color:#17130A;font-size:15px}
+    .game-coming-soon{padding:5px 8px;border-radius:16px;background:#FFD93D;color:#E63B2E;font-size:9px;font-weight:900;white-space:nowrap}
+    .game-price-placeholder{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:11px;padding:18px 12px;border:1px dashed #17130A;border-radius:11px;background:#FFFDF5;text-align:center}
+    .game-price-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#FFD93D;color:#E63B2E;font-size:20px}
+    .game-price-placeholder b{color:#E63B2E;font-size:12px}
+    .game-price-placeholder p{margin:0;color:#716957;font-size:10px;line-height:1.45}
+    @media(max-width:380px){.game-catalog-grid{grid-template-columns:repeat(3,minmax(0,88px));gap:7px}.game-card img{width:62px;height:62px}.game-card span{font-size:9px}}
+
+
+    .home-tools-shortcut{display:flex;align-items:center;gap:11px;width:100%;max-width:260px;margin:16px 0 0;padding:10px 12px;border:1px solid #17130A;border-radius:12px;background:#fff;color:#17130A;text-align:left;cursor:pointer}
+    .home-tools-shortcut>span:first-child{display:grid;place-items:center;width:35px;height:35px;border-radius:9px;background:#FFD93D;color:#E63B2E;font-size:20px}
+    .home-tools-shortcut>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:2px}
+    .home-tools-shortcut b{font-size:11px;font-weight:900}
+    .home-tools-shortcut small{font-size:9px;color:#716957}
+    .home-tools-arrow{font-size:23px;color:#E63B2E;font-weight:900}
+
+    /* KATEGORI STORE BERBENTUK KOTAK PERSEGI */
+    #catalog{padding:12px!important}
+    #catalog .category-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:none!important;margin:0!important;justify-items:stretch!important}
+    #catalog .category-grid>button.category-bar{display:flex!important;box-sizing:border-box!important;aspect-ratio:1/1!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:16px 10px!important;justify-content:center!important;gap:10px!important;border-radius:14px!important}
+    #catalog .category-grid .category-icon{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;flex:0 0 52px!important;border-radius:13px!important}
+    #catalog .category-grid .category-icon svg{width:29px!important;height:29px!important}
+    #catalog .category-grid .category-content{flex:0 0 auto!important;justify-content:center!important;gap:2px!important}
+    #catalog .category-grid .category-name{font-size:14px!important;line-height:1.2!important}
+    #catalog .category-grid .category-description{font-size:10px!important;line-height:1.3!important}
+    .tools-panel,.music-panel{border:1px solid #17130A!important;background:#fff!important}
+    .tool-choice,.music-open-results{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #FFD93D;border-radius:13px;background:#FFFDF5;color:#17130A;text-align:left;text-decoration:none;cursor:pointer}
+    .tool-choice-icon,.music-result-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:11px;background:#FFD93D;color:#E63B2E;font-size:25px;font-weight:900}
+    .tool-choice-copy,.music-open-results>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+    .tool-choice-copy b,.music-open-results b{font-size:12px;font-weight:900}
+    .tool-choice-copy small,.music-open-results small{color:#716957;font-size:10px;line-height:1.4}
+    .tool-choice-arrow{margin-left:auto;color:#E63B2E;font-size:24px;font-weight:900}
+    .music-search-form{display:grid;gap:10px}
+    .music-search-form input{width:100%;min-width:0;padding:13px;border:1px solid #17130A;border-radius:11px;background:#fff;color:#17130A;font:inherit;font-size:13px}
+    .music-search-form .primary{width:100%;padding:12px}
+    .music-search-status{margin-top:14px;padding:12px;border-radius:10px;background:#FFFDF5;color:#716957;font-size:11px;line-height:1.5}
+    .music-open-results{margin-top:12px}
+    .music-results{display:grid;gap:9px;margin-top:12px}
+    .music-track{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px;border:1px solid #FFD93D;border-radius:12px;background:#fff}
+    .music-track img,.music-track-cover-placeholder{width:48px;height:48px;object-fit:cover;border-radius:8px}
+    .music-track-info{display:flex;min-width:0;flex-direction:column;gap:4px}
+    .music-track-info b{font-size:11px;line-height:1.3;color:#17130A;overflow-wrap:anywhere}
+    .music-track-info small{font-size:10px;color:#716957;overflow-wrap:anywhere}
+    .music-track-info .music-track-credit{font-size:8px;line-height:1.25;color:#716957}
+    .music-track button{padding:8px 10px;border:0;border-radius:9px;background:#E63B2E;color:white;font-size:10px;font-weight:800;cursor:pointer}
+    .music-track button:disabled{opacity:.55}
+
+    .tiktok-panel{display:grid;gap:5px}
+    .tiktok-panel>.eyebrow{margin:0!important;line-height:1.15}
+    .tiktok-panel>h2{margin:0!important;line-height:1.2}
+    .tiktok-panel>.game-subtitle{margin:0 0 3px!important;line-height:1.3}
+    .tiktok-form{display:grid;gap:5px}
+    .tiktok-form label{margin:0;line-height:1.2}
+    .tiktok-form input,.tiktok-form select{margin:0;padding:10px}
+    .tiktok-form .primary{margin:0;padding:10px}
+    .tiktok-status{margin:0;padding:8px 10px;line-height:1.35}
+    .tiktok-download-link{margin:0;padding:10px;line-height:1.25}
+    .tiktok-form{display:grid;gap:9px}
+    .tiktok-form label{font-size:11px;font-weight:800;color:#17130A}
+    .tiktok-form input,.tiktok-form select{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:1px solid #17130A;border-radius:10px;background:#fff;color:#17130A;font:inherit;font-size:12px}
+    .tiktok-form .primary{width:100%;padding:12px}
+    .tiktok-form button:disabled{opacity:.6;cursor:wait}
+    .tiktok-status{padding:12px;border-radius:10px;background:#FFFDF5;color:#17130A;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+    .tiktok-preview{padding:10px;border:1px solid #FFD93D;border-radius:12px;background:#FFFDF5}
+    .tiktok-preview video{display:block;width:100%;max-height:420px;border-radius:9px;background:#FFFDF5}
+    .tiktok-preview audio{display:block;width:100%;margin:8px 0}
+    .tiktok-preview img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:8px}
+    .tiktok-preview b{display:block;margin-top:8px;font-size:12px;color:#17130A;overflow-wrap:anywhere}
+    .tiktok-preview small{display:block;margin-top:4px;font-size:10px;color:#716957}
+    .tiktok-download-link{display:block;width:100%;box-sizing:border-box;padding:12px;text-align:center;text-decoration:none}
+    .tiktok-note{margin:0;color:#716957;font-size:9px;line-height:1.5}
+    .music-audio{display:none;width:100%;margin-top:12px}
+    .music-audio.active{display:block}
+    .music-note{margin:14px 0 0;color:#716957;font-size:10px;line-height:1.6}
+    @media(max-width:600px){#catalog .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+
+  </style>
+
+  <!-- KONFIGURASI DAN PROTEKSI LOGIN SUPABASE -->
+  <script type="module">
+    import {
+      createClient
+    } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL =
+      "https://ngkfuwkycldpylgdpdis.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH";
+
+    window.RAKXZ_SUPABASE_URL = SUPABASE_URL;
+    window.RAKXZ_SUPABASE_KEY = SUPABASE_KEY;
+
+    const supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    window.rakxzSupabaseClient = supabaseClient;
+
+    try {
+      const {
+        data,
+        error
+      } = await supabaseClient.auth.getSession();
+
+      if (error || !data?.session) {
+        window.location.replace("/login");
+      } else {
+        document.body.classList.remove("auth-checking");
+      }
+
+      supabaseClient.auth.onAuthStateChange(
+        (event, session) => {
+          if (event === "SIGNED_OUT" || !session) {
+            window.location.replace("/login");
+          }
+        }
+      );
+
+    } catch (error) {
+      console.error("Pemeriksaan login gagal:", error);
+      window.location.replace("/login");
+    }
+  </script>
+
+<style id="rakxz-compact-payment-layout">
+#paymentPanel,#paymentPanel.panel{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding-bottom:14px!important;margin-bottom:12px!important}
+#paymentPanel>*:last-child,#paymentPanel form>*:last-child{margin-bottom:0!important}
+#paymentPanel .page-navigation{margin-bottom:10px!important}
+#paymentPanel .order-summary{margin-bottom:12px!important}
+#paymentPanel .actions{margin-bottom:0!important}
+#paymentPanel .hint{min-height:0!important;margin:8px 0 0!important}
+#successPanel,#successPanel.panel{box-sizing:border-box!important;min-height:0!important;height:auto!important;padding-bottom:16px!important;margin-bottom:12px!important}
+</style>
+<style id="game-account-fields-layout">
+.game-account-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:end}
+.game-account-fields.is-mobile-legends{grid-template-columns:repeat(2,minmax(0,1fr))}
+.game-account-field{min-width:0}
+.game-account-field[hidden]{display:none!important}
+.game-account-field .game-id-label{margin-top:13px}
+@media(max-width:420px){.game-account-fields{gap:8px}.game-account-input{padding:10px 8px;font-size:13px}}
+</style>
+<style id="game-product-tabs-polish">
+.game-product-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 13px;align-items:stretch}
+.game-product-tab{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 11px;border:1px solid #e4e8f0;border-radius:999px;background:#fff;color:#17130A;font-size:13px;font-weight:700;line-height:1.2;text-align:center;box-shadow:0 2px 7px rgba(25,45,90,.05);transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.game-product-tab:active{transform:scale(.98)}
+.game-product-tab.active{background:#E63B2E;border-color:#E63B2E;color:#fff;box-shadow:0 7px 18px rgba(36,84,213,.24)}
+.game-product-empty{grid-column:1/-1;padding:22px 16px;border:1px dashed #b9c9eb;border-radius:14px;background:#f5f8ff;color:#40516f;text-align:center;font-weight:600;line-height:1.5}\n.game-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.game-price-item{min-width:0;background:#fff!important;color:#17130A!important;border:1px solid #e1e7f2!important;border-radius:13px!important;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.game-price-item b{color:inherit}
+.game-price-item strong{color:#E63B2E}
+.game-price-item.selected{background:#E63B2E!important;border-color:#E63B2E!important;color:#fff!important;box-shadow:0 5px 14px rgba(36,84,213,.2)}
+.game-price-item.selected b,.game-price-item.selected strong{color:#fff!important}
+@media(max-width:420px){.game-product-tabs{gap:8px}.game-product-tab{min-height:50px;padding:10px 9px;font-size:13px}.game-price-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.game-product-tab,.game-price-item{transition:none}}
+</style>
+<style id="rakxz-media-tools-layout">
+.media-tool-panel{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important;padding:23px!important;background:#fff!important;color:#17130A!important}
+.media-tool-panel h2{margin:0 0 9px!important;color:#17130A!important;font-size:23px!important}
+.media-tool-panel .game-subtitle{margin:0 0 18px!important;color:#716957!important;line-height:1.6}
+.media-tool-form{display:grid!important;gap:10px!important;width:100%!important}
+.media-tool-form>label:not(.media-consent){font-size:13px;font-weight:750;color:#17130A}
+.media-tool-form input:not([type=checkbox]),.media-tool-form select{box-sizing:border-box!important;width:100%!important;min-height:48px!important;padding:12px!important;border:1px solid #17130A!important;border-radius:10px!important;background:#fff!important;color:#17130A!important}
+.media-tool-form button{min-height:48px!important;background:#E63B2E!important;color:#fff!important}
+.media-consent{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #FFD93D;border-radius:10px;background:#FFFDF5;color:#17130A!important;font-size:12px;line-height:1.5}
+.media-consent input{margin-top:2px;flex:0 0 auto}
+.media-tool-status{margin-top:13px;padding:12px;border-radius:10px;background:#FBF3DE;color:#17130A;font-size:12px;line-height:1.5}
+.media-tool-result{display:grid;gap:10px;margin-top:14px;padding:13px;border:1px solid #FFD93D;border-radius:12px;background:#fff;color:#17130A;overflow-wrap:anywhere}
+.media-tool-result img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:9px}
+.media-tool-result a{display:block;padding:11px;border-radius:9px;background:#E63B2E;color:#fff!important;text-align:center;text-decoration:none;font-weight:800}
+.media-tool-result pre{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+@media(max-width:600px){.media-tool-panel{padding:21px 16px!important}}
+
+.media-file-hint{font-size:12px;color:#716957}.media-image-preview{padding:10px;border:1px solid #17130A;border-radius:12px;background:#FFFDF5}.media-image-preview img{display:block;max-width:100%;max-height:220px;object-fit:contain;margin:0 auto;border-radius:8px}.media-image-preview p{margin:7px 0 0;font-size:12px;color:#17130A;overflow-wrap:anywhere}
+</style>
+
+<style id="rakxz-tools-card-grid-and-nokos-flow">
+.tool-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;margin-top:14px}
+.tool-grid .tool-choice{display:flex;min-width:0;min-height:142px;box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px;border:1px solid #17130A;border-radius:16px;background:linear-gradient(150deg,#fff,#FFFDF5);box-shadow:0 6px 15px rgba(23,19,10,.06);transition:transform .18s,box-shadow .18s,border-color .18s}
+.tool-grid .tool-choice:hover{transform:translateY(-3px);border-color:#E63B2E;box-shadow:0 11px 22px rgba(230,59,46,.12)}
+.tool-grid .tool-choice-icon{width:39px;height:39px;flex:0 0 39px;font-size:22px}
+.tool-grid .tool-choice-copy{width:100%;flex:1;gap:5px}
+.tool-grid .tool-choice-copy b{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+.tool-grid .tool-choice-copy small{font-size:10px;line-height:1.4}
+.tool-grid .tool-choice-arrow{display:none}
+#nokosWhatsappStockNotice.show{display:block}
+#nokosWhatsappStockNotice{margin:0;padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;text-align:center;font-size:12px;font-weight:800}
+@media(max-width:600px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool-grid .tool-choice{min-height:132px;padding:11px}.tool-grid .tool-choice-copy b{font-size:10px}}
+@media(min-width:601px) and (max-width:850px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+
+
+
+  <style id="rakxz-tools-theme-and-navigation-fix">
+    /* Tombol kembali pada halaman kategori dan detail produk */
+    .page-navigation{display:flex!important;visibility:visible!important;opacity:1!important}
+    .page-navigation .icon-button{
+      display:grid!important;visibility:visible!important;opacity:1!important;
+      width:45px!important;height:45px!important;place-items:center!important;
+      background:#FFD93D!important;color:#000!important;border:2px solid #000!important;
+      border-radius:11px!important;box-shadow:0 4px 0 #D6B52F!important;
+      font-size:25px!important;line-height:1!important;cursor:pointer!important;
+    }
+    /* Tema RAKXZ STORE khusus halaman /tools */
+    html.route-tools,html.route-tools body{
+      background:#FBF3DE!important;color:#000!important;
+      background-image:radial-gradient(rgba(0,0,0,.07) 1px,transparent 1px)!important;
+      background-size:13px 13px!important;
+    }
+    html.route-tools #toolsView .tools-panel,
+    html.route-tools #toolsView .tool-choice,
+    html.route-tools #toolsView .page-navigation .icon-button{
+      background:#FFFDF5!important;color:#000!important;border:2px solid #000!important;
+      border-radius:15px!important;box-shadow:0 5px 0 rgba(124,124,124,.25)!important;
+    }
+    html.route-tools #toolsView .eyebrow,
+    html.route-tools #toolsView h2,
+    html.route-tools #toolsView .tool-choice-copy b,
+    html.route-tools #toolsView .tool-choice-copy small{color:#000!important}
+    html.route-tools #toolsView .tool-choice-icon{
+      background:#FFD93D!important;color:#000!important;border:2px solid #000!important;
+      border-radius:10px!important;
+    }
+    html.route-tools #toolsView .tool-choice-arrow{color:#E63B2E!important}
+    html.route-tools #toolsView .tool-choice:hover{
+      border-color:#000!important;transform:translateY(-3px)!important;
+      box-shadow:0 8px 0 #D6B52F!important;
+    }
+  </style>
+
+  <style id="rakxz-store-new-theme">
+:root{color-scheme:light;--rks-bg:#FBF3DE;--rks-panel:#FFFDF5;--rks-ink:#17130A;--rks-muted:#716957;--rks-red:#E63B2E;--rks-yellow:#FFD93D;--rks-shadow:#D6B52F}
+html,body{min-height:100%;background:var(--rks-bg)!important;background-color:var(--rks-bg)!important;background-image:radial-gradient(rgba(23,19,10,.055) 1px,transparent 1px)!important;background-size:17px 17px!important;color:var(--rks-ink)!important;font-family:Inter,"Trebuchet MS",Arial,sans-serif!important}
+body .wrap{width:min(1080px,100%)!important;margin:0 auto!important;padding:22px 16px 42px!important;box-sizing:border-box}
+html body #homeView .hero,html body #catalog,html body .panel,html body #requestPanel,html body #paymentPanel,html body #successPanel,html body .order-summary,html body .game-catalog-panel,html body .game-topup-panel,html body .nokos-tips-card,html body .syam-payment-info,html body .vorcelight-checkout-panel{background:var(--rks-panel)!important;background-image:none!important;color:var(--rks-ink)!important;border:1px solid rgba(23,19,10,.12)!important;border-radius:22px!important;box-shadow:0 12px 34px rgba(23,19,10,.07)!important}
+html body #homeView .hero{padding:clamp(23px,5vw,38px)!important;background:linear-gradient(135deg,#FFFDF5 0%,#FFF4CF 100%)!important}
+html body #homeView .hero h1,html body #homeView .hero h2,html body #catalog h2,html body .panel h2,html body .panel h3{color:var(--rks-ink)!important}
+html body #homeView .hero h1 span,html body .eyebrow,html body .rakxz-section-kicker{color:var(--rks-red)!important}
+html body .muted,html body .category-description,html body .plan small,html body .game-subtitle{color:var(--rks-muted)!important}
+html body #catalog{padding:clamp(16px,3vw,25px)!important}
+html body #catalog .category-grid{gap:14px!important}
+html body #catalog .category-grid>.category-bar{background:linear-gradient(150deg,#FFFDF5,#FFF8E7)!important;color:var(--rks-ink)!important;border:1px solid rgba(23,19,10,.13)!important;border-radius:19px!important;box-shadow:0 7px 20px rgba(23,19,10,.045)!important;min-height:150px!important}
+html body #catalog .category-grid>.category-bar:hover{border-color:var(--rks-red)!important;transform:translateY(-3px)!important}
+html body #catalog .category-icon{background:var(--rks-yellow)!important;color:var(--rks-red)!important;border:1px solid rgba(23,19,10,.1)!important;box-shadow:none!important}
+html body #catalog .category-name{color:var(--rks-ink)!important;font-weight:900!important}
+html body .plans{gap:13px!important}
+html body .plan,html body .game-card,html body .history-home,html body .tool-choice{background:#fff!important;color:var(--rks-ink)!important;border:1px solid rgba(23,19,10,.12)!important;border-radius:17px!important;box-shadow:0 6px 18px rgba(23,19,10,.045)!important}
+html body .plan:hover,html body .game-card:hover{border-color:var(--rks-red)!important;transform:translateY(-3px)!important}
+html body .plan b,html body .game-price-item strong{color:var(--rks-red)!important}
+html body .plan del{margin-right:7px;color:#9B9486!important;font-size:.82em;font-weight:700}
+html body .plan.vorcelight-sale{min-height:130px!important}
+html body button,html body .btn,html body .primary,html body .secondary,html body .syam-whatsapp-button,html body .music-track button,html body input[type=submit]{border:1px solid rgba(23,19,10,.12)!important;border-radius:13px!important;box-shadow:0 4px 0 rgba(214,181,47,.65)!important;transition:transform .18s ease,filter .18s ease!important}
+html body button,html body .secondary{background:var(--rks-yellow)!important;color:var(--rks-ink)!important}
+html body .primary,html body .btn-primary,html body .btn-red{background:var(--rks-red)!important;color:#fff!important}
+html body button:hover,html body .btn:hover{filter:brightness(.97)!important;transform:translateY(-2px)!important}
+html body input,html body select,html body textarea{background:#fff!important;color:var(--rks-ink)!important;border:1px solid rgba(23,19,10,.18)!important;border-radius:12px!important;box-shadow:none!important}
+html body input:focus,html body select:focus,html body textarea:focus{outline:3px solid rgba(230,59,46,.12)!important;border-color:var(--rks-red)!important}
+html body .order-summary{padding:15px!important}
+html body #successPanel .success-payment-info{background:#FFF9E9!important;border:1px solid rgba(23,19,10,.1)!important;border-radius:14px!important}
+html body #successPanel .success-payment-row{border-bottom:1px solid rgba(23,19,10,.08)!important;padding:9px 0!important}
+html body #successPanel .success-payment-row span{color:var(--rks-muted)!important}
+html body #successPanel .success-payment-row strong{color:var(--rks-ink)!important}
+html body .vorcelight-payment-options{display:grid;gap:12px;margin-top:17px}
+html body #vorcelightPayTelegram{background:#229ED9!important;color:#fff!important}
+html body #vorcelightPayTelegram small{color:#fff!important}
+html body .telegram-payment-button{display:block;width:100%;margin-top:12px;background:#229ED9!important;color:#fff!important;text-align:center;text-decoration:none;padding:14px 16px;border-radius:13px;font-weight:800}
+html body .telegram-payment-button:hover{filter:brightness(.96)!important}
+html body .vorcelight-payment-option{display:flex;align-items:center;gap:13px;width:100%;min-height:76px;padding:14px!important;text-align:left;text-decoration:none;box-sizing:border-box}
+html body .vorcelight-payment-option>span:nth-child(2){display:grid;gap:4px;flex:1}
+html body .vorcelight-payment-option b{font-size:14px}
+html body .vorcelight-payment-option small{font-size:11px;line-height:1.4;opacity:.8}
+html body .vorcelight-option-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:rgba(255,255,255,.2);font-size:22px}
+html body .vorcelight-option-arrow{font-size:25px;font-weight:900}
+html body #vorcelightPayWhatsapp{background:#16834B!important;color:#fff!important}
+html body #vorcelightPayWhatsapp small{color:#fff!important}
+html body .success-mark{background:var(--rks-yellow)!important;color:var(--rks-red)!important}
+html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!important}
+#rakxzBuyerShell{background:var(--rks-panel)!important;border-bottom:1px solid rgba(23,19,10,.12)!important;box-shadow:0 5px 20px rgba(23,19,10,.05)!important}
+#rakxzBuyerShell .rks-menu-btn,#rakxzBuyerShell .rks-profile,#rakxzBuyerShell .rks-balance{background:var(--rks-yellow)!important;color:var(--rks-ink)!important;border:1px solid rgba(23,19,10,.12)!important}
+#rakxzBuyerDrawer{background:var(--rks-bg)!important}
+#rakxzBuyerDrawer a{background:var(--rks-panel)!important;color:var(--rks-ink)!important;border:1px solid rgba(23,19,10,.1)!important}
+#rakxzBuyerDrawer a:hover{background:var(--rks-yellow)!important}
+@media(max-width:600px){body .wrap{padding:16px 12px 38px!important}html body #catalog .category-grid>.category-bar{min-height:138px!important}}
+@media(prefers-reduced-motion:reduce){html body *,html body *:before,html body *:after{transition:none!important;animation:none!important}}
+  </style>
+</head>
+
+<body class="auth-checking">
+
+<main class="wrap">
+
+  <!-- HALAMAN UTAMA -->
+  <section id="homeView">
+    <section class="hero rakxz-home-hero">
+      <div class="rakxz-hero-topline"><span class="rakxz-hero-dot"></span> DIGITAL NEEDS, MADE SIMPLE</div>
+      <p class="eyebrow">SELAMAT DATANG DI RAKXZ STORE</p>
+      <h1>Beli Kebutuhan Digitalmu<br>Disini Dengan<br><span>Mudah</span></h1>
+      <p class="rakxz-hero-description">Mulai dari lisensi dan akses akun, nomor WhatsApp, layanan saluran, hingga top up game. Temukan layanan digital pilihanmu dengan proses yang praktis dan bantuan admin.</p>
+      <div class="rakxz-hero-slogan">Satu tempat. Banyak solusi. Semua lebih praktis.</div>
+      <div class="rakxz-hero-points"><span>✓ Pilihan layanan digital</span><span>✓ Bantuan admin</span><span>✓ Praktis dan mudah</span></div>
+    </section>
+
+    <section class="panel" id="catalog">
+      <div class="section-head rakxz-catalog-heading">
+        <div class="rakxz-catalog-copy">
+          <p class="rakxz-section-kicker">TEMUKAN LAYANANMU</p>
+          <h2>Pilih Kebutuhan Digital</h2>
+          <p>Jelajahi kategori layanan dan pilih yang paling sesuai untukmu.</p>
+        </div>
+        <span class="live"><span class="rakxz-live-dot"></span> Layanan tersedia</span>
+      </div>
+
+      <div class="category-grid">
+        <button id="openSyam" class="category-bar" type="button" aria-label="Buka kategori APK BUG">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="category-content">
+            <b class="category-name">APK BUG</b>
+            <small class="category-description">Pilih Berbagai Pilihan APK BUG</small>
+          </span>
+        </button>
+
+        <button id="openNokos" class="category-bar" type="button" aria-label="Buka kategori NOKOS">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-3.8a8.2 8.2 0 1 1 15-4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8.2c.3-.5.6-.5 1-.5h.4c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.5.4-1.1.6-1.8.4-1.1-.3-2.4-1-3.7-2.2-1-.9-1.8-2.1-2-3.1-.2-.7 0-1.3.3-1.8Z" fill="currentColor"/></svg>
+          </span>
+          <span class="category-content">
+            <b class="category-name">NOKOS</b>
+            <small class="category-description">Nomor WhatsApp Indonesia</small>
+          </span>
+        </button>
+
+        <button id="openWaServices" class="category-bar" type="button" aria-label="Buka kategori Suntik Saluran WhatsApp">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-3.8a8.2 8.2 0 1 1 15-4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8.2c.3-.5.6-.5 1-.5h.4c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.5.4-1.1.6-1.8.4-1.1-.3-2.4-1-3.7-2.2-1-.9-1.8-2.1-2-3.1-.2-.7 0-1.3.3-1.8Z" fill="currentColor"/></svg>
+          </span>
+          <span class="category-content">
+            <b class="category-name">SUNTIK SALURAN</b>
+            <small class="category-description">Layanan pengikut untuk saluran WhatsApp</small>
+          </span>
+        </button>
+
+        <button id="openGameTopup" class="category-bar" type="button" aria-label="Buka katalog TOP UP GAME">
+          <span class="category-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 8.5h11a4 4 0 0 1 3.8 5.2l-1 3.2a2.5 2.5 0 0 1-4.2 1l-2.1-2.1h-4l-2.1 2.1a2.5 2.5 0 0 1-4.2-1l-1-3.2a4 4 0 0 1 3.8-5.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11v4M6 13h4m5-1h.01M17 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <span class="category-content">
+            <b class="category-name">TOP UP GAME</b>
+            <small class="category-description">Top up game favorit dengan praktis</small>
+          </span>
+        </button>
+
+
+      </div>
+
+      <a href="/history.html" class="history-home">
+        <span class="history-icon">⌕</span>
+        <span class="history-content">
+          <b>RIWAYAT ORDER</b>
+          <small>Periksa status pesananmu</small>
+        </span>
+        <span class="history-arrow">›</span>
+      </a>
+    </section>
+  </section>
+
+  <!-- KATALOG TOP UP GAME -->
+  <section id="gameCatalogView" class="hidden">
+    <div class="page-navigation">
+      <button id="backGameHome" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button>
+    </div>
+    <section class="panel game-catalog-panel">
+      <p class="eyebrow">GAME CENTER</p>
+      <h2>Katalog TOP UP GAME</h2>
+      <p class="game-subtitle">Pilih game yang ingin kamu isi ulang.</p>
+      <div id="gameCatalogGrid" class="game-catalog-grid"></div>
+    </section>
+  </section>
+
+  <!-- HALAMAN TOP UP GAME -->
+  <section id="gameTopupView" class="hidden">
+    <div class="page-navigation">
+      <button id="backGameCatalog" class="icon-button" type="button" aria-label="Kembali ke katalog game">←</button>
+    </div>
+    <section class="panel game-topup-panel">
+      <div class="game-selected-head">
+        <img id="selectedGameLogo" src="" alt="" class="game-selected-logo">
+        <div>
+          <p class="eyebrow">TOP UP GAME</p>
+          <h2 id="selectedGameName">Nama Game</h2>
+          <p class="game-subtitle">Masukkan informasi akun game kamu.</p>
+        </div>
+      </div>
+      <div class="game-account-fields">
+        <div class="game-account-field">
+          <label class="game-id-label" for="gameAccountId">ID Akun Game</label>
+          <input id="gameAccountId" type="text" maxlength="80" autocomplete="off"
+            placeholder="Masukkan ID akun game" class="game-account-input">
+        </div>
+        <div id="gameZoneField" class="game-account-field" hidden>
+          <label class="game-id-label" for="gameZoneId">Zone ID</label>
+          <input id="gameZoneId" type="text" maxlength="30" inputmode="numeric" autocomplete="off"
+            placeholder="Masukkan Zone ID" class="game-account-input">
+        </div>
+      </div>
+      <div class="game-price-section">
+        <div id="gameProductTabs" class="game-product-tabs" aria-label="Kategori produk game"></div>
+        <div class="game-price-heading">
+          <h3>Daftar Harga</h3>
+        </div>
+        <div id="gamePriceGrid" class="game-price-grid"></div>
+        <p id="gameSelectedPack" class="game-price-selected">Pilih nominal top up.</p>
+        <p id="gamePurchaseMessage" class="game-purchase-message" aria-live="polite"></p>
+        <button id="gamePurchaseButton" class="primary game-purchase-button" type="button" disabled>Bayar dengan Saldo</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- SUBKATEGORI APK BUG -->
+  <section id="apkBugView" class="hidden">
+    <div class="page-navigation"><button id="backApkBugHome" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button></div>
+    <section class="panel"><p class="eyebrow">KATEGORI APK BUG</p><h2>Pilih Produk</h2>
+      <div class="plans product-choice-grid">
+        <button id="chooseSyam" class="plan product-choice" type="button"><span>SYAM</span><b>LIHAT PAKET</b><small>Pilihan lisensi SYAM</small></button>
+        <button id="chooseVorcelight" class="plan product-choice" type="button"><span>VORCELIGHT</span><b>LIHAT PAKET</b><small>Pilihan lisensi VORCELIGHT</small></button>
+        <button id="chooseVillainCrash" class="plan product-choice" type="button"><span>VILLAIN CRASH</span><b>LIHAT PAKET</b><small>Pilihan lisensi VILLAIN CRASH</small></button>
+      </div>
+    </section>
+  </section>
+
+  <!-- HALAMAN SYAM -->
+  <section id="syamView" class="hidden">
+    <div class="page-navigation">
+      <button id="backHome" class="icon-button" type="button"
+        aria-label="Kembali ke halaman utama">←</button>
+    </div>
+
+    <section class="panel" id="syamCatalog">
+      <p class="eyebrow">KATEGORI PRODUK</p>
+      <h2>Lisensi akses SYAM</h2>
+      <img class="license-selection-banner" src="/images/syam.jpg" alt="Banner SYAM">
+
+      <div class="plans">
+        <button class="plan" data-license="Member 7 Hari" data-price="15000">
+          <span>MEMBER 7 HARI</span>
+          <b>Rp15.000</b>
+          <small>Akses 7 hari</small>
+        </button>
+
+        <button class="plan" data-license="Member 14 Hari" data-price="20000">
+          <span>MEMBER 14 HARI</span>
+          <b>Rp20.000</b>
+          <small>Akses 14 hari</small>
+        </button>
+
+        <button class="plan" data-license="Member 30 Hari" data-price="25000">
+          <span>MEMBER 30 HARI</span>
+          <b>Rp25.000</b>
+          <small>Akses 30 hari</small>
+        </button>
+
+        <button class="plan full"
+          data-license="FULL UP (PERMANENT)" data-price="40000">
+          <span>FULL UP</span>
+          <b>Rp40.000</b>
+          <small>Permanent / selamanya</small>
+        </button>
+
+        <div class="plan custom">
+          <span>MEMBER CUSTOM</span>
+          <b id="customPrice">Rp2.000</b>
+          <small id="customDays">1 hari</small>
+
+          <input id="days" type="range" min="1" max="30"
+            value="1" step="1" aria-label="Pilih jumlah hari">
+
+          <div class="range-label">
+            <span>1 hari</span>
+            <span>30 hari</span>
+          </div>
+
+          <button id="customChoose" class="choose" type="button">
+            Pilih custom
+          </button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- HALAMAN PAKET VILLAIN CRASH -->
+  <section id="villainCrashView" class="hidden">
+    <div class="page-navigation"><button id="backVillainCrash" class="icon-button" type="button" aria-label="Kembali ke pilihan produk APK BUG">←</button></div>
+    <section class="panel">
+      <p class="eyebrow">KATEGORI APK BUG</p>
+      <h2>Lisensi akses VILLAIN CRASH</h2>
+      <img class="license-selection-banner" src="/images/villain.jpg" alt="Banner VILLAIN CRASH">
+      <div class="plans">
+        <button class="plan villain-crash-plan" type="button" data-villain-license="MEMBER 7 HARI" data-price="7000"><span>MEMBER 7 HARI</span><b>Rp7.000</b><small>Akses 7 hari</small></button>
+        <button class="plan villain-crash-plan" type="button" data-villain-license="MEMBER 14 HARI" data-price="14000"><span>MEMBER 14 HARI</span><b>Rp14.000</b><small>Akses 14 hari</small></button>
+        <button class="plan villain-crash-plan" type="button" data-villain-license="MEMBER 30 HARI" data-price="30000"><span>MEMBER 30 HARI</span><b>Rp30.000</b><small>Akses 30 hari</small></button>
+        <button class="plan full villain-crash-plan" type="button" data-villain-license="FULL UP (PERMANEN)" data-price="40000"><span>FULL UP (PERMANEN)</span><b>Rp40.000</b><small>Akses permanen</small></button>
+        <div class="plan custom">
+          <span>MEMBER CUSTOM 1–30 HARI</span>
+          <b id="villainCrashCustomPrice">Rp2.000</b>
+          <small id="villainCrashCustomDays">1 hari</small>
+          <input id="villainCrashDays" type="range" min="1" max="30" value="1" step="1" aria-label="Pilih jumlah hari VILLAIN CRASH">
+          <div class="range-label"><span>1 hari</span><span>30 hari</span></div>
+          <button id="villainCrashCustomChoose" class="choose" type="button">Pilih custom</button>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- FORM REQUEST AKUN VILLAIN CRASH -->
+  <section id="villainCrashRequestView" class="hidden">
+    <div class="page-navigation">
+      <button id="backVillainCrashRequest" class="icon-button" type="button" aria-label="Kembali memilih lisensi">←</button>
+    </div>
+    <section class="panel" id="villainCrashRequestPanel">
+      <p class="eyebrow">REQUEST AKUN</p>
+      <h2>Data akun VILLAIN CRASH</h2>
+      <p class="muted">Isi username dan password yang ingin digunakan untuk akun VILLAIN CRASH.</p>
+      <div class="order-summary" id="villainCrashRequestSummary"></div>
+      <form id="villainCrashRequestForm">
+        <label for="villainCrashUsername">Username akun</label>
+        <input id="villainCrashUsername" name="username" type="text" autocomplete="username" maxlength="40" required placeholder="Masukkan username">
+        <small>Isi username yang ingin digunakan untuk akun ini.</small>
+        <label for="villainCrashPassword">Password akun</label>
+        <input id="villainCrashPassword" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="64" required placeholder="Masukkan password">
+        <small>Buat password akunmu.</small>
+        <p id="villainCrashRequestMessage" class="game-purchase-message" role="status" aria-live="polite"></p>
+        <button class="primary" id="villainCrashContinuePayment" type="submit">Lanjut ke Pembayaran</button>
+      </form>
+    </section>
+  </section>
+
+  <!-- HALAMAN PAKET VORCELIGHT -->
+  <section id="vorcelightView" class="hidden">
+    <div class="page-navigation"><button id="backVorcelight" class="icon-button" type="button" aria-label="Kembali ke pilihan produk APK BUG">←</button></div>
+    <section class="panel" id="vorcelightCatalog"><p class="eyebrow">KATEGORI PRODUK</p><h2>Lisensi akses VORCELIGHT</h2>
+      <img class="license-selection-banner" src="/images/vorcelight.jpg" alt="Banner VORCELIGHT">
+      <div class="plans">
+        <button class="plan vorcelight-sale" data-product="VORCELIGHT" data-license="Member 30 Hari" data-price="10000"><span>MEMBER 30 HARI</span><b><del>Rp20.000</del> Rp10.000</b><small>Akses 30 hari · Harga promo</small></button>
+        <button class="plan full vorcelight-sale" data-product="VORCELIGHT" data-license="FULL UP PERMANEN" data-price="20000"><span>FULL UP PERMANEN</span><b><del>Rp30.000</del> Rp20.000</b><small>Akses permanen · Harga promo</small></button>
+      </div>
+    </section>
+  </section>
+
+  <!-- PILIH METODE PEMBAYARAN VORCELIGHT -->
+  <section id="vorcelightPaymentView" class="hidden">
+    <section class="panel vorcelight-checkout-panel">
+      <p class="eyebrow">PEMBAYARAN VORCELIGHT</p>
+      <h2>Pembayaran melalui WhatsApp</h2>
+      <p class="muted">Konfirmasi pesanan dan ikuti instruksi pembayaran langsung dari admin WhatsApp.</p>
+      <div id="vorcelightCheckoutSummary" class="order-summary"></div>
+      <div class="vorcelight-payment-options">
+        <a id="vorcelightPayWhatsapp" class="primary syam-whatsapp-button" href="https://wa.me/6283839008764" target="_blank" rel="noopener noreferrer">Chat WhatsApp Admin</a>
+        <a id="vorcelightPayTelegram" class="primary syam-whatsapp-button" href="https://t.me/rakxzstr" target="_blank" rel="noopener noreferrer">Chat Telegram Admin</a>
+      </div>
+      <p id="vorcelightPurchaseMessage" class="game-purchase-message" role="status" aria-live="polite"></p>
+    </section>
+  </section>
+
+  <!-- HALAMAN CHAT WHATSAPP ADMIN SYAM -->
+  <section id="syamWhatsappView" class="hidden">
+    <div class="page-navigation">
+      <button id="backSyamWhatsapp" class="icon-button" type="button"
+        aria-label="Kembali ke kategori SYAM">←</button>
+    </div>
+    <section class="panel syam-whatsapp-panel">
+      <p class="eyebrow" id="syamWhatsappEyebrow">PEMBAYARAN SYAM</p>
+      <h2>Chat WhatsApp Admin</h2>
+      <p class="muted payment-intro" id="syamWhatsappIntro">Pilih paket SYAM, isi username dan password akun yang ingin dibuat, lalu lanjutkan ke chat admin.</p>
+
+      <form id="syamAccountRequestForm" class="syam-account-request-form">
+        <label for="syamAccountUsername">Username akun</label>
+        <input id="syamAccountUsername" name="username" type="text" autocomplete="username" maxlength="40" required placeholder="Masukkan username">
+        <small>Isi username yang ingin digunakan untuk akun SYAM.</small>
+        <label for="syamAccountPassword">Password akun</label>
+        <input id="syamAccountPassword" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="64" required placeholder="Masukkan password">
+        <small>Buat password akunmu.</small>
+        <p id="syamAccountRequestMessage" class="game-purchase-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <a id="syamWhatsAppButton" class="primary syam-whatsapp-button"
+        href="https://wa.me/6283839008764" target="_blank"
+        rel="noopener noreferrer">Chat WhatsApp Admin</a>
+      <a id="syamTelegramButton" class="primary syam-whatsapp-button telegram-payment-button"
+        href="https://t.me/rakxzstr" target="_blank"
+        rel="noopener noreferrer">Chat Telegram Admin</a>
+    </section>
+  </section>
+
+  <!-- HALAMAN PEMBAYARAN WHATSAPP ADMIN NOKOS -->
+  <section id="nokosWhatsappView" class="hidden">
+    <div class="page-navigation">
+      <button id="backNokosWhatsapp" class="icon-button" type="button"
+        aria-label="Kembali ke kategori NOKOS">←</button>
+    </div>
+    <section class="panel syam-whatsapp-panel">
+      <p class="eyebrow">PEMBAYARAN NOKOS</p>
+      <h2>Chat WhatsApp Admin</h2>
+      <p class="muted payment-intro">Pastikan stok nomor tersedia sebelum pembayaran. Admin akan membantu konfirmasi pesanan NOKOS kamu.</p>
+      <div class="syam-payment-info">
+        <div class="payment-info-heading"><span class="payment-info-icon">▣</span><h3>Pembayaran NOKOS</h3></div>
+        <p>Tanyakan stok dan harga nomor kepada admin. Jika tersedia, ikuti instruksi pembayaran lalu kirim bukti agar pesanan diproses.</p>
+        <ol class="nokos-payment-steps" aria-label="Tahapan pembayaran NOKOS">
+          <li><span class="nokos-step-number">01</span><span class="nokos-step-text">Cek stok</span></li>
+          <li><span class="nokos-step-number">02</span><span class="nokos-step-text">Konfirmasi &amp; bayar</span></li>
+          <li><span class="nokos-step-number">03</span><span class="nokos-step-text">Pesanan diproses</span></li>
+        </ol>
+      </div>
+      <div id="nokosWhatsappStockNotice" class="nokos-stock-notice hidden" role="status">Stok NOKOS habis, tunggu admin mengisi stok kembali.</div>
+      <a id="nokosWhatsAppButton" class="primary syam-whatsapp-button"
+        href="https://wa.me/6283839008764" target="_blank"
+        rel="noopener noreferrer">Chat WhatsApp Admin</a>
+      <a id="nokosTelegramButton" class="primary syam-whatsapp-button telegram-payment-button"
+        href="https://t.me/rakxzstr" target="_blank"
+        rel="noopener noreferrer">Chat Telegram Admin</a>
+    </section>
+  </section>
+<!-- HALAMAN LAYANAN SUNTIK SALURAN WHATSAPP -->
+  <section id="whatsappServiceView" class="hidden">
+    <div class="page-navigation">
+      <button id="backWaServices" class="icon-button" type="button"
+        aria-label="Kembali ke halaman utama">←</button>
+    </div>
+
+    <section class="panel wa-service-panel">
+      <p class="eyebrow">LAYANAN WHATSAPP</p>
+      <h2>Suntik Saluran WhatsApp</h2>
+      <p class="muted">Pilih layanan, masukkan tautan saluran, lalu tentukan jumlah sesuai batas pesanan.</p>
+
+      <div id="waOrderSuccess" class="wa-order-success hidden" role="status" aria-live="polite">
+        <h3>Order Berhasil !!</h3>
+        <p><strong>Kategori :</strong> <span id="waSuccessCategory"></span></p>
+        <p><strong>Layanan :</strong> <span id="waSuccessService"></span></p>
+        <p><strong>Jumlah Order :</strong> <span id="waSuccessQuantity"></span></p>
+        <p><strong>Total Harga :</strong> <span id="waSuccessTotal"></span></p>
+        <p><strong>Link Saluran :</strong> <span id="waSuccessLink"></span></p>
+        <div class="wa-success-order-id">
+          <span>ID ORDER</span>
+          <strong id="waSuccessOrderId">-</strong>
+        </div>
+      </div>
+
+<form id="waServiceForm">
+        <label class="wa-label" id="waLinkLabel" for="waChannelLink">Link Saluran</label>
+        <input id="waChannelLink" class="wa-link-input" type="url"
+          placeholder="https://whatsapp.com/channel/..." required maxlength="500"
+          autocomplete="url">
+        <div id="waFollowerExampleWrap" class="wa-example-actions">
+          <button id="waShowFollowerExample" class="wa-example-trigger" type="button">
+            <span><b>Lihat Contoh Link Saluran</b><small>Contoh untuk layanan suntik pengikut</small></span><span aria-hidden="true">›</span>
+          </button>
+        </div>
+<div class="wa-fields-row">
+          <label class="wa-label" for="waQuantity">
+            <span id="waQuantityLabel">Jumlah Pengikut</span>
+            <input id="waQuantity" type="number" inputmode="numeric"
+              min="10" max="20000" step="1" placeholder="Masukkan jumlah" required>
+          </label>
+
+          <div class="wa-total-wrap">
+            <span class="wa-label">Total Harga</span>
+            <output id="waTotalPrice" class="wa-total-price">Rp0</output>
+          </div>
+        </div>
+
+        <div class="wa-limits" id="waLimits">MIN: 10 <span>•</span> MAX: 20.000</div>
+
+<p id="waValidationMessage" class="wa-validation" aria-live="polite"></p>
+        <button id="waBuyButton" class="wa-buy-button" type="submit" disabled>
+          Bayar
+        </button>
+      </form>
+
+      <dialog id="waFollowerExampleDialog" class="wa-example-dialog" aria-labelledby="waFollowerExampleTitle">
+        <div class="wa-example-header">
+          <div><p class="eyebrow">PANDUAN LINK</p><h3 id="waFollowerExampleTitle">Contoh Link Saluran Khusus Layanan Suntik Whatsapp</h3></div>
+          <button class="wa-example-close" type="button" data-close-wa-dialog="waFollowerExampleDialog" aria-label="Tutup">×</button>
+        </div>
+        <section class="wa-example-section">
+          <p class="wa-example-url">https://whatsapp.com/channel/XXXXXXXXXX</p>
+          <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link saluran.</p>
+        </section>
+      </dialog>
+
+</section>
+  </section>
+
+  <!-- HALAMAN TIPS NOKOS -->
+  <section id="nokosTipsView" class="hidden">
+    <div class="page-navigation">
+      <button id="backNokosTips" class="icon-button" type="button"
+        aria-label="Kembali ke halaman NOKOS">←</button>
+    </div>
+
+    <section class="panel">
+      <p class="eyebrow">INFORMASI NOKOS</p>
+
+      <div class="nokos-tips-card">
+        <h2 class="nokos-tips-heading">
+          TIPS PENGGUNAAN NOKOS
+        </h2>
+
+        <p class="nokos-tips-subtitle">
+          Perhatikan keamanan akun dan ketentuan layanan.
+        </p>
+
+        <ul class="nokos-tips-list">
+          <li>
+            <span class="nokos-tips-number">01</span>
+            <span>Gunakan nomor sesuai ketentuan layanan.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">02</span>
+            <span>Jaga keamanan kode verifikasi akun.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">03</span>
+            <span>Aktifkan verifikasi dua langkah jika tersedia.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">04</span>
+            <span>Jangan membagikan informasi login kepada orang lain.</span>
+          </li>
+          <li>
+            <span class="nokos-tips-number">05</span>
+            <span>Hubungi admin jika mengalami kendala pesanan.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </section>
+
+  <!-- REQUEST AKUN SYAM -->
+  <section class="panel hidden" id="requestPanel">
+    <div class="page-navigation">
+      <button type="button" class="icon-button" id="backCatalog"
+        aria-label="Kembali">←</button>
+    </div>
+
+    <p class="eyebrow">REQUEST AKUN</p>
+    <h2>Data akun VORCELIGHT</h2>
+    <p class="muted" id="selectedInfo">Isi username dan password yang ingin digunakan untuk akun VORCELIGHT.</p>
+
+    <form id="requestForm">
+      <label>
+        Username yang diminta
+        <input id="username" required maxlength="80"
+          pattern="[^\s]+" title="Username tidak boleh mengandung spasi"
+          autocomplete="off" placeholder="Masukkan username">
+      </label>
+
+      <label>
+        Password yang diminta
+        <input id="password" required minlength="4" maxlength="120"
+          pattern="[^\s]{4,}"
+          title="Password minimal 4 karakter dan tidak boleh mengandung spasi"
+          autocomplete="new-password"
+          placeholder="Minimal 4 karakter, tanpa spasi">
+      </label>
+
+      <div class="actions">
+        <button type="button" class="secondary" id="backRequest">
+          Kembali
+        </button>
+
+        <button class="primary" type="submit">
+          Lanjut pembayaran
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- PEMBAYARAN SALDO -->
+  <section class="panel hidden" id="paymentPanel">
+    <div class="page-navigation">
+      <button type="button" class="icon-button" id="paymentBack"
+        aria-label="Kembali">←</button>
+    </div>
+
+    <p class="eyebrow">LANGKAH 03</p>
+    <h2>Pembayaran</h2>
+
+    <div class="order-summary" id="summary"></div>
+
+    <form id="paymentForm">
+      <div class="actions">
+        <button type="button" class="secondary" id="backRequestPayment">
+          Kembali
+        </button>
+
+        <button class="primary" type="submit" id="sendOrder">
+          Bayar
+        </button>
+      </div>
+
+      <p class="hint" id="paymentMessage"></p>
+    </form>
+  </section>
+
+  <!-- PESANAN BERHASIL -->
+  <section class="panel hidden" id="successPanel">
+    <div class="success-mark">✓</div>
+    <h2 id="orderPageHeading">Pembelian Berhasil</h2>
+
+    <p class="muted">
+      Status pesanan akan diperbarui otomatis.
+    </p>
+
+    <div class="order-id" id="finalOrderId" hidden></div>
+    <div id="paymentDetails" class="order-summary"></div>
+
+    <button class="primary" id="copyOrder" type="button" hidden>
+      Salin ID Order
+    </button>
+
+    <div class="actions">
+      <a href="/history.html" class="secondary menu-link">
+        Riwayat Order
+      </a>
+    </div>
+  </section>
+
+  <footer>© 2026 RAKXZ STORE</footer>
+</main>
+
+<script type="module" src="/buyer-shell.js?v=floating-back-fix-20261213"></script>
+<script src="/game-logos.js?v=pubg-icon-fix-20261214"></script>
+<script src="/app.js?v=villain-crash-click-fix-20261218"></script>
+<script type="module" src="/effects.js"></script>
+
+
+
+
+
+
+
+
+
+<style id="rakxz-white-background-black-text">
+/* Teks pada permukaan putih dibuat hitam agar kontras dan mudah dibaca */
+.hero, #catalog, .panel, .order-card, .plan, .history-home,
+.game-card, .game-catalog-panel, .game-topup-panel,
+#requestPanel, #paymentPanel, #successPanel,
+.nokos-result-card, .wa-example-dialog {
+  color: #000000 !important;
+}
+.hero :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#catalog :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.panel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.order-card :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.plan :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.history-home :is(b,small),
+.game-card :is(span,b,small),
+.game-topup-panel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#requestPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#paymentPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+#successPanel :is(h1,h2,h3,h4,p,span,b,strong,small,label),
+.wa-example-dialog :is(h1,h2,h3,h4,p,span,b,strong,small,label) {
+  color: #000000 !important;
+}
+.game-card { background:#FFFDF5 !important; }
+.game-card span { display:block; margin-top:5px; font-size:11px; font-weight:900; line-height:1.25; text-align:center; }
+</style>
+
+
+<style id="rakxz-game-pricing">
+.game-price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}
+.game-price-item{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid #d6dce8;border-radius:12px;background:#f8fafc;color:#17130A;min-width:0;text-align:left;cursor:pointer}
+.game-price-item b{font-size:13px;line-height:1.35;color:#17130A!important}
+.game-price-item strong{font-size:17px;color:#17130A!important}
+.game-price-item.selected{border:2px solid #E63B2E;background:#FFF0A6}
+.game-price-selected,.game-purchase-message{font-size:13px;line-height:1.5;color:#17130A!important;margin:12px 0}
+.game-purchase-button{width:100%;margin-top:8px}
+.game-price-item:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+</style>
+
+
+<style id="rakxz-success-payment-info">
+#successPanel .success-payment-info{display:grid;gap:0;margin:10px 0;padding:8px 12px;border:1px solid #d8deea;border-radius:12px;background:#f8fafc;color:#17130A;text-align:left}
+#successPanel .success-payment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:4px 0;border-bottom:1px solid #e2e8f0;font-size:13px;line-height:1.25}
+#successPanel .success-payment-row:last-child{border-bottom:0}
+#successPanel .success-payment-row span{color:#17130A;flex:0 0 auto}
+#successPanel .success-payment-row strong{color:#17130A;text-align:right;overflow-wrap:anywhere}
+  .syam-whatsapp-panel{display:grid;gap:12px}
+  .syam-whatsapp-panel h2,.syam-whatsapp-panel .eyebrow,.syam-whatsapp-panel .muted{margin-top:0}
+  .syam-whatsapp-button{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;text-decoration:none;text-align:center}
+</style>
+
+
+
+<style id="rakxz-home-premium-redesign">
+#homeView{padding-top:4px!important}
+#homeView .rakxz-home-hero{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;gap:10px!important;min-height:0!important;
+ margin:0 0 22px!important;padding:27px 23px 25px!important;
+ border:1px solid #17130A!important;border-radius:22px!important;
+ background:#FFD93D!important;background-image:none!important;
+ color:#17130A!important;box-shadow:none!important;overflow:hidden!important;
+}
+#homeView .rakxz-home-hero:after{content:none!important;display:none!important}
+#homeView .rakxz-hero-topline{background:#FFD93D!important;color:#E63B2E!important;border:1px solid #17130A!important}
+#homeView .rakxz-hero-dot,#homeView .rakxz-live-dot{background:#16A34A!important;box-shadow:none!important}
+#homeView .rakxz-home-hero .eyebrow{color:#E63B2E!important}
+#homeView .rakxz-home-hero h1{color:#17130A!important;font-size:clamp(29px,7vw,43px)!important;line-height:1.12!important;letter-spacing:-1.1px!important}
+#homeView .rakxz-home-hero h1 span{color:#E63B2E!important}
+#homeView .rakxz-hero-description{color:#716957!important;font-size:13px!important;line-height:1.75!important}
+#homeView .rakxz-hero-slogan{color:#E63B2E!important;font-weight:900!important}
+#homeView .rakxz-hero-points{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+#homeView .rakxz-hero-points span{background:#FFFDF5!important;color:#17130A!important;border:1px solid #17130A!important}
+#homeView #catalog{padding:19px!important;border:1px solid #17130A!important;border-radius:20px!important;background:#FFFDF5!important;color:#17130A!important;box-shadow:none!important}
+#homeView #catalog .section-head.rakxz-catalog-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;margin:0 0 14px!important}
+#homeView #catalog .rakxz-catalog-copy{display:block!important;min-width:0}
+#homeView #catalog .rakxz-section-kicker{color:#E63B2E!important}
+#homeView #catalog .rakxz-catalog-copy h2{color:#17130A!important}
+#homeView #catalog .rakxz-catalog-copy>p:last-child{color:#716957!important}
+#homeView #catalog .live{background:#FFFDF5!important;color:#E63B2E!important;border:1px solid #17130A!important}
+#homeView #catalog .category-grid{gap:13px!important}
+#homeView #catalog .category-grid>button.category-bar{
+ min-height:155px!important;padding:16px 11px!important;border:1px solid #17130A!important;
+ border-radius:17px!important;background:#FFFDF5!important;box-shadow:none!important;
+ transition:transform .2s ease,border-color .2s ease!important;
+}
+#homeView #catalog .category-grid>button.category-bar:before{content:none!important;display:none!important}
+#homeView #catalog .category-grid>button.category-bar:hover{transform:translateY(-2px)!important;border-color:#D6B52F!important;box-shadow:none!important}
+#homeView #catalog .category-grid>button.category-bar:active{transform:scale(.99)!important;box-shadow:none!important}
+#homeView #catalog .category-grid .category-icon{background:#FFD93D!important;border:1px solid #17130A!important;color:#E63B2E!important;box-shadow:none!important}
+#homeView #catalog .category-grid .category-name{color:#17130A!important;font-size:15px!important;font-weight:900!important}
+#homeView #catalog .category-grid .category-description{color:#716957!important}
+#homeView #catalog .history-home{border:1px solid #17130A!important;border-radius:15px!important;background:#FFFDF5!important;box-shadow:none!important}
+#homeView #catalog .history-home:active{transform:none!important;box-shadow:none!important}
+#homeView #catalog .history-icon{box-shadow:none!important}
+@media(max-width:600px){
+ #homeView .rakxz-home-hero{padding:23px 17px 21px!important;margin-bottom:19px!important;border-radius:19px!important}
+ #homeView .rakxz-hero-description{font-size:12px!important}
+ #homeView .rakxz-hero-points{gap:6px}
+ #homeView .rakxz-hero-points span{font-size:9px!important;padding:6px 8px}
+ #homeView #catalog{padding:15px!important}
+ #homeView #catalog .section-head.rakxz-catalog-heading{align-items:flex-start!important;flex-direction:column!important;gap:9px!important}
+ #homeView #catalog .category-grid{gap:11px!important}
+ #homeView #catalog .category-grid>button.category-bar{min-height:145px!important}
+}
+</style>
+
+
+<style id="rakxz-home-card-icon-title-update">
+/* Ikon produk tetap tampil; hilangkan hanya efek cincin/halo putih di sekelilingnya */
+#homeView #catalog .category-grid .category-icon{
+ display:grid!important;place-items:center!important;flex:0 0 58px!important;
+ width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;
+ margin:0 auto!important;padding:0!important;border:1px solid #17130A!important;
+ border-radius:15px!important;background:#FFD93D!important;background-image:none!important;
+ box-shadow:none!important;outline:0!important;filter:none!important;
+}
+#homeView #catalog .category-grid .category-icon:before,
+#homeView #catalog .category-grid .category-icon:after{display:none!important;content:none!important}
+#homeView #catalog .category-grid .category-icon svg{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:33px!important;height:33px!important;max-width:33px!important;max-height:33px!important;
+ color:#E63B2E!important;stroke:#E63B2E!important;
+}
+/* Judul utama baru */
+#homeView .rakxz-home-hero h1{font-size:clamp(27px,6.8vw,42px)!important;line-height:1.13!important;letter-spacing:-1.1px!important;text-transform:none!important}
+#homeView .rakxz-home-hero h1 span{color:#D6B52F!important}
+@media(max-width:600px){#homeView .rakxz-home-hero h1{font-size:clamp(25px,7vw,34px)!important;line-height:1.16!important}}
+</style>
+
+
+
+
+
+
+
+<style id="rakxz-store-final-theme">
+:root{color-scheme:light;--bg:#FBF3DE;--panel:#FFFDF5;--text:#17130a;--muted:#716957;--accent:#E63B2E;--accent2:#FFD93D}
+html,body,body.auth-checking{background:#FBF3DE!important;background-image:radial-gradient(rgba(23,19,10,.055) 1px,transparent 1px)!important;background-size:14px 14px!important;color:#17130a!important}
+body{font-family:"Trebuchet MS",Arial,sans-serif!important}
+html body #homeView .rakxz-home-hero,html body .hero,html body #catalog,html body .panel,
+html body .category-bar,html body .order-card,html body .plan,html body .plan.custom,
+html body .nokos-tips-card,html body .tool-choice,html body .tool-grid .tool-choice,
+html body .tiktok-panel,html body .media-tool-panel,html body .game-catalog-panel,
+html body .game-topup-panel,html body .music-panel,html body .order-summary,
+html body .order-card,html body .success-panel{
+ background:#FFFDF5!important;color:#17130a!important;border:2px solid #17130a!important;
+ border-radius:15px!important;box-shadow:0 5px 0 #D6B52F!important
+}
+html body .hero h1,html body .section-head h2,html body .category-name,
+html body .category-bar h3,html body .panel h2,html body .panel h3,
+html body .tool-choice-copy b{color:#17130a!important}
+html body .hero .eyebrow,html body .hero h1 span,html body .live,
+html body .category-bar .category-description{color:#E63B2E!important}
+html body button,html body .btn,html body .primary,html body .secondary,
+html body .category-bar,html body input[type=submit],html body input[type=button]{
+ border:2px solid #17130a!important;border-radius:10px!important;
+ background:#FFD93D!important;color:#17130a!important;box-shadow:0 4px 0 #D6B52F!important
+}
+html body .primary,html body .btn-primary,html body .btn-red,html body .active{
+ background:#E63B2E!important;color:#fff!important
+}
+html body input,html body select,html body textarea{
+ background:#FFFDF5!important;color:#17130a!important;border:2px solid #17130a!important;border-radius:10px!important
+}
+html body .category-bar::after{display:none!important;content:none!important}
+html body .category-bar:hover,html body button:hover,html body .btn:hover{
+ border-color:#17130a!important;transform:translateY(-2px)!important
+}
+#rakxzBuyerShell{background:#FFFDF5!important;color:#17130a!important}
+#rakxzBuyerDrawer{background:#FBF3DE!important}
+#rakxzBuyerDrawer a{background:#FFFDF5!important;color:#17130a!important}
+</style>
+
+
+<style id="rakxz-unified-comic-theme">
+:root{color-scheme:light;--bg:#FBF3DE;--panel:#FFFDF5;--ink:#17130A;--muted:#716957;--red:#E63B2E;--yellow:#FFD93D;--shadow:#D6B52F}
+html,body{background:#FBF3DE!important;color:#17130A!important;background-image:radial-gradient(rgba(23,19,10,.055) 1px,transparent 1px)!important;background-size:14px 14px!important}
+body{font-family:"Trebuchet MS",Arial,sans-serif!important}
+#homeView .hero,#catalog,.panel,.order-card,.plan,.history-home,.game-card,.game-catalog-panel,.game-topup-panel,#requestPanel,#paymentPanel,#successPanel,.nokos-result-card,.wa-example-dialog,.syam-payment-info,.media-tool-panel,.music-panel,.tool-choice,.tiktok-preview,.game-price-item{background:#FFFDF5!important;color:#17130A!important;border:2px solid #17130A!important;box-shadow:0 5px 0 #D6B52F!important;border-radius:15px!important}
+#homeView .hero *,#catalog *,.panel *,.order-card *,.plan *,.history-home *,.game-card *,.game-catalog-panel *,.game-topup-panel * ,#requestPanel * ,#paymentPanel * ,#successPanel * ,.nokos-result-card * ,.wa-example-dialog * ,.syam-payment-info *{color:#17130A!important}
+#homeView .hero h1 span,.hero h1 span,.plan b,.game-price-item strong{color:#E63B2E!important}
+.category-bar,.game-card,.tool-choice,.music-open-results{background:#FFD93D!important;color:#17130A!important;border:2px solid #17130A!important;box-shadow:0 4px 0 #D6B52F!important}
+button,.btn,.primary,.secondary,.google-button,.media-tool-form button,.music-track button,.syam-whatsapp-button{background:#FFD93D!important;color:#17130A!important;border:2px solid #17130A!important;box-shadow:0 4px 0 #D6B52F!important;border-radius:10px!important}
+button:hover,.btn:hover,.primary:hover,.secondary:hover,.category-bar:hover{background:#E63B2E!important;color:#FFFDF5!important;border-color:#17130A!important}
+.primary,.btn-primary,.btn-red,.active,.game-price-item.selected{background:#E63B2E!important;color:#FFFDF5!important}
+input,select,textarea,.game-account-input,.music-search-form input,.tiktok-form input,.tiktok-form select{background:#FFFDF5!important;color:#17130A!important;border:2px solid #17130A!important;border-radius:10px!important}
+input::placeholder,textarea::placeholder{color:#716957!important}
+#homeView .rakxz-home-hero{background:#FFFDF5!important;color:#17130A!important}
+#homeView .rakxz-home-hero *{color:#17130A!important}
+#homeView .rakxz-home-hero h1 span{color:#E63B2E!important}
+#homeView .rakxz-hero-topline,#homeView .rakxz-hero-slogan{background:#FFD93D!important;color:#17130A!important;border-color:#17130A!important}
+#homeView #catalog .live{background:#FFD93D!important;color:#17130A!important;border:1px solid #17130A!important}
+#homeView #catalog .category-icon,.game-price-icon,.tool-choice-icon,.music-result-icon{background:#FFD93D!important;color:#17130A!important;border-color:#17130A!important}
+#syamWhatsappView .syam-payment-info{background:#FFFDF5!important;border:2px solid #17130A!important}
+#syamWhatsappView .syam-whatsapp-button,#nokosWhatsappView .syam-whatsapp-button{background:#FFD93D!important;color:#17130A!important}
+#rakxzBuyerShell{background:#FFFDF5!important;color:#17130A!important;border-color:#17130A!important}
+#rakxzBuyerDrawer{background:#FBF3DE!important}
+#rakxzBuyerDrawer a{background:#FFFDF5!important;color:#17130A!important}
+#rakxzBuyerDrawer a:hover{background:#FFD93D!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+
+<style id="rakxz-nokos-payment-layout">
+  #nokosWhatsappView .syam-whatsapp-panel {
+    gap: 16px;
+    min-width: 0;
+  }
+  #nokosWhatsappView .payment-intro {
+    line-height: 1.65;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  #nokosWhatsappView .syam-payment-info {
+    display: grid;
+    gap: 13px;
+    min-width: 0;
+    padding: 17px;
+    box-sizing: border-box;
+    border-radius: 17px;
+  }
+  #nokosWhatsappView .payment-info-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  #nokosWhatsappView .payment-info-heading h3 {
+    margin: 0;
+    line-height: 1.3;
+  }
+  #nokosWhatsappView .syam-payment-info > p {
+    margin: 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  #nokosWhatsappView .nokos-payment-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    list-style: none;
+    padding: 0;
+    margin: 2px 0 0;
+    min-width: 0;
+  }
+  #nokosWhatsappView .nokos-payment-steps li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+    min-width: 0;
+    min-height: 76px;
+    padding: 11px 10px;
+    box-sizing: border-box;
+    border: 1px solid rgba(23,19,10,.12);
+    border-radius: 13px;
+    background: rgba(255,255,255,.72);
+  }
+  #nokosWhatsappView .nokos-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 27px;
+    height: 25px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    background: #FFD93D;
+    color: #17130A;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  #nokosWhatsappView .nokos-step-text {
+    color: #17130A;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 390px) {
+    #nokosWhatsappView .syam-payment-info { padding: 14px; }
+    #nokosWhatsappView .nokos-payment-steps { grid-template-columns: 1fr; gap: 8px; }
+    #nokosWhatsappView .nokos-payment-steps li {
+      flex-direction: row;
+      align-items: center;
+      min-height: 0;
+      padding: 10px 11px;
+    }
+  }
+</style>
+
+<style id="rakxz-nokos-payment-spacing-fix">
+  #nokosWhatsappView .syam-whatsapp-panel {
+    padding: 22px !important;
+    gap: 18px !important;
+  }
+  #nokosWhatsappView .syam-payment-info {
+    padding: 20px !important;
+    gap: 16px !important;
+  }
+  #nokosWhatsappView .syam-payment-info > p {
+    margin: 0 !important;
+    padding: 2px 1px !important;
+    line-height: 1.85 !important;
+    overflow-wrap: anywhere !important;
+  }
+  #nokosWhatsappView .nokos-payment-steps li {
+    padding: 13px !important;
+    line-height: 1.55 !important;
+  }
+  @media (max-width: 390px) {
+    #nokosWhatsappView .syam-whatsapp-panel { padding: 17px !important; }
+    #nokosWhatsappView .syam-payment-info { padding: 16px !important; }
+  }
+</style><style id="rakxz-license-selection-banners">
+#syamCatalog .license-selection-banner,#villainCrashView .license-selection-banner,#vorcelightView .license-selection-banner{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  height:auto;
+  max-height:none;
+  aspect-ratio:auto;
+  object-fit:contain;
+  object-position:center;
+  background:#FFFDF5;
+  border:1px solid #17130A;
+  border-radius:14px;
+  margin:14px 0 18px;
+  box-shadow:0 5px 0 #D6B52F;
+}
+#villainCrashView .plans,#vorcelightView .plans{margin-top:12px}
+#villainCrashView .plans .plan,#vorcelightView .plans .plan{
+  min-width:0;
+  box-sizing:border-box;
+  overflow-wrap:anywhere;
+}
+#villainCrashView .plans .plan span,#vorcelightView .plans .plan span,
+#villainCrashView .plans .plan b,#vorcelightView .plans .plan b,
+#villainCrashView .plans .plan small,#vorcelightView .plans .plan small{
+  display:block;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  line-height:1.4;
+}
+@media(max-width:600px){
+  #syamCatalog .license-selection-banner,#villainCrashView .license-selection-banner,#vorcelightView .license-selection-banner{border-radius:12px}
+  #villainCrashView .plans,#vorcelightView .plans{gap:10px}
+}
+
+/* Banner hanya untuk dilihat: nonaktifkan interaksi mouse dan pemilihan gambar */
+#syamCatalog .license-selection-banner,
+#villainCrashView .license-selection-banner,
+#vorcelightView .license-selection-banner{
+  pointer-events:none !important;
+  -webkit-user-drag:none !important;
+  user-select:none !important;
+  -webkit-user-select:none !important;
+  -webkit-touch-callout:none !important;
+}
+</style>
+
+
+<script id="rakxz-protect-license-banners">
+(() => {
+  const selector = '#syamCatalog .license-selection-banner, #villainCrashView .license-selection-banner, #vorcelightView .license-selection-banner';
+  document.querySelectorAll(selector).forEach((img) => {
+    img.draggable = false;
+    img.addEventListener('contextmenu', (event) => event.preventDefault());
+    img.addEventListener('dragstart', (event) => event.preventDefault());
+    img.addEventListener('click', (event) => event.preventDefault());
+  });
+})();
+</script>
+<style id="rakxz-mobile-product-text-fix">
+@media (max-width:600px){
+  /* Ubah ukuran dan ruang kartu saja; ukuran serta tampilan teks mengikuti CSS asli */
+  html body #syamCatalog .plans,
+  html body #villainCrashView .plans,
+  html body #vorcelightView .plans,
+  html body .product-choice-grid{
+    gap:8px!important;
+  }
+
+  html body #syamCatalog .plans .plan:not(.custom),
+  html body #villainCrashView .plans .plan,
+  html body #vorcelightView .plans .plan,
+  html body .product-choice-grid .product-choice{
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    padding:10px 8px!important;
+    gap:5px!important;
+  }
+
+  /* Kartu custom tetap mengikuti kebutuhan kontrol durasi */
+  html body #syamCatalog .plans .plan.custom{
+    min-width:0!important;
+    height:auto!important;
+    box-sizing:border-box!important;
+    padding:10px 8px!important;
+  }
+}
+</style>
+
+<style id="rakxz-product-choice-title-sizes">
+/* Judul nama produk menjadi satu-satunya teks besar pada kartu */
+#chooseVorcelight span,
+#chooseVillainCrash span,
+#chooseSyam span{font-size:18px!important}
+@media(max-width:600px){
+  #chooseVorcelight span,
+  #chooseVillainCrash span,
+  #chooseSyam span{font-size:16px!important}
+}
+
+/* Semua teks LIHAT PAKET diperkecil dengan ukuran seragam */
+#chooseSyam b,
+#chooseVorcelight b,
+#chooseVillainCrash b{font-size:11px!important}
+</style>
+
+<style id="rakxz-villain-vorce-card-text">
+/* Keterangan lisensi VORCELIGHT dan VILLAIN CRASH tetap satu baris */
+#chooseVorcelight small,
+#chooseVillainCrash small{
+  font-size:10px!important;
+  white-space:nowrap!important;
+  letter-spacing:-.25px!important;
+}
+</style>
+
+
+<style id="rakxz-unified-admin-chat-buttons">
+/* Tombol chat admin VORCELIGHT mengikuti tampilan tombol SYAM */
+html body #vorcelightPayWhatsapp,
+html body #vorcelightPayTelegram{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:48px!important;
+  box-sizing:border-box!important;
+  padding:14px 16px!important;
+  margin-top:12px!important;
+  background:#FFD93D!important;
+  color:#17130A!important;
+  border:2px solid #17130A!important;
+  border-radius:10px!important;
+  box-shadow:0 4px 0 #D6B52F!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  text-decoration:none!important;
+}
+html body #vorcelightPayWhatsapp:hover,
+html body #vorcelightPayTelegram:hover{
+  background:#E63B2E!important;
+  color:#FFFDF5!important;
+}
+</style>
+
+<style id="rakxz-syam-account-request-form">
+/* Satu gaya form request username dan password untuk seluruh produk */
+#syamAccountRequestForm,
+#villainCrashRequestForm,
+#requestForm{display:grid;gap:8px;margin:8px 0 4px}
+#syamAccountRequestForm label,
+#villainCrashRequestForm label,
+#requestForm label{display:grid;gap:8px;font-weight:800;margin-top:5px}
+#syamAccountRequestForm input,
+#villainCrashRequestForm input,
+#requestForm input{width:100%;min-height:46px;box-sizing:border-box;padding:13px 14px;border:2px solid #17130A;border-radius:10px;background:#FFFDF5;color:#17130A;font:inherit;font-size:14px}
+#syamAccountRequestForm small,
+#villainCrashRequestForm small,
+#requestForm small{font-size:12px;color:#665F50;line-height:1.45;font-weight:500}
+#syamAccountRequestForm button,
+#villainCrashRequestForm button[type="submit"],
+#requestForm button[type="submit"]{width:100%;min-height:48px;box-sizing:border-box;padding:14px 16px;background:#FFD93D;color:#17130A;border:2px solid #17130A;border-radius:10px;box-shadow:0 4px 0 #D6B52F;font-size:14px;font-weight:800}
+#syamAccountRequestMessage,
+#villainCrashRequestMessage{margin:0}
+
+/* Tata letak form request akun: label dekat input, jarak antar kolom tetap lega */
+html body #syamAccountRequestForm,
+html body #villainCrashRequestForm,
+html body #requestForm{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  row-gap:12px!important;
+  column-gap:0!important;
+}
+html body #syamAccountRequestForm label,
+html body #villainCrashRequestForm label,
+html body #requestForm label{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:5px!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+}
+/* SYAM dan VILLAIN: label terpisah dari input */
+html body #syamAccountRequestForm label + input,
+html body #villainCrashRequestForm label + input{
+  display:block!important;
+  width:100%!important;
+  margin: -8px 0 0!important;
+}
+html body #syamAccountRequestForm small,
+html body #villainCrashRequestForm small{
+  display:block!important;
+  margin:-7px 0 0!important;
+  line-height:1.45!important;
+}
+/* Tambahkan ruang khusus sebelum kolom password agar tidak berhimpitan */
+html body #syamAccountRequestForm label[for="syamAccountPassword"],
+html body #villainCrashRequestForm label[for="villainCrashPassword"]{
+  margin-top:8px!important;
+}
+/* VORCELIGHT: input berada di dalam label masing-masing */
+html body #requestForm label{
+  gap:6px!important;
+  margin:0!important;
+}
+html body #requestForm label input{
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+}
+html body #requestForm .actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:10px!important;
+  margin-top:4px!important;
+}
+</style>
+</body>
+</html>
