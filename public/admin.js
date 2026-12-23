@@ -165,7 +165,7 @@ function showAdminWelcome() {
   window.setTimeout(() => {
     overlay.classList.remove("active");
     overlay.setAttribute("aria-hidden", "true");
-  }, 4000);
+  }, 5000);
 }
 
 // ========================================
@@ -208,9 +208,11 @@ $("loginForm").addEventListener("submit", async e => {
     localStorage.setItem("rakxz_admin_device_token",adminToken);
     localStorage.setItem("rakxz_admin_device_id",adminDeviceId);
     $("adminPassword").value="";
+    showDashboard();
+    showAdminWelcome();
     const success=await loadOrders(false);
     if(!success){clearAdminToken();showLogin("Login berhasil, tetapi dashboard gagal dimuat.");}
-    else { showAdminWelcome(); }
+    else { /* welcome already shown after verified token */ }
   }catch(error){clearAdminToken();$("loginError").textContent=error.message;}
   finally{button.disabled=false;button.textContent="Masuk Dashboard";}
 });
@@ -1691,8 +1693,7 @@ $("buyerAccountsRefresh")?.addEventListener("click",()=>{$("buyerAccountsSearch"
 // ========================================
 
 if (adminToken && adminDeviceId) {
-  // Gunakan sesi tersimpan untuk menampilkan kerangka panel langsung.
-  // Jika server menolak token, loadOrders() akan mengembalikan ke login.
+  // Tampilkan dashboard langsung saat token lokal tersedia; validasi server berjalan di belakang.
   showDashboard();
   loadOrders();
 } else {
