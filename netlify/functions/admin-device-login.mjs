@@ -43,7 +43,9 @@ export async function handler(event){
 
     const rawToken=randomBytes(32).toString("hex"),tokenHash=createHash("sha256").update(rawToken).digest("hex");
     const requestSecret=randomBytes(32).toString("hex"),requestSecretHash=createHash("sha256").update(requestSecret).digest("hex");
-    const location=await geo(ip);
+    // Jangan menahan proses login menunggu layanan geolokasi eksternal.
+    // IP tetap tercatat; detail lokasi dapat dilengkapi di proses terpisah.
+    const location={};
     const row={request_secret_hash:requestSecretHash,device_id:deviceId,device_name:deviceName||"Perangkat Admin",token_hash:tokenHash,token_value:rawToken,ip_address:ip,...location,method,status:"pending",expires_at:new Date(Date.now()+5*60*1000).toISOString(),verification_attempts:0};
     if(method==="telegram"){
       const code=String(randomBytes(4).readUInt32BE(0)%1000000).padStart(6,"0");
