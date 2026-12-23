@@ -145,14 +145,26 @@ function clearAdminToken() {
 }
 
 function showLogin(message = "") {
-  $("dashboard").classList.add("hidden");
-  $("loginPanel").classList.remove("hidden");
+  const login = $("loginPanel");
+  const dashboard = $("dashboard");
+  dashboard.classList.remove("admin-dashboard-visible");
+  dashboard.classList.add("hidden");
+  dashboard.style.setProperty("display", "none", "important");
+  login.classList.remove("hidden");
+  login.classList.add("admin-login-visible");
+  login.style.setProperty("display", "block", "important");
   $("loginError").textContent = message;
 }
 
 function showDashboard() {
-  $("loginPanel").classList.add("hidden");
-  $("dashboard").classList.remove("hidden");
+  const login = $("loginPanel");
+  const dashboard = $("dashboard");
+  login.classList.remove("admin-login-visible");
+  login.classList.add("hidden");
+  login.style.setProperty("display", "none", "important");
+  dashboard.classList.remove("hidden");
+  dashboard.classList.add("admin-dashboard-visible");
+  dashboard.style.removeProperty("display");
 }
 
 function showAdminWelcome() {
@@ -224,8 +236,7 @@ $("loginForm").addEventListener("submit", async e => {
 $("logout").onclick = () => {
   clearAdminToken();
 
-  $("dashboard").classList.add("hidden");
-  $("loginPanel").classList.remove("hidden");
+  showLogin();
 
   $("adminPassword").value = "";
   $("loginError").textContent = "";
