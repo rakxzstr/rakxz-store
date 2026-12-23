@@ -1115,3 +1115,65 @@ html,body{
     justify-self:stretch!important;
   }
 }
+
+
+/* Definitive admin login layout: full-width fields, stacked labels */
+html body main.admin-wrap #loginPanel{
+  display:block!important;
+  width:min(100%,760px)!important;
+  max-width:760px!important;
+  margin:24px auto 30px!important;
+  padding:30px 34px!important;
+  box-sizing:border-box!important;
+}
+html body main.admin-wrap #loginPanel h2{
+  display:block!important;
+  margin:0 0 22px!important;
+  font-size:26px!important;
+  line-height:1.25!important;
+}
+html body main.admin-wrap #loginPanel #loginForm{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:17px!important;
+  width:100%!important;
+  margin:0!important;
+}
+html body main.admin-wrap #loginPanel #loginForm label{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  margin:0!important;
+  font-size:14px!important;
+  line-height:1.45!important;
+}
+html body main.admin-wrap #loginPanel #loginForm input,
+html body main.admin-wrap #loginPanel #loginForm select{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  height:50px!important;
+  margin:0!important;
+  padding:0 15px!important;
+  box-sizing:border-box!important;
+  font-size:14px!important;
+}
+html body main.admin-wrap #loginPanel #loginForm button[type=submit]{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:flex-start!important;
+  min-width:190px!important;
+  min-height:48px!important;
+  margin:0!important;
+  padding:0 22px!important;
+}
+html body main.admin-wrap #loginPanel #loginError{margin:0!important}
+@media(max-width:700px){
+ html body main.admin-wrap #loginPanel{width:100%!important;max-width:none!important;padding:22px 18px!important;margin:16px auto 22px!important}
+ html body main.admin-wrap #loginPanel #loginForm button[type=submit]{width:100%!important;align-self:stretch!important}
+}
