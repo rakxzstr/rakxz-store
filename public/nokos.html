@@ -8,16 +8,29 @@
   <link rel="stylesheet" href="/style.css?v=neo-public-20261224">
   <link rel="stylesheet" href="/neobrutalism.css?v=neo-public-20261224">
   <style>.order-card .number{font-size:20px;font-weight:700}.order-card .code{font-size:26px;font-weight:800;color:var(--ok);letter-spacing:3px} .admin-wrap{max-width:992px;margin:0 auto;padding:24px 16px 32px}.hero{margin-bottom:20px}.hero h1{margin:2px 0;font-size:clamp(24px,6vw,30px)}
+  
+    .admin-wrap{max-width:992px;margin:0 auto;padding:24px 16px 36px}
+    .hero{margin:0 0 20px;padding:22px 24px;background:#FFFDF5;border:2px solid #101010;border-radius:9px;box-shadow:6px 6px 0 #101010}
+    .hero .eyebrow,.hero h1,.hero .muted{margin-left:0;margin-right:0}
+    .hero h1{margin-top:7px;margin-bottom:9px;font-size:clamp(25px,6vw,32px);line-height:1.2}
+    .hero .muted{margin-top:0;margin-bottom:0;line-height:1.7;overflow-wrap:anywhere}
+    .hero .brand{display:inline-block;margin-left:3px}
+    .panel{padding:24px!important}
+    .panel label{margin:18px 0 20px}
+    .panel select{width:100%;min-height:48px;padding:12px 14px;background:#fff;color:#101010;font:inherit}
+    .panel select:disabled{opacity:.7;cursor:not-allowed;background:#eee}
+    #buy{width:100%;min-height:48px;margin-top:8px}
+    #message{min-height:18px;margin:12px 0 0;font-weight:800}
+    @media(max-width:600px){.admin-wrap{padding:20px 14px 30px}.hero{padding:19px 20px}.panel{padding:18px!important}}
   </style>
 </head>
 <body>
   <header class="top"><a class="brand" href="/store">RAKXZ <span>STORE</span></a><span class="tag">NOKOS</span></header>
   <main class="admin-wrap">
-    <section class="hero"><p class="eyebrow">NOMOR VIRTUAL</p><h1>Beli Nomor OTP</h1><p class="muted">Saldo wallet: <b id="balance">-</b> · <a class="brand" href="/deposit">Isi saldo</a></p></section>
+    <section class="hero"><p class="eyebrow">NOMOR VIRTUAL</p><h1>Beli Nomor OTP</h1><p class="muted">Saldo wallet: <b id="balance">Memuat...</b> · <a class="brand" href="/deposit">Isi saldo</a></p></section>
     <section class="panel">
-      <label>Server <select id="server"><option value="">Pilih server</option></select></label>
+      <label>Server <select id="server"><option value="">Pilih server</option><option value="1">Server 1</option><option value="2">Server 2</option><option value="3">Server 3</option><option value="4">Server 4</option><option value="5">Server 5</option><option value="6">Server 6</option><option value="7">Server 7</option><option value="10">Server 10</option></select></label>
       <label>Negara <select id="country" disabled><option value="">Pilih server dulu</option></select></label>
-      <label>Cari layanan <input id="serviceSearch" type="search" placeholder="Contoh: WhatsApp" disabled></label>
       <label>Layanan <select id="service" disabled><option value="">Pilih negara dulu</option></select></label>
       <button id="buy" type="button" disabled>Beli Nomor</button>
       <p class="hint" id="message" role="status"></p>
