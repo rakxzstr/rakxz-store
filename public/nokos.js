@@ -9,11 +9,17 @@ let timer;
 async function api(query = "", body) {
   const { data } = await supabase.auth.getSession();
   if (!data.session) { location.replace("/login"); throw new Error("Silakan login."); }
-  const response = await fetch("/api/otp" + query, {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  let response;
+  try { response = await fetch("/api/otp" + query, {
     method: body ? "POST" : "GET",
     headers: { Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
-    body: body && JSON.stringify(body), cache: "no-store"
-  });
+    body: body && JSON.stringify(body), cache: "no-store", signal: controller.signal
+  }); } catch (error) {
+    if (error.name === "AbortError") throw new Error("Permintaan saldo/riwayat terlalu lama. Coba muat ulang halaman.");
+    throw error;
+  } finally { clearTimeout(timeout); }
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Gagal menghubungi server.");
   return result;
