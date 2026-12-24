@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const supabase = createClient(window.RAKXZ_SUPABASE_URL, window.RAKXZ_SUPABASE_KEY);
 const rupiah = v => "Rp" + Number(v || 0).toLocaleString("id-ID");
 const STATUS = { ordering: "Diproses", pending: "Menunggu OTP", success: "OTP masuk", canceled: "Dibatalkan, saldo kembali", review: "Sedang dicek admin" };
-let timer;
+let timer, syncInProgress = false, skipSyncOnce = false;
 
 async function api(query = "", body) {
   const { data } = await supabase.auth.getSession();
@@ -74,8 +74,17 @@ async function refresh() {
       return card;
     }) : [element("p", "Belum ada pesanan.", "muted")]));
     // Perbarui otomatis selama masih ada nomor yang bisa menerima OTP.
-    if (orders.some(o => ["ordering", "pending"].includes(o.status) ||
-        (o.status === "success" && Date.now() < Date.parse(o.expires_at)))) timer = setTimeout(refresh, 5000);
+    const hasActiveOrders = orders.some(o => ["ordering", "pending"].includes(o.status) ||
+      (o.status === "success" && Date.now() < Date.parse(o.expires_at)));
+    if (hasActiveOrders) {
+      timer = setTimeout(refresh, 5000);
+      if (!syncInProgress && !skipSyncOnce) {
+        syncInProgress = true;
+        api("?action=sync").then(() => { skipSyncOnce = true; refresh(); })
+          .catch(error => console.error("OTP sync:", error.message))
+          .finally(() => { syncInProgress = false; });
+      } else if (skipSyncOnce) { skipSyncOnce = false; }
+    } else if (skipSyncOnce) { skipSyncOnce = false; }
   } catch (error) { $("balance").textContent = "Tidak tersedia"; say("Gagal memuat saldo/riwayat: " + error.message); }
 }
 
