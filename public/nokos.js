@@ -80,6 +80,7 @@ async function refresh() {
 }
 
 let countries = [], services = [];
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Isi ulang dropdown sesuai kata kunci; pilihan lama dipertahankan jika masih cocok.
 function fill(id, items, empty) {
@@ -110,8 +111,10 @@ $("server").onchange = async () => {
   reset("service", "Pilih negara dulu");
   say("");
   if (!server) return;
+  const loadingStarted = Date.now();
   try {
     const result = await api("?action=countries&server=" + server);
+    await wait(Math.max(0, 500 - (Date.now() - loadingStarted)));
     if (server !== $("server").value) return;
     const rows = Array.isArray(result.countries) ? result.countries : [];
     countries = rows.filter(c => c && c.code != null).map(c => ({ value: String(c.code), label: `${c.flag || ""} ${c.name || c.code}`.trim() }));
@@ -126,8 +129,10 @@ $("country").onchange = async () => {
   reset("service", country ? "Memuat..." : "Pilih negara dulu");
   say("");
   if (!country) return;
+  const loadingStarted = Date.now();
   try {
     const result = await api(`?action=services&server=${server}&country=${encodeURIComponent(country)}`);
+    await wait(Math.max(0, 500 - (Date.now() - loadingStarted)));
     if (server !== $("server").value || country !== $("country").value) return;
     const rows = Array.isArray(result.services) ? result.services : [];
     services = rows.filter(s => s && s.id != null).map(s => ({ value: String(s.id), price: s.price,
