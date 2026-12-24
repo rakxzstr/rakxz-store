@@ -44,8 +44,10 @@ function action(label, name, id) {
 async function refresh() {
   clearTimeout(timer);
   try {
-    const { balance, orders } = await api();
-    $("balance").textContent = rupiah(balance);
+    const result = await api();
+    const balance = Number(result.balance);
+    const orders = Array.isArray(result.orders) ? result.orders : [];
+    $("balance").textContent = rupiah(Number.isFinite(balance) ? balance : 0);
     $("orders").replaceChildren(...(orders.length ? orders.map(order => {
       const card = element("article", "", "order-card");
       const live = order.expires_at && Date.now() < Date.parse(order.expires_at);
@@ -68,7 +70,7 @@ async function refresh() {
     // Perbarui otomatis selama masih ada nomor yang bisa menerima OTP.
     if (orders.some(o => ["ordering", "pending"].includes(o.status) ||
         (o.status === "success" && Date.now() < Date.parse(o.expires_at)))) timer = setTimeout(refresh, 5000);
-  } catch (error) { say(error.message); }
+  } catch (error) { $("balance").textContent = "Tidak tersedia"; say("Gagal memuat saldo/riwayat: " + error.message); }
 }
 
 let countries = [], services = [];
@@ -76,9 +78,7 @@ let countries = [], services = [];
 // Isi ulang dropdown sesuai kata kunci; pilihan lama dipertahankan jika masih cocok.
 function fill(id, items, empty) {
   const select = $(id), previous = select.value;
-  const search = $(id + "Search");
-  const query = search ? search.value.trim().toLowerCase() : "";
-  const found = items.filter(item => item.label.toLowerCase().includes(query));
+  const found = items;
   select.replaceChildren(option("", found.length ? empty : "Tidak ditemukan"),
     ...found.map(item => {
       const node = option(item.value, item.label);
@@ -86,21 +86,16 @@ function fill(id, items, empty) {
       return node;
     }));
   if (found.some(item => item.value === previous)) select.value = previous;
-  select.disabled = !items.length;
-  if (search) search.disabled = !items.length;
+  select.disabled = found.length === 0;
   if (id === "service") $("buy").disabled = !select.value;
 }
 
 function reset(id, text) {
-  const search = $(id + "Search");
-  if (search) { search.value = ""; search.disabled = true; }
   $(id).disabled = true;
   $(id).replaceChildren(option("", text));
   $("buy").disabled = true;
 }
 
-$("server").append(...["1", "2", "3", "4", "5", "6", "7", "10"].map(n => option(n, "Server " + n)));
-$("serviceSearch").oninput = () => fill("service", services, "Pilih layanan");
 
 $("server").onchange = async () => {
   const server = $("server").value;
@@ -112,9 +107,11 @@ $("server").onchange = async () => {
   try {
     const result = await api("?action=countries&server=" + server);
     if (server !== $("server").value) return;
-    countries = result.countries.map(c => ({ value: String(c.code), label: `${c.flag || ""} ${c.name}` }));
+    const rows = Array.isArray(result.countries) ? result.countries : [];
+    countries = rows.filter(c => c && c.code != null).map(c => ({ value: String(c.code), label: `${c.flag || ""} ${c.name || c.code}`.trim() }));
     fill("country", countries, "Pilih negara");
-  } catch (error) { say(error.message); }
+    if (!countries.length) { reset("country", "Negara tidak tersedia"); say("Server ini belum menyediakan daftar negara."); }
+  } catch (error) { reset("country", "Gagal memuat negara"); say("Gagal memuat negara: " + error.message); }
 };
 
 $("country").onchange = async () => {
@@ -126,11 +123,12 @@ $("country").onchange = async () => {
   try {
     const result = await api(`?action=services&server=${server}&country=${encodeURIComponent(country)}`);
     if (server !== $("server").value || country !== $("country").value) return;
-    services = result.services.map(s => ({ value: s.id, price: s.price,
-      label: `${s.name} — ${rupiah(s.price)}${s.stock === null ? "" : ` (stok ${s.stock})`}` }));
+    const rows = Array.isArray(result.services) ? result.services : [];
+    services = rows.filter(s => s && s.id != null).map(s => ({ value: String(s.id), price: s.price,
+      label: `${s.name || "Layanan"} — ${rupiah(s.price)}${s.stock == null ? "" : ` (stok ${s.stock})`}` }));
     fill("service", services, "Pilih layanan");
     if (!services.length) say("Stok kosong.");
-  } catch (error) { say(error.message); }
+  } catch (error) { reset("service", "Gagal memuat layanan"); say("Gagal memuat layanan: " + error.message); }
 };
 $("service").onchange = () => { $("buy").disabled = !$("service").value; say(""); };
 
