@@ -156,6 +156,100 @@ function showDashboard() {
 }
 
 // ========================================
+// ANIMASI WELCOME SETELAH LOGIN ADMIN VALID
+// ========================================
+function showAdminWelcomeThenDashboard() {
+  return new Promise(resolve => {
+    const overlay = $("adminWelcome");
+    const bar = $("adminWelcomeBar");
+    const percent = $("adminWelcomePercent");
+    const status = $("adminWelcomeStatus");
+    const particleHost = $("adminWelcomeParticles");
+
+    if (!overlay || !bar || !percent || !status || !particleHost) {
+      showDashboard();
+      resolve();
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < 42; i++) {
+      const particle = document.createElement("span");
+      particle.className = "aw-particle";
+      particle.style.left = Math.random() * 100 + "%";
+      particle.style.top = Math.random() * 100 + "%";
+      particle.style.setProperty("--d", (7 + Math.random() * 9) + "s");
+      particle.style.setProperty("--delay", (-Math.random() * 12) + "s");
+      particle.style.setProperty("--x", (Math.random() * 90 - 45) + "px");
+      particle.style.setProperty("--o", 0.3 + Math.random() * 0.6);
+      fragment.appendChild(particle);
+    }
+    particleHost.appendChild(fragment);
+
+    overlay.classList.remove("leaving");
+    overlay.classList.add("active");
+    overlay.setAttribute("aria-hidden", "false");
+
+    const duration = 6000;
+    const startedAt = performance.now();
+    const messages = [
+      [0, "ESTABLISHING CONNECTION..."],
+      [1400, "LOADING ADMIN INTERFACE..."],
+      [2900, "SYNCHRONIZING SYSTEM..."],
+      [4400, "OPTIMIZING EXPERIENCE..."],
+      [5700, "SYSTEM READY"]
+    ];
+    let lastPercent = -1;
+    let lastMessage = "";
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animate(now) {
+      const elapsed = Math.min(now - startedAt, duration);
+      const rawProgress = elapsed / duration;
+      const progress = easeInOutCubic(rawProgress);
+      const value = Math.round(progress * 100);
+
+      bar.style.width = (progress * 100).toFixed(3) + "%";
+      if (value !== lastPercent) {
+        percent.textContent = String(value).padStart(2, "0") + "%";
+        lastPercent = value;
+      }
+
+      let message = messages[0][1];
+      for (const item of messages) if (elapsed >= item[0]) message = item[1];
+      if (message !== lastMessage) {
+        status.textContent = message;
+        lastMessage = message;
+      }
+
+      if (rawProgress < 1) {
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      bar.style.width = "100%";
+      percent.textContent = "100%";
+      status.textContent = "SYSTEM READY";
+
+      setTimeout(() => {
+        overlay.classList.add("leaving");
+        setTimeout(() => {
+          overlay.classList.remove("active", "leaving");
+          overlay.setAttribute("aria-hidden", "true");
+          showDashboard();
+          resolve();
+        }, 650);
+      }, 150);
+    }
+
+    requestAnimationFrame(animate);
+  });
+}
+
+// ========================================
 // LOGIN ADMIN
 // ========================================
 
@@ -197,6 +291,7 @@ $("loginForm").addEventListener("submit", async e => {
     $("adminPassword").value="";
     const success=await loadOrders(false);
     if(!success){clearAdminToken();showLogin("Login berhasil, tetapi dashboard gagal dimuat.");}
+    else { await showAdminWelcomeThenDashboard(); }
   }catch(error){clearAdminToken();$("loginError").textContent=error.message;}
   finally{button.disabled=false;button.textContent="Masuk Dashboard";}
 });
@@ -436,7 +531,7 @@ $("refresh").onclick = () => loadOrders(false);
 // AMBIL DATA PESANAN
 // ========================================
 
-async function loadOrders() {
+async function loadOrders(showPanel = true) {
   if (!adminToken || !adminDeviceId) {
     showLogin("Silakan login terlebih dahulu.");
     return false;
@@ -471,8 +566,9 @@ async function loadOrders() {
       );
     }
 
-    // Tampilkan panel segera setelah token dinyatakan valid.
-    showDashboard();
+    // Saat login baru, dashboard disiapkan di belakang animasi.
+    // Saat pemulihan sesi/refresh, panel langsung ditampilkan seperti biasa.
+    if (showPanel) showDashboard();
     render(data.orders || []);
     initializeOrderNotifications(data.orders || []);
 
