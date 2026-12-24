@@ -1,0 +1,22 @@
+/* Tema admin untuk /tools-admin dan /toolsislamic-admin (mengikuti admin-theme.css) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root,:root.d{
+  color-scheme:dark;
+  --bg:#07111f; --cd:#0d1b2e; --in:#081525; --fg:#e9f1fb; --mut:#93a9c4; --ln:#1e3552;
+  --ac:#2f8cff; --er:#ff8a8a; --ok:#4ad6a0; --dk:#2f8cff; --dkf:#ffffff;
+}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif}
+
+.adm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -16px 20px;padding:12px max(16px,calc((100% - 720px)/2));background:#0d1b2e;border-bottom:1px solid #1e3552}
+.adm-back{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 14px;border:1px solid #2c4a70;border-radius:10px;background:#11233a;color:#e9f1fb;font-weight:600;font-size:13px;text-decoration:none}
+.adm-back:hover{border-color:#2f8cff}
+.adm-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.adm-brand{color:#e9f1fb;font-weight:800;font-size:13px;letter-spacing:1px}
+.adm-brand span{color:#2f8cff}
+
+/* tools-admin: tombol */
+.b{border-color:var(--ln);background:#11233a}
+.b:hover{border-color:var(--ac);background:#11233a}
+.b.k,.b.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.b.k:hover,.b.p:hover{background:#1f78e8}
