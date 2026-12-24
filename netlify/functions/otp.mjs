@@ -97,16 +97,16 @@ export async function handler(event) {
       }
       const rows = () => sb.from("otp_orders").select(COLUMNS + ",provider_order_id")
         .eq("buyer_id", userId).order("created_at", { ascending: false }).limit(10);
-      const currentOrders = must(await rows());
-      // Sinkronkan status nomor secara paralel agar satu provider lambat
-      // tidak membuat saldo dan riwayat tertahan satu per satu.
-      await Promise.all(currentOrders.map(order =>
-        sync(sb, order).catch(e => console.error("OTP sync:", e.message))
-      ));
-      const wallet = must(await sb.from("buyer_wallets").select("balance").eq("user_id", userId).maybeSingle());
+      // Saldo dan riwayat diambil langsung dari database, tanpa menunggu provider OTP.
+      const [walletResult, orderResult] = await Promise.all([
+        sb.from("buyer_wallets").select("balance").eq("user_id", userId).maybeSingle(),
+        rows()
+      ]);
+      const wallet = must(walletResult);
+      const orderList = must(orderResult);
       return json(200, {
         balance: Number(wallet?.balance || 0),
-        orders: must(await rows()).map(({ provider_order_id, ...o }) => o)
+        orders: orderList.map(({ provider_order_id, ...o }) => o)
       });
     }
 
