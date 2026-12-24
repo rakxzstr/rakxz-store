@@ -3,8 +3,9 @@ import { db, json } from "./_shared.mjs";
 
 const BASE = "https://www.ditznesia.com/api/dev";
 const MARKUP = 1000;
-// Hanya server 1 dan 3: keduanya tidak butuh parameter "provider".
-const SERVER = process.env.DITZNESIA_SERVER === "3" ? "3" : "1";
+// Server 8 dan 9 punya alur order berbeda, jadi belum didukung.
+const SERVERS = ["1", "2", "3", "4", "5", "6", "7", "10"];
+const OPERATOR_SERVERS = ["1", "6", "7"];
 const COLUMNS = "id,country_name,service_name,number,otp,sms_text,price,status,expires_at,created_at";
 
 async function ditz(path, params = {}) {
@@ -26,9 +27,12 @@ const list = body => Array.isArray(body) ? body : (body.data || []);
 const realOtp = otp => otp && String(otp).toLowerCase() !== "waiting" ? String(otp) : null;
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
-async function services(country) {
-  return list(await ditz("/services", { server: SERVER, country }))
-    .filter(s => Number(s.price) > 0 && Number(s.count) > 0);
+// Satu layanan bisa punya beberapa provider, jadi kuncinya gabungan keduanya.
+const serviceKey = s => `${s.produk ?? s.id}|${s.provider ?? ""}`;
+
+async function services(server, country) {
+  return list(await ditz("/services", { server, country }))
+    .filter(s => Number(s.price) > 0 && (s.count === undefined || Number(s.count) > 0));
 }
 
 async function alertAdmin(text) {
@@ -79,13 +83,17 @@ export async function handler(event) {
     const q = event.queryStringParameters || {};
 
     if (event.httpMethod === "GET") {
+      if (["countries", "services"].includes(q.action) && !SERVERS.includes(q.server)) {
+        return json(400, { error: "Server tidak tersedia." });
+      }
       if (q.action === "countries") {
-        const countries = list(await ditz("/countries", { server: SERVER }));
+        const countries = list(await ditz("/countries", { server: q.server }));
         return json(200, { countries: countries.map(c => ({ code: c.code, name: c.name, flag: c.flag })) });
       }
       if (q.action === "services") {
-        return json(200, { services: (await services(String(q.country || ""))).map(s =>
-          ({ id: String(s.id), name: s.service_name, price: Math.ceil(Number(s.price)) + MARKUP, stock: Number(s.count) })) });
+        return json(200, { services: (await services(q.server, String(q.country || ""))).map(s =>
+          ({ id: serviceKey(s), name: s.service_name, price: Math.ceil(Number(s.price)) + MARKUP,
+            stock: s.count === undefined ? null : Number(s.count) })) });
       }
       const rows = () => sb.from("otp_orders").select(COLUMNS + ",provider_order_id")
         .eq("buyer_id", userId).order("created_at", { ascending: false }).limit(10);
@@ -105,18 +113,20 @@ export async function handler(event) {
     if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return json(400, { error: "ID tidak valid." });
 
     if (body.action === "order") {
-      const countries = list(await ditz("/countries", { server: SERVER }));
+      const server = String(body.server);
+      if (!SERVERS.includes(server)) return json(400, { error: "Server tidak tersedia." });
+      const countries = list(await ditz("/countries", { server }));
       const country = countries.find(c => String(c.code) === String(body.country));
       if (!country) return json(400, { error: "Negara tidak tersedia." });
       // Harga selalu dihitung ulang di server, tidak percaya angka dari browser.
-      const service = (await services(country.code)).find(s => String(s.id) === String(body.serviceId));
+      const service = (await services(server, country.code)).find(s => serviceKey(s) === String(body.serviceId));
       if (!service) return json(400, { error: "Stok aplikasi ini sedang habis." });
       const cost = Math.ceil(Number(service.price));
       const price = cost + MARKUP;
       if (price !== Number(body.price)) return json(409, { error: "Harga berubah. Pilih ulang aplikasinya." });
 
       const { error } = await sb.rpc("otp_reserve", {
-        p_id: id, p_buyer_id: userId, p_server: SERVER, p_country: country.name,
+        p_id: id, p_buyer_id: userId, p_server: server, p_country: country.name,
         p_service: service.service_name, p_cost: cost, p_price: price
       });
       if (error) {
@@ -130,8 +140,9 @@ export async function handler(event) {
       }
 
       try {
-        const params = { server: SERVER, country: country.code, produk: service.produk };
-        if (SERVER === "1") params.operator = "any";
+        const params = { server, country: country.code, produk: service.produk ?? service.id };
+        if (service.provider !== undefined) params.provider = service.provider;
+        if (OPERATOR_SERVERS.includes(server)) params.operator = "any";
         const result = await ditz("/order", params);
         const placed = Array.isArray(result) ? result[0] : result;
         if (!placed?.id || !placed?.number) throw new Error("Respons order tidak lengkap.");
