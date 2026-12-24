@@ -613,10 +613,7 @@ if ($("backVorcelight")) $("backVorcelight").onclick = () => show("apkBugView");
 
 if ($("openNokos")) {
   $("openNokos").onclick = async () => {
-    hideStoreClosedMessage();
-    show("nokosWhatsappView");
-    const stock = await loadNokosStock();
-    openNokosWhatsAppPayment(stock);
+    location.href = "/nokos";
   };
 }
 

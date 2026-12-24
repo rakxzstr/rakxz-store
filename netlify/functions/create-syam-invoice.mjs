@@ -111,7 +111,7 @@ export async function handler(event) {
       });
     }
 
-    if (!["SYAM", "NOKOS"].includes(product)) {
+    if (!["SYAM"].includes(product)) {
       return json(400, {
         error: "Produk tidak valid."
       });

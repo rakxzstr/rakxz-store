@@ -5,122 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin — RAKXZ STORE</title>
   <meta name="theme-color" content="#07162F">
-  <link rel="stylesheet" href="/admin-theme.css?v=admin-icons-blue-20261224">
+  <link rel="stylesheet" href="/admin-theme.css?v=professional-20261224">
 
-  <style>
-    @media (max-width:700px){.admin-title-block{left:22px!important}}
-    .admin-toolbar {
-      position:relative;
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:12px;
-      margin-bottom:18px;
-      padding-right:56px;
-    }
-
-    #dashboard .admin-toolbar > #adminMenuToggle {
-      position:absolute!important;
-      top:0!important;
-      right:0!important;
-      z-index:50!important;
-      pointer-events:auto!important;
-      touch-action:manipulation!important;
-    }
-    #dashboard .admin-toolbar > .admin-clock { z-index:1!important; }
-
-    .admin-menu-button {
-      position:absolute;
-      top:0;
-      right:0;
-      flex:0 0 44px;
-      width:44px;
-      height:42px;
-      border:1px solid rgba(59,198,255,.35);
-      border-radius:10px;
-      background:linear-gradient(135deg,#102f53,#0a2342);
-      color:#d8efff;
-      font-size:23px;
-      cursor:pointer;
-    }
-
-    .admin-menu {
-      display:none;
-      padding:12px;
-      margin-bottom:18px;
-      border:1px solid rgba(59,198,255,.28);
-      border-radius:13px;
-      background:rgba(5,19,40,.96);
-    }
-
-    .admin-menu.open {
-      display:grid;
-      gap:9px;
-    }
-
-    .admin-menu button {
-      width:100%;
-      text-align:left;
-      padding:13px;
-      border:1px solid rgba(59,198,255,.2);
-      border-radius:9px;
-      background:#0e2747;
-      color:#d8efff;
-      cursor:pointer;
-      font-weight:700;
-    }
-
-    .admin-menu button.active {
-      background:linear-gradient(115deg,#087acb,#08a4c7);
-      border-color:#55dfff;
-      color:#fff;
-    }
-
-    .admin-view {
-      display:none;
-    }
-
-    .admin-view.active {
-      display:block;
-    }
-
-    .admin-view > .panel {
-      margin-bottom:15px;
-    }
-
-    .admin-back-button {
-      margin-bottom:14px;
-    }
-
-    .device-card {
-      border:1px solid #e5e5e5;
-      border-radius:12px;
-      padding:14px;
-      margin-bottom:12px;
-      background:#fffdf5;
-    }
-
-    .device-card p {
-      overflow-wrap:anywhere;
-    }
-
-    .device-card button {
-      margin-top:8px;
-    }
-
-    .device-status {
-      font-weight:700;
-    }
-
-    .device-status.active {
-      color:#6ce5b1;
-    }
-
-    .device-status.inactive {
-      color:#8edcff;
-    }
-  </style>
-<style id="admin-input-fix">#loginPanel,#loginForm,#loginForm label{position:relative;z-index:2}#adminPassword{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:relative!important;z-index:10!important;width:100%;min-height:48px;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation!important}#loginForm button{position:relative;z-index:2}</style>
 <style id="admin-welcome-animation">
 
 /* WELCOME ADMIN SETELAH LOGIN BERHASIL */
@@ -180,7 +66,7 @@
   <section class="hero">
     <p class="eyebrow">PRIVATE AREA</p>
     <h1>Dashboard <span>Admin</span></h1>
-    <p class="muted">Kelola pesanan.</p>
+    <p class="muted">Kelola toko, pesanan, dan akun dari satu tempat.</p>
   </section>
 
   <!-- LOGIN -->
@@ -240,7 +126,7 @@
     <nav class="admin-menu" id="adminMenu">
       <button type="button" class="active" data-admin-view="dashboardView"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg><span>Dashboard</span></button>
       <button type="button" data-admin-view="ordersView"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l3 3v13H5V4h3Z"/><path d="M8 4v5h8V4M8 13h8M8 17h5"/></svg><span>Pesanan</span></button>
-      <button type="button" data-admin-view="stockView"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg><span>Stok NOKOS</span></button>
+      <button type="button" data-admin-view="stockView" hidden><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg><span>Stok NOKOS</span></button>
       <button type="button" data-admin-view="buyersView"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7" r="4"/><path d="M17 11a4 4 0 0 0 0-8M21 20v-1.5a4 4 0 0 0-3-3.87"/></svg><span>Akun Buyer</span></button>
       <button type="button" data-admin-view="historyView"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 10.8h5.5M10.8 8v5.5"/></svg><span>Riwayat Order Pengguna</span></button>
       <button type="button" data-admin-view="devicesView"><svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10 18.5h4"/></svg><span>Perangkat Admin</span></button>
@@ -481,7 +367,13 @@
 
         <p class="hint" id="adminDeviceMessage"></p>
 
-        <h3>Permintaan Login Perangkat Baru</h3>\n        <button type="button" class="secondary" id="refreshAdminApprovals">Refresh Permintaan Persetujuan</button>\n        <p class="hint" id="adminApprovalMessage"></p>\n        <div id="adminApprovalList"><p class="muted">Belum dimuat.</p></div>\n\n        <h3>Daftar Perangkat Terdaftar</h3>\n        <div id="adminDeviceList">
+        <h3>Permintaan Login Perangkat Baru</h3>
+        <button type="button" class="secondary" id="refreshAdminApprovals">Refresh Permintaan Persetujuan</button>
+        <p class="hint" id="adminApprovalMessage"></p>
+        <div id="adminApprovalList"><p class="muted">Belum dimuat.</p></div>
+
+        <h3>Daftar Perangkat Terdaftar</h3>
+        <div id="adminDeviceList">
           <p class="muted">Daftar perangkat belum dimuat.</p>
         </div>
       </section>

@@ -11,6 +11,10 @@
   },
   "rewrites": [
     {
+      "source": "/nokos",
+      "destination": "/nokos.html"
+    },
+    {
       "source": "/tokoraka",
       "destination": "/tokoraka/index.html"
     },

@@ -1,4 +1,5 @@
 
+import * as otp from "../netlify/functions/otp.mjs";
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
 import * as adminDeviceLogin from "../netlify/functions/admin-device-login.mjs";
 import * as adminDeviceLoginApproval from "../netlify/functions/admin-device-login-approval.mjs";
@@ -40,6 +41,7 @@ import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status
 import * as passwordRecoveryRequest from "../netlify/functions/password-recovery-request.mjs";
 
 const functions = {
+  "otp": otp.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-login-approval": adminDeviceLoginApproval.handler,
