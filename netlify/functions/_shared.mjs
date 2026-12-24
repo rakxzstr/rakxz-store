@@ -27,7 +27,7 @@ export function createAdminToken(deviceId, rawToken) {
   const payload = {
     deviceId,
     rawToken,
-    exp: Date.now() + 12 * 60 * 60 * 1000
+    exp: Date.now() + 48 * 60 * 60 * 1000
   };
 
   const encoded = Buffer

@@ -10,12 +10,13 @@
     headers: {"x-admin-device-token": token, "x-admin-device-id": deviceId},
     cache: "no-store"
   }).then(async response => {
+    if (response.status === 401) localStorage.removeItem(TOKEN_KEY);
     if (!response.ok) throw new Error("Sesi admin tidak valid.");
     const data = await response.json();
     if (data.error || data.ok === false) throw new Error("Sesi admin tidak valid.");
     document.documentElement.style.visibility = "";
   }).catch(() => {
-    localStorage.removeItem(TOKEN_KEY);
+    // Gangguan jaringan/server tidak menghapus sesi 48 jam; /admin memeriksanya lagi.
     location.replace("/admin");
   });
 })();
