@@ -71,20 +71,67 @@ async function refresh() {
   } catch (error) { say(error.message); }
 }
 
-$("country").onchange = async () => {
-  const country = $("country").value;
-  $("service").disabled = $("buy").disabled = true;
-  $("service").replaceChildren(option("", "Memuat..."));
+let countries = [], services = [];
+
+// Isi ulang dropdown sesuai kata kunci; pilihan lama dipertahankan jika masih cocok.
+function fill(id, items, empty) {
+  const select = $(id), previous = select.value;
+  const query = $(id + "Search").value.trim().toLowerCase();
+  const found = items.filter(item => item.label.toLowerCase().includes(query));
+  select.replaceChildren(option("", found.length ? empty : "Tidak ditemukan"),
+    ...found.map(item => {
+      const node = option(item.value, item.label);
+      if (item.price) node.dataset.price = item.price;
+      return node;
+    }));
+  if (found.some(item => item.value === previous)) select.value = previous;
+  select.disabled = $(id + "Search").disabled = !items.length;
+  if (id === "service") $("buy").disabled = !select.value;
+}
+
+function reset(id, text) {
+  $(id + "Search").value = "";
+  $(id + "Search").disabled = $(id).disabled = true;
+  $(id).replaceChildren(option("", text));
+  $("buy").disabled = true;
+}
+
+$("server").append(...["1", "2", "3", "4", "5", "6", "7", "10"].map(n => option(n, "Server " + n)));
+$("countrySearch").oninput = () => {
+  const before = $("country").value;
+  fill("country", countries, "Pilih negara");
+  if (before !== $("country").value) reset("service", "Pilih negara dulu");
+};
+$("serviceSearch").oninput = () => fill("service", services, "Pilih layanan");
+
+$("server").onchange = async () => {
+  const server = $("server").value;
+  countries = []; services = [];
+  reset("country", server ? "Memuat..." : "Pilih server dulu");
+  reset("service", "Pilih negara dulu");
+  say("");
+  if (!server) return;
   try {
-    const { services } = await api("?action=services&country=" + encodeURIComponent(country));
-    if (country !== $("country").value) return;
-    $("service").replaceChildren(option("", services.length ? "Pilih aplikasi" : "Stok kosong"),
-      ...services.map(s => {
-        const item = option(s.id, `${s.name} — ${rupiah(s.price)} (stok ${s.stock})`);
-        item.dataset.price = s.price;
-        return item;
-      }));
-    $("service").disabled = !services.length;
+    const result = await api("?action=countries&server=" + server);
+    if (server !== $("server").value) return;
+    countries = result.countries.map(c => ({ value: String(c.code), label: `${c.flag || ""} ${c.name}` }));
+    fill("country", countries, "Pilih negara");
+  } catch (error) { say(error.message); }
+};
+
+$("country").onchange = async () => {
+  const server = $("server").value, country = $("country").value;
+  services = [];
+  reset("service", country ? "Memuat..." : "Pilih negara dulu");
+  say("");
+  if (!country) return;
+  try {
+    const result = await api(`?action=services&server=${server}&country=${encodeURIComponent(country)}`);
+    if (server !== $("server").value || country !== $("country").value) return;
+    services = result.services.map(s => ({ value: s.id, price: s.price,
+      label: `${s.name} — ${rupiah(s.price)}${s.stock === null ? "" : ` (stok ${s.stock})`}` }));
+    fill("service", services, "Pilih layanan");
+    if (!services.length) say("Stok kosong.");
   } catch (error) { say(error.message); }
 };
 $("service").onchange = () => { $("buy").disabled = !$("service").value; say(""); };
@@ -94,7 +141,7 @@ $("buy").onclick = async () => {
   if (!selected?.value || !confirm(`Beli ${selected.textContent}? Saldo akan dipotong.`)) return;
   $("buy").disabled = true; say("Memesan nomor...");
   try {
-    await api("", { action: "order", id: crypto.randomUUID(), country: $("country").value,
+    await api("", { action: "order", id: crypto.randomUUID(), server: $("server").value, country: $("country").value,
       serviceId: selected.value, price: Number(selected.dataset.price) });
     say("Nomor berhasil dipesan.");
   } catch (error) { say(error.message); }
@@ -102,11 +149,4 @@ $("buy").onclick = async () => {
   refresh();
 };
 
-(async () => {
-  refresh();
-  try {
-    const { countries } = await api("?action=countries");
-    $("country").replaceChildren(option("", "Pilih negara"),
-      ...countries.map(c => option(c.code, `${c.flag || ""} ${c.name}`)));
-  } catch (error) { say(error.message); }
-})();
+refresh();
