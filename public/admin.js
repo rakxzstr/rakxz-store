@@ -190,14 +190,15 @@ function showAdminWelcomeThenDashboard() {
     overlay.classList.add("active");
     overlay.setAttribute("aria-hidden", "false");
 
-    const duration = 6000;
+    // Total 7 detik: 6200 ms progres + 150 ms jeda + 650 ms transisi keluar.
+    const duration = 6200;
     const startedAt = performance.now();
     const messages = [
       [0, "ESTABLISHING CONNECTION..."],
-      [1400, "LOADING ADMIN INTERFACE..."],
-      [2900, "SYNCHRONIZING SYSTEM..."],
-      [4400, "OPTIMIZING EXPERIENCE..."],
-      [5700, "SYSTEM READY"]
+      [1450, "LOADING ADMIN INTERFACE..."],
+      [3000, "SYNCHRONIZING SYSTEM..."],
+      [4550, "OPTIMIZING EXPERIENCE..."],
+      [5900, "SYSTEM READY"]
     ];
     let lastPercent = -1;
     let lastMessage = "";
@@ -235,11 +236,13 @@ function showAdminWelcomeThenDashboard() {
       status.textContent = "SYSTEM READY";
 
       setTimeout(() => {
+        // Siapkan dashboard utama di belakang overlay agar halaman login tidak berkedip.
+        showDashboard();
         overlay.classList.add("leaving");
         setTimeout(() => {
           overlay.classList.remove("active", "leaving");
           overlay.setAttribute("aria-hidden", "true");
-          showDashboard();
+          particleHost.replaceChildren();
           resolve();
         }, 650);
       }, 150);
