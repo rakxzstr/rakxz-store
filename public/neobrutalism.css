@@ -68,3 +68,14 @@ html:not(#_):not(#__):not(#___) body .hero-icon{background:var(--nb-blue)!import
 html:not(#_):not(#__):not(#___) body .btn.primary{background:var(--nb-red)!important;color:var(--nb-ink)!important}
 
 @media(max-width:640px){:root{--nb-shadow:4px 4px 0 var(--nb-ink)}}
+
+/* Elemen di dalam halaman produk */
+html:not(#_):not(#__):not(#___):not(.d) body :is(.syam-payment-info,.nokos-payment-steps li,.nokos-tips-list li,.rakxz-hero-points span,
+  .success-payment-info,.order-summary,.game-price-item,.game-product-tab,.game-selected-logo,.wa-total-wrap,.wa-example-section,
+  .license-selection-banner,.nokos-stock-notice.show){
+  border:3px solid var(--nb-ink)!important;border-radius:8px!important;box-shadow:var(--nb-shadow-sm)!important;
+}
+html:not(#_):not(#__):not(#___) body .nokos-payment-steps li{margin-bottom:6px}
+html:not(#_):not(#__):not(#___) body .game-product-tab.active{background:var(--nb-yellow)!important;color:var(--nb-ink)!important}
+html:not(#_):not(#__):not(#___) body .wa-buy-button{background:var(--nb-red)!important;color:var(--nb-ink)!important;width:100%;min-height:46px}
+html:not(#_):not(#__):not(#___) body .wa-total-wrap{display:block;padding:12px 14px;margin:8px 0 14px}
