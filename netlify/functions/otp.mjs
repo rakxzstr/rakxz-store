@@ -97,9 +97,12 @@ export async function handler(event) {
       }
       const rows = () => sb.from("otp_orders").select(COLUMNS + ",provider_order_id")
         .eq("buyer_id", userId).order("created_at", { ascending: false }).limit(10);
-      for (const order of must(await rows())) {
-        await sync(sb, order).catch(e => console.error("OTP sync:", e.message));
-      }
+      const currentOrders = must(await rows());
+      // Sinkronkan status nomor secara paralel agar satu provider lambat
+      // tidak membuat saldo dan riwayat tertahan satu per satu.
+      await Promise.all(currentOrders.map(order =>
+        sync(sb, order).catch(e => console.error("OTP sync:", e.message))
+      ));
       const wallet = must(await sb.from("buyer_wallets").select("balance").eq("user_id", userId).maybeSingle());
       return json(200, {
         balance: Number(wallet?.balance || 0),
