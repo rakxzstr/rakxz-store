@@ -97,5 +97,5 @@ html:not(#_):not(#__):not(#___) body .wa-buy-button{background:var(--nb-red)!imp
 html:not(#_):not(#__):not(#___) body .wa-total-wrap{display:block;padding:12px 14px;margin:8px 0 14px}
 
 /* Daftar pilihan NOKOS: baris polos, bukan tombol bertumpuk */
-html:not(#_):not(#__):not(#___):not(.d) body .combo .combo-list button[role="option"]{border:0!important;border-bottom:2px solid var(--nb-ink)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:#fff!important;text-align:left!important}
-html:not(#_):not(#__):not(#___):not(.d) body .combo .combo-list button[role="option"][aria-selected="true"]{background:var(--nb-yellow)!important}
+html:not(#_):not(#__):not(#___):not(#____):not(.d) body .combo .combo-list button[role="option"]{border:0!important;border-bottom:2px solid var(--nb-ink)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:#fff!important;text-align:left!important}
+html:not(#_):not(#__):not(#___):not(#____):not(.d) body .combo .combo-list button[role="option"][aria-selected="true"]{background:var(--nb-yellow)!important}
