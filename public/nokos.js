@@ -109,10 +109,7 @@ async function refresh() {
   } catch (error) { $("balance").textContent = "Tidak tersedia"; say("Gagal memuat saldo/riwayat: " + error.message); }
 }
 
-const SERVERS = {
-  1: "Operator acak", 2: "Banyak varian harga", 3: "Standar", 4: "Bisa batal kapan saja", 5: "Banyak varian harga",
-  6: "Pilihan harga", 7: "Pilihan varian", 8: "WhatsApp siap pakai", 9: "1 nomor untuk 2–3 layanan", 10: "Ada persentase OTP masuk"
-};
+const SERVERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 const noCountry = () => ["8", "9"].includes($("server").value);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const clean = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -208,7 +205,7 @@ async function loadServices(countryCode) {
     await wait(Math.max(0, 500 - (Date.now() - started)));
     if (current !== loadId) return; // pilihan sudah berubah
     const rows = (result.services || []).map(s => ({ value: String(s.id), price: Number(s.price),
-      label: `${s.name || "Layanan"} — ${rupiah(s.price)}${s.stock == null ? "" : ` (stok ${s.stock})`}${s.rate == null ? "" : ` · OTP ${s.rate}%`}` }));
+      label: `${s.name || "Layanan"} — ${rupiah(s.price)}${s.stock == null ? "" : ` (stok ${s.stock})`}` }));
     service.set(rows, rows.length ? "Ketuk untuk pilih atau cari layanan" : "Stok kosong", server === "9" ? 3 : 1);
   } catch (error) {
     if (current === loadId) { resetService("Gagal memuat layanan"); say("Gagal memuat layanan: " + error.message); }
@@ -218,7 +215,7 @@ async function loadServices(countryCode) {
 $("server").onchange = async () => {
   const current = ++loadId;
   const server = $("server").value;
-  $("serverNote").textContent = server === "9" ? "Pilih 2 sampai 3 layanan untuk satu nomor." : SERVERS[server] || "";
+  $("serverNote").textContent = server === "9" ? "Pilih 2 sampai 3 layanan untuk satu nomor." : "";
   $("countryBox").hidden = noCountry();
   country.set([], server ? "Memuat..." : "Pilih server dulu");
   resetService("Pilih negara dulu");
@@ -252,7 +249,7 @@ $("buy").onclick = async () => {
   refresh();
 };
 
-$("server").append(...Object.entries(SERVERS).map(([id, note]) => option(id, `Server ${id} — ${note}`)));
+$("server").append(...SERVERS.map(id => option(id, `Server ${id}`)));
 country.set([], "Pilih server dulu");
 resetService("Pilih negara dulu");
 refresh();
