@@ -1042,3 +1042,19 @@ html,body{
     padding:14px!important;
   }
 }
+
+
+/* IKON MENU ADMIN: BIRU MODERN */
+.admin-wrap #adminMenuToggle{
+  color:#38BDF8!important;
+}
+.admin-wrap .admin-menu .menu-icon,
+.admin-wrap .admin-menu button .menu-icon,
+.admin-wrap .admin-menu button.active .menu-icon,
+.admin-wrap .admin-menu-link .menu-icon,
+.admin-wrap .admin-menu button:hover .menu-icon,
+.admin-wrap .admin-menu-link:hover .menu-icon{
+  stroke:#38BDF8!important;
+  color:#38BDF8!important;
+  filter:drop-shadow(0 0 5px rgba(56,189,248,.28))!important;
+}
