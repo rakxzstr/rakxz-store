@@ -95,6 +95,14 @@ export async function handler(event) {
           ({ id: serviceKey(s), name: s.service_name, price: Math.ceil(Number(s.price)) + MARKUP,
             stock: s.count === undefined ? null : Number(s.count) })) });
       }
+      if (q.action === "sync") {
+        const activeOrders = must(await sb.from("otp_orders").select(COLUMNS + ",provider_order_id")
+          .eq("buyer_id", userId).in("status", ["ordering", "pending", "success"]).order("created_at", { ascending: false }).limit(10));
+        await Promise.all(activeOrders.map(order =>
+          sync(sb, order).catch(e => console.error("OTP sync:", e.message))
+        ));
+        return json(200, { ok: true });
+      }
       const rows = () => sb.from("otp_orders").select(COLUMNS + ",provider_order_id")
         .eq("buyer_id", userId).order("created_at", { ascending: false }).limit(10);
       // Saldo dan riwayat diambil langsung dari database, tanpa menunggu provider OTP.
