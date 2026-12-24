@@ -58,6 +58,7 @@ async function refresh() {
       const card = element("article", "", "order-card");
       const live = order.expires_at && Date.now() < Date.parse(order.expires_at);
       card.append(element("h3", order.service_name + " · " + order.country_name));
+      card.append(element("p", "Server " + order.server, "hint"));
       if (order.number) card.append(element("p", order.number, "number"));
       if (order.otp) card.append(element("p", order.otp, "code"));
       if (order.sms_text) card.append(element("p", order.sms_text, "hint"));
@@ -67,6 +68,10 @@ async function refresh() {
         const copy = element("button", "Salin nomor", "secondary"); copy.type = "button";
         copy.onclick = () => navigator.clipboard.writeText(order.number);
         actions.append(copy);
+      }
+      if (order.status === "pending" && order.server === "8") {
+        card.append(element("p", "Masukkan nomor ini di WhatsApp sampai muncul layar \"Gunakan ponsel lain\", lalu tekan Minta kode (maksimal 5 menit setelah beli).", "hint"));
+        actions.append(action("Minta kode", "request-code", order.id));
       }
       if (order.status === "pending") actions.append(action("Batalkan", "cancel", order.id));
       if (order.status === "success" && live) actions.append(action("Minta OTP lagi", "resend", order.id));
@@ -88,81 +93,150 @@ async function refresh() {
   } catch (error) { $("balance").textContent = "Tidak tersedia"; say("Gagal memuat saldo/riwayat: " + error.message); }
 }
 
-let countries = [], services = [];
+const SERVERS = {
+  1: "Operator acak", 2: "Banyak varian harga", 3: "Standar", 4: "Bisa batal kapan saja", 5: "Banyak varian harga",
+  6: "Pilihan harga", 7: "Pilihan varian", 8: "WhatsApp siap pakai", 9: "1 nomor untuk 2–3 layanan", 10: "Ada persentase OTP masuk"
+};
+const noCountry = () => ["8", "9"].includes($("server").value);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const clean = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-// Isi ulang dropdown sesuai kata kunci; pilihan lama dipertahankan jika masih cocok.
-function fill(id, items, empty) {
-  const select = $(id), previous = select.value;
-  const found = items;
-  select.replaceChildren(option("", found.length ? empty : "Tidak ditemukan"),
-    ...found.map(item => {
-      const node = option(item.value, item.label);
-      if (item.price) node.dataset.price = item.price;
-      return node;
+// Satu kolom: ketuk untuk membuka daftar, ketik untuk mencari.
+function combo(id, onChange) {
+  const input = $(id), panel = $(id + "List");
+  let items = [], chosen = [], max = 1, cursor = -1;
+  const summary = () => chosen.map(item => item.label).join(", ");
+
+  function close() {
+    panel.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.value = summary();
+  }
+  function choose(item) {
+    if (max === 1) chosen = [item];
+    else if (chosen.includes(item)) chosen = chosen.filter(x => x !== item);
+    else if (chosen.length < max) chosen = [...chosen, item];
+    if (max === 1) { close(); input.blur(); } else { input.value = ""; render(); }
+    onChange(chosen);
+  }
+  function render() {
+    const term = clean(input.value.trim());
+    const found = items.filter(item => clean(item.label).includes(term));
+    cursor = -1;
+    panel.replaceChildren(...found.slice(0, 150).map(item => {
+      const button = element("button", item.label);
+      button.type = "button";
+      button.tabIndex = -1;
+      button.setAttribute("role", "option");
+      button.setAttribute("aria-selected", String(chosen.includes(item)));
+      button.onclick = () => choose(item);
+      return button;
     }));
-  if (found.some(item => item.value === previous)) select.value = previous;
-  select.disabled = found.length === 0;
-  if (id === "service") $("buy").disabled = !select.value;
+    if (!found.length) panel.append(element("p", "Tidak ditemukan"));
+    else if (found.length > 150) panel.append(element("p", "Ketik untuk mempersempit pencarian."));
+  }
+  function open() {
+    if (input.disabled || !panel.hidden) return;
+    input.value = "";
+    render();
+    panel.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+  input.onfocus = input.onclick = open;
+  input.oninput = () => { if (panel.hidden) { panel.hidden = false; input.setAttribute("aria-expanded", "true"); } render(); };
+  input.onkeydown = event => {
+    const buttons = [...panel.querySelectorAll("button")];
+    if (event.key === "Escape" || event.key === "Tab") return close();
+    if (event.key === "Enter") { event.preventDefault(); (buttons[cursor] || buttons[0])?.click(); }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      open();
+      const all = [...panel.querySelectorAll("button")];
+      if (!all.length) return;
+      cursor = (cursor + (event.key === "ArrowDown" ? 1 : -1) + all.length) % all.length;
+      all.forEach((button, i) => button.classList.toggle("cursor", i === cursor));
+      all[cursor].scrollIntoView({ block: "nearest" });
+    }
+  };
+  document.addEventListener("click", event => {
+    // Tombol yang baru dirender ulang sudah lepas dari DOM; itu bukan klik di luar.
+    if (event.target.isConnected && !$(id + "Box").contains(event.target)) close();
+  });
+
+  return {
+    set(next, placeholder, limit = 1) {
+      items = next; chosen = []; max = limit; close();
+      input.placeholder = placeholder;
+      input.disabled = !next.length;
+    },
+    value: () => chosen
+  };
 }
 
-function reset(id, text) {
-  $(id).disabled = true;
-  $(id).replaceChildren(option("", text));
-  $("buy").disabled = true;
-}
+let loadId = 0;
+const country = combo("country", chosen => loadServices(chosen[0].value));
+const service = combo("service", chosen => {
+  $("buy").disabled = $("server").value === "9" ? chosen.length < 2 : chosen.length !== 1;
+  say("");
+});
+const resetService = text => { service.set([], text); $("buy").disabled = true; };
 
+async function loadServices(countryCode) {
+  const current = ++loadId;
+  const server = $("server").value;
+  resetService("Memuat...");
+  say("");
+  const started = Date.now();
+  try {
+    const result = await api(`?action=services&server=${server}&country=${encodeURIComponent(countryCode)}`);
+    await wait(Math.max(0, 500 - (Date.now() - started)));
+    if (current !== loadId) return; // pilihan sudah berubah
+    const rows = (result.services || []).map(s => ({ value: String(s.id), price: Number(s.price),
+      label: `${s.name || "Layanan"} — ${rupiah(s.price)}${s.stock == null ? "" : ` (stok ${s.stock})`}${s.rate == null ? "" : ` · OTP ${s.rate}%`}` }));
+    service.set(rows, rows.length ? "Ketuk untuk pilih atau cari layanan" : "Stok kosong", server === "9" ? 3 : 1);
+  } catch (error) {
+    if (current === loadId) { resetService("Gagal memuat layanan"); say("Gagal memuat layanan: " + error.message); }
+  }
+}
 
 $("server").onchange = async () => {
+  const current = ++loadId;
   const server = $("server").value;
-  countries = []; services = [];
-  reset("country", server ? "Memuat..." : "Pilih server dulu");
-  reset("service", "Pilih negara dulu");
+  $("serverNote").textContent = server === "9" ? "Pilih 2 sampai 3 layanan untuk satu nomor." : SERVERS[server] || "";
+  $("countryBox").hidden = noCountry();
+  country.set([], server ? "Memuat..." : "Pilih server dulu");
+  resetService("Pilih negara dulu");
   say("");
   if (!server) return;
-  const loadingStarted = Date.now();
+  if (noCountry()) return loadServices("");
+  const started = Date.now();
   try {
     const result = await api("?action=countries&server=" + server);
-    await wait(Math.max(0, 500 - (Date.now() - loadingStarted)));
-    if (server !== $("server").value) return;
-    const rows = Array.isArray(result.countries) ? result.countries : [];
-    countries = rows.filter(c => c && c.code != null).map(c => ({ value: String(c.code), label: `${c.flag || ""} ${c.name || c.code}`.trim() }));
-    fill("country", countries, "Pilih negara");
-    if (!countries.length) { reset("country", "Negara tidak tersedia"); say("Server ini belum menyediakan daftar negara."); }
-  } catch (error) { reset("country", "Gagal memuat negara"); say("Gagal memuat negara: " + error.message); }
+    await wait(Math.max(0, 500 - (Date.now() - started)));
+    if (current !== loadId) return;
+    const rows = (result.countries || []).filter(c => c && c.code != null)
+      .map(c => ({ value: String(c.code), label: `${c.flag || ""} ${c.name || c.code}`.trim() }));
+    country.set(rows, rows.length ? "Ketuk untuk pilih atau cari negara" : "Negara tidak tersedia");
+  } catch (error) {
+    if (current === loadId) { country.set([], "Gagal memuat negara"); say("Gagal memuat negara: " + error.message); }
+  }
 };
-
-$("country").onchange = async () => {
-  const server = $("server").value, country = $("country").value;
-  services = [];
-  reset("service", country ? "Memuat..." : "Pilih negara dulu");
-  say("");
-  if (!country) return;
-  const loadingStarted = Date.now();
-  try {
-    const result = await api(`?action=services&server=${server}&country=${encodeURIComponent(country)}`);
-    await wait(Math.max(0, 500 - (Date.now() - loadingStarted)));
-    if (server !== $("server").value || country !== $("country").value) return;
-    const rows = Array.isArray(result.services) ? result.services : [];
-    services = rows.filter(s => s && s.id != null).map(s => ({ value: String(s.id), price: s.price,
-      label: `${s.name || "Layanan"} — ${rupiah(s.price)}${s.stock == null ? "" : ` (stok ${s.stock})`}` }));
-    fill("service", services, "Pilih layanan");
-    if (!services.length) say("Stok kosong.");
-  } catch (error) { reset("service", "Gagal memuat layanan"); say("Gagal memuat layanan: " + error.message); }
-};
-$("service").onchange = () => { $("buy").disabled = !$("service").value; say(""); };
 
 $("buy").onclick = async () => {
-  const selected = $("service").selectedOptions[0];
-  if (!selected?.value || !confirm(`Beli ${selected.textContent}? Saldo akan dipotong.`)) return;
+  const picked = service.value();
+  const total = picked.reduce((sum, item) => sum + item.price, 0);
+  if (!picked.length || !confirm(`Beli ${picked.map(item => item.label).join(", ")}? Saldo dipotong ${rupiah(total)}.`)) return;
   $("buy").disabled = true; say("Memesan nomor...");
   try {
-    await api("", { action: "order", id: crypto.randomUUID(), server: $("server").value, country: $("country").value,
-      serviceId: selected.value, price: Number(selected.dataset.price) });
+    await api("", { action: "order", id: crypto.randomUUID(), server: $("server").value,
+      country: country.value()[0]?.value || "", services: picked.map(item => item.value), price: total });
     say("Nomor berhasil dipesan.");
   } catch (error) { say(error.message); }
   $("buy").disabled = false;
   refresh();
 };
 
+$("server").append(...Object.entries(SERVERS).map(([id, note]) => option(id, `Server ${id} — ${note}`)));
+country.set([], "Pilih server dulu");
+resetService("Pilih negara dulu");
 refresh();

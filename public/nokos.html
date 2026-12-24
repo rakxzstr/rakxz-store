@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07111f">
   <title>NOKOS — RAKXZ STORE</title>
   <link rel="stylesheet" href="/style.css?v=neo-public-20261224">
-  <link rel="stylesheet" href="/neobrutalism.css?v=neo-public-20261224">
+  <link rel="stylesheet" href="/neobrutalism.css?v=20261225">
   <style>.order-card .number{font-size:20px;font-weight:700}.order-card .code{font-size:26px;font-weight:800;color:var(--ok);letter-spacing:3px} .admin-wrap{max-width:992px;margin:0 auto;padding:24px 16px 32px}.hero{margin-bottom:20px}.hero h1{margin:2px 0;font-size:clamp(24px,6vw,30px)}
   
     .admin-wrap{max-width:992px;margin:0 auto;padding:24px 16px 36px}
@@ -22,6 +22,15 @@
     #buy{width:100%;min-height:48px;margin-top:8px}
     #message{min-height:18px;margin:12px 0 0;font-weight:800}
     @media(max-width:600px){.admin-wrap{padding:20px 14px 30px}.hero{padding:19px 20px}.panel{padding:18px!important}}
+    [hidden]{display:none!important}
+    .combo{margin:0 0 18px}
+    .combo label{display:block;margin:0 0 6px}
+    .combo input{width:100%;min-height:48px;padding:12px 14px;font:inherit;text-overflow:ellipsis}
+    .combo-list{max-height:260px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;background:#fff;border:3px solid #111;border-radius:8px}
+    .combo-list button{display:block;width:100%;min-height:44px;padding:10px 12px;text-align:left;background:#fff!important;border:0!important;border-bottom:2px solid #111!important;border-radius:0!important;box-shadow:none!important;transform:none!important;font:inherit}
+    .combo-list button[aria-selected="true"]{background:#ffd93d!important}
+    .combo-list button.cursor{background:#dcecff!important}
+    .combo-list p{margin:0;padding:10px 12px}
   </style>
 </head>
 <body>
@@ -29,9 +38,18 @@
   <main class="admin-wrap">
     <section class="hero"><p class="eyebrow">NOMOR VIRTUAL</p><h1>Beli Nomor OTP</h1><p class="muted">Saldo: <b id="balance">Memuat...</b> · <a class="brand" href="/deposit">Isi saldo</a></p></section>
     <section class="panel">
-      <label>Server <select id="server"><option value="">Pilih server</option><option value="1">Server 1</option><option value="2">Server 2</option><option value="3">Server 3</option><option value="4">Server 4</option><option value="5">Server 5</option><option value="6">Server 6</option><option value="7">Server 7</option><option value="10">Server 10</option></select></label>
-      <label>Negara <select id="country" disabled><option value="">Pilih server dulu</option></select></label>
-      <label>Layanan <select id="service" disabled><option value="">Pilih negara dulu</option></select></label>
+      <label>Server <select id="server"><option value="">Pilih server</option></select></label>
+      <p class="hint" id="serverNote"></p>
+      <div class="combo" id="countryBox">
+        <label for="country">Negara</label>
+        <input id="country" type="text" role="combobox" aria-expanded="false" aria-controls="countryList" autocomplete="off" disabled>
+        <div class="combo-list" id="countryList" role="listbox" hidden></div>
+      </div>
+      <div class="combo" id="serviceBox">
+        <label for="service">Layanan</label>
+        <input id="service" type="text" role="combobox" aria-expanded="false" aria-controls="serviceList" autocomplete="off" disabled>
+        <div class="combo-list" id="serviceList" role="listbox" hidden></div>
+      </div>
       <button id="buy" type="button" disabled>Beli Nomor</button>
       <p class="hint" id="message" role="status"></p>
       <p class="hint">Saldo dikembalikan otomatis jika nomor dibatalkan sebelum OTP masuk. Pembatalan baru bisa dilakukan sekitar 2 menit setelah pembelian.</p>
@@ -40,6 +58,6 @@
   </main>
   <script src="/supabase-config.js"></script>
   <script type="module" src="/buyer-shell.js?v=floating-back-fix-20261224"></script>
-  <script type="module" src="/nokos.js?v=20261224-balance-fast-sync"></script>
+  <script type="module" src="/nokos.js?v=20261225-allserver"></script>
 </body>
 </html>
