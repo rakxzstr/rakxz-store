@@ -76,7 +76,8 @@ let countries = [], services = [];
 // Isi ulang dropdown sesuai kata kunci; pilihan lama dipertahankan jika masih cocok.
 function fill(id, items, empty) {
   const select = $(id), previous = select.value;
-  const query = $(id + "Search").value.trim().toLowerCase();
+  const search = $(id + "Search");
+  const query = search ? search.value.trim().toLowerCase() : "";
   const found = items.filter(item => item.label.toLowerCase().includes(query));
   select.replaceChildren(option("", found.length ? empty : "Tidak ditemukan"),
     ...found.map(item => {
@@ -85,23 +86,20 @@ function fill(id, items, empty) {
       return node;
     }));
   if (found.some(item => item.value === previous)) select.value = previous;
-  select.disabled = $(id + "Search").disabled = !items.length;
+  select.disabled = !items.length;
+  if (search) search.disabled = !items.length;
   if (id === "service") $("buy").disabled = !select.value;
 }
 
 function reset(id, text) {
-  $(id + "Search").value = "";
-  $(id + "Search").disabled = $(id).disabled = true;
+  const search = $(id + "Search");
+  if (search) { search.value = ""; search.disabled = true; }
+  $(id).disabled = true;
   $(id).replaceChildren(option("", text));
   $("buy").disabled = true;
 }
 
 $("server").append(...["1", "2", "3", "4", "5", "6", "7", "10"].map(n => option(n, "Server " + n)));
-$("countrySearch").oninput = () => {
-  const before = $("country").value;
-  fill("country", countries, "Pilih negara");
-  if (before !== $("country").value) reset("service", "Pilih negara dulu");
-};
 $("serviceSearch").oninput = () => fill("service", services, "Pilih layanan");
 
 $("server").onchange = async () => {
