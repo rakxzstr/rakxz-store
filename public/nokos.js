@@ -47,6 +47,16 @@ function action(label, name, id) {
   return button;
 }
 
+// Sisa waktu nomor, dihitung dari batas waktu yang tersimpan di server.
+function tick() {
+  document.querySelectorAll(".countdown").forEach(node => {
+    const left = Math.max(0, Math.ceil((Number(node.dataset.expires) - Date.now()) / 1000));
+    const pad = value => String(value).padStart(2, "0");
+    node.textContent = left ? `Sisa waktu ${pad(Math.floor(left / 60))}:${pad(left % 60)}` : "Waktu habis";
+  });
+}
+setInterval(tick, 1000);
+
 async function refresh() {
   clearTimeout(timer);
   try {
@@ -63,6 +73,11 @@ async function refresh() {
       if (order.otp) card.append(element("p", order.otp, "code"));
       if (order.sms_text) card.append(element("p", order.sms_text, "hint"));
       card.append(element("p", (STATUS[order.status] || order.status) + " · " + rupiah(order.price), "hint"));
+      if (order.expires_at && ["pending", "success"].includes(order.status)) {
+        const countdown = element("p", "", "countdown");
+        countdown.dataset.expires = Date.parse(order.expires_at);
+        card.append(countdown);
+      }
       const actions = element("div", "", "actions");
       if (order.number) {
         const copy = element("button", "Salin nomor", "secondary"); copy.type = "button";
@@ -78,6 +93,7 @@ async function refresh() {
       card.append(actions);
       return card;
     }) : [element("p", "Belum ada pesanan.", "muted")]));
+    tick();
     // Perbarui otomatis selama masih ada nomor yang bisa menerima OTP.
     const hasActiveOrders = orders.some(o => ["ordering", "pending"].includes(o.status) ||
       (o.status === "success" && Date.now() < Date.parse(o.expires_at)));
