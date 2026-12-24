@@ -1,11 +1,14 @@
 // NOKOS otomatis via Ditznesia. API key hanya ada di server (env DITZNESIA_API_KEY).
+import { randomUUID } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 
 const BASE = "https://www.ditznesia.com/api/dev";
 const MARKUP = 1000;
-// Hanya server 1 dan 3: keduanya tidak butuh parameter "provider".
-const SERVER = process.env.DITZNESIA_SERVER === "3" ? "3" : "1";
-const COLUMNS = "id,country_name,service_name,number,otp,sms_text,price,status,expires_at,created_at";
+const SERVERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+const NO_COUNTRY = ["8", "9"];
+const NEEDS_PROVIDER = ["2", "4", "5", "6", "7", "10"];
+const NEEDS_OPERATOR = ["1", "6", "7"];
+const COLUMNS = "id,server,country_name,service_name,number,otp,sms_text,price,status,expires_at,created_at";
 
 async function ditz(path, params = {}) {
   const key = process.env.DITZNESIA_API_KEY;
@@ -26,9 +29,12 @@ const list = body => Array.isArray(body) ? body : (body.data || []);
 const realOtp = otp => otp && String(otp).toLowerCase() !== "waiting" ? String(otp) : null;
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
-async function services(country) {
-  return list(await ditz("/services", { server: SERVER, country }))
-    .filter(s => Number(s.price) > 0 && Number(s.count) > 0);
+async function services(server, country) {
+  const params = NO_COUNTRY.includes(server) ? { server } : { server, country };
+  return list(await ditz("/services", params))
+    .filter(s => Number(s.price) > 0 && (s.count === undefined || Number(s.count) > 0))
+    // Satu aplikasi bisa punya beberapa varian harga (provider).
+    .map(s => ({ ...s, key: [s.id, s.produk, s.provider].map(v => v ?? "").join("|") }));
 }
 
 async function alertAdmin(text) {
@@ -68,6 +74,92 @@ async function sync(sb, order) {
   }
 }
 
+const RESERVE_ERRORS = {
+  STORE_CLOSED: "Web sedang tutup.", INSUFFICIENT: "Saldo wallet tidak mencukupi.",
+  TOO_MANY: "Maksimal 3 pesanan aktif. Selesaikan atau batalkan dulu.", duplicate: "Pesanan ini sudah diproses."
+};
+
+async function placeOrder(sb, userId, id, body) {
+  const server = String(body.server || "");
+  if (!SERVERS.includes(server)) return json(400, { error: "Server tidak tersedia." });
+
+  let country = { code: "", name: "Tanpa negara" };
+  if (!NO_COUNTRY.includes(server)) {
+    country = list(await ditz("/countries", { server })).find(c => String(c.code) === String(body.country));
+    if (!country) return json(400, { error: "Negara tidak tersedia." });
+  }
+
+  const keys = [...new Set((Array.isArray(body.services) ? body.services : []).map(String))];
+  // Server 9: satu nomor untuk 2-3 aplikasi (dibatasi 3 pesanan aktif per pembeli).
+  if (server === "9" ? keys.length < 2 || keys.length > 3 : keys.length !== 1) {
+    return json(400, { error: server === "9" ? "Pilih 2 sampai 3 aplikasi." : "Pilih satu aplikasi." });
+  }
+  const available = await services(server, country.code);
+  const picked = keys.map(k => available.find(s => s.key === k));
+  if (picked.some(s => !s)) return json(400, { error: "Stok aplikasi ini sedang habis." });
+  // Harga selalu dihitung ulang di server, tidak percaya angka dari browser.
+  const prices = picked.map(s => Math.ceil(Number(s.price)) + MARKUP);
+  if (prices.reduce((a, b) => a + b, 0) !== Number(body.price)) {
+    return json(409, { error: "Harga berubah. Pilih ulang aplikasinya." });
+  }
+
+  const rowIds = picked.map((_, i) => i === 0 ? id : randomUUID());
+  for (let i = 0; i < picked.length; i++) {
+    const { error } = await sb.rpc("otp_reserve", {
+      p_id: rowIds[i], p_buyer_id: userId, p_server: server, p_country: country.name,
+      p_service: picked[i].service_name, p_cost: prices[i] - MARKUP, p_price: prices[i]
+    });
+    if (error) {
+      for (const done of rowIds.slice(0, i)) await refund(sb, done);
+      const code = Object.keys(RESERVE_ERRORS).find(k => String(error.message).includes(k));
+      if (code) return json(400, { error: RESERVE_ERRORS[code] });
+      throw error;
+    }
+  }
+
+  const activate = (rowId, placed, number) => sb.from("otp_orders").update({
+    provider_order_id: String(placed.id), number: String(number), status: "pending",
+    expires_at: new Date(Number(placed.expires_at_ms) || Date.now() + 20 * 60000).toISOString()
+  }).eq("id", rowId).then(must);
+
+  try {
+    if (server === "9") {
+      const result = await ditz("/order-multi", { produk: picked.map(s => s.id).join(",") });
+      const unused = [...(result.orders || [])];
+      if (!result.number || !unused.length) throw new Error("Respons order tidak lengkap.");
+      for (let i = 0; i < picked.length; i++) {
+        const at = unused.findIndex(o => o.service_name === picked[i].service_name);
+        if (at >= 0) await activate(rowIds[i], unused.splice(at, 1)[0], result.number);
+        // Tidak dibuat provider (stok/saldo habis): kembalikan saldonya.
+        else if (result.orders.length < picked.length) await refund(sb, rowIds[i]);
+        else throw new Error("Respons order tidak cocok.");
+      }
+    } else {
+      const service = picked[0];
+      const params = { server, produk: service.produk ?? service.id };
+      if (!NO_COUNTRY.includes(server)) params.country = country.code;
+      if (NEEDS_PROVIDER.includes(server)) params.provider = service.provider;
+      if (NEEDS_OPERATOR.includes(server)) params.operator = "any";
+      const result = await ditz("/order", params);
+      const placed = Array.isArray(result) ? result[0] : result;
+      if (!placed?.id || !placed?.number) throw new Error("Respons order tidak lengkap.");
+      await activate(rowIds[0], placed, placed.number);
+    }
+    return json(200, { ok: true });
+  } catch (e) {
+    console.error("OTP order:", e.message);
+    if (e.rejected) {
+      for (const rowId of rowIds) await refund(sb, rowId);
+      return json(400, { error: "Nomor gagal dipesan. Saldo sudah dikembalikan." });
+    }
+    for (const rowId of rowIds) {
+      must(await sb.from("otp_orders").update({ status: "review" }).eq("id", rowId).eq("status", "ordering"));
+    }
+    await alertAdmin("NOKOS perlu dicek manual (hasil order tidak pasti): " + rowIds.join(", "));
+    return json(502, { error: "Pesanan sedang dicek admin. Jangan pesan ulang dulu." });
+  }
+}
+
 export async function handler(event) {
   try {
     const token = String(event.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
@@ -79,13 +171,18 @@ export async function handler(event) {
     const q = event.queryStringParameters || {};
 
     if (event.httpMethod === "GET") {
+      const server = String(q.server || "1");
+      if (q.action && !SERVERS.includes(server)) return json(400, { error: "Server tidak tersedia." });
       if (q.action === "countries") {
-        const countries = list(await ditz("/countries", { server: SERVER }));
+        const countries = list(await ditz("/countries", { server }));
         return json(200, { countries: countries.map(c => ({ code: c.code, name: c.name, flag: c.flag })) });
       }
       if (q.action === "services") {
-        return json(200, { services: (await services(String(q.country || ""))).map(s =>
-          ({ id: String(s.id), name: s.service_name, price: Math.ceil(Number(s.price)) + MARKUP, stock: Number(s.count) })) });
+        return json(200, { services: (await services(server, String(q.country || ""))).map(s => ({
+          key: s.key, name: s.service_name, price: Math.ceil(Number(s.price)) + MARKUP,
+          stock: s.count === undefined ? null : Number(s.count),
+          rate: s.rate_sms == null ? null : Number(s.rate_sms)
+        })) });
       }
       const rows = () => sb.from("otp_orders").select(COLUMNS + ",provider_order_id")
         .eq("buyer_id", userId).order("created_at", { ascending: false }).limit(10);
@@ -104,53 +201,7 @@ export async function handler(event) {
     const id = String(body.id || "");
     if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return json(400, { error: "ID tidak valid." });
 
-    if (body.action === "order") {
-      const countries = list(await ditz("/countries", { server: SERVER }));
-      const country = countries.find(c => String(c.code) === String(body.country));
-      if (!country) return json(400, { error: "Negara tidak tersedia." });
-      // Harga selalu dihitung ulang di server, tidak percaya angka dari browser.
-      const service = (await services(country.code)).find(s => String(s.id) === String(body.serviceId));
-      if (!service) return json(400, { error: "Stok aplikasi ini sedang habis." });
-      const cost = Math.ceil(Number(service.price));
-      const price = cost + MARKUP;
-      if (price !== Number(body.price)) return json(409, { error: "Harga berubah. Pilih ulang aplikasinya." });
-
-      const { error } = await sb.rpc("otp_reserve", {
-        p_id: id, p_buyer_id: userId, p_server: SERVER, p_country: country.name,
-        p_service: service.service_name, p_cost: cost, p_price: price
-      });
-      if (error) {
-        const known = {
-          STORE_CLOSED: "Web sedang tutup.", INSUFFICIENT: "Saldo wallet tidak mencukupi.",
-          TOO_MANY: "Maksimal 3 nomor aktif. Selesaikan atau batalkan dulu.", duplicate: "Pesanan ini sudah diproses."
-        };
-        const code = Object.keys(known).find(k => String(error.message).includes(k));
-        if (code) return json(400, { error: known[code] });
-        throw error;
-      }
-
-      try {
-        const params = { server: SERVER, country: country.code, produk: service.produk };
-        if (SERVER === "1") params.operator = "any";
-        const result = await ditz("/order", params);
-        const placed = Array.isArray(result) ? result[0] : result;
-        if (!placed?.id || !placed?.number) throw new Error("Respons order tidak lengkap.");
-        must(await sb.from("otp_orders").update({
-          provider_order_id: String(placed.id), number: String(placed.number), status: "pending",
-          expires_at: new Date(Number(placed.expires_at_ms) || Date.now() + 20 * 60000).toISOString()
-        }).eq("id", id));
-        return json(200, { ok: true });
-      } catch (e) {
-        console.error("OTP order:", e.message);
-        if (e.rejected) {
-          await refund(sb, id);
-          return json(400, { error: "Nomor gagal dipesan. Saldo sudah dikembalikan." });
-        }
-        must(await sb.from("otp_orders").update({ status: "review" }).eq("id", id));
-        await alertAdmin("NOKOS perlu dicek manual (hasil order tidak pasti): " + id);
-        return json(502, { error: "Pesanan sedang dicek admin. Jangan pesan ulang dulu." });
-      }
-    }
+    if (body.action === "order") return await placeOrder(sb, userId, id, body);
 
     const order = must(await sb.from("otp_orders").select("*").eq("id", id).eq("buyer_id", userId).maybeSingle());
     if (!order?.provider_order_id) return json(404, { error: "Pesanan tidak ditemukan." });
@@ -164,6 +215,11 @@ export async function handler(event) {
       const result = await ditz("/cancel", { id: order.provider_order_id });
       if (result.status !== "canceled") return json(400, { error: "Belum bisa dibatalkan." });
       await refund(sb, id);
+      return json(200, { ok: true });
+    }
+    if (body.action === "request-code") {
+      if (order.server !== "8" || order.status !== "pending") return json(400, { error: "Tidak tersedia." });
+      await ditz("/request-code", { id: order.provider_order_id });
       return json(200, { ok: true });
     }
     if (body.action === "resend") {

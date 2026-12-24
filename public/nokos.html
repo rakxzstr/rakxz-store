@@ -7,6 +7,7 @@
   <title>NOKOS — RAKXZ STORE</title>
   <style>
     *{box-sizing:border-box}
+    [hidden]{display:none!important}
     body{margin:0;font:600 14px/1.6 Arial,Helvetica,sans-serif}
     a{color:inherit}
     header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#fffdf5}
@@ -17,7 +18,7 @@
     p{margin:0 0 8px}
     .panel{padding:18px;margin:20px 0;background:#fffdf5;overflow-wrap:anywhere}
     label{display:block;margin-bottom:16px;font-weight:900}
-    select{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;font:inherit}
+    select,input{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;font:inherit}
     button{min-height:44px;padding:9px 16px;font:inherit;background:#ffd93d;color:#111;cursor:pointer}
     #buy{width:100%;background:#ff5c4d;margin-bottom:12px}
     .order-card{padding:15px;margin-top:16px;background:#dcecff}
@@ -33,7 +34,12 @@
     <h1>Beli Nomor OTP</h1>
     <p>Saldo wallet: <b id="balance">-</b> · <a href="/deposit">Isi saldo</a></p>
     <section class="panel">
-      <label>Negara <select id="country"><option value="">Memuat...</option></select></label>
+      <label>Server <select id="server"></select></label>
+      <p id="serverNote"></p>
+      <div id="countryBox">
+        <label>Cari negara <input id="search" type="search" placeholder="Contoh: Indonesia" autocomplete="off"></label>
+        <label>Negara <select id="country"><option value="">Memuat...</option></select></label>
+      </div>
       <label>Aplikasi <select id="service" disabled><option value="">Pilih negara dulu</option></select></label>
       <button id="buy" type="button" disabled>Beli Nomor</button>
       <p id="message" role="status"></p>
@@ -42,7 +48,7 @@
     <section class="panel"><h2>Nomor Saya</h2><div id="orders"><p>Memuat...</p></div></section>
   </main>
   <script src="/supabase-config.js"></script>
-  <script type="module" src="/nokos.js"></script>
+  <script type="module" src="/nokos.js?v=allserver-20261224"></script>
 <link rel="stylesheet" href="/neobrutalism.css?v=20261224b">
 </body>
 </html>
