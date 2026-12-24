@@ -161,25 +161,24 @@ function showDashboard() {
 function showAdminWelcomeThenDashboard() {
   return new Promise(resolve => {
     const overlay = $("adminWelcome");
-    const bar = $("adminWelcomeBar");
     const percent = $("adminWelcomePercent");
     const status = $("adminWelcomeStatus");
     const particleHost = $("adminWelcomeParticles");
 
-    if (!overlay || !bar || !percent || !status || !particleHost) {
+    if (!overlay || !percent || !status || !particleHost) {
       showDashboard();
       resolve();
       return;
     }
 
     const fragment = document.createDocumentFragment();
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 12; i++) {
       const particle = document.createElement("span");
       particle.className = "aw-particle";
       particle.style.left = Math.random() * 100 + "%";
       particle.style.top = Math.random() * 100 + "%";
-      particle.style.setProperty("--d", (7 + Math.random() * 9) + "s");
-      particle.style.setProperty("--delay", (-Math.random() * 12) + "s");
+      particle.style.setProperty("--d", (3 + Math.random() * 3) + "s");
+      particle.style.setProperty("--delay", (-Math.random() * 6) + "s");
       particle.style.setProperty("--x", (Math.random() * 90 - 45) + "px");
       particle.style.setProperty("--o", 0.3 + Math.random() * 0.6);
       fragment.appendChild(particle);
@@ -213,7 +212,6 @@ function showAdminWelcomeThenDashboard() {
       const progress = easeInOutCubic(rawProgress);
       const value = Math.round(progress * 100);
 
-      bar.style.width = (progress * 100).toFixed(3) + "%";
       if (value !== lastPercent) {
         percent.textContent = String(value).padStart(2, "0") + "%";
         lastPercent = value;
@@ -231,7 +229,6 @@ function showAdminWelcomeThenDashboard() {
         return;
       }
 
-      bar.style.width = "100%";
       percent.textContent = "100%";
       status.textContent = "SYSTEM READY";
 
