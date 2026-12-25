@@ -27,9 +27,7 @@ jobs:
         working-directory: buyer-app
         run: |
           flutter create --platforms=android --org id.web.rakxz --project-name rakxz_store .
-          manifest=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$manifest"
-          sed -i 's#android:label="[^"]*"#android:label="RAKXZ STORE"#' "$manifest"
+          python3 configure_android.py
           cp -r overlay/res/. android/app/src/main/res/
           rm -rf test
           # Lint rilis crash saat memeriksa plugin WebView (bug alat lint), jadi dilewati.

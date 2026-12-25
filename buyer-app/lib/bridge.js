@@ -3,15 +3,7 @@
   if (window.__rakxzApp) return;
   window.__rakxzApp = true;
 
-  // Login Google ditolak di dalam WebView, dan portfolio tidak ada di aplikasi.
-  const style = document.createElement('style');
-  style.textContent = '#googleLogin,#googleRegister{display:none!important}';
-  document.head.appendChild(style);
-  document.querySelectorAll('#googleLogin,#googleRegister').forEach(button => {
-    for (const near of [button.previousElementSibling, button.nextElementSibling]) {
-      if (near && /^\s*(atau|or)\b/i.test(near.textContent) && near.textContent.trim().length < 40) near.style.display = 'none';
-    }
-  });
+  // Portfolio tidak ada di aplikasi.
   document.querySelectorAll('a[href="/"]').forEach(link => { link.href = '/dashboard'; });
 
   // WebView tidak bisa mengunduh sendiri: kirim isi file ke aplikasi untuk disimpan.

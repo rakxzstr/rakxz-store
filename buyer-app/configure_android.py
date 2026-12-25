@@ -1,0 +1,24 @@
+"""Dijalankan setelah `flutter create`: menyiapkan AndroidManifest.xml."""
+import pathlib
+import re
+
+path = pathlib.Path(__file__).parent / "android/app/src/main/AndroidManifest.xml"
+text = path.read_text(encoding="utf-8")
+
+def put(marker, value):
+    global text
+    assert marker in text, marker
+    text = text.replace(marker, value, 1)
+
+put("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application')
+text = re.sub(r'android:label="[^"]*"', 'android:label="RAKXZ STORE"', text, count=1)
+# Tautan kembali dari login Google. app_links yang menanganinya, bukan router Flutter.
+put("</activity>", """    <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="id.web.rakxz.store" android:host="login-callback"/>
+            </intent-filter>
+        </activity>""")
+path.write_text(text, encoding="utf-8")

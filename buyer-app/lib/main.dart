@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:app_links/app_links.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +16,10 @@ const host = 'rakxzstore.my.id';
 const home = '$site/login';
 const dashboard = '$site/dashboard';
 const lastUrlKey = 'last_url';
+// Harus sama persis dengan Redirect URL di Supabase dan intent-filter Android.
+const loginCallback = 'id.web.rakxz.store://login-callback';
+const loginStartedKey = 'google_login_started';
+const loginPathKey = 'google_login_path';
 const background = Color(0xFFF5F3EC);
 const surface = Color(0xFFFFFFFF);
 const accent = Color(0xFF2450D6);
@@ -76,6 +82,7 @@ class _StorePageState extends State<StorePage> {
   late final WebViewController web;
   int progress = 0;
   bool failed = false;
+  StreamSubscription<Uri>? links;
 
   @override
   void initState() {
@@ -103,7 +110,9 @@ class _StorePageState extends State<StorePage> {
         onNavigationRequest: (request) {
           final uri = Uri.tryParse(request.url);
           if (!request.isMainFrame) return NavigationDecision.navigate;
-          if (isStore(uri)) {
+          if (uri != null && isGoogleLogin(uri)) {
+            googleLogin(uri);
+          } else if (isStore(uri)) {
             if (!isHidden(uri!)) return NavigationDecision.navigate;
             web.loadRequest(Uri.parse(dashboard));
           } else if (uri != null &&
@@ -133,6 +142,58 @@ class _StorePageState extends State<StorePage> {
     final start =
         saved != null && isAllowed(Uri.tryParse(saved)) ? saved : home;
     web.loadRequest(Uri.parse(start));
+
+    // Hasil login Google kembali ke aplikasi lewat tautan ini.
+    links = AppLinks().uriLinkStream.listen(finishLogin);
+  }
+
+  @override
+  void dispose() {
+    links?.cancel();
+    super.dispose();
+  }
+
+  bool isGoogleLogin(Uri uri) =>
+      uri.scheme == 'https' &&
+      uri.host.endsWith('.supabase.co') &&
+      uri.path == '/auth/v1/authorize' &&
+      uri.queryParameters['provider'] == 'google';
+
+  // Google menolak WebView, jadi halaman loginnya dibuka di browser HP.
+  Future<void> googleLogin(Uri uri) async {
+    final back = Uri.tryParse(uri.queryParameters['redirect_to'] ?? '');
+    await widget.prefs.setString(loginPathKey,
+        back != null && back.path == '/catatnokos' ? '/catatnokos' : '/dashboard');
+    await widget.prefs
+        .setInt(loginStartedKey, DateTime.now().millisecondsSinceEpoch);
+    final target = uri.replace(queryParameters: {
+      ...uri.queryParameters,
+      'redirect_to': loginCallback,
+    });
+    await launchUrl(target, mode: LaunchMode.externalApplication);
+    await web.reload(); // tombol Google bisa dipakai lagi kalau login dibatalkan
+  }
+
+  Future<void> finishLogin(Uri uri) async {
+    if (!uri.toString().startsWith(loginCallback)) return;
+    // Hanya diterima kalau login memang dimulai dari aplikasi ini, maks 10 menit.
+    final started = widget.prefs.getInt(loginStartedKey) ?? 0;
+    final age = DateTime.now().millisecondsSinceEpoch - started;
+    if (age > const Duration(minutes: 10).inMilliseconds) return;
+    await widget.prefs.remove(loginStartedKey);
+
+    final result = '${uri.query}&${uri.fragment}';
+    if (result.contains('error=')) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Login Google dibatalkan atau gagal.')));
+      }
+      return;
+    }
+    final path = widget.prefs.getString(loginPathKey) ?? '/dashboard';
+    await web.loadRequest(Uri.parse('$site$path').replace(
+        query: uri.hasQuery ? uri.query : null,
+        fragment: uri.hasFragment ? uri.fragment : null));
   }
 
   void leaveHidden(String? url) {
@@ -159,7 +220,11 @@ class _StorePageState extends State<StorePage> {
   }
 
   void remember(String? url) {
-    if (url != null && isAllowed(Uri.tryParse(url))) {
+    // Alamat yang berisi token login tidak pernah disimpan.
+    if (url != null &&
+        !url.contains('access_token') &&
+        !url.contains('code=') &&
+        isAllowed(Uri.tryParse(url))) {
       widget.prefs.setString(lastUrlKey, url);
     }
   }
