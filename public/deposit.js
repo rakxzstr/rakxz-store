@@ -23,6 +23,8 @@ let accessToken = "";
 let activeDepositId = "";
 let pollingTimer = null;
 let checkingStatus = false;
+let expiryTimer = null;
+let activeExpiresAt = null;
 
 function rupiah(value) {
   return "Rp" + Number(value || 0).toLocaleString("id-ID");
@@ -88,8 +90,59 @@ async function loadBalance() {
   $("walletBalance").textContent = rupiah(result.balance);
 }
 
+function parseExpiry(value) {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "number" || /^\\d+$/.test(String(value))) {
+    const numeric = Number(value);
+    const milliseconds = numeric < 100000000000 ? numeric * 1000 : numeric;
+    return Number.isFinite(milliseconds) ? milliseconds : null;
+  }
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function stopExpiryCountdown() {
+  if (expiryTimer) {
+    clearInterval(expiryTimer);
+    expiryTimer = null;
+  }
+}
+
+function startExpiryCountdown(value) {
+  stopExpiryCountdown();
+  activeExpiresAt = parseExpiry(value);
+  const timer = $("paymentCountdown");
+  if (!timer) return;
+
+  if (!activeExpiresAt) {
+    timer.textContent = "Waktu kedaluwarsa tidak tersedia dari Dipayuk.";
+    return;
+  }
+
+  const update = () => {
+    const remaining = Math.max(0, activeExpiresAt - Date.now());
+    const totalSeconds = Math.floor(remaining / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = number => String(number).padStart(2, "0");
+
+    timer.textContent = remaining > 0
+      ? "Sisa waktu pembayaran: " + pad(hours) + ":" + pad(minutes) + ":" + pad(seconds)
+      : "Waktu pembayaran telah habis. Sedang memeriksa status tagihan...";
+    
+    if (remaining <= 0) stopExpiryCountdown();
+  };
+
+  update();
+  if (activeExpiresAt > Date.now()) {
+    expiryTimer = setInterval(update, 1000);
+  }
+}
+
 function showPayment(deposit) {
   activeDepositId = deposit.deposit_id;
+  startExpiryCountdown(deposit.expires_at || deposit.expiresAt);
 
   $("paymentBox").style.display = "block";
   $("qrisImage").src = deposit.qris_image || "";
@@ -115,6 +168,7 @@ function showPayment(deposit) {
 
 function resetDepositForm() {
   activeDepositId = "";
+  stopExpiryCountdown();
 
   $("amount").disabled = false;
   $("depositButton").disabled = false;
@@ -169,7 +223,8 @@ async function createDeposit(event) {
       amount: result.amount,
       payment_total: result.total,
       payment_url: result.payUrl,
-      qris_image: result.qrisImage
+      qris_image: result.qrisImage,
+      expires_at: result.expiresAt
     });
 
     showMessage("Tagihan berhasil dibuat.");
@@ -256,6 +311,7 @@ async function checkDepositStatus() {
       $("paymentStatus").style.color = "#16803c";
 
       stopPolling();
+      stopExpiryCountdown();
 
       await loadBalance();
 
@@ -284,6 +340,7 @@ async function checkDepositStatus() {
       $("paymentStatus").style.color = "#c62828";
 
       stopPolling();
+      stopExpiryCountdown();
       activeDepositId = "";
 
       $("amount").disabled = false;
