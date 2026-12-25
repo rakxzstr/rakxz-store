@@ -99,9 +99,6 @@ function showPayment(deposit) {
     deposit.payment_total ?? deposit.total
   );
 
-  $("payUrl").href = deposit.payment_url || deposit.payUrl || "#";
-  $("payUrl").style.display =
-    deposit.payment_url || deposit.payUrl ? "block" : "none";
 
   $("depositReference").textContent =
     "ID Deposit: " + deposit.deposit_id;
