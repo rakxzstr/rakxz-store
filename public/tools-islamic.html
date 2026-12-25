@@ -186,40 +186,15 @@ body{background:#F4F8F5!important;color:var(--ink)}
 <link rel="stylesheet" href="/digital-theme.css?v=rakxz-theme-20261213">
   <link rel="stylesheet" href="/neobrutalism.css?v=20261225">
 
-<style id="rakxz-prayer-time-center">
-/* Ukuran dan posisi angka waktu shalat */
-#prayerPanel #prayerTimes .prayer-row{
-  display:grid!important;
-  grid-template-columns:40px minmax(0,1fr) 104px!important;
-  align-items:center!important;
-  gap:12px!important;
-}
-#prayerPanel #prayerTimes .prayer-icon{
-  grid-column:1!important;
-}
+<style id="rakxz-prayer-name-center">
+/* Perbesar dan tengahkan nama waktu shalat; ukuran angka tetap seperti semula */
 #prayerPanel #prayerTimes .prayer-name{
-  grid-column:2!important;
   text-align:center!important;
-}
-#prayerPanel #prayerTimes .prayer-time{
-  grid-column:3!important;
-  justify-self:stretch!important;
-  margin:0!important;
-  min-width:0!important;
-  text-align:center!important;
-  font-size:23px!important;
-  font-weight:950!important;
-  line-height:1.2!important;
-  font-variant-numeric:tabular-nums!important;
+  font-size:16px!important;
+  font-weight:900!important;
 }
 @media(max-width:430px){
-  #prayerPanel #prayerTimes .prayer-row{
-    grid-template-columns:34px minmax(0,1fr) 88px!important;
-    gap:8px!important;
-  }
-  #prayerPanel #prayerTimes .prayer-time{
-    font-size:20px!important;
-  }
+  #prayerPanel #prayerTimes .prayer-name{font-size:14px!important}
 }
 </style>
 
