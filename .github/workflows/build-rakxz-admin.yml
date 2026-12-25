@@ -70,6 +70,7 @@ jobs:
         shell: pwsh
         run: |
           Copy-Item admin-app/windows/Install-RAKXZ-Admin.ps1 artifacts/windows/
+          Copy-Item admin-app/windows/Install-RAKXZ-Admin.vbs artifacts/windows/
           Copy-Item admin-app/windows/Install-RAKXZ-Admin.bat artifacts/windows/
       - name: Package Windows app
         run: Compress-Archive -Path artifacts/windows/* -DestinationPath RAKXZ-Admin-Windows-x64.zip
