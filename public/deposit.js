@@ -92,7 +92,7 @@ async function loadBalance() {
 
 function parseExpiry(value) {
   if (value === null || value === undefined || value === "") return null;
-  if (typeof value === "number" || /^\\d+$/.test(String(value))) {
+  if (typeof value === "number" || /^\d+$/.test(String(value))) {
     const numeric = Number(value);
     const milliseconds = numeric < 100000000000 ? numeric * 1000 : numeric;
     return Number.isFinite(milliseconds) ? milliseconds : null;
