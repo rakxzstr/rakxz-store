@@ -136,7 +136,7 @@ function zoneLabel(tz){
  return tz==="Asia/Makassar"?"WITA":tz==="Asia/Jayapura"?"WIT":"WIB";
 }
 function timezoneFromRegion(value){
- const p=String(value||"").toLocaleLowerCase("id").replace(/[._-]/g," ").replace(/\\s+/g," ").trim();
+ const p=String(value||"").toLocaleLowerCase("id").replace(/[._-]/g," ").replace(/\s+/g," ").trim();
  const wit=["maluku","papua","id mp","id pa","id pb","id pbd","id pt","id ps"];
  const wita=["bali","nusa tenggara barat","nusa tenggara timur","ntb","ntt","kalimantan selatan","kalimantan timur","kalimantan utara","sulawesi","id ba","id nb","id nt","id ks","id ki","id ku","id go","id st","id sn","id sg","id sa","id sr"];
  if(wit.some(x=>p.includes(x)))return "Asia/Jayapura";
@@ -166,8 +166,8 @@ async function findPrayerCity(keyword){
  const idOf=x=>String(x.id||x.city_id||x.kode||"");
  const wanted=normalizeCity(query);
  const exact=list.filter(x=>normalizeCity(nameOf(x))===wanted);
- const preferredPrefix=/^KABUPATEN|^KAB\\./i.test(query)?"KAB":/^KOTA\s/i.test(query)?"KOTA":"KOTA";
- const selected=exact.find(x=>nameOf(x).toLocaleUpperCase("id").startsWith(preferredPrefix))||exact[0]||list.find(x=>/^KOTA\\s/i.test(nameOf(x)))||list[0];
+ const preferredPrefix=/^KABUPATEN|^KAB\./i.test(query)?"KAB":/^KOTA\s/i.test(query)?"KOTA":"KOTA";
+ const selected=exact.find(x=>nameOf(x).toLocaleUpperCase("id").startsWith(preferredPrefix))||exact[0]||list.find(x=>/^KOTA\s/i.test(nameOf(x)))||list[0];
  if(!idOf(selected))throw Error("ID wilayah tidak tersedia dari server jadwal.");
  const region=String(selected.provinsi||selected.provinsi_name||selected.prov||selected.province||"");
  const tz=region?timezoneFromRegion(region):prayerTimezone;
@@ -210,7 +210,7 @@ async function prayer(options={}){
   else if(!["Asia/Jakarta","Asia/Makassar","Asia/Jayapura"].includes(prayerTimezone))prayerTimezone=timezoneFromRegion(city.region);
   const data=await get("https://api.myquran.com/v3/sholat/jadwal/"+encodeURIComponent(city.id)+"/today?tz="+encodeURIComponent(prayerTimezone));
   const schedule=data?.jadwal;
-  const dateKey=schedule&&typeof schedule==="object"?Object.keys(schedule).find(key=>/^\\d{4}-\\d{2}-\\d{2}$/.test(key)):"";
+  const dateKey=schedule&&typeof schedule==="object"?Object.keys(schedule).find(key=>/^\d{4}-\d{2}-\d{2}$/.test(key)):"";
   const day=dateKey?schedule[dateKey]:(schedule&&typeof schedule==="object"?schedule:null);
   const today=dateKey||localDate(prayerTimezone);
   if(!day||typeof day!=="object")throw Error(data?.message||"Jadwal untuk tanggal hari ini belum tersedia.");
