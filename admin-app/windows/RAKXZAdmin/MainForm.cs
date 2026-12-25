@@ -72,7 +72,7 @@ public sealed class MainForm : Form
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (keyData == Keys.Alt | keyData == Keys.Left)
+        if (keyData == (Keys.Alt | Keys.Left))
         {
             if (browser.CoreWebView2?.CanGoBack == true) browser.CoreWebView2.GoBack();
             return true;
