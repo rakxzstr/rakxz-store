@@ -159,6 +159,7 @@ export async function handler(event) {
           payment_invoice_id: String(invoice.id),
           payment_url: invoice.pay_url,
           qris_image: invoice.qris_image,
+          expires_at: invoice.expires_at || null,
           status: "pending"
         })
         .select("deposit_id")
