@@ -35,6 +35,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     dashboard: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
+    tools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.2-3.2a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
     islamic: '<path d="M19.4 15.2A8.6 8.6 0 0 1 8.8 4.6 9.2 9.2 0 1 0 19.4 15.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     order: '<path d="M6 2h12l3 5v14H3V7l3-5Z"/><path d="M3 7h18M8 11h8M8 15h8"/>',
@@ -363,7 +364,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     </a>
 
     <a href="/tools">
-      ${icon("dashboard")}
+      ${icon("tools")}
       <span>Tools</span>
     </a>
 
