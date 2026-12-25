@@ -18,6 +18,10 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.content.Intent;
+import android.os.Build;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.webkit.ValueCallback;
 import android.net.Uri;
 
 public class MainActivity extends Activity {
@@ -26,21 +30,23 @@ public class MainActivity extends Activity {
     private WebView web;
     private ProgressBar progress;
     private TextView status;
+    private ValueCallback<Uri[]> fileResult;
+    private static final int PICK_FILE = 1;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(7,20,38));
-        getWindow().setNavigationBarColor(Color.rgb(251,243,222));
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        getWindow().setStatusBarColor(Color.rgb(7,17,31));
+        getWindow().setNavigationBarColor(Color.rgb(7,17,31));
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.rgb(251,243,222));
+        root.setBackgroundColor(Color.rgb(7,17,31));
 
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(18), dp(12), dp(14), dp(12));
-        bar.setBackgroundColor(Color.rgb(11,31,58));
+        bar.setBackgroundColor(Color.rgb(13,27,46));
 
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
@@ -66,8 +72,8 @@ public class MainActivity extends Activity {
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progress.setMax(100);
-        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(230,59,46)));
-        progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Color.rgb(230,59,46)));
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(Color.rgb(47,140,255)));
+        progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Color.rgb(47,140,255)));
         root.addView(progress, new LinearLayout.LayoutParams(-1, dp(3)));
 
         status = new TextView(this);
@@ -78,7 +84,7 @@ public class MainActivity extends Activity {
         root.addView(status, new LinearLayout.LayoutParams(-1, dp(44)));
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(251,243,222));
+        web.setBackgroundColor(Color.rgb(7,17,31));
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setLoadsImagesAutomatically(true);
@@ -92,6 +98,18 @@ public class MainActivity extends Activity {
                 progress.setProgress(value);
                 progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
                 if (value >= 100) status.setVisibility(View.GONE);
+            }
+            // Tanpa ini tombol upload file di halaman admin tidak bereaksi.
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileResult != null) fileResult.onReceiveValue(null);
+                fileResult = callback;
+                try { startActivityForResult(params.createIntent(), PICK_FILE); }
+                catch (Exception error) {
+                    fileResult = null;
+                    Toast.makeText(MainActivity.this, "Tidak ada aplikasi pemilih file.", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+                return true;
             }
         });
         web.setWebViewClient(new WebViewClient() {
@@ -111,9 +129,24 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        // Android 15 menggambar aplikasi di belakang status bar; beri jarak agar tidak tertimpa.
+        if (Build.VERSION.SDK_INT >= 30) {
+            root.setOnApplyWindowInsetsListener((view, insets) -> {
+                android.graphics.Insets area = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(area.left, area.top, area.right, area.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
         setContentView(root);
         refresh.setOnClickListener(v -> { status.setVisibility(View.GONE); web.reload(); });
         if (state == null) web.loadUrl(HOME); else web.restoreState(state);
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_FILE || fileResult == null) return;
+        fileResult.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+        fileResult = null;
     }
 
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
