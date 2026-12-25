@@ -214,12 +214,12 @@ export async function handler(event) {
       });
       if (geoResponse.ok) {
         const info = await geoResponse.json();
-        if (!info.error && info.country_code === "ID") {
+        if (!info.error && (info.country_name || info.country_code)) {
           geo = {
             last_login_city: info.city || null,
             last_login_region: info.region || null,
             last_login_postal_code: info.postal || null,
-            last_login_country: info.country_name || "Indonesia"
+            last_login_country: info.country_name || info.country_code || null
           };
         }
       }
