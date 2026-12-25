@@ -97,6 +97,17 @@ label{display:block;color:var(--mut);margin-bottom:6px;font-size:12px;font-weigh
 .th .ib{width:40px;height:40px;margin:0}
 .th h2{font-size:18px;letter-spacing:-.3px;line-height:1.2}
 .pv img{width:44px;height:44px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--ln)}
+.pv video{display:block;width:120px;max-height:90px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--ln);background:#000}
+/* hasil video, uploader & share (tambahan) */
+video.big{width:100%;background:#000}
+.b.wa{border-color:#25d366;color:#1a9e4b}
+:root.d .b.wa{color:#4ade80}
+.b.wa:hover{background:color-mix(in srgb,#25d366 12%,transparent)}
+.li .g1>img.upi{display:block;max-width:100%;max-height:240px;margin-top:8px;border-radius:8px;border:1px solid var(--ln)}
+.upm{font-size:12px;margin-top:6px}
+.upx{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;margin-top:4px;color:var(--ac)}
+.upx.ok{color:var(--ok)}.upx.gone{color:var(--er)}
+.upx svg.ico{width:14px;height:14px}
 
 /* hasil */
 .res{margin-top:20px}
@@ -423,7 +434,6 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.style.bottom=document.quer
 const view=$('#view');
 let curAyat=[],ARGS=[],kreq=0;
 
-
 /* ===== set ikon garis (24x24) ===== */
 const ICN={
 'layers':'<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
@@ -493,7 +503,14 @@ const ICN={
 'pen-tool':'<path d="m12 19 7-7 3 3-7 7z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
 'file-image':'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="9.5" cy="12.5" r="1.3"/><path d="m7 18 3.5-3 2.5 2 2-1.5 2 2.5"/>',
 'audio-lines':'<path d="M3 10v4M7 6v12M11 3v18M15 8v8M19 5v14M22 10v4"/>',
-'megaphone':'<path d="m3 11 15-6v14L3 13z"/><path d="M3 11v2"/><path d="M7 14.5 8.5 20h3L10 15.8"/><path d="M21 9.5v5"/>'
+'megaphone':'<path d="m3 11 15-6v14L3 13z"/><path d="M3 11v2"/><path d="M7 14.5 8.5 20h3L10 15.8"/><path d="M21 9.5v5"/>',
+'users-plus':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6"/><path d="M16 11h6"/>',
+'users-round':'<circle cx="12" cy="7.5" r="3"/><path d="M6.5 20c0-3.2 2.4-5.5 5.5-5.5s5.5 2.3 5.5 5.5"/><circle cx="5" cy="10" r="2.2"/><circle cx="19" cy="10" r="2.2"/><path d="M2 18.5c0-2 1.3-3.6 3.2-4M22 18.5c0-2-1.3-3.6-3.2-4"/>',
+'terminal':'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7 9.5 3 2.5-3 2.5"/><path d="M12.5 15h4.5"/>',
+'scan-text':'<path d="M3 7.5V5a2 2 0 0 1 2-2h2.5M16.5 3H19a2 2 0 0 1 2 2v2.5M21 16.5V19a2 2 0 0 1-2 2h-2.5M7.5 21H5a2 2 0 0 1-2-2v-2.5"/><path d="M7.5 9h9M7.5 12h9"/><path d="M7.5 15h5"/>',
+'live-photo':'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5a9.5 9.5 0 0 1 9.5 9.5"/><path d="M2.5 12A9.5 9.5 0 0 0 12 21.5"/>',
+'disc-album':'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+'share-2':'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>'
 };
 const dash=s=>s.replace(/<(path|circle|rect|line|polyline|ellipse)\b/g,'<$1 pathLength="1"');
 function ic(){
@@ -544,17 +561,18 @@ async function smart(url,opt={},timeout=TIMEOUT,strict=false){
   const er=new Error(timedOut?'Waktu habis (2 menit). Coba lagi.':'Gagal terhubung ke server (CORS/jaringan). Coba lagi.');
   er.net=true;er.timeout=timedOut;throw er;
 }
-async function upload(file){
+async function uploadInfo(file){
   if(file.size>100*1024*1024)throw new Error('Melebihi 100 MB');
   const fd=new FormData();fd.append('files[]',file);
   let r;
   try{r=await smart(UP,{method:'POST',body:fd})}
   catch(e){if(e.net&&!e.timeout)throw new Error('Upload diblokir CORS: aktifkan header CORS di server uploader');throw e}
   let j;try{j=await r.json()}catch{throw new Error('Respons uploader tidak valid')}
-  const u=j&&j.files&&j.files[0]&&j.files[0].url;
-  if(!j.success||!u)throw new Error(j.error||j.message||'Upload gagal');
-  return u;
+  const fo=j&&j.files&&j.files[0];
+  if(!j||!j.success||!fo||!fo.url)throw new Error((j&&(j.error||j.message))||'Upload gagal');
+  return fo;
 }
+async function upload(file){return (await uploadInfo(file)).url}
 
 /* ===== unduh ===== */
 const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','audio/mpeg':'mp3','audio/ogg':'ogg','audio/mp4':'m4a','application/zip':'zip','application/xml':'xml','text/xml':'xml'};
@@ -874,10 +892,13 @@ gen:j=>{
 };
 
 /* ===== daftar tools ===== */
-const IMG='img',LK='link';
+const IMG='img',LK='link',VID='vid';
 const T=[
 {id:'fakeffduo',c:'Generator',n:'Fake FF Duo',i:'users',p:'/fakeffduo',kind:'img',f:[{k:'nickname1',l:'Nickname 1',ph:'nexa'},{k:'nickname2',l:'Nickname 2',ph:'nexaa'}]},
 {id:'fakeff',c:'Generator',n:'Fake FF Solo',i:'user',p:'/fakeff',kind:'img',f:[{k:'usn',l:'Username',ph:'NexaDev'}]},
+{id:'fakeff4',c:'Generator',n:'Fake FF Lobby 4',i:'users-plus',p:'/api/fakeff4/',kind:'img',f:[{k:'nickname1',l:'Nickname 1',ph:'Satu'},{k:'nickname2',l:'Nickname 2',ph:'Dua'},{k:'nickname3',l:'Nickname 3',ph:'Tiga'},{k:'nickname4',l:'Nickname 4',ph:'Empat'}]},
+{id:'fakeff5',c:'Generator',n:'Fake FF Lobby 5',i:'users-round',p:'/api/fakeff5/',kind:'img',f:[{k:'nickname1',l:'Nickname 1',ph:'A'},{k:'nickname2',l:'Nickname 2',ph:'B'},{k:'nickname3',l:'Nickname 3',ph:'C'},{k:'nickname4',l:'Nickname 4',ph:'D'},{k:'nickname5',l:'Nickname 5',ph:'E'}]},
+{id:'musiccard',c:'Generator',n:'Music Card',i:'disc-album',p:'/api/musiccard/',kind:'media',out:'video',f:[{k:'lagu',l:'Judul lagu',ph:'amnesia'},{k:'artis',l:'Artis',ph:'Al-Ghazali'}]},
 {id:'wmp1',c:'Generator',n:'WMP 1',i:'message-square-text',p:'/wmp1',kind:'img',f:[{k:'text',l:'Teks (pisah dengan |)',ph:'ngapain cemburu|kan|cuman sebatas|teman'}]},
 {id:'wmp2',c:'Generator',n:'WMP 2',i:'message-square-quote',p:'/wmp2',kind:'img',f:[{k:'text',l:'Teks (pisah dengan |)',ph:'ngapain cemburu|kan|cuman sebatas|teman'}]},
 {id:'nokia',c:'Generator',n:'Nokia',i:'smartphone',p:'/nokia',kind:'img',f:[{k:'text',l:'Teks',ph:'kata-kata hari ini'},{k:'from',l:'Dari',ph:'nexa'},{k:'date',l:'Tanggal',d:today},{k:'time',l:'Jam',d:()=>hm(':')},{k:'title',l:'Judul',ph:'nexa'}]},
@@ -906,6 +927,9 @@ const T=[
 {id:'removebg',c:'Tools',n:'Remove Background',i:'eraser',p:'/tools/remove/',kind:'img',chk:1,f:[{k:'url',l:'Gambar',t:IMG}]},
 {id:'autotrace',c:'Tools',n:'Auto Trace',i:'pen-tool',p:'/api/autotrace/',kind:'json',parse:P.trace,f:[{k:'url',l:'Gambar',t:IMG,up:1}]},
 {id:'pngtojpg',c:'Tools',n:'PNG to JPG',i:'file-image',p:'/api/pngtojpg/',kind:'img',f:[{k:'url',l:'Gambar PNG',t:IMG,acc:'image/png'}]},
+{id:'toascii',c:'Tools',n:'MP4 to ASCII',i:'terminal',p:'/api/toascli/',kind:'media',out:'video',f:[{k:'url',l:'Video MP4',t:VID}]},
+{id:'pngtoascii',c:'Tools',n:'Foto to ASCII',i:'scan-text',p:'/api/pngtoascli/',kind:'media',out:'img',f:[{k:'url',l:'Foto',t:IMG}]},
+{id:'fotolive',c:'Tools',n:'Foto Live',i:'live-photo',p:'/api/fotolive/',kind:'media',out:'img',share:1,f:[{k:'url',l:'Video MP4',t:VID}]},
 {id:'ampreset',c:'Tools',n:'AM Preset',i:'sliders-horizontal',p:'/api/ampreset',kind:'json',parse:P.amp,f:[{k:'url',l:'Link TikTok preset',t:LK,ph:'https://vt.tiktok.com/...'}]},
 {id:'wink',c:'Tools',n:'Wink HD',i:'sparkles',p:'/api/wink',kind:'json',parse:P.wink,f:[{k:'url',l:'Gambar',t:IMG}]},
 {id:'ngl',c:'Tools',n:'NGL',i:'send',p:'/tools/nglspam/',kind:'json',parse:P.gen,f:[{k:'url',l:'Link NGL',t:LK,ph:'https://ngl.link/username'},{k:'pesan',l:'Pesan',ph:'hallo'},{k:'jumlah',l:'Jumlah',d:'1',im:'numeric'}]},
@@ -1261,7 +1285,7 @@ T.push(
 {id:'soundeffect',c:'Hiburan',n:'Sound Effect',i:'volume-2',p:'/api/soundeffect',qk:'q',ph:'Cari sound, misal: sad',kind:'srch',render:sfxR,f:[]},
 {id:'randompap',c:'Hiburan',n:'Random Pap',i:'image',p:'/api/random/pap',kind:'rnd',f:[]}
 );
-CATS.push('Anime','Hiburan');
+CATS.push('Anime','Info','Hiburan');
 
 /* ===== menjalankan tool ===== */
 async function run(t,v){
@@ -1273,9 +1297,11 @@ async function run(t,v){
   try{r=await smart(url)}
   catch(e){
     if(e.net&&t.kind==='img')return{src:url};
+    if(e.net&&t.kind==='media')return t.out==='video'?{vsrc:url}:{src:url};
     throw e;
   }
   const ct=r.headers.get('content-type')||'';
+  if(t.kind==='media')return media(t,r,ct,url);
   if(t.kind==='img'){
     if(r.ok&&ct.startsWith('image/'))return{blob:await r.blob()};
     let m='';try{const j=await r.json();m=j.message||j.error||''}catch{}
@@ -1284,6 +1310,50 @@ async function run(t,v){
   let j;try{j=await r.json()}catch{throw new Error('Respons bukan JSON (HTTP '+r.status+')')}
   if(!r.ok||j.status===false||j.ok===false){const e=j.message||j.error||j.msg;throw new Error(typeof e==='string'&&e?e:'Gagal (HTTP '+r.status+')')}
   return{m:t.parse(j)};
+}
+
+/* hasil media: tebak jenis dari content-type, kalau perlu dari byte awal file */
+async function sniff(b){
+  try{
+    const a=new Uint8Array(await b.slice(0,16).arrayBuffer()),s=String.fromCharCode(...a);
+    if(s.startsWith('GIF8'))return 'image/gif';
+    if(s.startsWith('RIFF')&&s.slice(8,12)==='WEBP')return 'image/webp';
+    if(a[0]===0x89&&s.slice(1,4)==='PNG')return 'image/png';
+    if(a[0]===0xff&&a[1]===0xd8)return 'image/jpeg';
+    if(s.slice(4,8)==='ftyp')return /ftyp(heic|heix|mif1|avif)/.test(s)?'image/'+(s.includes('avif')?'avif':'heic'):'video/mp4';
+    if(a[0]===0x1a&&a[1]===0x45&&a[2]===0xdf&&a[3]===0xa3)return 'video/webm';
+  }catch{}
+  return '';
+}
+const mediaUrl=j=>{const v=bfs(j,['download_url','download','video_url','video','image_url','image','gif','webp','mp4','output','result_url','url','file','result']);return okU(typeof v==='string'?v:U(v))};
+async function media(t,r,ct,url){
+  const b=await r.blob();
+  let mt=ct.split(';')[0].trim().toLowerCase();
+  if(!/^(image|video)\//.test(mt))mt=(await sniff(b))||mt;
+  const typed=()=>b.type===mt?b:new Blob([b],{type:mt});
+  if(r.ok&&/^video\//.test(mt))return{vblob:typed(),url};
+  if(r.ok&&/^image\//.test(mt))return{blob:typed(),url};
+  let tx='',j=null;try{tx=await b.text();j=JSON.parse(tx)}catch{}
+  if(j&&typeof j==='object'){
+    if(!r.ok||j.success===false||j.status===false||j.ok===false){const e=j.message||j.error||j.msg;throw new Error(typeof e==='string'&&e?e:'Gagal memproses (HTTP '+r.status+')')}
+    const u=mediaUrl(j);
+    if(u)return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u)||(t.out==='video'&&!/\.(gif|webp|png|jpe?g|avif)(\?|#|$)/i.test(u))?{vsrc:u}:{src:u};
+    return{m:P.gen(j)};
+  }
+  throw new Error(r.ok?'Format hasil tidak dikenali ('+(mt||'tanpa content-type')+')':'Gagal memproses (HTTP '+r.status+')'+(tx?': '+strip(tx).replace(/\s+/g,' ').slice(0,160):''));
+}
+
+/* share hasil ke WhatsApp: kirim file kalau browser mendukung, selain itu kirim link */
+async function shareWa(b,link,name,btn){
+  const msg='Dibuat dengan RAKXZ STORE Tools';
+  if(b&&navigator.canShare){
+    try{
+      const f=new File([b],name,{type:b.type||'image/gif'});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}
+    }catch(e){if(e&&e.name==='AbortError')return}
+  }
+  if(!link){toast('Browser ini tidak bisa share file. Unduh dulu lalu kirim manual.');return}
+  window.open('https://wa.me/?text='+encodeURIComponent(msg+'\n'+link),'_blank','noopener');
 }
 
 /* ===== render hasil ===== */
@@ -1318,26 +1388,40 @@ function show(m,box){
   +(curAyat.length?ayatHtml(m):'')
   +(!dls.length&&!inf.length&&!m.text&&!curAyat.length&&!m.html&&!stats.length?'<div class="err">Tidak ada hasil.</div>':'')+'</div>';
 }
-function showImg(b,t,box,src){
+function showImg(b,t,box,src,api){
   const u=src||URL.createObjectURL(b);
+  const fname=t.id+'-'+Date.now()+'.'+(b?(ext(b.type)||'png'):fext(u,'gif'));
   const bgs=t.chk?`<div class="bgsw" id="bgsw"><button type="button" class="on" data-bg="chk">Transparan</button><button type="button" data-bg="bw">Putih</button><button type="button" data-bg="bb">Hitam</button></div>`:'';
   box.innerHTML=`<div class="res">${bgs}<img class="big${t.chk?' chk':''}" id="bg" src="${esc(u)}" referrerpolicy="no-referrer"><div class="row">${src
     ?`<a class="b k" style="flex:1" href="${esc(u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Buka &amp; simpan gambar</a>`
-    :`<button class="b k" style="flex:1" id="sv"><i data-lucide="download"></i>Unduh</button><a class="b" href="${u}" target="_blank"><i data-lucide="external-link"></i></a>`}</div>${src?'<p style="margin-top:10px">Server membatasi unduhan langsung. Tahan lama gambar untuk menyimpan.</p>':''}</div>`;
+    :`<button class="b k" style="flex:1" id="sv"><i data-lucide="download"></i>Unduh</button><a class="b" href="${u}" target="_blank"><i data-lucide="external-link"></i></a>`}</div>${t.share?`<div class="row" style="margin-top:8px"><button type="button" class="b wa" style="flex:1" id="swa"><i data-lucide="share-2"></i>Share ke WhatsApp</button></div>`:''}${src?'<p style="margin-top:10px">Server membatasi unduhan langsung. Tahan lama gambar untuk menyimpan.</p>':''}</div>`;
   $('#bg').onerror=()=>{box.innerHTML='<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">Gagal memuat gambar dari server.</span></div>';ic()};
-  if(!src)$('#sv').onclick=()=>save(b,t.id+'-'+Date.now()+'.'+(ext(b.type)||'png'));
+  if(!src)$('#sv').onclick=()=>save(b,fname);
+  const wa=$('#swa');
+  if(wa)wa.onclick=()=>shareWa(b,src||api,fname,wa);
   const sw=$('#bgsw');
   if(sw)sw.onclick=e=>{const x=e.target.closest('[data-bg]');if(!x)return;$$('button',sw).forEach(y=>y.classList.toggle('on',y===x));$('#bg').className='big '+x.dataset.bg};
+}
+
+function showVid(b,t,box,src){
+  const u=src||URL.createObjectURL(b);
+  const fname=t.id+'-'+Date.now()+'.'+(b?(ext(b.type)||'mp4'):fext(u,'mp4'));
+  box.innerHTML=`<div class="res"><video class="big" id="bv" src="${esc(u)}" controls playsinline loop preload="metadata"></video><div class="row">${src
+    ?`<button type="button" class="b k" style="flex:1" data-a="dl" data-u="${esc(u)}" data-n="${esc(fname)}"><i data-lucide="download"></i>Unduh video</button><a class="b" href="${esc(u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i></a>`
+    :`<button type="button" class="b k" style="flex:1" id="sv"><i data-lucide="download"></i>Unduh video</button><a class="b" href="${u}" target="_blank"><i data-lucide="external-link"></i></a>`}</div>${src?'<p style="margin-top:10px">Video diputar langsung dari server. Kalau unduhan gagal, video dibuka di tab baru.</p>':''}</div>`;
+  $('#bv').onerror=()=>{box.innerHTML='<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">Gagal memuat video dari server.</span></div>';ic()};
+  if(!src)$('#sv').onclick=()=>save(b,fname);
 }
 
 /* ===== halaman ===== */
 function fld(f){
   const id='f_'+f.k;let inp,ex='';
   if(f.t==='sel')inp=`<select id="${id}">${f.o.map(o=>`<option>${o}</option>`).join('')}</select>`;
-  else{const v=typeof f.d==='function'?f.d():(f.d||'');inp=`<input id="${id}" value="${esc(v)}" placeholder="${esc(f.ph||(f.up?'Upload gambar dulu':f.t===IMG?'https://... atau upload':''))}"${f.up?' readonly':''}${f.im?` inputmode="${f.im}"`:''} autocomplete="off" autocapitalize="off" spellcheck="false">`}
+  else{const v=typeof f.d==='function'?f.d():(f.d||'');inp=`<input id="${id}" value="${esc(v)}" placeholder="${esc(f.ph||(f.up?'Upload gambar dulu':f.t===IMG?'https://... atau upload':f.t===VID?'https://...mp4 atau upload video':''))}"${f.up?' readonly':''}${f.im?` inputmode="${f.im}"`:''} autocomplete="off" autocapitalize="off" spellcheck="false">`}
   if(f.t===IMG)ex=`<button type="button" class="b ${f.up?'k ':''}sm" data-up="${f.k}"${f.acc?` data-acc="${f.acc}"`:''}><i data-lucide="upload"></i>Upload</button>`;
+  if(f.t===VID)ex=`<button type="button" class="b sm" data-up="${f.k}" data-acc="video/*"><i data-lucide="upload"></i>Upload</button>`;
   if(f.t===LK)ex=`<button type="button" class="b sm" data-paste="${f.k}"><i data-lucide="clipboard-paste"></i>Tempel</button>`;
-  return `<div class="fl"><label>${esc(f.l)}${f.opt?' <span class="opt">(opsional)</span>':''}</label><div class="row">${inp}${ex}</div>${f.t===IMG?`<div class="pv" id="pv_${f.k}"></div>`:''}</div>`;
+  return `<div class="fl"><label>${esc(f.l)}${f.opt?' <span class="opt">(opsional)</span>':''}</label><div class="row">${inp}${ex}</div>${f.t===IMG||f.t===VID?`<div class="pv${f.t===VID?' pvv':''}" id="pv_${f.k}"></div>`:''}</div>`;
 }
 const head=t=>`<button class="b sm" data-back><i data-lucide="arrow-left"></i>Kembali</button><div class="th"><div class="ib"><i data-lucide="${t.i}"></i></div><div><h2>${esc(t.n)}</h2><p>${esc(t.c)}</p></div></div>`;
 function tool(t){
@@ -1362,7 +1446,7 @@ function tool(t){
     const iv=setInterval(()=>{const el=$('#el');if(el)el.textContent='Memproses... '+Math.floor((Date.now()-t0)/1000)+'s'},1000);
     try{
       const r=await run(t,v);out.innerHTML='';
-      r.src?showImg(null,t,out,r.src):r.blob?showImg(r.blob,t,out):show(r.m,out);
+      r.vsrc||r.vblob?showVid(r.vblob,t,out,r.vsrc):r.src?showImg(null,t,out,r.src):r.blob?showImg(r.blob,t,out,null,r.url):show(r.m,out);
     }catch(err){
       out.innerHTML=`<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">${esc(err.message)}</span><button type="button" class="b sm" id="retry">Coba lagi</button></div>`;
       $('#retry').onclick=()=>fm.requestSubmit();
@@ -1370,19 +1454,45 @@ function tool(t){
   };
 }
 const vrow=(n,u)=>`<i data-lucide="check"></i><div class="g1"><b>${esc(n)}</b><p class="url">${esc(u)}</p></div><button class="b sm" data-a="cp" data-u="${esc(u)}"><i data-lucide="copy"></i>Salin</button>`;
+/* kartu hasil upload clooud: preview, ukuran, masa simpan + hitung mundur */
+let expT=0;
+const dur=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+' hari ':'')+pad(h)+':'+pad(m)+':'+pad(s%60)};
+function expTick(){
+  const els=$$('[data-exp]');
+  if(!els.length){clearInterval(expT);expT=0;return}
+  els.forEach(el=>{
+    const left=(+el.dataset.exp-Date.now())/1000,sp=$('span',el);
+    if(left<=0){el.classList.add('gone');sp.textContent='Sudah kedaluwarsa'+(el.dataset.ad?', file terhapus otomatis':'');el.removeAttribute('data-exp');return}
+    sp.textContent=(el.dataset.ad?'Terhapus otomatis dalam ':'Kedaluwarsa dalam ')+dur(left);
+  });
+}
+function upCard(x,f){
+  const u=x.url,mime=x.mime||f.type||'',name=x.name||f.name;
+  const tp=/^video\//.test(mime)||/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u)?'v':/^image\//.test(mime)?'i':/^audio\//.test(mime)?'a':'';
+  const end=x.remainingSeconds!=null&&!isNaN(+x.remainingSeconds)?Date.now()+x.remainingSeconds*1000:x.expiresAtUnix?x.expiresAtUnix*1000:x.expiresAt?Date.parse(x.expiresAt):NaN;
+  let when='';if(x.expiresAt){const d=new Date(x.expiresAt);if(!isNaN(d))when=d.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+  const meta=[x.sizeHuman,x.extension&&String(x.extension).toUpperCase(),x.expiresIn&&!x.permanent&&'disimpan '+x.expiresIn,when&&'sampai '+when].filter(Boolean).join(' · ');
+  const exp=x.permanent?'<p class="upx ok"><i data-lucide="check"></i><span>Permanen</span></p>'
+    :!isNaN(end)?`<p class="upx" data-exp="${end}"${x.autoDelete?' data-ad="1"':''}><i data-lucide="clock"></i><span>${esc(x.remaining||x.expiresIn||'')}</span></p>`:'';
+  const info=okU(x.infoUrl);
+  return `<i data-lucide="check"></i><div class="g1"><b>${esc(name)}</b><p class="url">${esc(u)}</p>`
+    +(tp==='v'?`<video controls playsinline preload="metadata" src="${esc(u)}"></video>`:tp==='a'?`<audio controls preload="none" src="${esc(u)}"></audio>`:tp==='i'?`<img class="upi" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt="" onerror="this.remove()">`:'')
+    +(meta?`<p class="upm">${esc(meta)}</p>`:'')+exp
+    +`<div class="row" style="flex-wrap:wrap;margin-top:8px"><button type="button" class="b sm" data-a="cp" data-u="${esc(u)}"><i data-lucide="copy"></i>Salin link</button><a class="b sm" href="${esc(u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Buka</a>${info?`<a class="b sm" href="${esc(info)}" target="_blank" rel="noopener"><i data-lucide="file"></i>Info file</a>`:''}</div></div>`;
+}
 function uploader(t){
   view.innerHTML=`<section class="pn"><button class="b sm" data-back><i data-lucide="arrow-left"></i>Kembali</button>
-  <div class="ct" style="margin-top:18px"><h2>Pusat Unggah Berkas</h2><p>Mendukung <b>gambar</b> (JPG, PNG, WEBP) dan <b>audio</b> (MP3, WAV, OGG, M4A, FLAC). Maksimal 100 MB per berkas.</p></div>
+  <div class="ct" style="margin-top:18px"><h2>Pusat Unggah Berkas</h2><p>Mendukung <b>gambar</b> (JPG, PNG, WEBP), <b>video</b> (MP4, WEBM, MOV) dan <b>audio</b> (MP3, WAV, OGG, M4A, FLAC). Maksimal 100 MB per berkas.</p></div>
   <label class="drop" id="dz" for="uf"><div class="big-ic"><i data-lucide="cloud-upload"></i></div><strong>Seret &amp; lepas berkas di sini,<br>atau <u>pilih file</u></strong>
-  <div class="tags"><span class="tag"><i data-lucide="image"></i>Gambar</span><span class="tag"><i data-lucide="headphones"></i>Audio</span><span class="tag"><i data-lucide="hard-drive"></i>Maks. 100 MB</span></div></label>
-  <input type="file" id="uf" multiple hidden accept="image/*,audio/*">
+  <div class="tags"><span class="tag"><i data-lucide="image"></i>Gambar</span><span class="tag"><i data-lucide="film"></i>Video</span><span class="tag"><i data-lucide="headphones"></i>Audio</span><span class="tag"><i data-lucide="hard-drive"></i>Maks. 100 MB</span></div></label>
+  <input type="file" id="uf" multiple hidden accept="image/*,video/*,audio/*">
   <div id="out"></div></section>`;
   const out=$('#out'),dz=$('#dz');
   async function go(files){
     for(const f of files){
       const r=document.createElement('div');r.className='li';
       r.innerHTML=`${SP}<div class="g1"><b>${esc(f.name)}</b><p>Mengunggah...</p></div>`;out.prepend(r);ic();
-      try{const u=await upload(f);r.innerHTML=vrow(f.name,u)}
+      try{const x=await uploadInfo(f);r.innerHTML=upCard(x,f);expTick();if(!expT)expT=setInterval(expTick,1000)}
       catch(er){r.innerHTML=`<i data-lucide="triangle-alert"></i><div class="g1"><b>${esc(f.name)}</b><p style="color:var(--er)">${esc(er.message)}</p></div>`}
       ic();
     }
@@ -3020,7 +3130,7 @@ document.addEventListener('click',async e=>{
     const fi=document.createElement('input');fi.type='file';fi.accept=d.acc||'image/*';
     fi.onchange=async()=>{
       const f=fi.files[0];if(!f)return;
-      if(d.acc&&f.type&&f.type!==d.acc){toast('Pilih file PNG');return}
+      if(d.acc&&f.type&&!(d.acc.endsWith('/*')?f.type.startsWith(d.acc.slice(0,-1)):f.type===d.acc)){toast(d.acc.startsWith('video')?'Pilih file video (MP4)':'Pilih file PNG');return}
       const old=el.innerHTML;el.disabled=true;el.innerHTML=SP+' Upload...';ic();
       try{const u=await upload(f);const inp=$('#f_'+d.up);inp.value=u;inp.classList.remove('er');inp.dispatchEvent(new Event('input',{bubbles:true}));toast('Upload berhasil')}
       catch(er){toast(er.message)}
@@ -3034,7 +3144,7 @@ document.addEventListener('input',e=>{
   if(el.id==='q'){q=el.value;list();return}
   if(el.id&&el.id.startsWith('f_')){
     const pv=$('#pv_'+el.id.slice(2));
-    if(pv)pv.innerHTML=/^https?:\/\//.test(el.value)?`<img src="${esc(el.value)}" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
+    if(pv)pv.innerHTML=/^https?:\/\//.test(el.value)?(pv.classList.contains('pvv')?`<video src="${esc(el.value)}#t=0.1" muted playsinline preload="metadata" onerror="this.remove()"></video>`:`<img src="${esc(el.value)}" referrerpolicy="no-referrer" onerror="this.remove()">`):'';
   }
 });
 document.addEventListener('change',e=>{
