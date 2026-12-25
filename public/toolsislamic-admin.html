@@ -164,6 +164,44 @@ body{background:#11233a!important;color:var(--ink)}
 </style>
 <link rel="stylesheet" href="/admin-tools-theme.css?v=20261225">
 <style>body{margin:0;padding:0 16px;background:#07111f!important}.islamic-wrap{padding-left:0;padding-right:0}.hero-islamic{background:#0d1b2e;border:1px solid #1e3552;box-shadow:none}.tab.active,.city-btn{background:#2f8cff;border-color:#2f8cff;color:#fff}input,.city-input,.search{background:#081525;color:#e9f1fb}</style>
+
+<style id="rakxz-prayer-time-center">
+/* Ukuran dan posisi angka waktu shalat */
+#prayerPanel #prayerTimes .prayer-row{
+  display:grid!important;
+  grid-template-columns:40px minmax(0,1fr) 104px!important;
+  align-items:center!important;
+  gap:12px!important;
+}
+#prayerPanel #prayerTimes .prayer-icon{
+  grid-column:1!important;
+}
+#prayerPanel #prayerTimes .prayer-name{
+  grid-column:2!important;
+  text-align:center!important;
+}
+#prayerPanel #prayerTimes .prayer-time{
+  grid-column:3!important;
+  justify-self:stretch!important;
+  margin:0!important;
+  min-width:0!important;
+  text-align:center!important;
+  font-size:23px!important;
+  font-weight:950!important;
+  line-height:1.2!important;
+  font-variant-numeric:tabular-nums!important;
+}
+@media(max-width:430px){
+  #prayerPanel #prayerTimes .prayer-row{
+    grid-template-columns:34px minmax(0,1fr) 88px!important;
+    gap:8px!important;
+  }
+  #prayerPanel #prayerTimes .prayer-time{
+    font-size:20px!important;
+  }
+}
+</style>
+
 </head><body>
 <header class="adm-top"><a class="adm-back" href="/admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>Dashboard Admin</a><span class="adm-brand">RAKXZ <span>ADMIN</span></span></header>
 <main class="islamic-wrap">
