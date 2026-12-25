@@ -14,3 +14,12 @@ Aplikasi WebView terpisah untuk membuka panel admin RAKXZ STORE.
 
 ## Build otomatis
 Push perubahan di folder `admin-app/` atau jalankan workflow **Build RAKXZ Admin Apps** dari tab Actions. APK dan paket Windows akan tersedia sebagai workflow artifacts.
+
+## Instalasi Windows dengan shortcut
+
+1. Unduh artifact **RAKXZ-Admin-Windows-x64** dari GitHub Actions dan ekstrak seluruh isi ZIP.
+2. Jalankan **Install-RAKXZ-Admin.bat**.
+3. Installer menyalin aplikasi ke folder Programs milik akun Windows, lalu membuat shortcut **RAKXZ Admin** di Desktop dan Start Menu.
+4. Setelah pemasangan, buka aplikasi dari shortcut Desktop. Tidak perlu membuka folder hasil ekstrak lagi.
+
+Installer tidak meminta akses administrator dan tidak mengubah proses login atau masa berlaku sesi admin.
