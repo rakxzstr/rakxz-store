@@ -249,6 +249,98 @@ function showAdminWelcomeThenDashboard() {
   });
 }
 
+// Modal verifikasi kode Telegram berbentuk card, bukan prompt browser.
+function showTelegramCodeModal() {
+  return new Promise(resolve => {
+    const styleId = "telegram-code-modal-style";
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = `
+        .tg-code-overlay{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:20px;background:rgba(3,10,25,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:tgFade .18s ease}
+        .tg-code-card{width:min(420px,100%);padding:26px;border:1px solid rgba(56,189,248,.25);border-radius:22px;background:linear-gradient(145deg,#102b4b,#07162f);color:#f8fbff;box-shadow:0 24px 80px rgba(0,0,0,.45);font-family:inherit}
+        .tg-code-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:rgba(56,189,248,.14);color:#7dd3fc;font-size:23px;margin-bottom:17px}
+        .tg-code-card h2{margin:0 0 8px;font-size:21px;font-weight:850}
+        .tg-code-card p{margin:0 0 18px;color:#a9bfd8;font-size:13px;line-height:1.6}
+        .tg-code-card label{display:block;margin-bottom:8px;color:#dcecff;font-size:12px;font-weight:750}
+        .tg-code-input{box-sizing:border-box;width:100%;height:54px;border:1px solid #315477;border-radius:13px;background:#061326;color:#fff;text-align:center;font-size:25px;font-weight:850;letter-spacing:9px;outline:none}
+        .tg-code-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+        .tg-code-error{min-height:18px;margin:8px 0 12px;color:#fca5a5;font-size:12px}
+        .tg-code-actions{display:flex;gap:10px}
+        .tg-code-actions button{flex:1;min-height:44px;border:0;border-radius:12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+        .tg-code-cancel{background:#1b3552;color:#dbeafe}
+        .tg-code-submit{background:linear-gradient(135deg,#0284c7,#2563eb);color:white}
+        .tg-code-submit:disabled{opacity:.55;cursor:wait}
+        @keyframes tgFade{from{opacity:0}to{opacity:1}}
+        @media(max-width:420px){.tg-code-card{padding:22px;border-radius:18px}}
+      `;
+      document.head.appendChild(style);
+    }
+
+    const overlay = document.createElement("div");
+    overlay.className = "tg-code-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "tgCodeTitle");
+    overlay.innerHTML = `
+      <section class="tg-code-card">
+        <div class="tg-code-icon" aria-hidden="true">✉</div>
+        <h2 id="tgCodeTitle">Verifikasi Telegram</h2>
+        <p>Kode 6 digit telah dikirim ke Telegram admin. Masukkan kode untuk melanjutkan login.</p>
+        <form class="tg-code-form">
+          <label for="tgCodeInput">KODE VERIFIKASI</label>
+          <input class="tg-code-input" id="tgCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required>
+          <div class="tg-code-error" aria-live="polite"></div>
+          <div class="tg-code-actions">
+            <button class="tg-code-cancel" type="button">Batal</button>
+            <button class="tg-code-submit" type="submit">Verifikasi</button>
+          </div>
+        </form>
+      </section>
+    `;
+    document.body.appendChild(overlay);
+
+    const form = overlay.querySelector(".tg-code-form");
+    const input = overlay.querySelector(".tg-code-input");
+    const error = overlay.querySelector(".tg-code-error");
+    const submit = overlay.querySelector(".tg-code-submit");
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener("keydown", onKeydown);
+      overlay.remove();
+      resolve(value);
+    };
+    const onKeydown = event => {
+      if (event.key === "Escape") finish(null);
+    };
+
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\\D/g, "").slice(0, 6);
+      error.textContent = "";
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const code = input.value.trim();
+      if (!/^[0-9]{6}$/.test(code)) {
+        error.textContent = "Masukkan tepat 6 digit angka.";
+        input.focus();
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = "Memproses...";
+      finish(code);
+    });
+    overlay.querySelector(".tg-code-cancel").addEventListener("click", () => finish(null));
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) finish(null);
+    });
+    document.addEventListener("keydown", onKeydown);
+    input.focus();
+  });
+}
+
 // ========================================
 // LOGIN ADMIN
 // ========================================
@@ -265,7 +357,7 @@ $("loginForm").addEventListener("submit", async e => {
     const response=await fetch("/api/admin-device-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,deviceId,deviceName:"Browser Admin",method})});
     let data=await response.json();
     if(response.status===202&&data.telegramCodeRequired){
-      const code=prompt("Kode 6 digit telah dikirim ke Telegram admin. Masukkan kode:");
+      const code=await showTelegramCodeModal();
       if(code===null)throw new Error("Verifikasi dibatalkan.");
       button.textContent="Memverifikasi kode...";
       const verifyResponse=await fetch("/api/admin-device-login-verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:data.requestId,requestSecret:data.requestSecret,code})});
