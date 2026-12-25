@@ -1,101 +1,130 @@
-/* RAKXZ STORE — Neobrutalism UI layer; visual-only overrides */
-:root{--neo-ink:#101010;--neo-blue:#b9d9ff;--neo-blue-card:#1558a6;--neo-yellow:#ffe45c;--neo-red:#ff6b5f;--neo-green:#b7ef9b;--neo-shadow:6px 6px 0 var(--neo-ink);--neo-shadow-small:4px 4px 0 var(--neo-ink)}
-html{scroll-behavior:smooth}
-body{font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important}
-button,.btn,[role="button"],input[type="button"],input[type="submit"],a.button,.button{border:2px solid var(--neo-ink)!important;border-radius:7px!important;box-shadow:var(--neo-shadow-small)!important;font-weight:800!important;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease!important}
-button:hover,.btn:hover,[role="button"]:hover,input[type="button"]:hover,input[type="submit"]:hover,a.button:hover,.button:hover{transform:translate(-2px,-2px)!important;box-shadow:6px 6px 0 var(--neo-ink)!important;filter:saturate(1.12)}
-button:active,.btn:active,[role="button"]:active,input[type="button"]:active,input[type="submit"]:active,a.button:active,.button:active{transform:translate(3px,3px)!important;box-shadow:1px 1px 0 var(--neo-ink)!important}
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea{border:2px solid var(--neo-ink)!important;border-radius:6px!important;box-shadow:3px 3px 0 var(--neo-ink)!important;font-weight:700!important}
-.card,.panel,.modal,.modal-content,.product-card,.category-card,.stat-card,.balance-card,[class*="card"],[class*="Card"],[class*="panel"],[class*="Panel"],[class*="modal"]{border:2px solid var(--neo-ink)!important;border-radius:9px!important;box-shadow:var(--neo-shadow-small)!important}
-nav,.navbar,.topbar,.bottom-nav,.sidebar,.header,.site-header{border-color:var(--neo-ink)!important}
-table,th,td{border-color:var(--neo-ink)!important}
-hr{border:0!important;border-top:2px solid var(--neo-ink)!important;opacity:1!important}
-.badge,.chip,.tag,[class*="badge"],[class*="Badge"]{border:2px solid var(--neo-ink)!important;border-radius:5px!important;font-weight:800!important}
-:focus-visible{outline:3px solid var(--neo-red)!important;outline-offset:3px!important}
-@media(max-width:640px){:root{--neo-shadow:4px 4px 0 var(--neo-ink);--neo-shadow-small:3px 3px 0 var(--neo-ink)}button,.btn,[role="button"],input[type="button"],input[type="submit"],a.button,.button{min-height:40px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-/* RAKXZ STORE — tema neobrutalism untuk semua halaman publik (bukan /admin).
-   Dimuat paling akhir. :not(#_):not(#__):not(#___) menaikkan prioritas di atas gaya lama tiap halaman. */
+/* RAKXZ STORE — Neobrutalism rapi untuk halaman buyer (bukan /admin).
+   :not(#_):not(#__):not(#___) menaikkan prioritas di atas gaya lama tiap halaman. */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 :root{
-  --nb-ink:#111; --nb-bg:#fdf3d8; --nb-paper:#fffdf5; --nb-yellow:#ffd93d;
-  --nb-red:#ff5c4d; --nb-blue:#8ec5ff; --nb-green:#a8f08a; --nb-pink:#ffa8d9;
-  --nb-shadow:5px 5px 0 var(--nb-ink); --nb-shadow-sm:3px 3px 0 var(--nb-ink);
+  --nb-ink:#14141a; --nb-text:#3d3d47; --nb-bg:#f5f3ec; --nb-paper:#ffffff;
+  --nb-accent:#ffd84d; --nb-primary:#2450d6; --nb-soft:#eef2ff; --nb-danger:#c92a1e;
+  --nb-line:2px solid var(--nb-ink); --nb-shadow:4px 4px 0 var(--nb-ink); --nb-shadow-sm:2px 2px 0 var(--nb-ink);
   --bg:var(--nb-bg); --panel:var(--nb-paper); --line:var(--nb-ink); --ink:var(--nb-ink);
 }
+html{scroll-behavior:smooth}
 
+/* Dasar */
 html:not(#_):not(#__):not(#___):not(.d) body{
-  background-color:var(--nb-bg)!important;
-  background-image:radial-gradient(rgba(17,17,17,.13) 1.2px,transparent 1.3px)!important;
-  background-size:18px 18px!important;
-  color:var(--nb-ink)!important;
+  background:var(--nb-bg)!important;color:var(--nb-ink)!important;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif!important;font-weight:500!important;
 }
+html:not(#_):not(#__):not(#___) body :is(button,input,select,textarea,h1,h2,h3,h4,p,a,span,label,li,b,strong,small){font-family:'Plus Jakarta Sans',system-ui,sans-serif!important}
+html:not(#_):not(#__):not(#___):not(.d) body :is(h1,h2,h3){color:var(--nb-ink);font-weight:800!important;letter-spacing:-.02em!important;text-shadow:none!important}
+/* Teks penjelas: gelap supaya terbaca */
+html:not(#_):not(#__):not(#___):not(.d) body :is(p,small,.muted,.hint,.note,.hero-note,.dash-stat span,.dash-link span,.dash-link small,.service-card p){color:var(--nb-text)!important;font-weight:500!important;opacity:1!important}
 
-/* Judul tebal */
-html:not(#_):not(#__):not(#___):not(.d) body :is(h1,h2,h3){font-weight:900!important;text-shadow:none!important}
-
-/* Kotak / kartu */
+/* Satu gaya kotak: putih, garis 2px, bayangan tegas */
 html:not(#_):not(#__):not(#___):not(.d) body :is(.panel,.card,.plan,.category-bar,.auth-card,.deposit-card,.profile-card,.history-panel,.reset-card,
-  .dash-balance,.dash-stat,.dash-link,.service-card,.feature,.visual,.visual-main,.stat,.mini,.order-card,.table-wrap,
-  .rakxz-home-hero,.syam-whatsapp-panel,.wa-service-panel,.vorcelight-checkout-panel,.game-card,.game-catalog-panel,
-  .game-topup-panel,.nokos-tips-card,.nokos-result-card,.product-choice,.wa-example-dialog,.tool-choice,.islamic-wrap .panel,.tl){
-  border:3px solid var(--nb-ink)!important;
-  border-radius:10px!important;
-  box-shadow:var(--nb-shadow)!important;
-  backdrop-filter:none!important;
+  .dash-welcome,.dash-balance,.dash-stat,.dash-link,.service-card,.feature,.visual,.order-card,.table-wrap,.hero,.hero-islamic,
+  .rakxz-home-hero,.syam-whatsapp-panel,.wa-service-panel,.vorcelight-checkout-panel,.game-catalog-panel,.game-topup-panel,
+  .game-card,.nokos-tips-card,.nokos-result-card,.product-choice,.wa-example-dialog,.tool-choice,.tl){
+  background:var(--nb-paper)!important;border:var(--nb-line)!important;border-radius:14px!important;
+  box-shadow:var(--nb-shadow)!important;backdrop-filter:none!important;
 }
-/* Kartu pilihan bergantian warna */
-html:not(#_):not(#__):not(#___):not(.d) body :is(.dash-link,.category-bar,.service-card,.plan,.tl):nth-of-type(4n+2){background:#dcecff!important}
-html:not(#_):not(#__):not(#___):not(.d) body :is(.dash-link,.category-bar,.service-card,.plan,.tl):nth-of-type(4n+3){background:#e3fad8!important}
-html:not(#_):not(#__):not(#___):not(.d) body :is(.dash-link,.category-bar,.service-card,.plan,.tl):nth-of-type(4n){background:#ffe3f2!important}
+/* Beranda: .hero#tentang adalah bagian lebar, bukan kartu */
+html:not(#_):not(#__):not(#___):not(#____) body .hero#tentang{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:40px 0!important}
+html:not(#_):not(#__):not(#___):not(#____) body header .wrap.nav{border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important}
+html:not(#_):not(#__):not(#___):not(#____) body header .wrap.nav::after{display:none!important}
+/* Kotak di dalam kotak: tanpa bayangan supaya tidak ramai */
+html:not(#_):not(#__):not(#___):not(.d) body :is(.panel,.card,.deposit-card,.visual,.nokos-tips-card,.wa-service-panel,.syam-whatsapp-panel) :is(.panel,.card,.nokos-tips-card,.order-card,.visual-main,.stat,.mini,.balance,.payment,.nokos-payment-steps li,.nokos-tips-list li,.wa-example-section,.order-summary,.success-payment-info,.syam-payment-info){
+  border:1.5px solid var(--nb-ink)!important;border-radius:10px!important;box-shadow:none!important;
+}
+html:not(#_):not(#__):not(#___) body .dash-balance{background:var(--nb-accent)!important}
+html:not(#_):not(#__):not(#___) body .dash-balance *{color:var(--nb-ink)!important}
 
-/* Tombol */
-html:not(#_):not(#__):not(#___):not(.d) body :is(button,.btn,.b,.ghost,.primary,.secondary,.pay-button,.dash-deposit,.rks-balance,.rks-profile,a[role="button"]):not(.category-bar):not(.plan):not(.product-choice){
-  border:3px solid var(--nb-ink)!important;
-  border-radius:8px!important;
-  box-shadow:var(--nb-shadow-sm)!important;
-  font-weight:900!important;
+/* Tombol: putih = biasa, biru = aksi utama */
+html:not(#_):not(#__):not(#___):not(.d) body :is(button,.btn,.b,.ghost,.pay-button,.dash-deposit-btn,.rks-profile,.rks-balance,a[role="button"],.actions a,.auth-card button[type="submit"]):not(.category-bar):not(.plan):not(.product-choice):not(.tl):not(.combo button){
+  background:var(--nb-paper)!important;color:var(--nb-ink)!important;border:var(--nb-line)!important;border-radius:10px!important;
+  box-shadow:var(--nb-shadow-sm)!important;font-weight:700!important;text-decoration:none!important;
 }
-html:not(#_):not(#__):not(#___):not(.d) body :is(button,.btn,.b,.ghost,.pay-button,.category-bar,.plan,.dash-link):active{transform:translate(3px,3px)!important;box-shadow:0 0 0 var(--nb-ink)!important}
-html:not(#_):not(#__):not(#___):not(.d) body button:disabled{opacity:.6!important}
+html:not(#_):not(#__):not(#___):not(.d) body :is(button[type="submit"],.primary,.btn.primary,.pay-button,.dash-deposit-btn,.wa-buy-button,.b.p,#buy,#gameBuyButton,.hero-cta a:first-child,.tab.active,.game-product-tab.active){
+  background:var(--nb-primary)!important;color:#fff!important;border:var(--nb-line)!important;box-shadow:var(--nb-shadow-sm)!important;
+}
+html:not(#_):not(#__):not(#___) body :is(button[type="submit"],.primary,.pay-button,.dash-deposit-btn,.wa-buy-button,#buy,.tab.active) *{color:#fff!important}
+html:not(#_):not(#__):not(#___):not(.d) body :is(button,.btn,.b,.ghost,.pay-button,.category-bar,.plan,.dash-link):active{transform:translate(2px,2px)!important;box-shadow:0 0 0 var(--nb-ink)!important}
+html:not(#_):not(#__):not(#___):not(.d) body button:disabled{opacity:.5!important}
 
 /* Form */
 html:not(#_):not(#__):not(#___):not(.d) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){
-  border:3px solid var(--nb-ink)!important;border-radius:8px!important;
-  background-color:#fff!important;color:var(--nb-ink)!important;box-shadow:var(--nb-shadow-sm)!important;
+  background-color:#fff!important;color:var(--nb-ink)!important;border:var(--nb-line)!important;border-radius:10px!important;box-shadow:none!important;font-weight:500!important;
 }
-html:not(#_):not(#__):not(#___):not(.d) body :is(input,select,textarea):focus{background-color:#fff6b8!important;outline:none!important}
+html:not(#_):not(#__):not(#___):not(.d) body :is(input,select,textarea):focus{outline:3px solid var(--nb-accent)!important;outline-offset:0!important}
+html:not(#_):not(#__):not(#___) body ::placeholder{color:#6b6b76!important;opacity:1}
+html:not(#_):not(#__):not(#___) body label{color:var(--nb-ink);font-weight:700}
+
+/* Label kecil: satu aksen kuning */
+html:not(#_):not(#__):not(#___):not(.d) body :is(.eyebrow,.dash-eyebrow,.tag,.badge,.status,.kicker){
+  display:inline-block;background:var(--nb-accent)!important;color:var(--nb-ink)!important;border:1.5px solid var(--nb-ink)!important;
+  border-radius:999px!important;padding:3px 10px!important;font-weight:800!important;box-shadow:none!important;
+}
+html:not(#_):not(#__):not(#___) body .hero-islamic *{color:var(--nb-ink)!important}
+html:not(#_):not(#__):not(#___) body mark{background:transparent!important;color:var(--nb-primary)!important}
+
+/* Ikon menu seragam */
+html:not(#_):not(#__):not(#___) body :is(.dash-link,.category-bar,.service-card,.tl) :is(.icon,.ib,.dash-icon,.category-icon){background:var(--nb-soft)!important;color:var(--nb-primary)!important;border:1.5px solid var(--nb-ink)!important;box-shadow:none!important}
 
 /* Header, navigasi, footer */
-html:not(#_):not(#__):not(#___):not(.d) body :is(header,.topbar,#rakxzBuyerShell){border-bottom:3px solid var(--nb-ink)!important;box-shadow:none!important;backdrop-filter:none!important}
-html:not(#_):not(#__):not(#___):not(.d) body footer{border-top:3px solid var(--nb-ink)!important}
-html:not(#_):not(#__):not(#___):not(.d) body :is(.eyebrow,.tag,.badge,.status,.kicker){
-  display:inline-block;background:var(--nb-yellow)!important;color:var(--nb-ink)!important;
-  border:2px solid var(--nb-ink)!important;border-radius:6px!important;padding:3px 9px!important;font-weight:900!important;
+html:not(#_):not(#__):not(#___):not(.d) body :is(header,.topbar,.top,#rakxzBuyerShell){background:var(--nb-paper)!important;color:var(--nb-ink)!important;border-bottom:var(--nb-line)!important;box-shadow:none!important;backdrop-filter:none!important}
+html:not(#_):not(#__):not(#___):not(.d) body footer{background:transparent!important;border:0!important;box-shadow:none!important}
+html:not(#_):not(#__):not(#___) body #rakxzBuyerShell :is(.rks-menu-btn,.rks-profile){background:var(--nb-paper)!important}
+html:not(#_):not(#__):not(#___) body #rakxzBuyerShell .rks-balance{background:var(--nb-accent)!important;max-width:none!important;white-space:nowrap}
+html:not(#_):not(#__):not(#___) body #rakxzBuyerDrawer{background:var(--nb-paper)!important;border:var(--nb-line)!important;border-left:0!important;box-shadow:var(--nb-shadow)!important}
+
+/* Tombol kembali masuk ke header, tidak lagi menutupi isi halaman */
+html:not(#_):not(#__):not(#___) body .rks-floating-back{
+  top:12px!important;bottom:auto!important;left:65px!important;width:42px!important;height:42px!important;
+  background:var(--nb-paper)!important;color:var(--nb-ink)!important;
 }
-html:not(#_):not(#__):not(#___):not(.d) body table :is(th,td){border-bottom:2px solid var(--nb-ink)!important}
-html:not(#_):not(#__):not(#___):not(.d) body :focus-visible{outline:3px solid var(--nb-red)!important;outline-offset:3px!important}
+html:not(#_):not(#__):not(#___) body #rakxzBuyerDrawer.open ~ .rks-floating-back{display:none!important}
 
-/* Tools (variabel warna bawaan halaman) */
-html:root:not(#_):not(#__):not(#___):not(.d){--cd:var(--nb-paper);--in:#fff;--fg:var(--nb-ink);--mut:#4d473b;--ln:var(--nb-ink);--ac:#e0442f;--dk:var(--nb-ink);--dkf:#fff}
-/* Catat Nokos */
-html:root:not(#_):not(#__):not(#___){--blue:#1558d6;--blue-dark:#0d3f9e;--muted:#4d473b;--white:var(--nb-paper)}
-html:not(#_):not(#__):not(#___) body .topbar{background:var(--nb-yellow)!important;color:var(--nb-ink)!important}
-html:not(#_):not(#__):not(#___) body .hero-icon{background:var(--nb-blue)!important;color:var(--nb-ink)!important;border:3px solid var(--nb-ink)!important}
-html:not(#_):not(#__):not(#___) body .btn.primary{background:var(--nb-red)!important;color:var(--nb-ink)!important}
+/* Jarak tepi: kartu tidak menempel ke layar */
+html:not(#_):not(#__):not(#___) body :is(.profile-wrap,.deposit-wrap,.history-wrap,.dashboard-wrap,.admin-wrap){box-sizing:border-box!important;width:100%!important;padding-left:16px!important;padding-right:16px!important;margin-left:auto!important;margin-right:auto!important}
+html:not(#_):not(#__):not(#___) body :is(.panel,.auth-card,.deposit-card,.history-panel,.hero:not(.wrap),.hero-islamic){box-sizing:border-box!important;padding:20px!important}
 
-@media(max-width:640px){:root{--nb-shadow:4px 4px 0 var(--nb-ink)}}
+html:not(#_):not(#__):not(#___):not(.d) body table :is(th,td){border-bottom:1.5px solid #d5d3cc!important}
+html:not(#_):not(#__):not(#___):not(.d) body :focus-visible{outline:3px solid var(--nb-primary)!important;outline-offset:2px!important}
 
-/* Elemen di dalam halaman produk */
-html:not(#_):not(#__):not(#___):not(.d) body :is(.syam-payment-info,.nokos-payment-steps li,.nokos-tips-list li,.rakxz-hero-points span,
-  .success-payment-info,.order-summary,.game-price-item,.game-product-tab,.game-selected-logo,.wa-total-wrap,.wa-example-section,
-  .license-selection-banner,.nokos-stock-notice.show){
-  border:3px solid var(--nb-ink)!important;border-radius:8px!important;box-shadow:var(--nb-shadow-sm)!important;
-}
+/* Tools & Catat Nokos (variabel warna bawaan halaman) */
+html:root:not(#_):not(#__):not(#___):not(.d){--cd:#fff;--in:#fff;--fg:var(--nb-ink);--mut:var(--nb-text);--ln:var(--nb-ink);--ac:var(--nb-primary);--dk:var(--nb-primary);--dkf:#fff}
+html:root:not(#_):not(#__):not(#___){--blue:var(--nb-primary);--blue-dark:#1a3da8;--muted:var(--nb-text);--white:#fff}
+html:not(#_):not(#__):not(#___) body .chips .chip{box-shadow:none!important;padding:7px 14px!important;border-radius:999px!important}
+html:not(#_):not(#__):not(#___) body .chips .chip.on{background:var(--nb-accent)!important}
+html:not(#_):not(#__):not(#___) body .hero-icon{background:var(--nb-soft)!important;color:var(--nb-primary)!important;border:var(--nb-line)!important}
+
+/* Daftar pilihan NOKOS: baris polos */
+html:not(#_):not(#__):not(#___):not(#____):not(.d) body .combo .combo-list button[role="option"]{border:0!important;border-bottom:1px solid #d5d3cc!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:#fff!important;color:var(--nb-ink)!important;text-align:left!important}
+html:not(#_):not(#__):not(#___):not(#____):not(.d) body .combo .combo-list button[role="option"][aria-selected="true"]{background:var(--nb-accent)!important}
+
+html:not(#_):not(#__):not(#___) body .wa-buy-button{width:100%;min-height:46px}
+html:not(#_):not(#__):not(#___) body .wa-total-wrap{display:block;padding:12px 14px;margin:8px 0 14px;border:var(--nb-line);border-radius:10px}
 html:not(#_):not(#__):not(#___) body .nokos-payment-steps li{margin-bottom:6px}
-html:not(#_):not(#__):not(#___) body .game-product-tab.active{background:var(--nb-yellow)!important;color:var(--nb-ink)!important}
-html:not(#_):not(#__):not(#___) body .wa-buy-button{background:var(--nb-red)!important;color:var(--nb-ink)!important;width:100%;min-height:46px}
-html:not(#_):not(#__):not(#___) body .wa-total-wrap{display:block;padding:12px 14px;margin:8px 0 14px}
 
-/* Daftar pilihan NOKOS: baris polos, bukan tombol bertumpuk */
-html:not(#_):not(#__):not(#___):not(#____):not(.d) body .combo .combo-list button[role="option"]{border:0!important;border-bottom:2px solid var(--nb-ink)!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:#fff!important;text-align:left!important}
-html:not(#_):not(#__):not(#___):not(#____):not(.d) body .combo .combo-list button[role="option"][aria-selected="true"]{background:var(--nb-yellow)!important}
+@media(max-width:640px){:root{--nb-shadow:3px 3px 0 var(--nb-ink)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Toko: judul tanpa sorotan dan warna tambahan */
+html:not(#_):not(#__):not(#___):not(#____) body .rakxz-home-hero :is(.rakxz-hero-topline,.rakxz-hero-topline *,.rakxz-hero-slogan,h1 *,h2 *){background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;color:var(--nb-ink)!important}
+html:not(#_):not(#__):not(#___):not(#____) body .rakxz-home-hero :is(h1,h2) :is(span,em,strong){color:var(--nb-primary)!important}
+html:not(#_):not(#__):not(#___):not(#____) body .rakxz-hero-points span{border:1.5px solid var(--nb-ink)!important;border-radius:999px!important;box-shadow:none!important;padding:5px 11px!important}
+html:not(#_):not(#__):not(#___):not(#____) body .rakxz-section-kicker{color:var(--nb-primary)!important;font-weight:800!important}
+
+/* Tombol deposit di kartu saldo */
+html:not(#_):not(#__):not(#___):not(#____) body .dash-balance a.dash-deposit-btn{background:var(--nb-primary)!important;color:#fff!important}
+
+/* Kartu kategori toko (aslinya memakai selektor #catalog) */
+html:not(#_):not(#__):not(#___) body #catalog .category-grid>.category-bar{background:var(--nb-paper)!important;border:var(--nb-line)!important;border-radius:14px!important;box-shadow:var(--nb-shadow)!important}
+
+/* Latar penuh sampai bawah, header beranda rata, nama produk tidak meluber */
+html:not(#_):not(#__):not(#___):not(.d){background:var(--nb-bg)!important}
+html:not(#_):not(#__):not(#___) body>header{border-radius:0!important;border-width:0 0 2px!important}
+html:not(#_):not(#__):not(#___) body .product-choice{min-width:0!important;overflow-wrap:anywhere;letter-spacing:0!important}
+html:not(#_):not(#__):not(#___) body .product-choice *{letter-spacing:0!important}
+html:not(#_):not(#__):not(#___) body .product-choice *{white-space:normal!important;max-width:100%;overflow-wrap:anywhere}
+html:not(#_):not(#__):not(#___) body #rakxzBuyerShell .rks-brand{margin-left:52px}
