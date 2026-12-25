@@ -148,6 +148,18 @@ export async function handler(event) {
       });
     }
 
+    const expiryValue = invoice.expires_at;
+    let expiresAt = null;
+    if (expiryValue !== null && expiryValue !== undefined && expiryValue !== "") {
+      const numericExpiry = Number(expiryValue);
+      const expiryDate = typeof expiryValue === "number" || /^\\d+$/.test(String(expiryValue))
+        ? new Date(numericExpiry < 100000000000 ? numericExpiry * 1000 : numericExpiry)
+        : new Date(expiryValue);
+      if (Number.isFinite(expiryDate.getTime())) {
+        expiresAt = expiryDate.toISOString();
+      }
+    }
+
     const { data: created, error: insertError } =
       await supabase
         .from("wallet_deposits")
@@ -159,7 +171,7 @@ export async function handler(event) {
           payment_invoice_id: String(invoice.id),
           payment_url: invoice.pay_url,
           qris_image: invoice.qris_image,
-          expires_at: invoice.expires_at || null,
+          expires_at: expiresAt,
           status: "pending"
         })
         .select("deposit_id")
@@ -186,7 +198,7 @@ export async function handler(event) {
       invoiceId: String(invoice.id),
       payUrl: invoice.pay_url,
       qrisImage: invoice.qris_image,
-      expiresAt: invoice.expires_at || null
+      expiresAt
     });
 
   } catch (error) {
