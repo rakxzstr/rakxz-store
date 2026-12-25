@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(251,243,222));
+        getWindow().setStatusBarColor(Color.rgb(7,20,38));
         getWindow().setNavigationBarColor(Color.rgb(251,243,222));
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
@@ -40,18 +40,18 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(18), dp(12), dp(14), dp(12));
-        bar.setBackgroundColor(Color.rgb(255,253,245));
+        bar.setBackgroundColor(Color.rgb(11,31,58));
 
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         TextView title = new TextView(this);
         title.setText("RAKXZ ADMIN");
-        title.setTextColor(Color.rgb(25,25,25));
+        title.setTextColor(Color.rgb(240,247,255));
         title.setTextSize(17);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         TextView subtitle = new TextView(this);
         subtitle.setText("Control Panel");
-        subtitle.setTextColor(Color.rgb(110,105,90));
+        subtitle.setTextColor(Color.rgb(145,167,197));
         subtitle.setTextSize(12);
         titles.addView(title); titles.addView(subtitle);
         bar.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
@@ -59,8 +59,8 @@ public class MainActivity extends Activity {
         Button refresh = new Button(this);
         refresh.setText("↻");
         refresh.setTextSize(22);
-        refresh.setTextColor(Color.rgb(230,59,46));
-        refresh.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(255,245,225)));
+        refresh.setTextColor(Color.rgb(38,139,255));
+        refresh.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(18,48,82)));
         bar.addView(refresh, new LinearLayout.LayoutParams(dp(52), dp(46)));
         root.addView(bar);
 
@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
 
         status = new TextView(this);
         status.setText("Menghubungkan ke panel admin…");
-        status.setTextColor(Color.DKGRAY);
+        status.setTextColor(Color.rgb(190,210,235));
         status.setGravity(Gravity.CENTER);
         status.setVisibility(View.GONE);
         root.addView(status, new LinearLayout.LayoutParams(-1, dp(44)));
