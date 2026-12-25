@@ -91,6 +91,15 @@
       border-radius: 10px;
     }
 
+    .countdown {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      margin: 12px 0;
+      color: #b45309;
+      font-variant-numeric: tabular-nums;
+    }
+
     .pay-total {
       text-align: center;
       font-size: 24px;
@@ -156,6 +165,7 @@
         <img id="qrisImage" alt="QRIS Deposit">
 
         <div class="pay-total" id="paymentTotal">-</div>
+        <p class="countdown" id="paymentCountdown" aria-live="polite">Mengambil batas waktu dari Dipayuk...</p>
 
         <p class="subtitle" id="depositReference"></p>
 
@@ -174,6 +184,6 @@
   <script src="/supabase-config.js"></script>
   <script defer src="/motion.js"></script>
   <script type="module" src="/buyer-shell.js?v=floating-back-fix-20261213"></script>
-  <script type="module" src="/deposit.js?v=deposit-qris-fix-20261225"></script>
+  <script type="module" src="/deposit.js?v=dipay-countdown-20261225"></script>
 </body>
 </html>
