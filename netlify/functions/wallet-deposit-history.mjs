@@ -43,7 +43,9 @@ export async function handler(event) {
         payment_total,
         status,
         paid_at,
-        created_at
+        created_at,
+        qris_image,
+        payment_url
       `)
       .eq("user_id", authData.user.id)
       .order("created_at", {
@@ -59,7 +61,9 @@ export async function handler(event) {
       payment_total: Number(deposit.payment_total || 0),
       status: deposit.status,
       paid_at: deposit.paid_at,
-      created_at: deposit.created_at
+      created_at: deposit.created_at,
+      qris_image: deposit.qris_image,
+      payment_url: deposit.payment_url
     }));
 
     return json(200, {
