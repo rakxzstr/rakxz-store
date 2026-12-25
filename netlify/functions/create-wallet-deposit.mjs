@@ -152,7 +152,7 @@ export async function handler(event) {
     let expiresAt = null;
     if (expiryValue !== null && expiryValue !== undefined && expiryValue !== "") {
       const numericExpiry = Number(expiryValue);
-      const expiryDate = typeof expiryValue === "number" || /^\\d+$/.test(String(expiryValue))
+      const expiryDate = typeof expiryValue === "number" || /^\d+$/.test(String(expiryValue))
         ? new Date(numericExpiry < 100000000000 ? numericExpiry * 1000 : numericExpiry)
         : new Date(expiryValue);
       if (Number.isFinite(expiryDate.getTime())) {
