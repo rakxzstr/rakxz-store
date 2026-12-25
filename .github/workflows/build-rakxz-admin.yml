@@ -66,6 +66,11 @@ jobs:
           $image.Dispose()
       - name: Publish Windows app
         run: dotnet publish admin-app/windows/RAKXZAdmin/RAKXZAdmin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/windows
+      - name: Add desktop installer
+        shell: pwsh
+        run: |
+          Copy-Item admin-app/windows/Install-RAKXZ-Admin.ps1 artifacts/windows/
+          Copy-Item admin-app/windows/Install-RAKXZ-Admin.bat artifacts/windows/
       - name: Package Windows app
         run: Compress-Archive -Path artifacts/windows/* -DestinationPath RAKXZ-Admin-Windows-x64.zip
       - uses: actions/upload-artifact@v4
