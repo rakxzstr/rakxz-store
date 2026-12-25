@@ -18,8 +18,8 @@ Push perubahan di folder `admin-app/` atau jalankan workflow **Build RAKXZ Admin
 ## Instalasi Windows dengan shortcut
 
 1. Unduh artifact **RAKXZ-Admin-Windows-x64** dari GitHub Actions dan ekstrak seluruh isi ZIP.
-2. Jalankan **Install-RAKXZ-Admin.bat**.
-3. Installer menyalin aplikasi ke folder Programs milik akun Windows, lalu membuat shortcut **RAKXZ Admin** di Desktop dan Start Menu.
-4. Setelah pemasangan, buka aplikasi dari shortcut Desktop. Tidak perlu membuka folder hasil ekstrak lagi.
+2. Klik dua kali **Install-RAKXZ-Admin.vbs**. Installer berjalan tanpa jendela CMD/PowerShell.
+3. Setelah muncul pemberitahuan berhasil, shortcut **RAKXZ Admin** tersedia di Desktop dan Start Menu.
+4. Buka aplikasi dari shortcut Desktop.
 
 Installer tidak meminta akses administrator dan tidak mengubah proses login atau masa berlaku sesi admin.
