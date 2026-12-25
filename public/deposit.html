@@ -107,6 +107,10 @@
       margin: 15px 0;
     }
 
+    #cancelDepositButton { display:block; width:100%; margin-top:14px; background:#fff; border:2px solid #b91c1c; color:#b91c1c; font-weight:800; border-radius:10px; padding:12px; cursor:pointer; }
+    #cancelDepositButton:disabled { opacity:.6; cursor:wait; }
+    #cancelDepositButton[hidden] { display:none; }
+
     .history-link {
       display: block;
       margin-top: 20px;
@@ -173,6 +177,8 @@
         <p class="message" id="paymentStatus">
           Menunggu pembayaran. Status diperiksa otomatis.
         </p>
+
+        <button id="cancelDepositButton" class="secondary" type="button" hidden>Batalkan Pembayaran</button>
       </section>
 
       <a class="history-link" href="/deposit-history.html">
