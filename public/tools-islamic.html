@@ -167,6 +167,18 @@ body{background:#F4F8F5!important;color:var(--ink)}
  .tabs .tab svg{width:14px!important;height:14px!important;flex-basis:14px}
 }
 
+
+/* Posisi dan ukuran nama waktu shalat */
+#prayerPanel #prayerTimes .prayer-name{
+  text-align:center!important;
+  font-size:15px!important;
+  font-weight:900!important;
+  letter-spacing:.1px!important;
+}
+@media(max-width:430px){
+  #prayerPanel #prayerTimes .prayer-name{font-size:13px!important}
+}
+
 </style>
 
 <link rel="stylesheet" href="/digital-theme.css?v=digital-blue-20261213">
@@ -187,7 +199,7 @@ body{background:#F4F8F5!important;color:var(--ink)}
 <option>Jakarta</option><option>Bandung</option><option>Surabaya</option><option>Semarang</option><option>Yogyakarta</option><option>Medan</option><option>Makassar</option><option>Palembang</option><option>Denpasar</option><option>Balikpapan</option><option>Pontianak</option><option>Banjarmasin</option><option>Pekanbaru</option><option>Padang</option><option>Malang</option><option>Bogor</option><option>Depok</option><option>Bekasi</option><option>Tangerang</option><option>Serang</option><option>Cirebon</option><option>Solo</option><option>Mataram</option><option>Kupang</option><option>Manado</option><option>Jayapura</option><option>Ambon</option><option>Banda Aceh</option><option>Jambi</option><option>Bengkulu</option><option>Samarinda</option><option>Tasikmalaya</option><option>Purwokerto</option><option>Kediri</option><option>Palu</option><option>Kendari</option><option>Gorontalo</option><option>Ternate</option><option>Sukabumi</option>
 </datalist><button class="city-btn" id="loadPrayer" type="button">Tampilkan</button></div>
 <p class="hint">Lokasi akan dideteksi otomatis jika izin lokasi diberikan. Kamu juga bisa memilih kota/kabupaten secara manual.</p><div class="prayer-date" id="prayerDate">Memuat tanggal...</div><div id="prayerTimes" class="prayer-list"><div class="state">Memuat jadwal waktu shalat...</div></div>
-<p class="footnote">Sumber jadwal: data Kementerian Agama RI (Kemenag), disalin dari Bimas Islam dan disinkronkan. Tanggal serta zona waktu mengikuti wilayah terpilih.</p>
+<p class="footnote">Sumber jadwal: API MyQuran v3 dengan data Bimas Islam Kementerian Agama RI. Jadwal diperbarui otomatis sesuai tanggal dan zona waktu wilayah terpilih.</p>
 </div></section>
 <section class="panel" id="doaPanel"><div class="card prayer-wrap doa-wrap">
 <div class="head" style="padding:0 0 14px"><h2>Kumpulan Doa Harian</h2><p>Doa sehari-hari beserta tulisan Arab, latin, dan terjemahan Indonesia.</p></div>
