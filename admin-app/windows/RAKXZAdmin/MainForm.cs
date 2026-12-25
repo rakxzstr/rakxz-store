@@ -18,7 +18,7 @@ public sealed class MainForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(900, 620);
         Size = new Size(1280, 820);
-        BackColor = Color.FromArgb(251, 243, 222);
+        BackColor = Color.FromArgb(7, 20, 38);
         Font = new Font("Segoe UI", 9F);
         BuildChrome();
         Shown += async (_, _) => await StartBrowser();
@@ -26,10 +26,10 @@ public sealed class MainForm : Form
 
     private void BuildChrome()
     {
-        var header = new Panel { Dock = DockStyle.Top, Height = 66, BackColor = Color.FromArgb(255, 253, 245), Padding = new Padding(20, 8, 16, 8) };
-        var brand = new Label { Text = "RAKXZ ADMIN", AutoSize = true, Font = new Font("Segoe UI", 15, FontStyle.Bold), ForeColor = Color.FromArgb(25, 25, 25), Location = new Point(20, 8) };
-        var sub = new Label { Text = "Control Panel", AutoSize = true, ForeColor = Color.FromArgb(110, 105, 90), Location = new Point(21, 37) };
-        var refresh = new Button { Text = "↻  Refresh", Width = 112, Height = 38, Anchor = AnchorStyles.Top | AnchorStyles.Right, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(255, 245, 225), ForeColor = Color.FromArgb(210, 55, 43), Font = new Font("Segoe UI", 9, FontStyle.Bold), Location = new Point(ClientSize.Width - 132, 14) };
+        var header = new Panel { Dock = DockStyle.Top, Height = 66, BackColor = Color.FromArgb(11, 31, 58), Padding = new Padding(20, 8, 16, 8) };
+        var brand = new Label { Text = "RAKXZ ADMIN", AutoSize = true, Font = new Font("Segoe UI", 15, FontStyle.Bold), ForeColor = Color.FromArgb(240, 247, 255), Location = new Point(20, 8) };
+        var sub = new Label { Text = "Control Panel", AutoSize = true, ForeColor = Color.FromArgb(145, 167, 197), Location = new Point(21, 37) };
+        var refresh = new Button { Text = "↻  Refresh", Width = 112, Height = 38, Anchor = AnchorStyles.Top | AnchorStyles.Right, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(18, 48, 82), ForeColor = Color.FromArgb(65, 155, 255), Font = new Font("Segoe UI", 9, FontStyle.Bold), Location = new Point(ClientSize.Width - 132, 14) };
         refresh.FlatAppearance.BorderSize = 0;
         refresh.Click += (_, _) => { if (browser.CoreWebView2 != null) browser.CoreWebView2.Reload(); };
         header.Resize += (_, _) => refresh.Left = header.ClientSize.Width - refresh.Width - 16;
