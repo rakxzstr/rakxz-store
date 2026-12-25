@@ -30,6 +30,37 @@ jobs:
           path: admin-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+  flutter:
+    name: Android APK (Flutter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Siapkan proyek Android
+        working-directory: admin-app/flutter
+        run: |
+          flutter create --platforms=android --org id.web.rakxz --project-name rakxz_admin .
+          manifest=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$manifest"
+          sed -i 's#android:label="[^"]*"#android:label="RAKXZ Admin"#; s#android:icon="[^"]*"#android:icon="@drawable/ic_launcher"#' "$manifest"
+          mkdir -p android/app/src/main/res/drawable
+          cp overlay/ic_launcher.xml android/app/src/main/res/drawable/
+          rm -rf test
+      - name: Build APK
+        working-directory: admin-app/flutter
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAKXZ-Admin-Flutter-APK
+          path: admin-app/flutter/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
   windows:
     name: Windows 10 Desktop
     runs-on: windows-latest
