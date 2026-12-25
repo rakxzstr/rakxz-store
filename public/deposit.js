@@ -164,6 +164,8 @@ function showPayment(deposit) {
     "Menunggu pembayaran. Status diperiksa otomatis.";
 
   $("paymentStatus").style.color = "#8a6100";
+  const cancelButton = $("cancelDepositButton");
+  if (cancelButton) { cancelButton.hidden = false; cancelButton.disabled = false; cancelButton.textContent = "Batalkan Pembayaran"; }
 }
 
 function resetDepositForm() {
@@ -174,6 +176,8 @@ function resetDepositForm() {
   $("depositButton").disabled = false;
   $("depositButton").textContent = "Buat Tagihan Deposit";
   $("paymentBox").style.display = "none";
+  const cancelButton = $("cancelDepositButton");
+  if (cancelButton) cancelButton.hidden = true;
 }
 
 async function createDeposit(event) {
@@ -312,6 +316,8 @@ async function checkDepositStatus() {
 
       stopPolling();
       stopExpiryCountdown();
+      const cancelButton = $("cancelDepositButton");
+      if (cancelButton) cancelButton.hidden = true;
 
       await loadBalance();
 
@@ -341,6 +347,8 @@ async function checkDepositStatus() {
 
       stopPolling();
       stopExpiryCountdown();
+      const cancelButton = $("cancelDepositButton");
+      if (cancelButton) cancelButton.hidden = true;
       activeDepositId = "";
 
       $("amount").disabled = false;
@@ -359,6 +367,62 @@ async function checkDepositStatus() {
     console.error("Cek deposit:", error);
   } finally {
     checkingStatus = false;
+  }
+}
+
+async function cancelDeposit() {
+  if (!activeDepositId || checkingStatus) return;
+  if (!window.confirm("Batalkan tagihan deposit ini? Pastikan pembayaran belum dilakukan.")) return;
+
+  const button = $("cancelDepositButton");
+  button.disabled = true;
+  button.textContent = "Memeriksa tagihan...";
+  try {
+    const response = await fetch("/api/cancel-wallet-deposit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ depositId: activeDepositId }),
+      cache: "no-store"
+    });
+    const result = await readApiJson(response, "/api/cancel-wallet-deposit");
+    if (!response.ok || !result.ok) throw new Error(result.error || "Gagal membatalkan deposit.");
+
+    stopPolling();
+    stopExpiryCountdown();
+    if (result.status === "paid") {
+      $("paymentStatus").textContent = "Tagihan ternyata sudah dibayar. Saldo sedang diperbarui.";
+      $("paymentStatus").style.color = "#16803c";
+      button.hidden = true;
+      await loadBalance();
+      if (window.rakxzRefreshBalance) await window.rakxzRefreshBalance();
+      showMessage("Pembayaran sudah berhasil, saldo telah diperbarui.");
+    } else if (result.status === "expired") {
+      $("paymentStatus").textContent = "Tagihan sudah kedaluwarsa.";
+      $("paymentStatus").style.color = "#c62828";
+      button.hidden = true;
+      activeDepositId = "";
+      $("amount").disabled = false;
+      $("depositButton").disabled = false;
+      $("depositButton").textContent = "Buat Tagihan Deposit";
+      showMessage("Tagihan sudah kedaluwarsa.");
+    } else {
+      $("paymentStatus").textContent = "Pembayaran berhasil dibatalkan.";
+      $("paymentStatus").style.color = "#c62828";
+      button.hidden = true;
+      activeDepositId = "";
+      $("amount").disabled = false;
+      $("depositButton").disabled = false;
+      $("depositButton").textContent = "Buat Tagihan Deposit";
+      $("qrisImage").style.display = "none";
+      showMessage("Tagihan deposit berhasil dibatalkan.");
+    }
+  } catch (error) {
+    showMessage(error.message, true);
+    button.disabled = false;
+    button.textContent = "Batalkan Pembayaran";
   }
 }
 
@@ -394,6 +458,7 @@ async function init() {
       "submit",
       createDeposit
     );
+    $("cancelDepositButton")?.addEventListener("click", cancelDeposit);
 
     const restored = await restorePendingDeposit();
 
