@@ -12,8 +12,11 @@ async function geo(ip){
   try{
     const r=await fetch("https://ipapi.co/"+encodeURIComponent(ip)+"/json/",{headers:{"User-Agent":"RAKXZ-STORE/1.0"},signal:AbortSignal.timeout(4500)});
     if(!r.ok)return {};
-    const d=await r.json(); if(d.error)return {};
-    return {province:d.region||null,city:d.city||null,postal_code:d.postal||null,country:d.country_name||null};
+    const d=await r.json();
+    // Hindari menampilkan lokasi negara lain sebagai lokasi admin Indonesia.
+    // Jika database geolokasi mendeteksi negara selain Indonesia, lokasi dibuat kosong.
+    if(d.error || String(d.country_code||"").toUpperCase()!=="ID") return {};
+    return {province:d.region||null,city:d.city||null,postal_code:d.postal||null,country:"Indonesia"};
   }catch{return {};}
 }
 export async function handler(event){
