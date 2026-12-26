@@ -500,7 +500,6 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
       if (error) throw error;
 
-      localStorage.removeItem("rakxz_live_chat_session");
       sessionStorage.removeItem("rkz_active_order");
 
       location.replace("/login");

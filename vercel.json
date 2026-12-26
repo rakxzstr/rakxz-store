@@ -4,9 +4,6 @@
   "functions": {
     "api/[...path].mjs": {
       "maxDuration": 30
-    },
-    "api/cron/cleanup-live-chats.mjs": {
-      "maxDuration": 60
     }
   },
   "rewrites": [
@@ -73,12 +70,6 @@
     {
       "source": "/history",
       "destination": "/history.html"
-    }
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/cleanup-live-chats",
-      "schedule": "0 0 * * *"
     }
   ],
   "redirects": [
