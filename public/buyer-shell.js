@@ -288,16 +288,6 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
     .rks-floating-back svg { width: 23px; height: 23px; }
 
-    @media(max-width:380px) {
-      #rakxzBuyerShell .rks-brand {
-        display: none;
-      }
-
-      #rakxzBuyerShell .rks-balance {
-        max-width: 116px;
-      }
-    }
-
     @media(prefers-reduced-motion:reduce) {
       #rakxzBuyerDrawer,
       #rakxzBuyerDrawer a,
@@ -319,69 +309,37 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       left:14px!important; right:auto!important;
       width:48px!important; height:48px!important; z-index:100001!important;
     }
-    @media (max-width:480px) {
-      #rakxzBuyerShell {
-        position:fixed!important; top:0!important; left:0!important; right:0!important;
-        display:block!important; box-sizing:border-box!important;
-        height:66px!important; padding:8px!important;
-      }
+    #rakxzBuyerShell .rks-left { flex:1 1 auto; min-width:0; }
+    #rakxzBuyerShell .rks-right { flex:0 0 auto; }
+    #rakxzBuyerShell .rks-brand {
+      font-size:28px; line-height:1; font-weight:950; letter-spacing:0;
+    }
+    /* Lebar kolom saldo mengikuti panjang angka */
+    #rakxzBuyerShell .rks-balance {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      box-sizing:border-box; width:max-content; max-width:none; height:42px;
+      padding:0 14px; overflow:visible; white-space:nowrap;
+      font-size:14px; line-height:1.15; font-variant-numeric:tabular-nums;
+    }
+    #rakxzBuyerShell .rks-balance::before {
+      content:"SALDO"; font-size:9px; letter-spacing:1px; opacity:.65;
+    }
+    @media (max-width:600px) {
+      #rakxzBuyerShell { padding:8px; gap:8px; }
       #rakxzBuyerShell .rks-left,
-      #rakxzBuyerShell .rks-right { display:contents!important; }
-      #rakxzBuyerShell .rks-menu-btn {
-        position:absolute!important; left:8px!important; top:11px!important;
-        width:40px!important; height:40px!important; margin:0!important;
-      }
-      /* Logo diperbesar dan digeser sekitar 1,5 cm ke kanan */
-      #rakxzBuyerShell .rks-brand {
-        position:absolute!important; left:96px!important; top:50%!important;
-        transform:translateY(-50%)!important; display:block!important;
-        width:max-content!important; max-width:calc(100vw - 258px)!important;
-        overflow:visible!important; white-space:nowrap!important;
-        font-size:clamp(20px,5.6vw,23px)!important;
-        line-height:1!important; letter-spacing:0!important;
-        font-weight:950!important; margin:0!important;
-      }
-      /* Saldo mengikuti panjang teks dan melebar ke kiri dari sisi profil */
-      #rakxzBuyerShell .rks-balance {
-        position:absolute!important; right:54px!important; left:auto!important;
-        top:50%!important; transform:translateY(-50%)!important;
-        box-sizing:border-box!important; display:flex!important;
-        align-items:center!important; justify-content:center!important;
-        width:max-content!important; min-width:max-content!important;
-        max-width:calc(100vw - 238px)!important; height:30px!important;
-        padding:4px 8px!important; margin:0!important;
-        overflow:hidden!important; text-overflow:clip!important;
-        white-space:nowrap!important; text-align:center!important;
-        font-size:clamp(8px,2.45vw,10px)!important;
-        font-weight:950!important; line-height:1!important; letter-spacing:-.15px!important;
-        border-width:2px!important; border-radius:10px!important;
-      }
-      #rakxzBuyerShell .rks-profile {
-        position:absolute!important; right:8px!important; top:11px!important;
-        width:40px!important; height:40px!important; margin:0!important;
-      }
-      #rakxzBuyerShell .rks-menu-btn svg,
-      #rakxzBuyerShell .rks-profile svg { width:22px!important; height:22px!important; }
-      body { padding-top:74px!important; }
-      #rakxzBuyerDrawer {
-        top:66px!important; height:calc(100dvh - 66px)!important;
-        max-height:calc(100vh - 66px)!important;
-      }
-      #rakxzBuyerOverlay { inset:66px 0 0!important; }
-    }
-    @media (max-width:380px) {
-      #rakxzBuyerShell .rks-brand {
-        left:88px!important; font-size:clamp(18px,5.1vw,20px)!important;
-        max-width:calc(100vw - 232px)!important;
-      }
-      #rakxzBuyerShell .rks-balance {
-        right:52px!important; max-width:calc(100vw - 220px)!important;
-        height:28px!important; padding:3px 5px!important; font-size:8px!important; font-weight:950!important;
-      }
+      #rakxzBuyerShell .rks-right { gap:8px; }
       #rakxzBuyerShell .rks-menu-btn,
-      #rakxzBuyerShell .rks-profile { width:38px!important; height:38px!important; }
+      #rakxzBuyerShell .rks-profile { width:40px; height:40px; }
+      #rakxzBuyerShell .rks-brand { font-size:23px; line-height:.95; }
+      #rakxzBuyerShell .rks-brand span { display:block; }
+      #rakxzBuyerShell .rks-balance { padding:0 12px; font-size:13px; }
+      body { padding-top:74px!important; }
     }
-  `;;
+    @media (max-width:350px) {
+      #rakxzBuyerShell .rks-brand { font-size:18px; }
+      #rakxzBuyerShell .rks-balance { padding:0 8px; font-size:12px; }
+    }
+  `;
   document.head.appendChild(responsiveStyle);
 
   const shell = document.createElement("header");
@@ -410,7 +368,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         id="rakxzGlobalBalance"
         href="/deposit"
         aria-label="Lihat saldo dan deposit">
-        Saldo: memuat...
+        memuat...
       </a>
 
       <a
@@ -596,7 +554,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       const cardBalance = document.getElementById("walletBalance");
       const headerBalance = shell.querySelector("#rakxzGlobalBalance");
       if (cardBalance && headerBalance && /^Rp[0-9.]+$/.test(cardBalance.textContent.trim())) {
-        headerBalance.textContent = "Saldo: " + cardBalance.textContent.trim();
+        headerBalance.textContent = cardBalance.textContent.trim();
       }
       return;
     }
@@ -650,11 +608,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       }
 
       balanceElement.textContent =
-        "Saldo: Rp" + balance.toLocaleString("id-ID");
+        "Rp" + balance.toLocaleString("id-ID");
 
     } catch (error) {
       console.error("Header buyer:", error);
-      balanceElement.textContent = "Saldo: gagal dimuat";
+      balanceElement.textContent = "gagal dimuat";
     } finally {
       balanceLoading = false;
     }
@@ -669,7 +627,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     if (!cardBalance || !headerBalance) return;
     const value = cardBalance.textContent.trim();
     if (/^Rp[0-9.]+$/.test(value)) {
-      headerBalance.textContent = "Saldo: " + value;
+      headerBalance.textContent = value;
     }
   };
 
