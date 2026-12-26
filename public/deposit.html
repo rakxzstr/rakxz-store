@@ -9,6 +9,30 @@
   <link rel="stylesheet" href="/style.css">
 
   <style>
+
+    .nb-confirm-overlay[hidden] { display:none!important; }
+    .nb-confirm-overlay {
+      position:fixed;inset:0;z-index:200000;display:grid;place-items:center;
+      padding:18px;background:rgba(20,20,26,.58);
+    }
+    .nb-confirm-card {
+      width:min(100%,390px);padding:22px;background:#fff;border:2px solid #14141a;
+      border-radius:14px;box-shadow:5px 5px 0 #14141a;color:#14141a;
+    }
+    .nb-confirm-label {
+      display:inline-block;padding:4px 10px;background:#ffd84d;border:1.5px solid #14141a;
+      border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.08em;
+    }
+    .nb-confirm-card h3 { margin:14px 0 8px;font-size:21px;font-weight:800;color:#14141a; }
+    .nb-confirm-card p { margin:0;line-height:1.55;color:#3d3d47;font-size:14px; }
+    .nb-confirm-actions { display:flex;gap:10px;margin-top:20px; }
+    .nb-confirm-actions button {
+      flex:1;min-height:44px;padding:9px 12px;border:2px solid #14141a;border-radius:9px;
+      box-shadow:2px 2px 0 #14141a;font-weight:800;cursor:pointer;
+    }
+    #keepDepositButton { background:#fff;color:#14141a; }
+    #confirmCancelDepositButton { background:#2450d6;color:#fff; }
+    @media(max-width:380px){.nb-confirm-actions{flex-direction:column}}
     .deposit-wrap {
       max-width: 600px;
       margin: 25px auto;
@@ -180,6 +204,18 @@
 
         <button id="cancelDepositButton" class="secondary" type="button" hidden>Batalkan Pembayaran</button>
       </section>
+
+      <div id="cancelDepositDialog" class="nb-confirm-overlay" role="presentation" hidden aria-hidden="true">
+        <section class="nb-confirm-card" role="dialog" aria-modal="true" aria-labelledby="cancelDepositTitle" aria-describedby="cancelDepositDescription">
+          <span class="nb-confirm-label">KONFIRMASI</span>
+          <h3 id="cancelDepositTitle">Batalkan deposit?</h3>
+          <p id="cancelDepositDescription">Pastikan kamu belum melakukan pembayaran. Tagihan deposit ini akan dibatalkan.</p>
+          <div class="nb-confirm-actions">
+            <button id="keepDepositButton" type="button">Jangan Batalkan</button>
+            <button id="confirmCancelDepositButton" type="button">Ya, Batalkan</button>
+          </div>
+        </section>
+      </div>
 
       <a class="history-link" href="/deposit-history.html">
         Lihat Riwayat Deposit →
