@@ -77,10 +77,13 @@ html:not(#_):not(#__):not(#___) body #rakxzBuyerShell :is(.rks-menu-btn,.rks-pro
 html:not(#_):not(#__):not(#___) body #rakxzBuyerShell .rks-balance{background:var(--nb-accent)!important;max-width:none!important;white-space:nowrap}
 html:not(#_):not(#__):not(#___) body #rakxzBuyerDrawer{background:var(--nb-paper)!important;border:var(--nb-line)!important;border-left:0!important;box-shadow:var(--nb-shadow)!important}
 
-/* Tombol kembali masuk ke header, tidak lagi menutupi isi halaman */
-html:not(#_):not(#__):not(#___) body .rks-floating-back{
-  top:12px!important;bottom:auto!important;left:65px!important;width:42px!important;height:42px!important;
+/* Tombol kembali melayang di kiri bawah, terpisah dari header */
+html:not(#_):not(#__):not(#___) body #rakxzGlobalBack.rks-floating-back{
+  position:fixed!important;top:auto!important;bottom:max(20px,env(safe-area-inset-bottom))!important;
+  left:16px!important;right:auto!important;width:50px!important;height:50px!important;
   background:var(--nb-paper)!important;color:var(--nb-ink)!important;
+  border:2px solid var(--nb-ink)!important;border-radius:10px!important;
+  box-shadow:4px 4px 0 var(--nb-ink)!important;z-index:100001!important;
 }
 html:not(#_):not(#__):not(#___) body #rakxzBuyerDrawer.open ~ .rks-floating-back{display:none!important}
 
