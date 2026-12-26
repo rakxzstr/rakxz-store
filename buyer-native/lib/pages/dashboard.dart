@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../ui.dart';
 import 'deposit.dart';
+import 'islamic.dart';
+import 'tools.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key, required this.onOpenTab});
@@ -80,6 +82,14 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         Box(onTap: () => widget.onOpenTab(1), child: const Title2('Belanja produk  →')),
         Box(onTap: () => widget.onOpenTab(2), child: const Title2('Beli nomor OTP (NOKOS)  →')),
+        Box(
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const ToolsPage())),
+          child: const Title2('Tools  →'),
+        ),
+        Box(
+          onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const IslamicPage())),
+          child: const Title2('Tools Islami  →'),
+        ),
       ],
     ]);
   }

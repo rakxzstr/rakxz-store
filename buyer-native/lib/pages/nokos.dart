@@ -339,7 +339,7 @@ class _NokosPageState extends State<NokosPage> {
       Box(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           DropdownButtonFormField<String>(
-            value: _server,
+            initialValue: _server,
             decoration: const InputDecoration(labelText: 'Server'),
             items: [for (var i = 1; i <= 10; i++) DropdownMenuItem(value: '$i', child: Text('Server $i'))],
             onChanged: _pickServer,
