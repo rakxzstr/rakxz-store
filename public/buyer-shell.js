@@ -313,121 +313,75 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   const responsiveStyle = document.createElement("style");
   responsiveStyle.id = "rakxzBuyerShellResponsiveStyle";
   responsiveStyle.textContent = `
-    /* Tombol kembali tetap melayang, tidak masuk ke area header */
     #rakxzGlobalBack.rks-floating-back {
-      position:fixed!important;
-      top:auto!important;
+      position:fixed!important; top:auto!important;
       bottom:max(18px,env(safe-area-inset-bottom))!important;
-      left:14px!important;
-      right:auto!important;
-      width:48px!important;
-      height:48px!important;
-      z-index:100001!important;
+      left:14px!important; right:auto!important;
+      width:48px!important; height:48px!important; z-index:100001!important;
     }
-
     @media (max-width:480px) {
       #rakxzBuyerShell {
-        display:grid!important;
-        grid-template-columns:40px minmax(78px,1fr) minmax(132px,38vw) 40px!important;
-        align-items:center!important;
-        column-gap:5px!important;
-        height:66px!important;
-        padding:7px 8px!important;
+        position:fixed!important; top:0!important; left:0!important; right:0!important;
+        display:block!important; box-sizing:border-box!important;
+        height:66px!important; padding:8px!important;
       }
       #rakxzBuyerShell .rks-left,
-      #rakxzBuyerShell .rks-right {
-        display:contents!important;
-      }
+      #rakxzBuyerShell .rks-right { display:contents!important; }
       #rakxzBuyerShell .rks-menu-btn {
-        grid-column:1!important;
-        grid-row:1!important;
-        width:40px!important;
-        height:40px!important;
-        flex:none!important;
-        border-radius:10px!important;
+        position:absolute!important; left:8px!important; top:11px!important;
+        width:40px!important; height:40px!important; margin:0!important;
       }
+      /* Logo diperbesar dan digeser sekitar 1,5 cm ke kanan */
       #rakxzBuyerShell .rks-brand {
-        display:block!important;
-        grid-column:2!important;
-        grid-row:1!important;
-        min-width:0!important;
-        width:100%!important;
-        margin:0!important;
-        overflow:visible!important;
-        white-space:nowrap!important;
-        font-size:clamp(13px,3.8vw,16px)!important;
-        line-height:1!important;
-        letter-spacing:0!important;
-        font-weight:950!important;
+        position:absolute!important; left:96px!important; top:50%!important;
+        transform:translateY(-50%)!important; display:block!important;
+        width:max-content!important; max-width:calc(100vw - 270px)!important;
+        overflow:visible!important; white-space:nowrap!important;
+        font-size:clamp(16px,4.5vw,19px)!important;
+        line-height:1!important; letter-spacing:0!important;
+        font-weight:950!important; margin:0!important;
       }
+      /* Saldo mengikuti panjang teks dan melebar ke kiri dari sisi profil */
       #rakxzBuyerShell .rks-balance {
-        grid-column:3!important;
-        grid-row:1!important;
-        justify-self:stretch!important;
-        box-sizing:border-box!important;
-        width:100%!important;
-        min-width:0!important;
-        max-width:none!important;
-        height:46px!important;
-        display:flex!important;
-        align-items:center!important;
-        justify-content:center!important;
-        padding:8px 5px!important;
-        overflow:visible!important;
-        text-overflow:clip!important;
-        white-space:nowrap!important;
-        text-align:center!important;
-        font-size:clamp(8.5px,2.65vw,11px)!important;
-        line-height:1.15!important;
-        letter-spacing:0!important;
-        border-width:2px!important;
-        border-radius:11px!important;
+        position:absolute!important; right:54px!important; left:auto!important;
+        top:50%!important; transform:translateY(-50%)!important;
+        box-sizing:border-box!important; display:flex!important;
+        align-items:center!important; justify-content:center!important;
+        width:max-content!important; min-width:max-content!important;
+        max-width:calc(100vw - 250px)!important; height:38px!important;
+        padding:5px 9px!important; margin:0!important;
+        overflow:visible!important; text-overflow:clip!important;
+        white-space:nowrap!important; text-align:center!important;
+        font-size:clamp(9px,2.8vw,11px)!important;
+        line-height:1!important; letter-spacing:0!important;
+        border-width:2px!important; border-radius:10px!important;
       }
       #rakxzBuyerShell .rks-profile {
-        grid-column:4!important;
-        grid-row:1!important;
-        width:40px!important;
-        height:40px!important;
-        flex:none!important;
-        border-radius:10px!important;
+        position:absolute!important; right:8px!important; top:11px!important;
+        width:40px!important; height:40px!important; margin:0!important;
       }
       #rakxzBuyerShell .rks-menu-btn svg,
-      #rakxzBuyerShell .rks-profile svg {
-        width:22px!important;
-        height:22px!important;
-      }
+      #rakxzBuyerShell .rks-profile svg { width:22px!important; height:22px!important; }
       body { padding-top:74px!important; }
       #rakxzBuyerDrawer {
-        top:66px!important;
-        height:calc(100dvh - 66px)!important;
+        top:66px!important; height:calc(100dvh - 66px)!important;
         max-height:calc(100vh - 66px)!important;
       }
       #rakxzBuyerOverlay { inset:66px 0 0!important; }
     }
-
-    @media (max-width:360px) {
-      #rakxzBuyerShell {
-        grid-template-columns:36px minmax(70px,1fr) minmax(118px,38vw) 36px!important;
-        column-gap:4px!important;
-        padding-left:6px!important;
-        padding-right:6px!important;
-      }
-      #rakxzBuyerShell .rks-menu-btn,
-      #rakxzBuyerShell .rks-profile {
-        width:36px!important;
-        height:38px!important;
-      }
+    @media (max-width:380px) {
       #rakxzBuyerShell .rks-brand {
-        font-size:clamp(12px,3.7vw,14px)!important;
+        left:88px!important; font-size:clamp(15px,4.3vw,17px)!important;
+        max-width:calc(100vw - 245px)!important;
       }
       #rakxzBuyerShell .rks-balance {
-        height:44px!important;
-        padding-left:3px!important;
-        padding-right:3px!important;
-        font-size:clamp(8px,2.6vw,9.5px)!important;
+        right:52px!important; max-width:calc(100vw - 230px)!important;
+        padding-left:6px!important; padding-right:6px!important; font-size:9px!important;
       }
+      #rakxzBuyerShell .rks-menu-btn,
+      #rakxzBuyerShell .rks-profile { width:38px!important; height:38px!important; }
     }
-  `;
+  `;;
   document.head.appendChild(responsiveStyle);
 
   const shell = document.createElement("header");
