@@ -1873,7 +1873,7 @@ async function loadBuyerAccounts(query = "") {
       const location=document.createElement("p");location.className="hint";location.textContent="IP: "+(buyer.last_login_ip||"-")+" | Kota: "+(buyer.last_login_city||"-")+" | Provinsi: "+(buyer.last_login_region||"-")+" | Kode pos: "+(buyer.last_login_postal_code||"-");
       const last=document.createElement("p");last.className="hint";last.textContent="Login terakhir: "+formatDate(buyer.last_login_at);
       const actions=document.createElement("div");actions.className="actions";
-      const detail=document.createElement("button");detail.type="button";detail.className="secondary small";detail.textContent="Detail";detail.onclick=()=>showBuyerDetailModal(buyer);actions.appendChild(detail);
+      const detail=document.createElement("button");detail.type="button";detail.className="secondary small";detail.textContent="Detail Akun";detail.onclick=()=>showBuyerDetailModal(buyer);actions.appendChild(detail);
       [["Tambah Saldo","add"],["Kurangi Saldo","subtract"]].forEach(([label,direction])=>{
         const btn=document.createElement("button");btn.type="button";btn.className="secondary small";btn.textContent=label;
         btn.onclick=async()=>{
