@@ -132,7 +132,9 @@ class _DepositPageState extends State<DepositPage> {
           ? 'Tagihan ternyata sudah dibayar. Saldo sudah ditambahkan.'
           : 'Tagihan dibatalkan.');
     } catch (error) {
-      _message = '$error';
+      _message = error is ApiException && error.status == 404
+          ? 'Pembatalan belum aktif di server. Tagihan akan kedaluwarsa sendiri kalau tidak dibayar.'
+          : '$error';
     }
     if (mounted) setState(() => _busy = false);
   }
