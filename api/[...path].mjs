@@ -154,7 +154,7 @@ export default async function handler(req, res) {
       try {
         const { data: lockState, error: lockError } = await db()
           .from("emergency_lockdown")
-          .select("is_active")
+          .select("is_active, updated_at")
           .eq("id", "global")
           .maybeSingle();
 
@@ -164,6 +164,26 @@ export default async function handler(req, res) {
             code: "EMERGENCY_LOCKDOWN",
             error: "Website sedang dalam perlindungan dari peretas yang ingin masuk, mohon maaf kami terpaksa mencabut semua akses login anda demi keamanan bersama"
           });
+        }
+
+        // Setelah /on, token buyer yang dibuat sebelum waktu pembukaan harus login ulang.
+        const authorization = String(headers.authorization || headers.Authorization || "");
+        const bearer = authorization.match(/^Bearer\\s+([A-Za-z0-9._-]+)$/i)?.[1];
+        if (bearer && lockState?.updated_at) {
+          try {
+            const payloadPart = bearer.split(".")[1];
+            const payload = JSON.parse(Buffer.from(payloadPart, "base64url").toString("utf8"));
+            const issuedAt = Number(payload.iat) * 1000;
+            const unlockedAt = new Date(lockState.updated_at).getTime();
+            if (Number.isFinite(issuedAt) && Number.isFinite(unlockedAt) && issuedAt < unlockedAt - 2000) {
+              return res.status(401).json({
+                code: "SESSION_REVOKED_BY_EMERGENCY_LOCKDOWN",
+                error: "Sesi akun telah dicabut demi keamanan. Silakan login kembali."
+              });
+            }
+          } catch {
+            return res.status(401).json({ error: "Sesi akun tidak valid. Silakan login kembali." });
+          }
         }
       } catch (lockError) {
         console.error("Emergency lockdown check failed:", lockError);
