@@ -1855,6 +1855,46 @@ function showBuyerDetailModal(buyer) {
       section("Riwayat Deposit", data.deposits || [], row => ["ID Deposit: "+(row.deposit_id||"-"), "Nominal: "+money(row.amount||0)+" · Total bayar: "+money(row.payment_total||0), "Status: "+(row.status||"-"), "Tanggal: "+buyerDetailDate(row.created_at), "Dibayar: "+buyerDetailDate(row.paid_at)], "Belum ada riwayat deposit.");
     }).catch(error => { status.textContent = error.message; });
 }
+function showBuyerDeleteModal(buyer, onDeleted) {
+  const old = document.getElementById("buyerDeleteOverlay");
+  if (old) old.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "buyerDeleteOverlay";
+  overlay.style.cssText = "position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:16px;background:rgba(2,8,23,.78);backdrop-filter:blur(5px)";
+  overlay.innerHTML = '<section style="width:min(460px,100%);background:#071b35;color:#eaf4ff;border:1px solid #2874b9;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0009"><h2 style="margin:0 0 8px">Hapus Akun Buyer</h2><p style="color:#bfd5eb;margin:0 0 14px">Akun <strong id="buyerDeleteName"></strong> akan dihapus permanen beserta data terkait. Tindakan ini tidak dapat dibatalkan.</p><label style="display:block;margin:0 0 6px">Ketik username untuk konfirmasi</label><input id="buyerDeleteUsername" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;margin-bottom:12px"><p id="buyerDeleteStatus" role="status" style="min-height:20px;color:#bfd5eb;font-size:13px"></p><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" id="buyerDeleteCancel" class="secondary">Batal</button><button type="button" id="buyerDeleteSubmit" class="primary" disabled>Hapus Permanen</button></div></section>';
+  document.body.appendChild(overlay);
+  const expected = String(buyer.username || "");
+  const input = overlay.querySelector("#buyerDeleteUsername");
+  const submit = overlay.querySelector("#buyerDeleteSubmit");
+  const status = overlay.querySelector("#buyerDeleteStatus");
+  overlay.querySelector("#buyerDeleteName").textContent = "@" + (expected || "tanpa-username");
+  const close = () => overlay.remove();
+  overlay.querySelector("#buyerDeleteCancel").addEventListener("click", close);
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  input.addEventListener("input", () => { submit.disabled = input.value.trim() !== expected || !expected; });
+  submit.addEventListener("click", async () => {
+    if (input.value.trim() !== expected || !expected) return;
+    submit.disabled = true; input.disabled = true;
+    overlay.querySelector("#buyerDeleteCancel").disabled = true;
+    status.textContent = "Menghapus akun dan memeriksa transaksi...";
+    try {
+      const response = await fetch("/api/admin-delete-buyer", { method: "POST", headers: authHeaders(), body: JSON.stringify({ userId: buyer.user_id, username: expected }) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Gagal menghapus akun buyer.");
+      status.textContent = result.message || "Akun buyer berhasil dihapus.";
+      status.style.color = "#86efac";
+      if (typeof onDeleted === "function") onDeleted();
+      setTimeout(close, 900);
+    } catch (error) {
+      status.textContent = error.message || "Terjadi kesalahan saat menghapus akun.";
+      status.style.color = "#fca5a5";
+      input.disabled = false;
+      overlay.querySelector("#buyerDeleteCancel").disabled = false;
+      submit.disabled = input.value.trim() !== expected;
+    }
+  });
+  input.focus();
+}
 /* AKUN BUYER: pencarian, lokasi IP, saldo, dan penghapusan */
 async function loadBuyerAccounts(query = "") {
   const root=$("buyerAccountsResults"), msg=$("buyerAccountsMessage");
@@ -1886,13 +1926,16 @@ async function loadBuyerAccounts(query = "") {
         };actions.appendChild(btn);
       });
       const del=document.createElement("button");del.type="button";del.className="secondary small";del.textContent="Hapus Akun Buyer";
-      del.onclick=async()=>{
-        const typed=prompt("Ketik username persis untuk menghapus @"+buyer.username+":");if(typed===null)return;
-        if(typed!==(buyer.username||"")){alert("Username tidak cocok.");return;}
-        if(!confirm("Hapus akun buyer ini secara permanen?"))return;del.disabled=true;
-        try{const res=await fetch("/api/admin-delete-buyer",{method:"POST",headers:authHeaders(),body:JSON.stringify({userId:buyer.user_id,username:typed})});const result=await res.json();if(!res.ok)throw new Error(result.error||"Gagal menghapus akun.");alert(result.message||"Akun berhasil dihapus.");await loadBuyerAccounts($("buyerAccountsSearch").value.trim());}
-        catch(err){alert(err.message);}finally{del.disabled=false;}
-      };actions.appendChild(del);
+      del.addEventListener("click",()=>showBuyerDeleteModal(buyer,()=>{
+        card.remove();
+        const remaining=root.querySelectorAll(".buyer-card").length;
+        if(!remaining) msg.textContent="Akun buyer berhasil dihapus. Tidak ada akun lain yang sedang ditampilkan."; 
+        else msg.textContent="Akun @"+(buyer.username||"-")+" berhasil dihapus.";
+        // Muat ulang seluruh daftar agar pencarian lama tidak memunculkan pesan akun tidak ditemukan.
+        const search=$("buyerAccountsSearch"); if(search) search.value="";
+        loadBuyerAccounts("");
+      }));
+      actions.appendChild(del);
       card.append(title,info,balance,location,last,actions);root.appendChild(card);
     });
   }catch(error){root.replaceChildren();msg.textContent=error.message;}
