@@ -40,6 +40,7 @@ final tools = <Tool>[
   const Tool('Generator', 'Fake FF Duo', '/fakeffduo', _nick),
   const Tool('Generator', 'Fake FF Solo', '/fakeff', [Field('usn', 'Username')]),
   const Tool('Generator', 'Fake FF Lobby 4', '/api/fakeff4/', _lobby),
+  const Tool('Generator', 'Fake FF Lobby 5', '/api/fakeff5/', [..._lobby, Field('nickname5', 'Nickname 5')]),
   const Tool('Generator', 'Music Card', '/api/musiccard/', [Field('lagu', 'Judul lagu'), Field('artis', 'Artis')]),
   const Tool('Generator', 'WMP 1', '/wmp1', [Field('text', 'Teks (pisah dengan |)')]),
   const Tool('Generator', 'WMP 2', '/wmp2', [Field('text', 'Teks (pisah dengan |)')]),
