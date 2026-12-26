@@ -11,3 +11,8 @@ Aplikasi pembeli yang memakai API dan akun Supabase yang sama dengan website.
   Authentication > URL Configuration > Redirect URLs.
 
 APK dibuat oleh GitHub Actions: `.github/workflows/build-rakxz-native.yml`.
+
+## Kunci tanda tangan
+
+Disimpan di GitHub Secrets `KEYSTORE_BASE64` dan `KEYSTORE_PASSWORD`, jangan di repo.
+Tanpa secret, build menghasilkan APK berakhiran `-UJI` yang tidak untuk dibagikan.
