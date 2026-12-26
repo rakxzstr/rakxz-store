@@ -1008,7 +1008,7 @@ function updateNokosStockDisplay(stock) {
 async function loadNokosStock() {
   try {
     const response = await fetch(
-      "/.netlify/functions/get-nokos-stock",
+      "/api/get-nokos-stock",
       { cache: "no-store" }
     );
 
@@ -1234,7 +1234,7 @@ if ($("paymentForm")) {
       const newOrderId = generateOrderId();
 
       const response = await fetch(
-        "/.netlify/functions/create-syam-invoice",
+        "/api/create-syam-invoice",
         {
           method: "POST",
           headers: {
@@ -1806,7 +1806,7 @@ async function checkOrderStatus() {
 const accessToken = await getBuyerAccessToken();
 
 const response = await fetch(
-  "/.netlify/functions/order-result",
+  "/api/order-result",
   {
     method: "POST",
     headers: {
@@ -1914,7 +1914,7 @@ async function loadOrderHistory() {
 
   try {
     const response = await fetch(
-      "/.netlify/functions/order-history",
+      "/api/order-history",
       {
         method: "POST",
         headers: {
@@ -2319,11 +2319,5 @@ document.addEventListener("DOMContentLoaded", () => {
   } else {
     restoreLastPage();
   }
-
-  loadNokosStock();
-
-  stopStockTimer();
-
-  stockTimer = setInterval(loadNokosStock, 15000);
 });
       
