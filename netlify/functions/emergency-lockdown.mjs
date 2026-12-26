@@ -73,6 +73,7 @@ export async function handler(event) {
     }
 
     const command = text.split(/\s+/, 1)[0].split("@", 1)[0].toLowerCase();
+    requestedCommand = command;
     if (command !== "/off" && command !== "/on") {
       if (text.startsWith("/")) {
         await telegramReply(token, chat.id, "Perintah tersedia: /off untuk mengaktifkan perlindungan dan /on untuk membuka kembali website.");
