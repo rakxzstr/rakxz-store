@@ -313,120 +313,119 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   const responsiveStyle = document.createElement("style");
   responsiveStyle.id = "rakxzBuyerShellResponsiveStyle";
   responsiveStyle.textContent = `
-    #rakxzBuyerShell .rks-brand { margin-left: 0 !important; }
+    /* Tombol kembali tetap melayang, tidak masuk ke area header */
     #rakxzGlobalBack.rks-floating-back {
-      position: fixed !important;
-      top: auto !important;
-      bottom: max(20px, env(safe-area-inset-bottom)) !important;
-      left: 16px !important;
-      right: auto !important;
-      width: 50px !important;
-      height: 50px !important;
-      display: grid !important;
-      place-items: center !important;
-      padding: 0 !important;
-      background: #ffffff !important;
-      color: #111111 !important;
-      border: 2px solid #111111 !important;
-      border-radius: 10px !important;
-      box-shadow: 4px 4px 0 #111111 !important;
-      z-index: 100001 !important;
-      transform: none;
+      position:fixed!important;
+      top:auto!important;
+      bottom:max(18px,env(safe-area-inset-bottom))!important;
+      left:14px!important;
+      right:auto!important;
+      width:48px!important;
+      height:48px!important;
+      z-index:100001!important;
     }
-    #rakxzGlobalBack.rks-floating-back:active {
-      transform: translate(2px, 2px) !important;
-      box-shadow: 2px 2px 0 #111111 !important;
-    }
-    #rakxzGlobalBack.rks-floating-back svg {
-      width: 24px !important;
-      height: 24px !important;
-      stroke: currentColor !important;
-      stroke-width: 2.5 !important;
-    }
-    #rakxzGlobalBack {
-      position: fixed !important;
-      top: auto !important;
-      bottom: max(18px, env(safe-area-inset-bottom)) !important;
-      left: 14px !important;
-      right: auto !important;
-      width: 48px !important;
-      height: 48px !important;
-      z-index: 100001 !important;
-    }
-    @media (max-width: 480px) {
+
+    @media (max-width:480px) {
       #rakxzBuyerShell {
-        height: 62px !important;
-        padding: 7px 10px !important;
-        gap: 7px !important;
+        display:grid!important;
+        grid-template-columns:40px minmax(78px,1fr) minmax(132px,38vw) 40px!important;
+        align-items:center!important;
+        column-gap:5px!important;
+        height:66px!important;
+        padding:7px 8px!important;
       }
       #rakxzBuyerShell .rks-left,
       #rakxzBuyerShell .rks-right {
-        display:flex !important;
-        align-items:center !important;
-        gap:7px !important;
-        min-width:0 !important;
+        display:contents!important;
       }
-      #rakxzBuyerShell .rks-left { flex:1 1 auto !important; }
-      #rakxzBuyerShell .rks-right { flex:0 0 auto !important; margin-left:auto !important; }
+      #rakxzBuyerShell .rks-menu-btn {
+        grid-column:1!important;
+        grid-row:1!important;
+        width:40px!important;
+        height:40px!important;
+        flex:none!important;
+        border-radius:10px!important;
+      }
       #rakxzBuyerShell .rks-brand {
-        display:block !important;
-        flex:0 1 auto !important;
-        min-width:0 !important;
-        margin:0 !important;
-        font-size:clamp(10px,3.1vw,13px) !important;
-        letter-spacing:0 !important;
-        white-space:nowrap !important;
+        display:block!important;
+        grid-column:2!important;
+        grid-row:1!important;
+        min-width:0!important;
+        width:100%!important;
+        margin:0!important;
+        overflow:visible!important;
+        white-space:nowrap!important;
+        font-size:clamp(13px,3.8vw,16px)!important;
+        line-height:1!important;
+        letter-spacing:0!important;
+        font-weight:950!important;
+      }
+      #rakxzBuyerShell .rks-balance {
+        grid-column:3!important;
+        grid-row:1!important;
+        justify-self:stretch!important;
+        box-sizing:border-box!important;
+        width:100%!important;
+        min-width:0!important;
+        max-width:none!important;
+        height:46px!important;
+        display:flex!important;
+        align-items:center!important;
+        justify-content:center!important;
+        padding:8px 5px!important;
+        overflow:visible!important;
+        text-overflow:clip!important;
+        white-space:nowrap!important;
+        text-align:center!important;
+        font-size:clamp(8.5px,2.65vw,11px)!important;
+        line-height:1.15!important;
+        letter-spacing:0!important;
+        border-width:2px!important;
+        border-radius:11px!important;
+      }
+      #rakxzBuyerShell .rks-profile {
+        grid-column:4!important;
+        grid-row:1!important;
+        width:40px!important;
+        height:40px!important;
+        flex:none!important;
+        border-radius:10px!important;
+      }
+      #rakxzBuyerShell .rks-menu-btn svg,
+      #rakxzBuyerShell .rks-profile svg {
+        width:22px!important;
+        height:22px!important;
+      }
+      body { padding-top:74px!important; }
+      #rakxzBuyerDrawer {
+        top:66px!important;
+        height:calc(100dvh - 66px)!important;
+        max-height:calc(100vh - 66px)!important;
+      }
+      #rakxzBuyerOverlay { inset:66px 0 0!important; }
+    }
+
+    @media (max-width:360px) {
+      #rakxzBuyerShell {
+        grid-template-columns:36px minmax(70px,1fr) minmax(118px,38vw) 36px!important;
+        column-gap:4px!important;
+        padding-left:6px!important;
+        padding-right:6px!important;
       }
       #rakxzBuyerShell .rks-menu-btn,
       #rakxzBuyerShell .rks-profile {
-        width:38px !important;
-        height:38px !important;
-        flex:0 0 38px !important;
-        border-radius:10px !important;
+        width:36px!important;
+        height:38px!important;
+      }
+      #rakxzBuyerShell .rks-brand {
+        font-size:clamp(12px,3.7vw,14px)!important;
       }
       #rakxzBuyerShell .rks-balance {
-        display:block !important;
-        flex:0 0 auto !important;
-        width:auto !important;
-        max-width:none !important;
-        overflow:visible !important;
-        text-overflow:clip !important;
-        white-space:nowrap !important;
-        padding:9px 9px !important;
-        font-size:clamp(8px,2.55vw,11px) !important;
-        letter-spacing:0 !important;
+        height:44px!important;
+        padding-left:3px!important;
+        padding-right:3px!important;
+        font-size:clamp(8px,2.6vw,9.5px)!important;
       }
-      #rakxzBuyerShell .rks-menu-btn svg,
-      #rakxzBuyerShell .rks-profile svg { width:20px !important; height:20px !important; }
-      body { padding-top:72px !important; }
-      #rakxzBuyerDrawer { top:62px !important; height:calc(100dvh - 62px) !important; max-height:calc(100vh - 62px) !important; }
-      #rakxzBuyerOverlay { inset:62px 0 0 !important; }
-    }
-    @media (max-width:360px) {
-      #rakxzBuyerShell { padding-left:7px !important; padding-right:7px !important; gap:4px !important; }
-      #rakxzBuyerShell .rks-left,
-      #rakxzBuyerShell .rks-right { gap:4px !important; }
-      #rakxzBuyerShell .rks-menu-btn,
-      #rakxzBuyerShell .rks-profile { width:35px !important; height:35px !important; flex-basis:35px !important; }
-      #rakxzBuyerShell .rks-brand { font-size:10px !important; }
-      #rakxzBuyerShell .rks-balance { padding:8px 6px !important; font-size:8px !important; }
-    }
-    /* Header mobile: logo terbaca dan saldo utuh tanpa menabrak profil */
-    @media (max-width:480px) {
-      #rakxzBuyerShell { display:flex !important; padding:6px 8px !important; gap:5px !important; }
-      #rakxzBuyerShell .rks-left { flex:1 1 0 !important; min-width:0 !important; gap:6px !important; }
-      #rakxzBuyerShell .rks-right { flex:0 0 auto !important; min-width:0 !important; margin-left:auto !important; gap:5px !important; }
-      #rakxzBuyerShell .rks-menu-btn,
-      #rakxzBuyerShell .rks-profile { width:37px !important; height:37px !important; flex:0 0 37px !important; }
-      #rakxzBuyerShell .rks-brand { display:block !important; flex:1 1 auto !important; min-width:0 !important; font-size:clamp(13px,3.8vw,16px) !important; font-weight:900 !important; letter-spacing:0 !important; white-space:nowrap !important; }
-      #rakxzBuyerShell .rks-balance { box-sizing:border-box !important; flex:0 1 145px !important; width:145px !important; min-width:0 !important; max-width:145px !important; padding:8px 6px !important; font-size:clamp(8px,2.65vw,10.5px) !important; line-height:1.15 !important; overflow:hidden !important; text-overflow:clip !important; white-space:nowrap !important; text-align:center !important; }
-    }
-    @media (max-width:380px) {
-      #rakxzBuyerShell { padding-left:6px !important; padding-right:6px !important; gap:4px !important; }
-      #rakxzBuyerShell .rks-left, #rakxzBuyerShell .rks-right { gap:4px !important; }
-      #rakxzBuyerShell .rks-menu-btn, #rakxzBuyerShell .rks-profile { width:34px !important; height:34px !important; flex-basis:34px !important; }
-      #rakxzBuyerShell .rks-brand { font-size:clamp(11px,3.4vw,13px) !important; }
-      #rakxzBuyerShell .rks-balance { flex-basis:132px !important; width:132px !important; max-width:132px !important; font-size:clamp(7.5px,2.5vw,9px) !important; padding:7px 4px !important; }
     }
   `;
   document.head.appendChild(responsiveStyle);
