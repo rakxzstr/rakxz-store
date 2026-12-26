@@ -63,6 +63,13 @@ function statusInfo(status) {
     };
   }
 
+  if (value === "cancelled") {
+    return {
+      text: "Dibatalkan",
+      className: "expired"
+    };
+  }
+
   if (value === "expired") {
     return {
       text: "Kedaluwarsa",
@@ -110,7 +117,7 @@ async function loadHistory() {
     if (!accessToken) return;
 
     const response = await fetch(
-      "/.netlify/functions/wallet-deposit-history",
+      "/api/wallet-deposit-history",
       {
         method: "GET",
         headers: {
