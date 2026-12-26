@@ -1817,6 +1817,42 @@ function render(orders) {
 
 // ========================================
 
+/* DETAIL AKUN BUYER */
+function buyerDetailDate(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "-" : date.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+}
+function showBuyerDetailModal(buyer) {
+  let overlay = document.getElementById("buyerDetailOverlay");
+  if (!overlay) {
+    overlay = document.createElement("div"); overlay.id = "buyerDetailOverlay";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:16px;background:rgba(2,8,23,.78);backdrop-filter:blur(5px)";
+    overlay.innerHTML = '<section style="width:min(900px,100%);max-height:90vh;overflow:auto;background:#071b35;color:#eaf4ff;border:1px solid #2874b9;border-radius:18px;padding:20px;box-shadow:0 24px 70px #0009"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="buyerDetailTitle" style="margin:0">Detail Akun Buyer</h2><button type="button" id="buyerDetailClose" class="secondary small">Tutup</button></div><p id="buyerDetailStatus" class="hint">Memuat detail akun...</p><div id="buyerDetailContent"></div></section>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener("click", event => { if (event.target === overlay) overlay.remove(); });
+    overlay.querySelector("#buyerDetailClose").addEventListener("click", () => overlay.remove());
+  }
+  overlay.querySelector("#buyerDetailTitle").textContent = "Detail Akun · @" + (buyer.username || "-");
+  const status = overlay.querySelector("#buyerDetailStatus"), content = overlay.querySelector("#buyerDetailContent");
+  status.textContent = "Memuat riwayat login, order, dan deposit..."; content.replaceChildren();
+  const section = (title, rows, fields, empty) => {
+    const wrap = document.createElement("section"); wrap.style.cssText = "margin-top:18px;padding:14px;border:1px solid #285078;border-radius:12px;background:#0b2545";
+    const heading = document.createElement("h3"); heading.textContent = title; heading.style.margin = "0 0 10px"; wrap.appendChild(heading);
+    if (!rows.length) { const p=document.createElement("p"); p.className="hint"; p.textContent=empty; wrap.appendChild(p); }
+    rows.forEach(row => { const item=document.createElement("article"); item.style.cssText="padding:10px 0;border-top:1px solid #294765;display:grid;gap:4px";
+      fields(row).forEach(value => { const p=document.createElement("p"); p.style.cssText="margin:0;font-size:13px;overflow-wrap:anywhere"; p.textContent=value; item.appendChild(p); }); wrap.appendChild(item); });
+    content.appendChild(wrap);
+  };
+  fetch("/api/admin-buyer-detail?userId="+encodeURIComponent(buyer.user_id), { headers: authHeaders(), cache: "no-store" })
+    .then(async response => { const data=await response.json(); if(!response.ok) throw new Error(data.error || "Gagal memuat detail."); return data; })
+    .then(data => {
+      status.textContent = "Riwayat akun @" + (buyer.username || "-") + " · maksimal 100 catatan per kategori."; 
+      section("Riwayat Login & Nama Perangkat", data.logins || [], row => ["Waktu: "+buyerDetailDate(row.logged_in_at), "Perangkat: "+(row.device_name||"Tidak diketahui"), "IP: "+(row.ip_address||"-"), "Lokasi: "+([row.city,row.province,row.country].filter(Boolean).join(", ")||"-")], "Belum ada riwayat login.");
+      section("Riwayat Order", data.orders || [], row => ["Order ID: "+(row.order_id||"-"), "Produk: "+([row.product,row.license].filter(Boolean).join(" · ")||"-"), "Total: "+money(row.payment_total ?? row.price ?? 0), "Status: "+(row.status||"-")+" · Pembayaran: "+(row.payment_status||"-"), "Tanggal: "+buyerDetailDate(row.created_at)], "Belum ada riwayat order.");
+      section("Riwayat Deposit", data.deposits || [], row => ["ID Deposit: "+(row.deposit_id||"-"), "Nominal: "+money(row.amount||0)+" · Total bayar: "+money(row.payment_total||0), "Status: "+(row.status||"-"), "Tanggal: "+buyerDetailDate(row.created_at), "Dibayar: "+buyerDetailDate(row.paid_at)], "Belum ada riwayat deposit.");
+    }).catch(error => { status.textContent = error.message; });
+}
 /* AKUN BUYER: pencarian, lokasi IP, saldo, dan penghapusan */
 async function loadBuyerAccounts(query = "") {
   const root=$("buyerAccountsResults"), msg=$("buyerAccountsMessage");
@@ -1835,6 +1871,7 @@ async function loadBuyerAccounts(query = "") {
       const location=document.createElement("p");location.className="hint";location.textContent="IP: "+(buyer.last_login_ip||"-")+" | Kota: "+(buyer.last_login_city||"-")+" | Provinsi: "+(buyer.last_login_region||"-")+" | Kode pos: "+(buyer.last_login_postal_code||"-");
       const last=document.createElement("p");last.className="hint";last.textContent="Login terakhir: "+formatDate(buyer.last_login_at);
       const actions=document.createElement("div");actions.className="actions";
+      const detail=document.createElement("button");detail.type="button";detail.className="secondary small";detail.textContent="Detail";detail.onclick=()=>showBuyerDetailModal(buyer);actions.appendChild(detail);
       [["Tambah Saldo","add"],["Kurangi Saldo","subtract"]].forEach(([label,direction])=>{
         const btn=document.createElement("button");btn.type="button";btn.className="secondary small";btn.textContent=label;
         btn.onclick=async()=>{
