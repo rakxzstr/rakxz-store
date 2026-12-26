@@ -411,6 +411,23 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       #rakxzBuyerShell .rks-brand { font-size:10px !important; }
       #rakxzBuyerShell .rks-balance { padding:8px 6px !important; font-size:8px !important; }
     }
+    /* Header mobile: logo terbaca dan saldo utuh tanpa menabrak profil */
+    @media (max-width:480px) {
+      #rakxzBuyerShell { display:flex !important; padding:6px 8px !important; gap:5px !important; }
+      #rakxzBuyerShell .rks-left { flex:1 1 0 !important; min-width:0 !important; gap:6px !important; }
+      #rakxzBuyerShell .rks-right { flex:0 0 auto !important; min-width:0 !important; margin-left:auto !important; gap:5px !important; }
+      #rakxzBuyerShell .rks-menu-btn,
+      #rakxzBuyerShell .rks-profile { width:37px !important; height:37px !important; flex:0 0 37px !important; }
+      #rakxzBuyerShell .rks-brand { display:block !important; flex:1 1 auto !important; min-width:0 !important; font-size:clamp(13px,3.8vw,16px) !important; font-weight:900 !important; letter-spacing:0 !important; white-space:nowrap !important; }
+      #rakxzBuyerShell .rks-balance { box-sizing:border-box !important; flex:0 1 145px !important; width:145px !important; min-width:0 !important; max-width:145px !important; padding:8px 6px !important; font-size:clamp(8px,2.65vw,10.5px) !important; line-height:1.15 !important; overflow:hidden !important; text-overflow:clip !important; white-space:nowrap !important; text-align:center !important; }
+    }
+    @media (max-width:380px) {
+      #rakxzBuyerShell { padding-left:6px !important; padding-right:6px !important; gap:4px !important; }
+      #rakxzBuyerShell .rks-left, #rakxzBuyerShell .rks-right { gap:4px !important; }
+      #rakxzBuyerShell .rks-menu-btn, #rakxzBuyerShell .rks-profile { width:34px !important; height:34px !important; flex-basis:34px !important; }
+      #rakxzBuyerShell .rks-brand { font-size:clamp(11px,3.4vw,13px) !important; }
+      #rakxzBuyerShell .rks-balance { flex-basis:132px !important; width:132px !important; max-width:132px !important; font-size:clamp(7.5px,2.5vw,9px) !important; padding:7px 4px !important; }
+    }
   `;
   document.head.appendChild(responsiveStyle);
 
