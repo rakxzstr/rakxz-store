@@ -335,9 +335,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       #rakxzBuyerShell .rks-brand {
         position:absolute!important; left:96px!important; top:50%!important;
         transform:translateY(-50%)!important; display:block!important;
-        width:max-content!important; max-width:calc(100vw - 270px)!important;
+        width:max-content!important; max-width:calc(100vw - 258px)!important;
         overflow:visible!important; white-space:nowrap!important;
-        font-size:clamp(16px,4.5vw,19px)!important;
+        font-size:clamp(19px,5.2vw,22px)!important;
         line-height:1!important; letter-spacing:0!important;
         font-weight:950!important; margin:0!important;
       }
@@ -348,8 +348,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
         box-sizing:border-box!important; display:flex!important;
         align-items:center!important; justify-content:center!important;
         width:max-content!important; min-width:max-content!important;
-        max-width:calc(100vw - 250px)!important; height:38px!important;
-        padding:5px 9px!important; margin:0!important;
+        max-width:calc(100vw - 238px)!important; height:32px!important;
+        padding:4px 8px!important; margin:0!important;
         overflow:visible!important; text-overflow:clip!important;
         white-space:nowrap!important; text-align:center!important;
         font-size:clamp(9px,2.8vw,11px)!important;
@@ -371,12 +371,12 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
     @media (max-width:380px) {
       #rakxzBuyerShell .rks-brand {
-        left:88px!important; font-size:clamp(15px,4.3vw,17px)!important;
-        max-width:calc(100vw - 245px)!important;
+        left:88px!important; font-size:clamp(17px,4.8vw,19px)!important;
+        max-width:calc(100vw - 232px)!important;
       }
       #rakxzBuyerShell .rks-balance {
-        right:52px!important; max-width:calc(100vw - 230px)!important;
-        padding-left:6px!important; padding-right:6px!important; font-size:9px!important;
+        right:52px!important; max-width:calc(100vw - 220px)!important;
+        height:30px!important; padding:3px 6px!important; font-size:8.5px!important;
       }
       #rakxzBuyerShell .rks-menu-btn,
       #rakxzBuyerShell .rks-profile { width:38px!important; height:38px!important; }
