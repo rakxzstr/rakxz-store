@@ -2,7 +2,7 @@ import { db, json } from "./_shared.mjs";
 
 function getBearerToken(event) {
   const authorization = event.headers?.authorization || event.headers?.Authorization || "";
-  return authorization.replace(/^Bearer\\s+/i, "").trim();
+  return authorization.replace(/^Bearer\s+/i, "").trim();
 }
 
 export async function handler(event) {
