@@ -1,0 +1,37 @@
+name: Build RAKXZ Buyer APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "buyer-app/**"
+      - ".github/workflows/build-rakxz-buyer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: buyer-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create --platforms=android --org id.web.rakxz --project-name rakxz_buyer .
+      - run: rm -rf test
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAKXZ-Buyer-APK
+          path: buyer-app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
