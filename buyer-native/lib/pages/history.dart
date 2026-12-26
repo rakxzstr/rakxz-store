@@ -65,7 +65,7 @@ class _HistoryPageState extends State<HistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    const depositStatus = {'paid': 'Berhasil', 'pending': 'Menunggu pembayaran', 'expired': 'Kedaluwarsa'};
+    const depositStatus = {'paid': 'Berhasil', 'pending': 'Menunggu pembayaran', 'expired': 'Kedaluwarsa', 'cancelled': 'Dibatalkan'};
     return PageList(onRefresh: _load, children: [
       if (_orders == null && _error.isEmpty) const LinearProgressIndicator(),
       Note(_error, color: red),
