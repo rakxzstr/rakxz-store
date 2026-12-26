@@ -63,7 +63,7 @@ class _BuyerPageState extends State<BuyerPage> {
       ))
       ..loadRequest(Uri.parse(startUrl));
 
-    // Upload file (misalnya di Live Chat).
+    // Upload file dari halaman Tools.
     final platform = _web.platform;
     if (Platform.isAndroid && platform is AndroidWebViewController) {
       platform.setOnShowFileSelector((params) async {
