@@ -126,6 +126,28 @@ function getDeviceId() {
   return id;
 }
 
+function getAdminDeviceName() {
+  const ua = navigator.userAgent || "";
+  const platform = navigator.userAgentData?.platform || navigator.platform || "";
+  let os = "Sistem operasi tidak diketahui";
+  if (/Android/i.test(ua)) os = "Android";
+  else if (/iPhone|iPad|iPod/i.test(ua) || /iOS/i.test(platform)) os = "iOS";
+  else if (/Windows/i.test(platform) || /Windows NT/i.test(ua)) os = "Windows";
+  else if (/Mac/i.test(platform) || /Mac OS/i.test(ua)) os = "macOS";
+  else if (/Linux/i.test(platform) || /Linux/i.test(ua)) os = "Linux";
+
+  let browser = "Browser";
+  if (/Edg\//i.test(ua)) browser = "Microsoft Edge";
+  else if (/OPR\//i.test(ua)) browser = "Opera";
+  else if (/Firefox\//i.test(ua)) browser = "Firefox";
+  else if (/SamsungBrowser\//i.test(ua)) browser = "Samsung Internet";
+  else if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) browser = "Google Chrome";
+  else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Safari";
+
+  const deviceType = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ? "Mobile" : "Desktop";
+  return (browser + " · " + os + " · " + deviceType).slice(0, 100);
+}
+
 function authHeaders() {
   return {
     "Content-Type": "application/json",
@@ -354,7 +376,7 @@ $("loginForm").addEventListener("submit", async e => {
   button.disabled=true;button.textContent="Memeriksa password...";$("loginError").textContent="";
   try{
     const deviceId=getDeviceId();
-    const response=await fetch("/api/admin-device-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,deviceId,deviceName:"Browser Admin",method})});
+    const response=await fetch("/api/admin-device-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,deviceId,deviceName:getAdminDeviceName(),method})});
     let data=await response.json();
     if(response.status===202&&data.telegramCodeRequired){
       const code=await showTelegramCodeModal();
@@ -1223,15 +1245,18 @@ async function loadAdminDevices() {
         "Terakhir digunakan: " +
         formatDate(device.last_seen_at);
 
+      const ipAddress = document.createElement("p");
+      ipAddress.className = "hint";
+      ipAddress.textContent = "Alamat IP: " + (device.ip_address || "Tidak tersedia");
+
       const location = document.createElement("p");
       location.className = "hint";
-      location.textContent =
-        "IP: " + (device.ip_address || "-") +
-        " | Kota: " + (device.city || "-") +
-        " | Provinsi: " + (device.province || "-") +
-        " | Kode pos: " + (device.postal_code || "-");
+      const area = [device.city, device.province, device.postal_code, device.country]
+        .filter(value => value && String(value).trim())
+        .join(", ");
+      location.textContent = "Lokasi IP (perkiraan): " + (area || "Belum dapat ditentukan");
 
-      card.append(name, status, created, lastSeen, location);
+      card.append(name, status, created, lastSeen, ipAddress, location);
 
       const isCurrentDevice =
         device.device_id === adminDeviceId;
@@ -1329,8 +1354,8 @@ async function loadAdminApprovals() {
     data.requests.forEach(request=>{
       const card=document.createElement("article");card.className="device-card";
       const heading=document.createElement("h3");heading.textContent=request.device_name||"Perangkat Admin";
-      const detail=document.createElement("p");detail.textContent="Metode: Persetujuan admin | IP: "+(request.ip_address||"-")+" | Kota: "+(request.city||"-")+" | Provinsi: "+(request.province||"-")+" | Kode pos: "+(request.postal_code||"-");
-      const country=document.createElement("p");country.className="hint";country.textContent="Negara: "+(request.country||"-")+" | Waktu: "+formatDate(request.requested_at);
+      const detail=document.createElement("p");detail.textContent="Metode: Persetujuan admin | IP: "+(request.ip_address||"Tidak tersedia");
+      const country=document.createElement("p");country.className="hint";country.textContent="Lokasi IP (perkiraan): "+[request.city,request.province,request.postal_code,request.country].filter(Boolean).join(", ")+" | Waktu: "+formatDate(request.requested_at);
       const buttons=document.createElement("div");buttons.className="actions";
       [["Setujui","approve"],["Tolak","reject"]].forEach(([label,decision])=>{
         const btn=document.createElement("button");btn.type="button";btn.className="secondary small";btn.textContent=label;
