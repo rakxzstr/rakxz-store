@@ -164,7 +164,7 @@ void main() {
   testWidgets('toko dan halaman produk tampil', (tester) async {
     await show(tester, StorePage(onOpenTab: (_) {}));
     expect(find.textContaining('Top Up Game'), findsOneWidget);
-    await show(tester, const LicensePage(product: 'SYAM', plans: syamPlans, custom: 'Member Custom {n} Hari'));
+    await show(tester, const PlanPage(product: 'SYAM', plans: syamPlans, custom: 'Member Custom {n} Hari'));
     expect(find.text('Rp15.000'), findsOneWidget);
     await show(tester, const WaPage());
     await show(tester, const GamePage());

@@ -65,19 +65,19 @@ class _ApkPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Screen('APK BUG', [
         _menu('SYAM', 'Pesan lewat chat admin',
-            () => _go(context, const LicensePage(product: 'SYAM', plans: syamPlans, custom: 'Member Custom {n} Hari'))),
+            () => _go(context, const PlanPage(product: 'SYAM', plans: syamPlans, custom: 'Member Custom {n} Hari'))),
         _menu('VORCELIGHT', 'Bayar dengan saldo',
-            () => _go(context, const LicensePage(product: 'VORCELIGHT', plans: vorcelightPlans, wallet: true))),
+            () => _go(context, const PlanPage(product: 'VORCELIGHT', plans: vorcelightPlans, wallet: true))),
         _menu(
             'VILLAIN CRASH',
             'Pesan lewat chat admin',
             () => _go(context,
-                const LicensePage(product: 'VILLAIN CRASH', plans: villainPlans, custom: 'MEMBER CUSTOM {n} HARI'))),
+                const PlanPage(product: 'VILLAIN CRASH', plans: villainPlans, custom: 'MEMBER CUSTOM {n} HARI'))),
       ]);
 }
 
-class LicensePage extends StatefulWidget {
-  const LicensePage({super.key, required this.product, required this.plans, this.custom, this.wallet = false});
+class PlanPage extends StatefulWidget {
+  const PlanPage({super.key, required this.product, required this.plans, this.custom, this.wallet = false});
   final String product;
   final List<Plan> plans;
 
@@ -85,10 +85,10 @@ class LicensePage extends StatefulWidget {
   final String? custom;
   final bool wallet;
   @override
-  State<LicensePage> createState() => _LicensePageState();
+  State<PlanPage> createState() => _PlanPageState();
 }
 
-class _LicensePageState extends State<LicensePage> {
+class _PlanPageState extends State<PlanPage> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   Plan? _plan;
