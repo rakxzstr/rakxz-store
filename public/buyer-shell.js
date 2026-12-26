@@ -315,6 +315,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   responsiveStyle.textContent = `
     #rakxzBuyerShell .rks-brand { margin-left: 0 !important; }
     #rakxzGlobalBack {
+      position: fixed !important;
       top: auto !important;
       bottom: max(18px, env(safe-area-inset-bottom)) !important;
       left: 14px !important;
@@ -325,42 +326,61 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     }
     @media (max-width: 480px) {
       #rakxzBuyerShell {
-        height: 60px !important;
-        padding: 6px 8px !important;
-        gap: 5px !important;
+        height: 62px !important;
+        padding: 7px 10px !important;
+        gap: 7px !important;
       }
       #rakxzBuyerShell .rks-left,
-      #rakxzBuyerShell .rks-right { gap: 5px !important; min-width: 0 !important; }
+      #rakxzBuyerShell .rks-right {
+        display:flex !important;
+        align-items:center !important;
+        gap:7px !important;
+        min-width:0 !important;
+      }
+      #rakxzBuyerShell .rks-left { flex:1 1 auto !important; }
+      #rakxzBuyerShell .rks-right { flex:0 0 auto !important; margin-left:auto !important; }
       #rakxzBuyerShell .rks-brand {
-        display: block !important;
-        margin-left: 0 !important;
-        font-size: clamp(10px, 3vw, 13px) !important;
-        letter-spacing: .1px !important;
-        white-space: nowrap !important;
+        display:block !important;
+        flex:0 1 auto !important;
+        min-width:0 !important;
+        margin:0 !important;
+        font-size:clamp(10px,3.1vw,13px) !important;
+        letter-spacing:0 !important;
+        white-space:nowrap !important;
       }
       #rakxzBuyerShell .rks-menu-btn,
       #rakxzBuyerShell .rks-profile {
-        width: 36px !important;
-        height: 36px !important;
-        flex: 0 0 36px !important;
-        border-radius: 9px !important;
+        width:38px !important;
+        height:38px !important;
+        flex:0 0 38px !important;
+        border-radius:10px !important;
       }
       #rakxzBuyerShell .rks-balance {
-        max-width: clamp(82px, 27vw, 120px) !important;
-        padding: 7px 6px !important;
-        font-size: clamp(8px, 2.5vw, 10px) !important;
-        letter-spacing: -.2px !important;
+        display:block !important;
+        flex:0 0 auto !important;
+        width:auto !important;
+        max-width:none !important;
+        overflow:visible !important;
+        text-overflow:clip !important;
+        white-space:nowrap !important;
+        padding:9px 9px !important;
+        font-size:clamp(8px,2.55vw,11px) !important;
+        letter-spacing:0 !important;
       }
       #rakxzBuyerShell .rks-menu-btn svg,
-      #rakxzBuyerShell .rks-profile svg { width: 19px !important; height: 19px !important; }
-      body { padding-top: 70px !important; }
-      #rakxzBuyerDrawer { top: 60px !important; height: calc(100dvh - 60px) !important; max-height: calc(100vh - 60px) !important; }
-      #rakxzBuyerOverlay { inset: 60px 0 0 !important; }
+      #rakxzBuyerShell .rks-profile svg { width:20px !important; height:20px !important; }
+      body { padding-top:72px !important; }
+      #rakxzBuyerDrawer { top:62px !important; height:calc(100dvh - 62px) !important; max-height:calc(100vh - 62px) !important; }
+      #rakxzBuyerOverlay { inset:62px 0 0 !important; }
     }
-    @media (max-width: 340px) {
-      #rakxzBuyerShell { padding-left: 6px !important; padding-right: 6px !important; }
-      #rakxzBuyerShell .rks-brand { font-size: 10px !important; }
-      #rakxzBuyerShell .rks-balance { max-width: 78px !important; font-size: 8px !important; }
+    @media (max-width:360px) {
+      #rakxzBuyerShell { padding-left:7px !important; padding-right:7px !important; gap:4px !important; }
+      #rakxzBuyerShell .rks-left,
+      #rakxzBuyerShell .rks-right { gap:4px !important; }
+      #rakxzBuyerShell .rks-menu-btn,
+      #rakxzBuyerShell .rks-profile { width:35px !important; height:35px !important; flex-basis:35px !important; }
+      #rakxzBuyerShell .rks-brand { font-size:10px !important; }
+      #rakxzBuyerShell .rks-balance { padding:8px 6px !important; font-size:8px !important; }
     }
   `;
   document.head.appendChild(responsiveStyle);
