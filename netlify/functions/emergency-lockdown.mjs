@@ -1,4 +1,5 @@
 import { db, json } from "./_shared.mjs";
+import { createHash, randomBytes } from "node:crypto";
 
 const MESSAGE = "Website sedang dalam perlindungan dari peretas yang ingin masuk, mohon maaf kami terpaksa mencabut semua akses login anda demi keamanan bersama";
 
@@ -86,11 +87,12 @@ export async function handler(event) {
     }, { onConflict: "id" });
     if (error) throw error;
 
-    // Cabut seluruh sesi perangkat admin. Admin harus login ulang setelah /on.
+    // Invalidasi token semua perangkat admin tanpa menghapus daftar perangkat. Admin harus login ulang setelah /on.
     if (active) {
+      const invalidatedHash = createHash("sha256").update(randomBytes(32)).digest("hex");
       const { error: revokeError } = await supabase
         .from("admin_devices")
-        .update({ is_active: false })
+        .update({ token_hash: invalidatedHash })
         .eq("is_active", true);
       if (revokeError) throw revokeError;
     }
