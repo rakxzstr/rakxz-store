@@ -1,0 +1,48 @@
+name: Build RAKXZ STORE Native App
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "buyer-native/**"
+      - ".github/workflows/build-rakxz-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Siapkan proyek Android
+        working-directory: buyer-native
+        run: |
+          flutter create --platforms=android --org id.web.rakxz --project-name rakxz_store .
+          python3 configure_android.py
+          cp -r overlay/res/. android/app/src/main/res/
+          rm -f test/widget_test.dart
+          # Lint rilis bisa crash saat memeriksa plugin (bug alat lint), jadi dilewati.
+          printf '\nallprojects { tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false } }\n' >> "$(ls android/build.gradle.kts android/build.gradle 2>/dev/null | head -1)"
+      - name: Analisis kode
+        working-directory: buyer-native
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Uji layar
+        working-directory: buyer-native
+        run: flutter test
+      - name: Build APK
+        working-directory: buyer-native
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAKXZ-STORE-NATIVE-APK
+          path: buyer-native/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
