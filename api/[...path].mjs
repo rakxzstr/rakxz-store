@@ -168,7 +168,7 @@ export default async function handler(req, res) {
 
         // Setelah /on, token buyer yang dibuat sebelum waktu pembukaan harus login ulang.
         const authorization = String(headers.authorization || headers.Authorization || "");
-        const bearer = authorization.match(/^Bearer\\s+([A-Za-z0-9._-]+)$/i)?.[1];
+        const bearer = authorization.match(/^Bearer\s+([A-Za-z0-9._-]+)$/i)?.[1];
         if (bearer && lockState?.updated_at) {
           try {
             const payloadPart = bearer.split(".")[1];
