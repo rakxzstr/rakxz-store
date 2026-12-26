@@ -1847,7 +1847,9 @@ function showBuyerDetailModal(buyer) {
   fetch("/api/admin-buyer-detail?userId="+encodeURIComponent(buyer.user_id), { headers: authHeaders(), cache: "no-store" })
     .then(async response => { const data=await response.json(); if(!response.ok) throw new Error(data.error || "Gagal memuat detail."); return data; })
     .then(data => {
-      status.textContent = "Riwayat akun @" + (buyer.username || "-") + " · maksimal 100 catatan per kategori."; 
+      status.textContent = "Informasi akun dan riwayat aktivitas buyer."; 
+      const profile = data.profile || buyer;
+      section("Informasi Akun", [profile], row => ["Nama: "+(row.display_name||"-"), "Email: "+(row.email||"-"), "Nomor HP: "+(row.phone_number||"-"), "Username: "+(row.username||"-"), "Password: Tidak dapat ditampilkan. Password akun disimpan secara aman oleh sistem autentikasi."], "Informasi akun tidak ditemukan.");
       section("Riwayat Login & Nama Perangkat", data.logins || [], row => ["Waktu: "+buyerDetailDate(row.logged_in_at), "Perangkat: "+(row.device_name||"Tidak diketahui"), "IP: "+(row.ip_address||"-"), "Lokasi: "+([row.city,row.province,row.country].filter(Boolean).join(", ")||"-")], "Belum ada riwayat login.");
       section("Riwayat Order", data.orders || [], row => ["Order ID: "+(row.order_id||"-"), "Produk: "+([row.product,row.license].filter(Boolean).join(" · ")||"-"), "Total: "+money(row.payment_total ?? row.price ?? 0), "Status: "+(row.status||"-")+" · Pembayaran: "+(row.payment_status||"-"), "Tanggal: "+buyerDetailDate(row.created_at)], "Belum ada riwayat order.");
       section("Riwayat Deposit", data.deposits || [], row => ["ID Deposit: "+(row.deposit_id||"-"), "Nominal: "+money(row.amount||0)+" · Total bayar: "+money(row.payment_total||0), "Status: "+(row.status||"-"), "Tanggal: "+buyerDetailDate(row.created_at), "Dibayar: "+buyerDetailDate(row.paid_at)], "Belum ada riwayat deposit.");
