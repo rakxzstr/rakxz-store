@@ -77,13 +77,23 @@ export async function handler(event) {
 
     const active = command === "/off";
     const supabase = db();
+    const changedAt = new Date().toISOString();
     const { error } = await supabase.from("emergency_lockdown").upsert({
       id: "global",
       is_active: active,
-      updated_at: new Date().toISOString(),
+      updated_at: changedAt,
       updated_by: adminChatId
     }, { onConflict: "id" });
     if (error) throw error;
+
+    // Cabut seluruh sesi perangkat admin. Admin harus login ulang setelah /on.
+    if (active) {
+      const { error: revokeError } = await supabase
+        .from("admin_devices")
+        .update({ is_active: false })
+        .eq("is_active", true);
+      if (revokeError) throw revokeError;
+    }
 
     await telegramReply(
       token,
