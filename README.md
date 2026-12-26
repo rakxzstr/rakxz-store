@@ -2,8 +2,8 @@
 
 ## Struktur Proyek
 
-- `public/` — Website buyer, login, dashboard, Live Chat, dan admin.
-- `netlify/functions/` — Backend autentikasi, pesanan, pembayaran, wallet, NOKOS, Live Chat, dan admin.
+- `public/` — Website buyer, login, dashboard, dan admin.
+- `netlify/functions/` — Backend autentikasi, pesanan, pembayaran, wallet, NOKOS, dan admin.
 - `supabase-setup.sql` — Setup database awal versi lama.
 - `supabase-admin-login-rate-limit.sql` — Pengaturan pembatasan percobaan login admin.
 
@@ -11,7 +11,7 @@
 
 1. Buka Supabase Dashboard → SQL Editor.
 2. `supabase-setup.sql` merupakan setup awal versi lama, bukan migrasi lengkap untuk seluruh fitur saat ini.
-3. Database aktif RAKXZ STORE sudah menggunakan tabel dan fungsi tambahan untuk buyer, wallet, pembayaran, NOKOS, admin, serta Live Chat.
+3. Database aktif RAKXZ STORE sudah menggunakan tabel dan fungsi tambahan untuk buyer, wallet, pembayaran, NOKOS, serta admin.
 4. Jangan menjalankan ulang SQL setup lama pada database aktif tanpa memeriksa dampaknya.
 5. Migrasi `supabase-payment-nokos-migration.sql` belum tersedia di repository. Jangan menganggap file tersebut tersedia atau menjalankannya dari sumber yang tidak diketahui.
 
@@ -83,15 +83,6 @@ Setelah mengubah environment variables, lakukan deploy ulang Netlify.
 - Notifikasi pesanan melalui Telegram tetap dipertahankan.
 - Konfigurasi Telegram menggunakan `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`.
 
-## Live Chat
-
-- Buyer harus login untuk menggunakan Live Chat.
-- Buyer tidak perlu memasukkan ID pesanan secara manual.
-- Sesi chat disimpan agar buyer dapat melanjutkan percakapan.
-- Pesan dan file chat mengikuti mekanisme penghapusan otomatis setelah 24 jam.
-- File Live Chat disimpan pada bucket private `live-chat-files`.
-- Pembatasan pengiriman pesan menggunakan fungsi `consume_live_chat_message_attempt`.
-
 ## Animasi dan Tampilan
 
 Website menggunakan:
@@ -118,4 +109,4 @@ Website menggunakan:
 - Netlify: https://docs.netlify.com/
 - Dipayuk: https://www.dipayuk.com/docs
 
-Jangan mengubah alur pembayaran, wallet, alokasi NOKOS, notifikasi Telegram, maupun mekanisme Live Chat tanpa audit dan pengujian yang sesuai.
+Jangan mengubah alur pembayaran, wallet, alokasi NOKOS, maupun notifikasi Telegram tanpa audit dan pengujian yang sesuai.

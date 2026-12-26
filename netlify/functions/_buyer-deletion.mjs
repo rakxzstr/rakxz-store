@@ -13,44 +13,6 @@ function isPendingPayment(value) {
   return status === "pending" || status === "menunggu pembayaran";
 }
 
-async function collectLiveChatFiles(supabase, userId) {
-  const { data: chats, error: chatError } = await supabase
-    .from("live_chats")
-    .select("id")
-    .eq("buyer_id", userId);
-
-  if (chatError) throw chatError;
-
-  const chatIds = (chats || []).map(chat => chat.id);
-  if (!chatIds.length) return [];
-
-  const paths = [];
-  const pageSize = 500;
-  let offset = 0;
-
-  while (true) {
-    const { data: messages, error } = await supabase
-      .from("live_chat_messages")
-      .select("file_path")
-      .in("chat_id", chatIds)
-      .not("file_path", "is", null)
-      .order("id", { ascending: true })
-      .range(offset, offset + pageSize - 1);
-
-    if (error) throw error;
-
-    const rows = messages || [];
-    for (const row of rows) {
-      if (row.file_path) paths.push(row.file_path);
-    }
-
-    if (rows.length < pageSize) break;
-    offset += pageSize;
-  }
-
-  return paths;
-}
-
 async function removeStorageFiles(supabase, bucket, paths) {
   const uniquePaths = [...new Set((paths || []).filter(Boolean))];
 
@@ -184,14 +146,10 @@ export async function deleteBuyerAccount(userId, autoMode = false) {
   }
 
   // Simpan semua lokasi file sebelum baris database dihapus.
-  const [chatFilePaths, paymentProofPaths] = await Promise.all([
-    collectLiveChatFiles(supabase, userId),
-    collectPaymentProofFiles(supabase, userId)
-  ]);
+  const paymentProofPaths = await collectPaymentProofFiles(supabase, userId);
 
-  // Hapus lampiran Live Chat dan bukti pembayaran dari Storage.
+  // Hapus bukti pembayaran dari Storage.
   // Jika penghapusan file gagal, hentikan proses agar tidak ada data yatim.
-  await removeStorageFiles(supabase, "live-chat-files", chatFilePaths);
   await removeStorageFiles(supabase, "payment-proofs", paymentProofPaths);
 
   // Hapus akun Auth terlebih dahulu. Jika RPC database gagal,
