@@ -426,7 +426,7 @@ try {
   if(error || !data?.session){window.location.replace('/login');}
   else {
     document.documentElement.classList.remove('auth-checking');
-    const shell=document.createElement('script');shell.type='module';shell.src='/buyer-shell.js?v=brand22-balance32-20261226';document.body.appendChild(shell);
+    const shell=document.createElement('script');shell.type='module';shell.src='/buyer-shell.js?v=bold-balance-logo23-20261226';document.body.appendChild(shell);
   }
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)window.location.replace('/login');});
 } catch(error) { console.error('Pemeriksaan login Tools gagal:',error); window.location.replace('/login'); }
