@@ -1,19 +1,34 @@
 import { randomBytes, createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 import { db, json } from "./_shared.mjs";
 
 const MAX_ATTEMPTS=5, WINDOW_SECONDS=900, BLOCK_SECONDS=900;
 function getIP(event){
   const h=event.headers||{};
-  const ip=h["x-nf-client-connection-ip"]||h["X-Nf-Client-Connection-Ip"]||"";
-  return typeof ip==="string"&&ip.trim()&&ip.length<=64&&!ip.includes(",")?ip.trim():null;
+  const direct=h["x-nf-client-connection-ip"]||h["X-Nf-Client-Connection-Ip"]||h["cf-connecting-ip"]||h["x-real-ip"]||"";
+  const forwarded=h["x-forwarded-for"]||h["X-Forwarded-For"]||"";
+  const candidates=[direct,...(typeof forwarded==="string"?forwarded.split(","):[])];
+  for(const value of candidates){
+    const ip=String(value||"").trim();
+    if(ip.length<=64&&isIP(ip))return ip;
+  }
+  return null;
 }
 function hashIP(ip,secret){return createHmac("sha256",secret).update("rakxz-admin-login:").update(ip).digest("hex");}
 async function geo(ip){
   try{
     const r=await fetch("https://ipapi.co/"+encodeURIComponent(ip)+"/json/",{headers:{"User-Agent":"RAKXZ-STORE/1.0"},signal:AbortSignal.timeout(4500)});
+    if(r.ok){
+      const d=await r.json();
+      if(!d.error&&(d.city||d.region||d.country_name||d.country_code))
+        return {province:d.region||null,city:d.city||null,postal_code:d.postal||null,country:d.country_name||d.country_code||null};
+    }
+  }catch{}
+  try{
+    const r=await fetch("https://ipwho.is/"+encodeURIComponent(ip),{headers:{"User-Agent":"RAKXZ-STORE/1.0"},signal:AbortSignal.timeout(4500)});
     if(!r.ok)return {};
-    const d=await r.json(); if(d.error)return {};
-    return {province:d.region||null,city:d.city||null,postal_code:d.postal||null,country:d.country_name||d.country_code||null};
+    const d=await r.json(); if(d.success===false)return {};
+    return {province:d.region||null,city:d.city||null,postal_code:d.postal||null,country:d.country||null};
   }catch{return {};}
 }
 export async function handler(event){
