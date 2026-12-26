@@ -370,9 +370,36 @@ async function checkDepositStatus() {
   }
 }
 
+function confirmCancelDeposit() {
+  const modal = $("cancelDepositDialog");
+  if (!modal) return Promise.resolve(false);
+  modal.hidden = false;
+  modal.setAttribute("aria-hidden", "false");
+  $("keepDepositButton")?.focus();
+  return new Promise(resolve => {
+    const finish = value => {
+      modal.hidden = true;
+      modal.setAttribute("aria-hidden", "true");
+      modal.removeEventListener("click", onBackdrop);
+      $("keepDepositButton")?.removeEventListener("click", onKeep);
+      $("confirmCancelDepositButton")?.removeEventListener("click", onConfirm);
+      document.removeEventListener("keydown", onKey);
+      resolve(value);
+    };
+    const onBackdrop = event => { if (event.target === modal) finish(false); };
+    const onKeep = () => finish(false);
+    const onConfirm = () => finish(true);
+    const onKey = event => { if (event.key === "Escape") finish(false); };
+    modal.addEventListener("click", onBackdrop);
+    $("keepDepositButton")?.addEventListener("click", onKeep);
+    $("confirmCancelDepositButton")?.addEventListener("click", onConfirm);
+    document.addEventListener("keydown", onKey);
+  });
+}
+
 async function cancelDeposit() {
   if (!activeDepositId || checkingStatus) return;
-  if (!window.confirm("Batalkan tagihan deposit ini? Pastikan pembayaran belum dilakukan.")) return;
+  if (!await confirmCancelDeposit()) return;
 
   const button = $("cancelDepositButton");
   button.disabled = true;
