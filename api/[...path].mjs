@@ -41,6 +41,8 @@ import * as updateStoreStatus from "../netlify/functions/update-store-status.mjs
 import * as walletDepositHistory from "../netlify/functions/wallet-deposit-history.mjs";
 import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status.mjs";
 import * as passwordRecoveryRequest from "../netlify/functions/password-recovery-request.mjs";
+import * as emergencyLockdown from "../netlify/functions/emergency-lockdown.mjs";
+import { db } from "../netlify/functions/_shared.mjs";
 
 const functions = {
   "otp": otp.handler,
@@ -84,7 +86,8 @@ const functions = {
   "update-store-status": updateStoreStatus.handler,
   "wallet-deposit-history": walletDepositHistory.handler,
   "wallet-deposit-status": walletDepositStatus.handler,
-  "password-recovery-request": passwordRecoveryRequest.handler
+  "password-recovery-request": passwordRecoveryRequest.handler,
+  "emergency-lockdown": emergencyLockdown.handler
 };
 
 async function readRawBody(req) {
@@ -138,6 +141,38 @@ export default async function handler(req, res) {
         url.searchParams.entries()
       )
     };
+
+    const lockdownExempt = new Set([
+      "emergency-lockdown",
+      "dipayku-webhook",
+      "store-status",
+      "get-nokos-stock",
+      "get-game-topup-catalog"
+    ]);
+
+    if (!lockdownExempt.has(functionName)) {
+      try {
+        const { data: lockState, error: lockError } = await db()
+          .from("emergency_lockdown")
+          .select("is_active")
+          .eq("id", "global")
+          .maybeSingle();
+
+        if (lockError) throw lockError;
+        if (lockState?.is_active === true) {
+          return res.status(503).json({
+            code: "EMERGENCY_LOCKDOWN",
+            error: "Website sedang dalam perlindungan dari peretas yang ingin masuk, mohon maaf kami terpaksa mencabut semua akses login anda demi keamanan bersama"
+          });
+        }
+      } catch (lockError) {
+        console.error("Emergency lockdown check failed:", lockError);
+        return res.status(503).json({
+          code: "SECURITY_STATUS_UNAVAILABLE",
+          error: "Layanan akun sementara tidak tersedia karena status keamanan belum dapat diverifikasi."
+        });
+      }
+    }
 
     const result = await selectedFunction(event);
 
