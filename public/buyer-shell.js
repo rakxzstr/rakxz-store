@@ -314,6 +314,35 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   responsiveStyle.id = "rakxzBuyerShellResponsiveStyle";
   responsiveStyle.textContent = `
     #rakxzBuyerShell .rks-brand { margin-left: 0 !important; }
+    #rakxzGlobalBack.rks-floating-back {
+      position: fixed !important;
+      top: auto !important;
+      bottom: max(20px, env(safe-area-inset-bottom)) !important;
+      left: 16px !important;
+      right: auto !important;
+      width: 50px !important;
+      height: 50px !important;
+      display: grid !important;
+      place-items: center !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #111111 !important;
+      border: 2px solid #111111 !important;
+      border-radius: 10px !important;
+      box-shadow: 4px 4px 0 #111111 !important;
+      z-index: 100001 !important;
+      transform: none;
+    }
+    #rakxzGlobalBack.rks-floating-back:active {
+      transform: translate(2px, 2px) !important;
+      box-shadow: 2px 2px 0 #111111 !important;
+    }
+    #rakxzGlobalBack.rks-floating-back svg {
+      width: 24px !important;
+      height: 24px !important;
+      stroke: currentColor !important;
+      stroke-width: 2.5 !important;
+    }
     #rakxzGlobalBack {
       position: fixed !important;
       top: auto !important;
