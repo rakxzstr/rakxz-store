@@ -55,12 +55,16 @@ export async function handler(event) {
   const adminChatId = String(process.env.TELEGRAM_CHAT_ID || "");
   if (!token || !adminChatId) return json(503, { error: "Konfigurasi Telegram belum lengkap." });
 
+  let responseChatId = null;
+  let requestedCommand = null;
+
   try {
     const update = JSON.parse(event.body || "{}");
     const message = update.message;
     const chat = message?.chat;
     const sender = message?.from;
     const text = String(message?.text || "").trim();
+    responseChatId = chat?.id ?? null;
 
     if (!message || chat?.type !== "private" ||
         String(chat.id) !== adminChatId ||
@@ -108,6 +112,22 @@ export async function handler(event) {
     return json(200, { ok: true, active });
   } catch (error) {
     console.error("Emergency Telegram command failed:", error);
+
+    // Beri tahu admin melalui Telegram jika proses /on atau /off gagal.
+    // Jika penyimpanan status sudah berhasil tetapi langkah berikutnya gagal,
+    // pesan ini memperingatkan bahwa status mungkin sudah berubah sebagian.
+    if (responseChatId !== null && (requestedCommand === "/on" || requestedCommand === "/off")) {
+      try {
+        await telegramReply(
+          token,
+          responseChatId,
+          `❌ GAGAL MEMPROSES ${requestedCommand}. Website belum dapat dipastikan berada pada status yang diminta. Periksa konfigurasi Supabase dan log deployment, lalu cek status keamanan sebelum mengulangi perintah.`
+        );
+      } catch (replyError) {
+        console.error("Failed to send emergency failure reply:", replyError);
+      }
+    }
+
     return json(500, { error: "Gagal memproses perintah darurat." });
   }
 }
