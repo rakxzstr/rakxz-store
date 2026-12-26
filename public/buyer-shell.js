@@ -310,6 +310,61 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   document.head.appendChild(style);
 
+  const responsiveStyle = document.createElement("style");
+  responsiveStyle.id = "rakxzBuyerShellResponsiveStyle";
+  responsiveStyle.textContent = `
+    #rakxzBuyerShell .rks-brand { margin-left: 0 !important; }
+    #rakxzGlobalBack {
+      top: auto !important;
+      bottom: max(18px, env(safe-area-inset-bottom)) !important;
+      left: 14px !important;
+      right: auto !important;
+      width: 48px !important;
+      height: 48px !important;
+      z-index: 100001 !important;
+    }
+    @media (max-width: 480px) {
+      #rakxzBuyerShell {
+        height: 60px !important;
+        padding: 6px 8px !important;
+        gap: 5px !important;
+      }
+      #rakxzBuyerShell .rks-left,
+      #rakxzBuyerShell .rks-right { gap: 5px !important; min-width: 0 !important; }
+      #rakxzBuyerShell .rks-brand {
+        display: block !important;
+        margin-left: 0 !important;
+        font-size: clamp(10px, 3vw, 13px) !important;
+        letter-spacing: .1px !important;
+        white-space: nowrap !important;
+      }
+      #rakxzBuyerShell .rks-menu-btn,
+      #rakxzBuyerShell .rks-profile {
+        width: 36px !important;
+        height: 36px !important;
+        flex: 0 0 36px !important;
+        border-radius: 9px !important;
+      }
+      #rakxzBuyerShell .rks-balance {
+        max-width: clamp(82px, 27vw, 120px) !important;
+        padding: 7px 6px !important;
+        font-size: clamp(8px, 2.5vw, 10px) !important;
+        letter-spacing: -.2px !important;
+      }
+      #rakxzBuyerShell .rks-menu-btn svg,
+      #rakxzBuyerShell .rks-profile svg { width: 19px !important; height: 19px !important; }
+      body { padding-top: 70px !important; }
+      #rakxzBuyerDrawer { top: 60px !important; height: calc(100dvh - 60px) !important; max-height: calc(100vh - 60px) !important; }
+      #rakxzBuyerOverlay { inset: 60px 0 0 !important; }
+    }
+    @media (max-width: 340px) {
+      #rakxzBuyerShell { padding-left: 6px !important; padding-right: 6px !important; }
+      #rakxzBuyerShell .rks-brand { font-size: 10px !important; }
+      #rakxzBuyerShell .rks-balance { max-width: 78px !important; font-size: 8px !important; }
+    }
+  `;
+  document.head.appendChild(responsiveStyle);
+
   const shell = document.createElement("header");
   shell.id = "rakxzBuyerShell";
 
