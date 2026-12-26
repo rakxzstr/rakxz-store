@@ -183,3 +183,20 @@ html:not(#_):not(#__):not(#___) body #rakxzGlobalBack.rks-floating-back{
  html:not(#_):not(#__):not(#___) body #rakxzBuyerShell .rks-brand{font-size:9px!important}
  html:not(#_):not(#__):not(#___) body #rakxzBuyerShell .rks-balance{max-width:70px!important;font-size:7px!important}
 }
+
+/* Logo "RAKXZ STORE" besar di semua halaman buyer dan semua ukuran layar */
+html:not(#_):not(#__):not(#___):not(#____) body #rakxzBuyerShell .rks-brand{
+  position:static!important;transform:none!important;left:auto!important;margin:0!important;
+  display:block!important;width:auto!important;max-width:none!important;overflow:visible!important;
+  font-size:26px!important;font-weight:800!important;line-height:1!important;letter-spacing:-.3px!important;white-space:nowrap!important}
+html:not(#_):not(#__):not(#___):not(#____) body #rakxzBuyerShell .rks-balance{max-width:none!important;text-overflow:clip!important}
+html:not(#_):not(#__):not(#___) body :is(header,.top) a.brand{font-size:26px!important;line-height:1.1!important;white-space:nowrap!important}
+@media(max-width:480px){
+  html:not(#_):not(#__):not(#___):not(#____) body #rakxzBuyerShell{display:flex!important;align-items:center!important}
+  html:not(#_):not(#__):not(#___):not(#____) body #rakxzBuyerShell :is(.rks-left,.rks-right){display:flex!important;align-items:center!important;gap:6px!important}
+  html:not(#_):not(#__):not(#___):not(#____) body #rakxzBuyerShell :is(.rks-menu-btn,.rks-profile,.rks-balance){
+    position:static!important;transform:none!important;left:auto!important;right:auto!important;margin:0!important}
+  html:not(#_):not(#__):not(#___):not(#____) body #rakxzBuyerShell .rks-brand{font-size:clamp(16px,5.2vw,23px)!important}
+  html:not(#_):not(#__):not(#___):not(#____) body #rakxzBuyerShell .rks-balance{min-width:0!important;font-size:clamp(8px,2.5vw,11px)!important}
+  html:not(#_):not(#__):not(#___) body :is(header,.top) a.brand{font-size:clamp(18px,5.6vw,23px)!important}
+}
