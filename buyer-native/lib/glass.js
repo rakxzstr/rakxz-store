@@ -16,32 +16,89 @@
       body{background:transparent!important}
       body *{transition-property:transform,opacity,visibility!important;text-shadow:none!important}
       ::placeholder{color:#5b7488!important;opacity:1!important}
-      #rk-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-      #rk-bg i{position:absolute;display:block;border-radius:50%;will-change:transform}
-      #rk-bg .orb{width:70vmax;height:70vmax}
-      #rk-bg .o1{left:-34vmax;top:-26vmax;background:rgba(125,211,252,.45);animation:rk-a 14s ease-in-out infinite alternate}
-      #rk-bg .o2{right:-42vmax;top:28vh;background:rgba(186,230,253,.75);animation:rk-b 18s ease-in-out infinite alternate}
-      #rk-bg .o3{left:-30vmax;bottom:-42vmax;background:rgba(56,189,248,.28);animation:rk-a 22s ease-in-out infinite alternate-reverse}
-      #rk-bg .grid{inset:0;border-radius:0;opacity:.13;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M34 0H0V34' fill='none' stroke='%230284c7'/%3E%3C/svg%3E")}
-      #rk-bg .scan{left:0;right:0;top:-4px;height:2px;border-radius:0;background:rgba(14,165,233,.45);animation:rk-scan 7s linear infinite}
-      #rk-bg .dot{width:5px;height:5px;bottom:-10px;background:#0ea5e9;animation:rk-up linear infinite}
+      #rk-bg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
       .rk-ripple{position:fixed;z-index:2147483647;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;border:2px solid #0ea5e9;animation:rk-ripple .55s ease-out forwards}
-      @keyframes rk-a{to{transform:translate3d(18vmax,12vmax,0) scale(1.15)}}
-      @keyframes rk-b{to{transform:translate3d(-16vmax,18vmax,0) scale(.85)}}
-      @keyframes rk-scan{to{transform:translate3d(0,160vh,0)}}
-      @keyframes rk-up{0%{transform:translate3d(0,0,0);opacity:0}15%{opacity:.9}100%{transform:translate3d(30px,-105vh,0);opacity:0}}
       @keyframes rk-ripple{from{transform:scale(.15);opacity:1}to{transform:scale(1.2);opacity:0}}
-      @media (prefers-reduced-motion:reduce){#rk-bg i,.rk-ripple{animation:none!important}}
+      @media (prefers-reduced-motion:reduce){.rk-ripple{animation:none!important}}
     `;
     root.appendChild(style);
 
-    const bg = document.createElement('div');
+    // Latar "jaringan digital": simpul terhubung, heksagon, jalur data, dan radar. Warna datar.
+    const bg = document.createElement('canvas');
     bg.id = 'rk-bg';
     bg.setAttribute('aria-hidden', 'true');
-    const add = (cls, css) => { const i = document.createElement('i'); i.className = cls; if (css) i.style.cssText = css; bg.appendChild(i); };
-    ['orb o1', 'orb o2', 'orb o3', 'grid', 'scan'].forEach(c => add(c));
-    for (let n = 0; n < 12; n++) add('dot', `left:${(n * 83) % 100}%;animation-duration:${9 + (n % 5) * 2}s;animation-delay:-${(n * 17) % 13}s`);
     root.appendChild(bg);
+    const ctx = bg.getContext('2d');
+    let W = 0, H = 0;
+    const resize = () => {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      bg.width = W * ratio; bg.height = H * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    const TAU = Math.PI * 2;
+    const frac = v => v - Math.floor(v);
+    const circle = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+    const line = (points, color, width) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.stroke();
+    };
+    const draw = t => { // t: 0..1, satu putaran 24 detik
+      ctx.clearRect(0, 0, W, H);
+      circle(W * (0.05 + 0.2 * Math.sin(t * TAU)), H * 0.08, W * 0.5, 'rgba(125,211,252,.35)');
+      circle(W * (1.02 - 0.2 * Math.sin(t * TAU)), H * 0.6, W * 0.58, 'rgba(186,230,253,.65)');
+      for (let n = 0; n < 3; n++) { // radar
+        const p = frac(t * 6 + n / 3);
+        ctx.strokeStyle = `rgba(2,132,199,${0.42 * (1 - p)})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, W * 0.55 * p, 0, TAU); ctx.stroke();
+      }
+      for (let n = 0; n < 6; n++) { // heksagon berputar
+        const x = W * frac(n * 0.381 + 0.1) + 18 * Math.sin(t * TAU * 2 + n);
+        const y = H * frac(n * 0.618 + 0.15) + 24 * Math.cos(t * TAU * 3 + n * 2);
+        const r = 16 + (n % 3) * 11, turn = t * TAU * (n % 2 ? 2 : -2);
+        const hex = Array.from({ length: 7 }, (_, k) => [x + r * Math.cos(turn + k * TAU / 6), y + r * Math.sin(turn + k * TAU / 6)]);
+        line(hex, 'rgba(2,132,199,.46)', 1.5);
+      }
+      const nodes = Array.from({ length: 24 }, (_, n) => [
+        W * frac(n * 0.618 + 0.07) + 26 * Math.sin(t * TAU * (1 + n % 3) + n),
+        H * frac(n * 0.414 + 0.03) + 32 * Math.cos(t * TAU * (1 + n % 2) + n * 1.7)]);
+      const reach = W * 0.3;
+      nodes.forEach((a, i) => nodes.slice(i + 1).forEach(b => {
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (d < reach) line([a, b], `rgba(2,132,199,${0.48 * (1 - d / reach)})`, 1);
+      }));
+      nodes.forEach(([x, y], n) => circle(x, y, 2 + (n % 4 === 0 ? 1.5 : 0), 'rgba(2,132,199,.72)'));
+      for (let n = 0; n < 4; n++) { // jalur data dengan paket yang berjalan
+        const y = H * (0.18 + n * 0.22), bend = W * (0.3 + 0.12 * n), drop = n % 2 ? -46 : 46;
+        const path = [[0, y], [bend, y], [bend + 46, y + drop], [W, y + drop]];
+        line(path, 'rgba(2,132,199,.24)', 1.5);
+        const at = u => {
+          const lengths = path.slice(1).map((q, i) => Math.hypot(q[0] - path[i][0], q[1] - path[i][1]));
+          let left = u * lengths.reduce((a, b) => a + b, 0);
+          for (let i = 0; i < lengths.length; i++) {
+            if (left <= lengths[i]) return path[i].map((v, k) => v + (path[i + 1][k] - v) * left / lengths[i]);
+            left -= lengths[i];
+          }
+          return path[path.length - 1];
+        };
+        const head = frac(t * (4 + n) + n * 0.27);
+        for (let k = 0; k < 6; k++) {
+          const [x, yy] = at(Math.max(0, head - k * 0.018));
+          circle(x, yy, 3.4 - k * 0.45, `rgba(14,165,233,${0.9 - k * 0.14})`);
+        }
+      }
+    };
+    resize();
+    addEventListener('resize', resize);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let last = 0;
+    const loop = now => { // 30 fps cukup dan hemat baterai
+      if (now - last >= 33) { last = now; draw(frac(now / 24000)); }
+      if (!reduced.matches) requestAnimationFrame(loop);
+    };
+    draw(0);
+    if (!reduced.matches) requestAnimationFrame(loop);
 
     const parse = value => {
       const m = /rgba?\(([^)]+)\)/.exec(value || '');
@@ -89,7 +146,7 @@
       }
       if (floating) return { bg: 'rgba(240,250,255,.92)', blur: true };
       if (el === document.body || (el.offsetWidth >= innerWidth * 0.98 && el.offsetHeight >= innerHeight * 0.9)) return { bg: 'transparent' };
-      if (base.lum > 0.6) return { bg: 'rgba(255,255,255,.62)' };
+      if (base.lum > 0.6) return { bg: 'rgba(255,255,255,.55)' };
       return { bg: '#0c4a6e', white: true };
     };
 

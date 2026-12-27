@@ -46,4 +46,13 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Isi email dan password'), findsOneWidget);
   });
+
+  testWidgets('animasi latar dan loading berjalan tanpa error', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: glassTheme(), home: const TechBackground(child: TechLoader())));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 700));
+    }
+    expect(find.byType(OrbitLogo), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

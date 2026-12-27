@@ -228,12 +228,12 @@ class _StorePageState extends State<StorePage> {
               // Tirai pemuatan supaya tema terang website tidak sempat terlihat.
               IgnorePointer(
                 ignoring: !covered,
-                child: AnimatedOpacity(
-                  opacity: covered ? 1 : 0,
-                  duration: const Duration(milliseconds: 250),
+                // Layar loading memudar halus saat halaman sudah siap.
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 350),
                   child: covered
-                      ? const TechBackground(child: Center(child: OrbitLogo()))
-                      : const ColoredBox(color: ice, child: SizedBox.expand()),
+                      ? const TechBackground(key: ValueKey('loading'), child: TechLoader())
+                      : const SizedBox.expand(),
                 ),
               ),
               if (progress < 100)

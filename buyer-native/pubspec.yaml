@@ -1,7 +1,7 @@
 name: rakxz_store
 description: Aplikasi pembeli RAKXZ STORE (login asli Flutter, isi website dengan tema glass).
 publish_to: none
-version: 3.0.1+6
+version: 3.0.2+7
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
