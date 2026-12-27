@@ -452,6 +452,7 @@ function hideStoreClosedMessage() {
 // ==================================================
 
 function show(id) {
+  if (id === "successPanel") $("successPanel")?.classList.remove("has-receipt");
   const views = [
     "homeView",
     "apkBugView",
@@ -749,41 +750,32 @@ function formatOrderDate(value) {
 function renderVorcelightReceipt(order) {
   const details = $("paymentDetails");
   if (!details) return;
-  details.replaceChildren();
-  const rows = [
-    ["Order ID", order.order_id || order.orderId || "—"],
-    ["Produk", "VORCELIGHT" + (order.license ? " — " + order.license : "")],
-    ["Harga", money(order.price ?? order.total ?? order.payment_total ?? 0)],
-    ["Status Pesanan", order.status || "Akun Sedang Dibuat"],
-    ["Tanggal Pemesanan", formatOrderDate(order.created_at || order.createdAt)],
-    ["Username request", order.username || "—"],
-    ["Password request", order.request_password || order.password || "—"]
-  ];
-  const box = document.createElement("div");
-  box.className = "success-payment-info";
-  rows.forEach(([label, value]) => {
-    const row = document.createElement("div");
-    row.className = "success-payment-row";
-    const name = document.createElement("span");
-    name.textContent = label + " :";
-    const content = document.createElement("strong");
-    content.textContent = value;
-    row.append(name, content);
-    box.appendChild(row);
+  const status = order.status || "Akun Sedang Dibuat";
+  const rejected = status === "Ditolak";
+  const orderCode = order.order_id || order.orderId || "";
+  window.rakxzReceipt(details, {
+    tone: rejected ? "bad" : /berhasil|selesai/i.test(status) ? "ok" : "wait",
+    title: rejected ? "Pesanan Ditolak" : "Pembayaran Berhasil",
+    subtitle: rejected ? order.rejection_reason || "Silakan hubungi admin." : "Status pesanan diperbarui otomatis.",
+    total: money(order.price ?? order.total ?? order.payment_total ?? 0),
+    status,
+    orderId: orderCode,
+    rows: [
+      ["ID Order", orderCode || "—"],
+      ["Produk", "VORCELIGHT"],
+      ["Lisensi", order.license],
+      ["Tanggal", formatOrderDate(order.created_at || order.createdAt)],
+      ["Pembayaran", "Saldo wallet"],
+      ["Username", order.username || "—"],
+      ["Password", order.request_password || order.password || "—"]
+    ],
+    note: rejected ? "" : "Unduh aplikasinya kalau belum ada. Tunggu status pesanan berhasil, lalu login dengan akun yang di-request.",
+    actions: [
+      ...(rejected ? [] : [{ label: "Download Vorcelight", main: true, external: true,
+        href: "https://www.mediafire.com/folder/mroab30gysaur/Vorcelight+terbaru" }]),
+      { label: "Riwayat Order", href: "/history.html" }
+    ]
   });
-  details.appendChild(box);
-  const note = document.createElement("p");
-  note.textContent = "Download aplikasi jika belum download, tunggu tatus pesanan menjadi berhasil dan silahkan login menggunakan akun yang di-request.";
-  note.className = "muted";
-  note.style.cssText = "margin:14px 0 10px;line-height:1.7;font-weight:700";
-  const download = document.createElement("a");
-  download.href = "https://www.mediafire.com/folder/mroab30gysaur/Vorcelight+terbaru";
-  download.target = "_blank";
-  download.rel = "noopener noreferrer";
-  download.className = "primary menu-link";
-  download.textContent = "Download Vorcelight";
-  download.style.cssText = "display:inline-flex;justify-content:center;margin:8px 0 4px";
-  details.append(note, download);
 }
 
 function openVorcelightPayment(license) {
@@ -1562,6 +1554,7 @@ function renderNokosResult(order, resultBox) {
 // ==================================================
 
 function renderOrderResult(order) {
+  $("successPanel")?.classList.remove("has-receipt");
   let statusBox = $("liveOrderStatus");
   let resultBox = $("loginResult");
 
@@ -2169,31 +2162,28 @@ function openGameProduct(key, name) {
   renderItems("Semua Nominal");
 }
 
-function renderManualOrderReceipt(order, productLabel) {
+function renderManualOrderReceipt(order, productLabel, accountId) {
   const details = $("paymentDetails");
   if (!details) return;
-  details.replaceChildren();
-  const box = document.createElement("div");
-  box.className = "success-payment-info";
-  [
-    ["ID Order", order.orderId],
-    ["Produk", productLabel],
-    ["Nominal", order.itemName || "-"],
-    ["Total", money(order.total || 0)],
-    ["Status", order.status || "Menunggu"],
-    ["Pembayaran", "Lunas melalui saldo wallet"],
-    ["Catatan", "Pesanan akan diproses manual oleh admin."]
-  ].forEach(([label, value]) => {
-    const row = document.createElement("div");
-    row.className = "success-payment-row";
-    const title = document.createElement("span");
-    title.textContent = label + " :";
-    const content = document.createElement("strong");
-    content.textContent = String(value ?? "-");
-    row.append(title, content);
-    box.appendChild(row);
+  window.rakxzReceipt(details, {
+    title: "Pesanan Berhasil Dibuat",
+    subtitle: "Pembayaran sudah diterima.",
+    total: money(order.total || 0),
+    status: order.status || "Menunggu diproses",
+    tone: "wait",
+    orderId: order.orderId,
+    rows: [
+      ["ID Order", order.orderId],
+      ["Produk", productLabel],
+      ["ID Akun Game", accountId],
+      ["Nominal", order.itemName],
+      ["Tanggal", formatOrderDate(order.createdAt || new Date().toISOString())],
+      ["Pembayaran", "Saldo wallet"],
+      ["Sisa saldo", order.balance === undefined ? "" : money(order.balance)]
+    ],
+    note: "Pesanan akan diproses manual oleh admin.",
+    actions: [{ label: "Riwayat Order", href: "/history.html", main: true }]
   });
-  details.appendChild(box);
 }
 
 let pendingGameOrderId = null;
@@ -2273,6 +2263,7 @@ async function purchaseGameTopup() {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Top Up Game gagal dibuat.");
     orderId = result.orderId;
+    const accountId = pendingGameAccountId;
     pendingGameOrderId = null;
     pendingGameAccountId = "";
     localStorage.setItem(LAST_ORDER_KEY, orderId);
@@ -2281,7 +2272,7 @@ async function purchaseGameTopup() {
     if ($("orderPageHeading")) $("orderPageHeading").textContent = "Pesanan Berhasil Dibuat";
     if ($("finalOrderId")) $("finalOrderId").hidden = true;
     if ($("copyOrder")) $("copyOrder").hidden = true;
-    renderManualOrderReceipt(result, "TOP UP GAME — " + result.gameName);
+    renderManualOrderReceipt(result, "TOP UP GAME — " + result.gameName, accountId);
     window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
     message.textContent = "";
   } catch (error) {
@@ -2332,12 +2323,28 @@ async function submitWaServiceOrder(event) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Suntik Saluran gagal dibuat.");
     $("waOrderSuccess").classList.remove("hidden");
-    $("waSuccessCategory").textContent = "WhatsApp";
-    $("waSuccessService").textContent = "Suntik Pengikut Saluran";
-    $("waSuccessQuantity").textContent = pricing.quantity.toLocaleString("id-ID");
-    $("waSuccessTotal").textContent = money(result.total || pricing.total);
-    $("waSuccessLink").textContent = link;
-    $("waSuccessOrderId").textContent = result.orderId || "-";
+    window.rakxzReceipt($("waOrderSuccess"), {
+      title: "Order Berhasil",
+      subtitle: "Pembayaran sudah diterima.",
+      total: money(result.total || pricing.total),
+      status: "Menunggu diproses",
+      tone: "wait",
+      orderId: result.orderId,
+      rows: [
+        ["ID Order", result.orderId || "-"],
+        ["Layanan", "Suntik Pengikut Saluran"],
+        ["Jumlah", pricing.quantity.toLocaleString("id-ID")],
+        ["Link saluran", link],
+        ["Tanggal", formatOrderDate(new Date().toISOString())],
+        ["Pembayaran", "Saldo wallet"],
+        ["Sisa saldo", result.balance === undefined ? "" : money(result.balance)]
+      ],
+      note: "Admin akan memproses pesanan ini secara manual.",
+      actions: [
+        { label: "Riwayat Order", href: "/history.html", main: true },
+        { label: "Pesan lagi", onClick: () => $("openWaServices").click() }
+      ]
+    });
     form.classList.add("hidden");
     $("waValidationMessage").textContent = "Pesanan berhasil dibuat. Admin akan memprosesnya secara manual.";
     window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
