@@ -19,6 +19,19 @@ const supabase =
 
 window.rakxzSupabaseClient = supabase;
 
+async function fetchWithSessionRefresh(url, options = {}) {
+  let response = await fetch(url, options);
+  if (response.status !== 401) return response;
+
+  // Perbarui access token sekali sebelum menganggap sesi buyer berakhir.
+  const { data, error } = await supabase.auth.refreshSession();
+  if (error || !data?.session?.access_token) return response;
+
+  const headers = new Headers(options.headers || {});
+  headers.set("Authorization", "Bearer " + data.session.access_token);
+  return fetch(url, { ...options, headers });
+}
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -127,13 +140,13 @@ async function loadHistory(silent = false) {
 
     // Minta server menanyakan status NOKOS terbaru ke penyedia nomor.
     if (silent && shown.includes('data-live="1"')) {
-      await fetch("/api/otp?action=sync", {
+      await fetchWithSessionRefresh("/api/otp?action=sync", {
         headers: { Authorization: "Bearer " + session.access_token },
         cache: "no-store"
       }).catch(() => {});
     }
 
-    const response = await fetch(
+    const response = await fetchWithSessionRefresh(
       "/api/order-history",
       {
         method: "GET",
