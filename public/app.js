@@ -2084,6 +2084,21 @@ function gameProductCategory(item) {
   return "Item Spesial";
 }
 
+function gameCurrencyTabName(key) {
+  const names = {
+    aov: "Voucher",
+    blood: "Gold",
+    codm: "CP",
+    delta: "Delta Coins",
+    fc: "FC Points",
+    ff: "Diamond",
+    hok: "Token",
+    ml: "Diamond",
+    pubg: "UC"
+  };
+  return names[key] || "Mata Uang";
+}
+
 function openGameProduct(key, name) {
   // Pindahkan tampilan terlebih dahulu agar navigasi tidak tertahan
   // jika ada elemen katalog yang gagal diinisialisasi.
@@ -2140,12 +2155,18 @@ function openGameProduct(key, name) {
     });
   }
 
-  const tabNames = ["Semua Nominal", ...categories];
-  tabNames.forEach((category, index) => {
+  const tabItems = [
+    { category: "Semua Nominal", label: "Semua Nominal" },
+    ...categories.map(category => ({
+      category,
+      label: category === "Mata Uang Game" ? gameCurrencyTabName(key) : category
+    }))
+  ];
+  tabItems.forEach(({ category, label }, index) => {
     const tab = document.createElement("button");
     tab.type = "button";
     tab.className = "game-product-tab" + (index === 0 ? " active" : "");
-    tab.textContent = category;
+    tab.textContent = label;
     tab.setAttribute("aria-pressed", index === 0 ? "true" : "false");
     tab.addEventListener("click", () => {
       tabs.querySelectorAll(".game-product-tab").forEach(el => {
