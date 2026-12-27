@@ -17,6 +17,19 @@ const supabase =
 
 window.rakxzSupabaseClient = supabase;
 
+async function fetchWithSessionRefresh(url, options = {}) {
+  let response = await fetch(url, options);
+  if (response.status !== 401) return response;
+
+  // Perbarui access token sekali sebelum menganggap sesi buyer berakhir.
+  const { data, error } = await supabase.auth.refreshSession();
+  if (error || !data?.session?.access_token) return response;
+
+  const headers = new Headers(options.headers || {});
+  headers.set("Authorization", "Bearer " + data.session.access_token);
+  return fetch(url, { ...options, headers });
+}
+
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
@@ -42,7 +55,7 @@ async function getSession() {
 }
 
 async function requestProfile(method = "GET", body = null) {
-  const response = await fetch(
+  const response = await fetchWithSessionRefresh(
     "/api/buyer-profile",
     {
       method,
