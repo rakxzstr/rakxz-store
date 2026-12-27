@@ -49,7 +49,7 @@ class _StorePageState extends State<StorePage> {
     super.initState();
     web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(night)
+      ..setBackgroundColor(ice)
       ..setNavigationDelegate(NavigationDelegate(
         onProgress: (value) => setState(() => progress = value),
         onPageStarted: (url) {
@@ -233,12 +233,12 @@ class _StorePageState extends State<StorePage> {
                   duration: const Duration(milliseconds: 250),
                   child: covered
                       ? const TechBackground(child: Center(child: OrbitLogo()))
-                      : const ColoredBox(color: night, child: SizedBox.expand()),
+                      : const ColoredBox(color: ice, child: SizedBox.expand()),
                 ),
               ),
               if (progress < 100)
                 LinearProgressIndicator(
-                    value: progress / 100, minHeight: 2, color: cyan, backgroundColor: Colors.transparent),
+                    value: progress / 100, minHeight: 2, color: deep, backgroundColor: Colors.transparent),
               if (failed)
                 TechBackground(
                   child: Center(

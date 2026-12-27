@@ -3,23 +3,28 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-const night = Color(0xFF060B1A);
-const cyan = Color(0xFF38E1FF);
-const violet = Color(0xFF8B5CF6);
-const soft = Color(0xFFA9B8D4);
+const ice = Color(0xFFD7F0FD);
+const sky = Color(0xFF7DD3FC);
+const deep = Color(0xFF0284C7);
+const ink = Color(0xFF06283D);
+const soft = Color(0xFF45637A);
 
-ThemeData glassTheme() => ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: cyan, brightness: Brightness.dark),
-      scaffoldBackgroundColor: night,
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white.withValues(alpha: .06),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    );
+ThemeData glassTheme() {
+  final scheme = ColorScheme.fromSeed(seedColor: sky).copyWith(primary: deep, onSurface: ink);
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: ice,
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: sky, foregroundColor: ink)),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: .65),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+  );
+}
 
-/// Latar digital: cahaya bergerak, kisi, dan partikel naik.
+/// Latar digital: lingkaran bergerak, kisi, garis pemindai, dan partikel naik. Tanpa gradasi.
 class TechBackground extends StatefulWidget {
   const TechBackground({super.key, required this.child});
   final Widget child;
@@ -50,27 +55,25 @@ class _TechPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock.value, wave = sin(t * 2 * pi);
-    canvas.drawColor(night, BlendMode.src);
-    void orb(Offset center, double radius, Color color) => canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)])
-              .createShader(Rect.fromCircle(center: center, radius: radius)));
-    orb(Offset(size.width * (.1 + .2 * wave), size.height * .12), size.width * .9, cyan.withValues(alpha: .24));
-    orb(Offset(size.width * (.95 - .2 * wave), size.height * .5), size.width * .95, violet.withValues(alpha: .28));
-    final line = Paint()..color = cyan.withValues(alpha: .07);
+    canvas.drawColor(ice, BlendMode.src);
+    void orb(Offset center, double radius, Color color) => canvas.drawCircle(center, radius, Paint()..color = color);
+    orb(Offset(size.width * (.02 + .2 * wave), size.height * .06), size.width * .55, sky.withValues(alpha: .45));
+    orb(Offset(size.width * (1.05 - .2 * wave), size.height * .55), size.width * .6,
+        const Color(0xFFBAE6FD).withValues(alpha: .75));
+    final line = Paint()..color = deep.withValues(alpha: .09);
     for (var x = 0.0; x < size.width; x += 34) {
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
     }
     for (var y = 0.0; y < size.height; y += 34) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
     }
-    final dot = Paint()..color = cyan;
+    canvas.drawRect(Rect.fromLTWH(0, size.height * ((t * 2.5) % 1), size.width, 2),
+        Paint()..color = deep.withValues(alpha: .3));
+    final dot = Paint();
     for (var n = 0; n < 16; n++) {
       final p = (t * (1 + n % 3) + n * .137) % 1.0;
-      dot.color = cyan.withValues(alpha: .8 * sin(p * pi));
-      canvas.drawCircle(Offset(size.width * ((n * .618) % 1), size.height * (1 - p)), 2, dot);
+      dot.color = deep.withValues(alpha: .7 * sin(p * pi));
+      canvas.drawCircle(Offset(size.width * ((n * .618) % 1), size.height * (1 - p)), 2.5, dot);
     }
   }
 
@@ -89,9 +92,9 @@ class GlassCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .07),
+              color: Colors.white.withValues(alpha: .55),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: cyan.withValues(alpha: .28)),
+              border: Border.all(color: Colors.white),
             ),
             child: child,
           ),
@@ -120,20 +123,28 @@ class _OrbitLogoState extends State<OrbitLogo> with SingleTickerProviderStateMix
   Widget build(BuildContext context) => SizedBox.square(
         dimension: widget.size,
         child: Stack(alignment: Alignment.center, children: [
-          RotationTransition(
-            turns: _spin,
-            child: Container(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: SweepGradient(colors: [Colors.transparent, cyan, violet, Colors.transparent]),
-              ),
-            ),
-          ),
-          Container(margin: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: night)),
+          Positioned.fill(child: RotationTransition(turns: _spin, child: CustomPaint(painter: _ArcPainter()))),
           ClipRRect(
             borderRadius: BorderRadius.circular(widget.size * .18),
             child: Image.asset('assets/logo.png', width: widget.size * .62, height: widget.size * .62),
           ),
         ]),
       );
+}
+
+class _ArcPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(3);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round
+      ..color = deep;
+    canvas.drawArc(rect, 0, 2, false, paint);
+    canvas.drawArc(rect, pi, 2, false, paint..color = sky);
+  }
+
+  @override
+  bool shouldRepaint(_ArcPainter old) => false;
 }

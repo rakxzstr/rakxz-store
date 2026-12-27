@@ -38,7 +38,7 @@ bool canRemember(Uri? uri) =>
 /// Menyimpan sesi ke website lalu membuka halaman tujuan.
 String bootHtml(Map<String, dynamic> session, String path) {
   String js(Object value) => jsonEncode(value).replaceAll('<', r'\u003c');
-  return '<!doctype html><body style="background:#060b1a"><script>'
+  return '<!doctype html><body style="background:#d7f0fd"><script>'
       'localStorage.setItem(${js(sessionKey)},${js(jsonEncode(session))});'
       'location.replace(${js(path)});</script></body>';
 }

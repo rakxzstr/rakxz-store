@@ -7,26 +7,25 @@
   const run = () => {
     const root = document.documentElement;
     // Gaya halaman memakai selektor sangat kuat, jadi latar dasar dipasang langsung.
-    root.style.setProperty('background', '#060b1a', 'important');
+    root.style.setProperty('background', '#d7f0fd', 'important');
     document.body.style.setProperty('background', 'transparent', 'important');
     const style = document.createElement('style');
     style.id = 'rk-glass-style';
     style.textContent = `
-      html{background:#060b1a!important;color-scheme:dark}
+      html{background:#d7f0fd!important;color-scheme:light}
       body{background:transparent!important}
       body *{transition-property:transform,opacity,visibility!important;text-shadow:none!important}
-      ::placeholder{color:#8ea0c4!important;opacity:1!important}
-      option{background:#0d1733!important;color:#e8f1ff!important}
+      ::placeholder{color:#5b7488!important;opacity:1!important}
       #rk-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-      #rk-bg i{position:absolute;display:block;border-radius:50%;will-change:transform,opacity}
-      #rk-bg .orb{width:90vmax;height:90vmax}
-      #rk-bg .o1{left:-45vmax;top:-35vmax;background:radial-gradient(closest-side,rgba(56,225,255,.30),transparent);animation:rk-a 14s ease-in-out infinite alternate}
-      #rk-bg .o2{right:-50vmax;top:20vh;background:radial-gradient(closest-side,rgba(139,92,246,.34),transparent);animation:rk-b 18s ease-in-out infinite alternate}
-      #rk-bg .o3{left:-20vmax;bottom:-55vmax;background:radial-gradient(closest-side,rgba(37,99,235,.36),transparent);animation:rk-a 22s ease-in-out infinite alternate-reverse}
-      #rk-bg .grid{inset:0;border-radius:0;background:linear-gradient(rgba(125,211,252,.07) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(125,211,252,.07) 1px,transparent 1px) 0 0/34px 34px}
-      #rk-bg .scan{left:0;right:0;top:-30vh;height:30vh;border-radius:0;background:linear-gradient(transparent,rgba(56,225,255,.09),transparent);animation:rk-scan 7s linear infinite}
-      #rk-bg .dot{width:4px;height:4px;bottom:-10px;background:#7dd3fc;box-shadow:0 0 10px 2px rgba(56,225,255,.7);animation:rk-up linear infinite}
-      .rk-ripple{position:fixed;z-index:2147483647;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;border:1.5px solid rgba(125,230,255,.9);animation:rk-ripple .55s ease-out forwards}
+      #rk-bg i{position:absolute;display:block;border-radius:50%;will-change:transform}
+      #rk-bg .orb{width:70vmax;height:70vmax}
+      #rk-bg .o1{left:-34vmax;top:-26vmax;background:rgba(125,211,252,.45);animation:rk-a 14s ease-in-out infinite alternate}
+      #rk-bg .o2{right:-42vmax;top:28vh;background:rgba(186,230,253,.75);animation:rk-b 18s ease-in-out infinite alternate}
+      #rk-bg .o3{left:-30vmax;bottom:-42vmax;background:rgba(56,189,248,.28);animation:rk-a 22s ease-in-out infinite alternate-reverse}
+      #rk-bg .grid{inset:0;border-radius:0;opacity:.13;background-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M34 0H0V34' fill='none' stroke='%230284c7'/%3E%3C/svg%3E")}
+      #rk-bg .scan{left:0;right:0;top:-4px;height:2px;border-radius:0;background:rgba(14,165,233,.45);animation:rk-scan 7s linear infinite}
+      #rk-bg .dot{width:5px;height:5px;bottom:-10px;background:#0ea5e9;animation:rk-up linear infinite}
+      .rk-ripple{position:fixed;z-index:2147483647;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;border:2px solid #0ea5e9;animation:rk-ripple .55s ease-out forwards}
       @keyframes rk-a{to{transform:translate3d(18vmax,12vmax,0) scale(1.15)}}
       @keyframes rk-b{to{transform:translate3d(-16vmax,18vmax,0) scale(.85)}}
       @keyframes rk-scan{to{transform:translate3d(0,160vh,0)}}
@@ -82,16 +81,16 @@
       const floating = cs.position === 'fixed' || cs.position === 'sticky';
       const colorful = base.chroma > 0.28 && base.lum < 0.93;
       if (colorful) {
-        if (base.h >= 35 && base.h <= 65) return { bg: 'linear-gradient(135deg,#67e8f9,#38bdf8)', ink: true };
-        if (base.h >= 90 && base.h <= 170) return { bg: 'linear-gradient(135deg,#6ee7b7,#22c55e)', ink: true };
-        if (base.h >= 200 && base.h <= 285) return { bg: 'linear-gradient(135deg,#2563eb,#7c3aed)' };
-        if (base.h < 25 || base.h > 320) return { bg: 'linear-gradient(135deg,#e11d48,#db2777)' };
-        return { bg: 'rgba(56,189,248,.22)' };
+        // Warna datar tanpa gradasi. Kuning dan biru website jadi biru muda.
+        if ((base.h >= 35 && base.h <= 65) || (base.h >= 185 && base.h <= 285)) return { bg: '#7dd3fc', ink: true };
+        if (base.h >= 90 && base.h <= 170) return { bg: '#86efac', ink: true };
+        if (base.h < 25 || base.h > 320) return { bg: '#e0364c', white: true };
+        return { bg: 'rgba(125,211,252,.45)', ink: true };
       }
-      if (floating) return { bg: 'rgba(9,17,40,.90)', blur: true };
+      if (floating) return { bg: 'rgba(240,250,255,.92)', blur: true };
       if (el === document.body || (el.offsetWidth >= innerWidth * 0.98 && el.offsetHeight >= innerHeight * 0.9)) return { bg: 'transparent' };
-      if (base.lum > 0.6) return { bg: 'rgba(148,187,255,.09)' };
-      return { bg: 'rgba(8,15,35,.55)' };
+      if (base.lum > 0.6) return { bg: 'rgba(255,255,255,.62)' };
+      return { bg: '#0c4a6e', white: true };
     };
 
     const paint = scope => {
@@ -104,15 +103,16 @@
           borders: ['top', 'right', 'bottom', 'left'].map(side => [side, parseFloat(cs.getPropertyValue(`border-${side}-width`)), cs.getPropertyValue(`border-${side}-color`)]) },
           look: surface(el, cs) };
       });
-      const bright = new Set(plan.filter(p => p.look?.ink).map(p => p.el));
-      const onBright = el => {
+      // Latar gelap atau merah butuh teks putih.
+      const whiteBg = new Set(plan.filter(p => p.look?.white).map(p => p.el));
+      const onDark = el => {
         for (let n = el; n && n !== root; n = n.parentElement) {
-          if (bright.has(n) || n.dataset?.rk === 'ink') return true;
-          if (n.dataset?.rk === 'bg') return false;
+          if (whiteBg.has(n) || n.dataset?.rk === 'dark') return true;
+          if (n.dataset?.rk === 'light') return false;
         }
         return false;
       };
-      for (const { el, look } of plan) if (look && look.bg !== 'transparent') el.setAttribute('data-rk', look.ink ? 'ink' : 'bg');
+      for (const { el, look } of plan) if (look && look.bg !== 'transparent') el.setAttribute('data-rk', look.white ? 'dark' : 'light');
 
       for (const { el, cs, look } of plan) {
         const list = [];
@@ -122,26 +122,29 @@
           list.push([prop, old, priority, el.style.getPropertyValue(prop)]);
         };
         if (look) {
-          set('background-color', look.bg.startsWith('linear') ? 'transparent' : look.bg);
-          set('background-image', look.bg.startsWith('linear') ? look.bg : 'none');
+          set('background-color', look.bg);
+          set('background-image', 'none');
           if (look.blur) { set('backdrop-filter', 'blur(14px)'); set('-webkit-backdrop-filter', 'blur(14px)'); }
         }
-        const dark = onBright(el);
+        const dark = onDark(el);
         const text = parse(cs.color);
-        if (dark) set('color', '#04121f');
-        else if (text && text.a > 0.3 && text.lum < 0.62) {
-          if (text.chroma > 0.3) set('color', `hsl(${Math.round(text.h)},95%,74%)`);
-          else set('color', text.lum < 0.2 ? '#e8f1ff' : '#a9b8d4');
-        } else if (look && !look.ink && text) set('color', '#e8f1ff');
+        if (dark) set('color', '#ffffff');
+        else if (text && text.a > 0.3) {
+          // Teks putih di atas biru muda sulit dibaca, jadi digelapkan.
+          if (text.lum > 0.75) set('color', '#06283d');
+          else if (text.chroma > 0.3 && text.h >= 185 && text.h <= 285) set('color', '#0369a1');
+        }
         for (const [side, width, color] of cs.borders) {
           const c = parse(color);
-          if (width && c && c.a > 0.2 && (c.chroma < 0.28 || c.lum < 0.2)) set(`border-${side}-color`, 'rgba(125,211,252,.28)');
+          if (width && c && c.a > 0.2 && (c.chroma < 0.28 || c.lum < 0.2)) set(`border-${side}-color`, 'rgba(2,132,199,.34)');
         }
-        if (cs.shadow !== 'none') set('box-shadow', look ? '0 10px 30px rgba(1,6,20,.45), inset 0 1px 0 rgba(255,255,255,.10)' : '0 6px 18px rgba(1,6,20,.35)');
+        if (cs.shadow !== 'none') set('box-shadow', look ? '0 10px 26px rgba(3,105,161,.16), inset 0 1px 0 rgba(255,255,255,.9)' : '0 5px 14px rgba(3,105,161,.14)');
         if (el instanceof SVGElement) {
           for (const prop of ['fill', 'stroke']) {
             const c = parse(cs[prop]);
-            if (c && c.a > 0.3 && c.lum < 0.35) set(prop, dark ? '#04121f' : '#dbeafe');
+            if (!c || c.a <= 0.3) continue;
+            if (dark) set(prop, '#ffffff');
+            else if (c.lum > 0.75) set(prop, '#06283d');
           }
         }
         if (list.length) changed.set(el, list);

@@ -80,6 +80,11 @@ class _RakxzAppState extends State<RakxzApp> {
         title: 'RAKXZ STORE',
         debugShowCheckedModeBanner: false,
         theme: glassTheme(),
+        // Ikon status bar gelap supaya terlihat di latar biru muda.
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: ice, systemNavigationBarColor: ice),
+          child: ColoredBox(color: ice, child: child),
+        ),
         home: _signedIn
             ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
             : const LoginPage(),
