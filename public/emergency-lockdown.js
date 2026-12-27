@@ -3,13 +3,22 @@
   const overlayId = "rakxzEmergencyLockdown";
   const message = "Website sedang dalam perlindungan dari peretas yang ingin masuk, mohon maaf kami terpaksa mencabut semua akses login anda demi keamanan bersama";
 
+  const logoutMarker = "rakxz_emergency_lockdown_logout";
+
   function clearLocalSessions() {
     try {
       for (const storage of [window.localStorage, window.sessionStorage]) {
         const keys = [];
         for (let i = 0; i < storage.length; i++) {
           const key = storage.key(i);
-          if (key && /supabase|admin.*(token|session)|buyer.*(token|session)/i.test(key)) keys.push(key);
+          if (
+            key &&
+            (
+              /supabase|^sb-.+-auth-token$/i.test(key) ||
+              /admin.*(token|session)|buyer.*(token|session)/i.test(key) ||
+              /(^|[-_])(access|refresh)[-_]?token($|[-_])/i.test(key)
+            )
+          ) keys.push(key);
         }
         keys.forEach(key => storage.removeItem(key));
       }
@@ -17,8 +26,8 @@
   }
 
   function showLockdown() {
+    try { localStorage.setItem(logoutMarker, "1"); } catch {}
     if (document.getElementById(overlayId)) return;
-    clearLocalSessions();
     const overlay = document.createElement("main");
     overlay.id = overlayId;
     overlay.setAttribute("role", "alert");
@@ -50,8 +59,22 @@
       const response = await fetch(endpoint, { cache: "no-store", credentials: "omit" });
       if (!response.ok) return;
       const state = await response.json();
-      if (state.active) showLockdown();
-      else document.getElementById(overlayId)?.remove();
+      if (state.active) {
+        // Hapus sesi buyer (termasuk key sb-...-auth-token) dan token perangkat admin
+        // pada setiap pemeriksaan selama mode perlindungan aktif.
+        clearLocalSessions();
+        showLockdown();
+      } else {
+        document.getElementById(overlayId)?.remove();
+        let mustReload = false;
+        try {
+          mustReload = localStorage.getItem(logoutMarker) === "1";
+          if (mustReload) localStorage.removeItem(logoutMarker);
+        } catch {}
+        // Muat ulang agar token yang masih tersimpan di memori JavaScript
+        // tidak dapat dipakai kembali setelah /on.
+        if (mustReload) window.location.reload();
+      }
     } catch {}
   }
 
