@@ -43,7 +43,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     whatsapp: '<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5Z"/>',
     telegram: '<path d="m22 3-7 18-4-8-8-4 19-6Z"/><path d="m11 13 5-5"/>',
     logout: '<path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
-    back: '<path d="m15 18-6-6 6-6"/><path d="M9 12h12"/>'
+    back: '<path d="m15 18-6-6 6-6"/><path d="M9 12h12"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
   };
 
   function icon(name) {
@@ -465,6 +466,11 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     <a href="/deposit-history">
       ${icon("wallet")}
       <span>Riwayat Deposit</span>
+    </a>
+
+    <a href="/download-app">
+      ${icon("download")}
+      <span>Download Aplikasi</span>
     </a>
 
     <a
