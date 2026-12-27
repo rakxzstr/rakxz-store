@@ -29,7 +29,7 @@
         #${overlayId} .emergency-card{width:min(560px,100%);padding:34px 26px;border:1px solid rgba(248,113,113,.35);border-radius:22px;background:rgba(8,20,38,.82);box-shadow:0 24px 90px rgba(0,0,0,.45)}
         #${overlayId} svg{width:82px;height:82px;color:#ff626d;margin:0 auto 20px;display:block}
         #${overlayId} h1{font-size:clamp(21px,4vw,30px);margin:0 0 14px;letter-spacing:.04em}
-        #${overlayId} p{font-size:15px;line-height:1.8;color:#d7e4f3;margin:0}
+        #${overlayId} p{font-size:15px;line-height:1.8;color:#ffffff!important;margin:0}
         #${overlayId} .status{margin-top:24px;color:#ff9ca3;font-size:11px;font-weight:800;letter-spacing:.18em}
       </style>
       <section class="emergency-card">
