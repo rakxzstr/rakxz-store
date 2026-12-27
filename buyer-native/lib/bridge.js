@@ -6,16 +6,35 @@
   // Portfolio tidak ada di aplikasi.
   document.querySelectorAll('a[href="/"]').forEach(link => { link.href = '/dashboard'; });
 
-  // Sembunyikan menu Download Aplikasi hanya di WebView APK.
-  // File website tidak diubah; aturan ini hanya berjalan dari bridge native.
+  // Hapus item Download Aplikasi hanya dari tampilan WebView APK.
+  // Tidak mengubah file atau tampilan website yang dibuka di browser biasa.
   const hideAppDownloadMenu = () => {
     document.querySelectorAll('a[href]').forEach(link => {
-      const path = new URL(link.href, location.href).pathname.replace(/\\.html?$/i, '').replace(/\\/$/, '');
-      const label = (link.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+      let path = '';
+      try {
+        path = new URL(link.getAttribute('href'), location.href).pathname
+          .replace(/\\.html?$/i, '')
+          .replace(/\\/$/, '');
+      } catch (_) {}
+
+      const label = (link.innerText || link.textContent || '')
+        .replace(/\\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+
       if (path === '/download-app' || label === 'download aplikasi') {
-        const item = link.closest('li, .menu-item, .nav-item') || link;
-        item.style.setProperty('display', 'none', 'important');
+        const item = link.closest('li, .menu-item, .nav-item, [role="menuitem"]') || link;
+        item.remove();
       }
+    });
+
+    // Juga bersihkan item teks yang dibungkus elemen non-anchor oleh menu.
+    document.querySelectorAll('li, .menu-item, .nav-item, [role="menuitem"]').forEach(item => {
+      const label = (item.innerText || item.textContent || '')
+        .replace(/\\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+      if (label === 'download aplikasi') item.remove();
     });
   };
   hideAppDownloadMenu();
