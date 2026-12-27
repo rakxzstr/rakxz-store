@@ -410,6 +410,14 @@ a.nw:hover{border-color:var(--fg)}
 .sfa audio{width:100%;margin-top:8px;border-radius:8px}
 .sfa:empty{display:none}
 @media(max-width:420px){.adh img{width:92px}.gq .mg{font-size:28px}.nw img{width:72px;height:54px}}
+/* clan COC */
+.coc{border:1px solid var(--ln);border-radius:12px;background:var(--in);padding:12px 13px;margin-bottom:8px;animation:up .4s both;animation-delay:calc(var(--i,0)*35ms)}
+.coh{display:flex;gap:12px;align-items:center}
+.coh img,.coh .ib{width:50px;height:50px;object-fit:contain;flex:none;margin:0}
+.coh b{display:block;font-size:14px;line-height:1.35;word-break:break-word}
+.coh p{font-size:12px}
+.coc .gnr{margin-top:10px}
+.coc .dt .info{margin:8px 0 10px}
 </style>
 
 <link rel="stylesheet" href="/admin-tools-theme.css?v=20261225">
@@ -888,7 +896,49 @@ gen:j=>{
   walk(j,'');
   const msg=j.message||j.msg||(j.data&&j.data.message);
   return{title:'Hasil',sub:typeof msg==='string'?msg:'',info}
-}
+},
+coc:j=>{
+  const r=j.result||j.data||{},p=r.player;
+  const nm=x=>x&&typeof x==='object'?x.name:x;
+  const img=x=>x?(x.medium||x.small||x.large||''):'';
+  const TY={open:'Terbuka',inviteOnly:'Perlu undangan',closed:'Tertutup'};
+  const WF={always:'Selalu',moreThanOncePerWeek:'Lebih dari sekali seminggu',oncePerWeek:'Sekali seminggu',lessThanOncePerWeek:'Kurang dari sekali seminggu',never:'Tidak pernah',any:'Bebas'};
+  const RL={leader:'Leader',coLeader:'Co-leader',admin:'Elder',member:'Member'};
+  const game=(a,tag)=>'https://link.clashofclans.com/en?action='+a+'&tag='+encodeURIComponent(String(tag||'').replace(/^#/,''));
+  /* tag pemain -> profil pemain */
+  if(p&&typeof p==='object'){
+    const c=p.clan||{},hero=(p.heroes||[]).filter(Boolean),pr=r.progress||{};
+    const pct=v=>v==null?null:Math.round(v*100)+'%';
+    return{
+      title:p.name,sub:[p.tag,c.name].filter(Boolean).join(' · '),thumb:img((p.leagueTier||p.league||{}).iconUrls)||img(c.badgeUrls),
+      tags:[p.townHallLevel&&'TH '+p.townHallLevel],
+      stats:[['Piala',p.trophies],['Rekor piala',p.bestTrophies],['Bintang war',p.warStars],['Level',p.expLevel],['Donasi',p.donations]],
+      info:[['Tag',p.tag],['Town Hall',p.townHallLevel],['Builder Hall',p.builderHallLevel],['Liga',nm(p.leagueTier||p.league)],['Liga Builder Base',nm(p.builderBaseLeague)],
+        ['Clan',c.name?c.name+' ('+c.tag+') · Lv.'+c.clanLevel:'Tidak ada clan'],['Jabatan',RL[p.role]||p.role],['Ikut war',p.warPreference&&(p.warPreference==='in'?'Ya':'Tidak')],
+        ['Donasi diterima',nfmt(p.donationsReceived)],['Kontribusi capital',nfmt(p.clanCapitalContributions)],
+        ['Progres hero',pct(pr.heroPct)],['Progres pasukan',pct(pr.troopPct)],['Progres spell',pct(pr.spellPct)],
+        ...(hero.length?[['#','Hero'],...hero.map(h=>[h.name,'Lv.'+h.level+' / '+h.maxLevel])]:[])],
+      dl:p.tag?[{t:'link',l:'Buka profil di game',u:game('OpenPlayerProfile',p.tag)}]:[]
+    };
+  }
+  /* nama -> daftar clan */
+  const cl=(Array.isArray(r.clans)?r.clans:r.clan?[r.clan]:[]).filter(x=>x&&x.tag);
+  if(!cl.length)throw new Error('Clan tidak ditemukan. Coba nama lain.');
+  const card=(c,i)=>{
+    const b=okU(img(c.badgeUrls)),wr=[c.warWins!=null&&nfmt(c.warWins)+' menang',c.warLosses!=null&&nfmt(c.warLosses)+' kalah',c.warTies!=null&&nfmt(c.warTies)+' seri'].filter(Boolean).join(' · ');
+    const rows=[['Tag',c.tag],['Lokasi',nm(c.location)],['Tipe',TY[c.type]||c.type],['Poin clan',nfmt(c.clanPoints)],['Poin Builder Base',nfmt(c.clanBuilderBasePoints)],['Poin capital',nfmt(c.clanCapitalPoints)],
+      ['Liga capital',nm(c.capitalLeague)],['Riwayat war',wr],['Win streak',c.warWinStreak],['Frekuensi war',c.warFrequency==='unknown'?null:WF[c.warFrequency]||c.warFrequency],['Log war',c.isWarLogPublic==null?null:c.isWarLogPublic?'Publik':'Privat'],
+      ['Syarat piala',nfmt(c.requiredTrophies)],['Bahasa chat',nm(c.chatLanguage)],['Ramah keluarga',c.isFamilyFriendly==null?null:c.isFamilyFriendly?'Ya':'Tidak'],['Label',(c.labels||[]).map(nm).filter(Boolean).join(', ')]].filter(x=>x[1]!=null&&x[1]!=='');
+    const chip=[c.members!=null&&c.members+'/50 anggota',nm(c.warLeague)&&'CWL '+nm(c.warLeague),c.requiredTownhallLevel&&'Min. TH '+c.requiredTownhallLevel,TY[c.type]||c.type].filter(Boolean);
+    return `<div class="coc" style="--i:${Math.min(i,10)}"><div class="coh">${b?`<img src="${esc(b)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'<div class="ib"><i data-lucide="shield"></i></div>'}<div class="g1"><b>${esc(c.name)}<span class="vt">Lv.${esc(c.clanLevel??'-')}</span></b><p>${esc([c.tag,nm(c.location)].filter(Boolean).join(' · '))}</p></div></div>`
+      +`<div class="gnr">${chip.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`
+      +`<details class="dt"><summary>Detail clan</summary><table class="info">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table></details>`
+      +`<div class="row" style="margin-top:8px"><button type="button" class="b sm" data-a="cp" data-u="${esc(c.tag)}"><i data-lucide="copy"></i>Salin tag</button><a class="b sm" href="${esc(game('OpenClanProfile',c.tag))}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Buka di game</a></div></div>`;
+  };
+  const N=10;
+  return{html:`<p class="hint" style="margin-bottom:10px">${cl.length} clan ditemukan</p>`+cl.slice(0,N).map(card).join('')
+    +(cl.length>N?`<details class="more"><summary>Lihat ${cl.length-N} lainnya</summary>${cl.slice(N).map(card).join('')}</details>`:'')};
+},
 };
 
 /* ===== daftar tools ===== */
@@ -896,8 +946,10 @@ const IMG='img',LK='link',VID='vid';
 const T=[
 {id:'fakeffduo',c:'Generator',n:'Fake FF Duo',i:'users',p:'/fakeffduo',kind:'img',f:[{k:'nickname1',l:'Nickname 1',ph:'nexa'},{k:'nickname2',l:'Nickname 2',ph:'nexaa'}]},
 {id:'fakeff',c:'Generator',n:'Fake FF Solo',i:'user',p:'/fakeff',kind:'img',f:[{k:'usn',l:'Username',ph:'NexaDev'}]},
+{id:'fakeffold',c:'Generator',n:'Fake FF Old',i:'crown',p:'/api/fakeffold/',kind:'img',f:[{k:'username',l:'Username',ph:'nexa'}]},
 {id:'fakeff4',c:'Generator',n:'Fake FF Lobby 4',i:'users-plus',p:'/api/fakeff4/',kind:'img',f:[{k:'nickname1',l:'Nickname 1',ph:'Satu'},{k:'nickname2',l:'Nickname 2',ph:'Dua'},{k:'nickname3',l:'Nickname 3',ph:'Tiga'},{k:'nickname4',l:'Nickname 4',ph:'Empat'}]},
 {id:'fakeff5',c:'Generator',n:'Fake FF Lobby 5',i:'users-round',p:'/api/fakeff5/',kind:'img',f:[{k:'nickname1',l:'Nickname 1',ph:'A'},{k:'nickname2',l:'Nickname 2',ph:'B'},{k:'nickname3',l:'Nickname 3',ph:'C'},{k:'nickname4',l:'Nickname 4',ph:'D'},{k:'nickname5',l:'Nickname 5',ph:'E'}]},
+{id:'fakeml',c:'Generator',n:'Fake Lobby ML',i:'swords',p:'/api/fakeml/',kind:'img',f:[{k:'username',l:'Username',ph:'nexa prikitiw'},{k:'avatar',l:'Avatar',t:IMG}]},
 {id:'musiccard',c:'Generator',n:'Music Card',i:'disc-album',p:'/api/musiccard/',kind:'media',out:'video',f:[{k:'lagu',l:'Judul lagu',ph:'amnesia'},{k:'artis',l:'Artis',ph:'Al-Ghazali'}]},
 {id:'wmp1',c:'Generator',n:'WMP 1',i:'message-square-text',p:'/wmp1',kind:'img',f:[{k:'text',l:'Teks (pisah dengan |)',ph:'ngapain cemburu|kan|cuman sebatas|teman'}]},
 {id:'wmp2',c:'Generator',n:'WMP 2',i:'message-square-quote',p:'/wmp2',kind:'img',f:[{k:'text',l:'Teks (pisah dengan |)',ph:'ngapain cemburu|kan|cuman sebatas|teman'}]},
@@ -917,14 +969,14 @@ const T=[
 {id:'soundcloud',c:'Downloader',n:'SoundCloud',i:'audio-lines',p:'/api/soundcloud/',kind:'json',parse:P.sc,f:[{k:'url',l:'Link SoundCloud',t:LK,ph:'https://soundcloud.com/artis/judul',norm:scNorm}]},
 {id:'mediafire',c:'Downloader',n:'MediaFire',i:'hard-drive-download',p:'/api/mediafire',kind:'json',parse:P.mf,f:[{k:'url',l:'Link MediaFire',t:LK,ph:'https://www.mediafire.com/file/...'}]},
 {id:'pin',c:'Downloader',n:'Pinterest',i:'pin',p:'/api/pin',kind:'json',parse:P.pin,f:[{k:'url',l:'Link Pinterest',t:LK,ph:'https://pin.it/...'}]},
-{id:'quran',c:'Islami',n:'Quran Audio',i:'book-open',p:'/api/quranaudio/',kind:'json',parse:P.qr,x:{mode:'full'},f:[{k:'surah',al:'surat',l:'Nomor surat (1-114)',ph:'1',im:'numeric'}]},
 {id:'komik',c:'Komik',n:'komiku',i:'library',kind:'komik',f:[]},
 {id:'chatgpt',c:'AI',n:'ChatGPT Pro',i:'bot',p:'/ai/chatgptpro',kind:'json',parse:P.gpt,f:[{k:'q',l:'Pertanyaan',ph:'apa itu axios'}]},
-{id:'sholat',c:'Islami',n:'Jadwal Sholat',i:'moon-star',kind:'sholat',f:[]},
 {id:'ff',c:'Stalker',n:'Stalker FF',i:'crosshair',p:'/api/ff',kind:'json',parse:P.ff,f:[{k:'id',l:'UID Free Fire',ph:'7606762852',im:'numeric'}]},
 {id:'roblox',c:'Stalker',n:'Stalker Roblox',i:'gamepad-2',p:'/api/roblox',kind:'json',parse:P.rbx,f:[{k:'username',l:'Username Roblox',ph:'Linkmon99',norm:userNorm}]},
 {id:'igstalk',c:'Stalker',n:'Stalker Instagram',i:'at-sign',p:'/api/instagramstalker',kind:'json',parse:P.igs,f:[{k:'username',l:'Username Instagram',ph:'kyzeee48',norm:userNorm}]},
+{id:'coc',c:'Stalker',n:'Clan COC',i:'shield',p:'/api/coc/',kind:'json',parse:P.coc,f:[{k:'name',l:'Nama clan atau tag pemain',ph:'perjuangan',norm:s=>s.replace(/^#+\s*/,'')}]},
 {id:'removebg',c:'Tools',n:'Remove Background',i:'eraser',p:'/tools/remove/',kind:'img',chk:1,f:[{k:'url',l:'Gambar',t:IMG}]},
+{id:'removebgv2',c:'Tools',n:'Remove Background V2',i:'eraser',p:'/api/removebgv2/',kind:'img',chk:1,f:[{k:'url',l:'Gambar',t:IMG}]},
 {id:'autotrace',c:'Tools',n:'Auto Trace',i:'pen-tool',p:'/api/autotrace/',kind:'json',parse:P.trace,f:[{k:'url',l:'Gambar',t:IMG,up:1}]},
 {id:'pngtojpg',c:'Tools',n:'PNG to JPG',i:'file-image',p:'/api/pngtojpg/',kind:'img',f:[{k:'url',l:'Gambar PNG',t:IMG,acc:'image/png'}]},
 {id:'toascii',c:'Tools',n:'MP4 to ASCII',i:'terminal',p:'/api/toascli/',kind:'media',out:'video',f:[{k:'url',l:'Video MP4',t:VID}]},
@@ -937,7 +989,7 @@ const T=[
 {id:'stiker',c:'Bot',n:'Bot Stiker WA',i:'sticker',kind:'stiker',f:[]},
 {id:'mp3toch',c:'Bot',n:'MP3 ke Saluran',i:'megaphone',kind:'stiker',mode:'ch',f:[]}
 ];
-const CATS=['Semua','Generator','Downloader','Stalker','Islami','Bot','Komik','AI','Tools'];
+const CATS=['Semua','Generator','Downloader','Stalker','Bot','Komik','AI','Tools'];
 let cat='Semua',q='';
 /* ===== tambahan: Anime, Info & Hiburan ===== */
 Object.assign(ICN,{
@@ -948,7 +1000,10 @@ Object.assign(ICN,{
 'smile':'<circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/>',
 'volume-2':'<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>',
 'shuffle':'<path d="M3 7h3.5c4 0 5 10 9 10H21"/><path d="M3 17h3.5c1.6 0 2.7-1.6 3.6-3.5"/><path d="M14 10.5c.9-1.9 2-3.5 3.6-3.5H21"/><path d="m18 4 3 3-3 3"/><path d="m18 14 3 3-3 3"/>',
-'list':'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>'
+'list':'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+'shield':'<path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6z"/><path d="m9 11.8 2.2 2.2 4-4.2"/>',
+'crown':'<path d="m3.5 8 4 4L12 5l4.5 7 4-4-1.7 9.5H5.2z"/><path d="M5.5 20.5h13"/>',
+'swords':'<path d="M4 4h3.5L18 14.5 14.5 18 4 7.5z"/><path d="m12.5 19.5 7-7"/><path d="m17 17 3.5 3.5"/><path d="M14.5 6 16.5 4H20v3.5l-2 2M9 14.5 5.5 18M4.5 13.5l6 6M6 18l-2.5 2.5"/>',
 });
 const okU=u=>{const s=String(u||'').trim();return /^https?:\/\//i.test(s)?s:''};
 const errBox=m=>`<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">${esc(m)}</span><button type="button" class="b sm" id="xrt">Coba lagi</button></div>`;
