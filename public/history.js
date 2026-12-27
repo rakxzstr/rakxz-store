@@ -82,23 +82,56 @@ async function getSession() {
   return data.session;
 }
 
-async function loadHistory() {
+// Pesanan NOKOS yang statusnya masih bisa berubah.
+const isLive = order => order.kind === "otp" &&
+  (["ordering", "pending"].includes(order.state) ||
+    (order.state === "success" && Date.now() < Date.parse(order.expires_at)));
+
+const OTP_CLASS = { success: "success", canceled: "failed" };
+
+let timer;
+let loading = false;
+let shown = "";
+
+function scheduleRefresh(orders) {
+  clearTimeout(timer);
+  const delay = orders.some(isLive) ? 5000 : 30000;
+  timer = setTimeout(() => loadHistory(true), delay);
+}
+
+async function loadHistory(silent = false) {
+  if (loading) return;
+  // Tab yang tidak terlihat tidak perlu memperbarui.
+  if (silent && document.hidden) return;
+  loading = true;
+  clearTimeout(timer);
   const list = $("historyList");
   const button = $("refreshHistory");
 
-  button.disabled = true;
-  button.textContent = "Memuat...";
+  if (!silent) {
+    button.disabled = true;
+    button.textContent = "Memuat...";
+    shown = "";
+    list.innerHTML = `
+      <div class="history-empty">
+        Memuat riwayat order...
+      </div>
+    `;
+  }
 
-  list.innerHTML = `
-    <div class="history-empty">
-      Memuat riwayat order...
-    </div>
-  `;
-
+  let orders = [];
   try {
     const session = await getSession();
 
     if (!session) return;
+
+    // Minta server menanyakan status NOKOS terbaru ke penyedia nomor.
+    if (silent && shown.includes('data-live="1"')) {
+      await fetch("/api/otp?action=sync", {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store"
+      }).catch(() => {});
+    }
 
     const response = await fetch(
       "/api/order-history",
@@ -132,11 +165,12 @@ async function loadHistory() {
       );
     }
 
-    const orders = Array.isArray(result.orders)
+    orders = Array.isArray(result.orders)
       ? result.orders
       : [];
 
     if (!orders.length) {
+      shown = "";
       list.innerHTML = `
         <div class="panel history-empty">
           Belum ada pesanan.
@@ -147,8 +181,11 @@ async function loadHistory() {
       return;
     }
 
-    list.innerHTML = orders.map(order => {
-      const status = getStatus(order.status);
+    const html = orders.map(order => {
+      const isOtp = order.kind === "otp";
+      const status = isOtp
+        ? { text: order.status, className: OTP_CLASS[order.state] || "" }
+        : getStatus(order.status);
       const isSyam =
         String(order.product).toUpperCase() === "SYAM";
 
@@ -201,7 +238,17 @@ async function loadHistory() {
         `;
       }
 
-      if (isNokos) {
+      if (isOtp) {
+        credentials = `
+          <div class="credential-box">
+            <strong>Informasi NOKOS</strong><br>
+            Nomor: ${escapeHTML(order.nokos_number || "Belum tersedia")}
+            <br>
+            Kode OTP: ${escapeHTML(order.nokos_code || "Belum tersedia")}
+            ${order.sms_text ? `<br>Isi SMS: ${escapeHTML(order.sms_text)}` : ""}
+          </div>
+        `;
+      } else if (isNokos) {
         credentials = `
           <div class="credential-box">
             <strong>Informasi NOKOS</strong><br>
@@ -215,7 +262,7 @@ async function loadHistory() {
       }
 
       return `
-        <article class="history-card">
+        <article class="history-card"${isLive(order) ? ' data-live="1"' : ""}>
           <div class="history-top">
             <div class="history-product">
               ${escapeHTML(order.product)}
@@ -266,9 +313,18 @@ async function loadHistory() {
       `;
     }).join("");
 
+    // Gambar ulang hanya kalau ada yang berubah, supaya halaman tidak berkedip.
+    if (html !== shown) {
+      shown = html;
+      list.innerHTML = html;
+    }
+
   } catch (error) {
     console.error("ORDER HISTORY:", error);
 
+    // Gangguan sesaat saat memperbarui otomatis tidak menghapus daftar yang sudah tampil.
+    if (silent && shown) return;
+    shown = "";
     list.innerHTML = `
       <div class="panel history-empty">
         ${escapeHTML(error.message)}
@@ -277,10 +333,16 @@ async function loadHistory() {
   } finally {
     button.disabled = false;
     button.textContent = "Muat Ulang";
+    loading = false;
+    if (orders.length || !shown.includes('data-live="1"')) scheduleRefresh(orders);
+    else timer = setTimeout(() => loadHistory(true), 5000);
   }
 }
 
-$("refreshHistory").addEventListener("click", loadHistory);
+$("refreshHistory").addEventListener("click", () => loadHistory());
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) loadHistory(Boolean(shown));
+});
 
 supabase.auth.onAuthStateChange(event => {
   if (event === "SIGNED_OUT") {

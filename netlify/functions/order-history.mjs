@@ -6,6 +6,34 @@ const SYAM_COMPLETED_STATUSES = [
   "Akun Berhasil Dibuat"
 ];
 
+const OTP_STATUS = {
+  ordering: "Diproses", pending: "Menunggu OTP", success: "OTP Masuk",
+  canceled: "Dibatalkan, saldo kembali", review: "Sedang Dicek Admin"
+};
+
+// Pesanan NOKOS otomatis ada di tabel sendiri. ID Order dibuat dari UUID-nya, jadi selalu sama.
+function toHistory(o) {
+  return {
+    kind: "otp",
+    order_id: "NKS-" + o.id.replace(/-/g, "").slice(0, 10).toUpperCase(),
+    product: "NOKOS",
+    license: `${o.service_name} · ${o.country_name} · Server ${o.server}`,
+    service_name: o.service_name,
+    country_name: o.country_name,
+    server: o.server,
+    price: o.price,
+    payment_total: o.price,
+    payment_status: o.status === "canceled" ? "refund" : "paid",
+    status: OTP_STATUS[o.status] || o.status,
+    state: o.status,
+    nokos_number: o.number,
+    nokos_code: o.otp,
+    sms_text: o.sms_text,
+    expires_at: o.expires_at,
+    created_at: o.created_at
+  };
+}
+
 export async function handler(event) {
   if (event.httpMethod !== "GET") {
     return json(405, {
@@ -64,6 +92,16 @@ export async function handler(event) {
       .limit(100);
 
     if (error) throw error;
+
+    const { data: otpOrders, error: otpError } = await supabase
+      .from("otp_orders")
+      .select("id,server,country_name,service_name,number,otp,sms_text,price,status,expires_at,created_at")
+      .eq("buyer_id", buyerId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    // Riwayat produk lain tetap tampil walau tabel NOKOS bermasalah.
+    if (otpError) console.error("ORDER HISTORY NOKOS:", otpError.message);
 
     const safeOrders = (orders || []).map(order => {
       const product = String(
@@ -132,9 +170,13 @@ export async function handler(event) {
       return safeOrder;
     });
 
+    const allOrders = safeOrders
+      .concat((otpOrders || []).map(toHistory))
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+
     return json(200, {
       ok: true,
-      orders: safeOrders
+      orders: allOrders
     });
 
   } catch (error) {
