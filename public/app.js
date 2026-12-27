@@ -2034,6 +2034,16 @@ function gameLogoFor(name) {
   return logos[key] || "";
 }
 
+// Delegasi klik katalog agar kartu game tetap responsif pada browser mobile/WebView.
+document.addEventListener("click", event => {
+  const card = event.target.closest("#gameCatalogGrid .game-card[data-game-key]");
+  if (!card) return;
+  event.preventDefault();
+  const key = card.dataset.gameKey;
+  const name = card.dataset.gameName;
+  if (key && name) openGameProduct(key, name);
+});
+
 async function loadGameCatalog() {
   const grid = $("gameCatalogGrid");
   if (!grid) return;
@@ -2059,7 +2069,9 @@ async function loadGameCatalog() {
       label.textContent = name;
       label.style.cssText = "font-size:10px;text-align:center;line-height:1.25";
       button.append(logo, label);
-      button.addEventListener("click", () => openGameProduct(key, name));
+      button.dataset.gameKey = key;
+      button.dataset.gameName = name;
+      button.setAttribute("aria-label", "Pilih " + name);
       grid.appendChild(button);
     });
     if (!grid.children.length) grid.innerHTML = '<p class="muted">Belum ada nominal game yang tersedia.</p>';
