@@ -2208,13 +2208,14 @@ function openGameCheckout() {
   const receipt = $("gameCheckoutReceipt");
   receipt.replaceChildren();
   [
-    ["ID Pesanan", pendingGameOrderId],
-    ["Game", activeGame.name],
+    ["ID Order", pendingGameOrderId],
+    ["Produk", "TOP UP GAME — " + activeGame.name],
     ["ID Akun Game", pendingGameAccountId],
     ["Nominal", selectedGameItem.item_name],
-    ["Total Harga", money(selectedGameItem.price)],
-    ["Metode Pembayaran", "Saldo akun RAKXZ STORE"],
-    ["Status", "Menunggu Pembayaran"]
+    ["Total", money(selectedGameItem.price)],
+    ["Status", "Menunggu Pembayaran"],
+    ["Pembayaran", "Saldo wallet"],
+    ["Catatan", "Saldo akan dipotong setelah tombol Bayar ditekan."]
   ].forEach(([label, value], index) => {
     const row = document.createElement("div");
     row.className = "game-checkout-row" + (index === 4 ? " total" : "");
