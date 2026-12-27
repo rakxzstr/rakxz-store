@@ -198,6 +198,7 @@ body{background:#F4F8F5!important;color:var(--ink)}
 }
 </style>
 
+<link rel="stylesheet" href="/jadwal.css?v=20261228">
 </head><body>
 <main class="islamic-wrap">
 <section class="hero-islamic"><div class="eyebrow">RAKXZ STORE • TOOLS ISLAMI</div><h1>TOOLS ISLAMI</h1><p>Temukan bacaan Al-Qur'an dan jadwal waktu shalat harian dalam satu tempat.</p><a class="back" href="/dashboard">← Kembali ke Dashboard</a></section>
@@ -206,19 +207,23 @@ body{background:#F4F8F5!important;color:var(--ink)}
 <aside class="card"><div class="head"><h2>Daftar Surat</h2><p>114 surat • Cari nama atau nomor surat</p></div><input class="search" id="surahSearch" type="search" placeholder="Cari surat..." autocomplete="off"><div class="surah-list" id="surahList"><div class="state">Memuat daftar surat...</div></div></aside>
 <section class="card reader" id="quranReader"><div class="state">Pilih surat untuk mulai membaca Al-Qur'an.</div></section>
 </div></section>
-<section class="panel" id="prayerPanel"><div class="card prayer-wrap">
-<div class="head" style="padding:0 0 14px"><h2>Jadwal Waktu Shalat</h2><p>Pilih kota untuk menampilkan jadwal shalat setempat.</p></div>
-<div class="city-row"><input class="city-input" id="cityInput" list="indonesiaCities" value="" placeholder="Kota/kabupaten (otomatis dari lokasi)"><datalist id="indonesiaCities">
-<option>Jakarta</option><option>Bandung</option><option>Surabaya</option><option>Semarang</option><option>Yogyakarta</option><option>Medan</option><option>Makassar</option><option>Palembang</option><option>Denpasar</option><option>Balikpapan</option><option>Pontianak</option><option>Banjarmasin</option><option>Pekanbaru</option><option>Padang</option><option>Malang</option><option>Bogor</option><option>Depok</option><option>Bekasi</option><option>Tangerang</option><option>Serang</option><option>Cirebon</option><option>Solo</option><option>Mataram</option><option>Kupang</option><option>Manado</option><option>Jayapura</option><option>Ambon</option><option>Banda Aceh</option><option>Jambi</option><option>Bengkulu</option><option>Samarinda</option><option>Tasikmalaya</option><option>Purwokerto</option><option>Kediri</option><option>Palu</option><option>Kendari</option><option>Gorontalo</option><option>Ternate</option><option>Sukabumi</option>
-</datalist><button class="city-btn" id="loadPrayer" type="button">Tampilkan</button></div>
-<p class="hint">Lokasi akan dideteksi otomatis jika izin lokasi diberikan. Kamu juga bisa memilih kota/kabupaten secara manual.</p><div class="prayer-date" id="prayerDate">Memuat tanggal...</div><div id="prayerTimes" class="prayer-list"><div class="state">Memuat jadwal waktu shalat...</div></div>
-<p class="footnote">Sumber jadwal: API MyQuran v3 dengan data Bimas Islam Kementerian Agama RI. Jadwal diperbarui otomatis sesuai tanggal dan zona waktu wilayah terpilih.</p>
+<section class="panel" id="prayerPanel"><div class="card prayer-wrap jd">
+<div class="jd-title"><h2>Jadwal Shalat</h2><p>Pilih wilayah, bulan, dan tahun.</p></div>
+<form id="jdForm" class="jd-form">
+<label class="jd-wide">Provinsi<select id="jdProv"><option value="">Memuat provinsi...</option></select></label>
+<label class="jd-wide">Kabupaten / Kota<select id="jdKab" disabled><option value="">Pilih provinsi dulu</option></select></label>
+<label>Bulan<select id="jdBulan"></select></label>
+<label>Tahun<input id="jdTahun" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+<button type="submit" id="jdGo" class="jd-go">Tampilkan jadwal</button>
+</form>
+<div id="jdOut"></div>
+<p class="footnote">Sumber jadwal: API Nexa. Hitung mundur memakai jam perangkat di zona waktu wilayah terpilih.</p>
 </div></section>
 <section class="panel" id="doaPanel"><div class="card prayer-wrap doa-wrap">
 <div class="head" style="padding:0 0 14px"><h2>Kumpulan Doa Harian</h2><p>Doa sehari-hari beserta tulisan Arab, latin, dan terjemahan Indonesia.</p></div>
 <div class="doa-toolbar"><input class="city-input" id="doaSearch" type="search" placeholder="Cari nama atau isi doa..." autocomplete="off"><button class="city-btn" id="reloadDoa" type="button">Muat Ulang</button></div>
 <div id="doaStatus" class="state">Memuat kumpulan doa harian...</div><div id="doaList" class="doa-list"></div>
 </div></section></main>
-<script defer src="/motion.js"></script><script type="module" src="/buyer-shell.js?v=download-app-menu-20261227"></script><script defer src="/tools-islamic.js"></script>
+<script defer src="/motion.js"></script><script type="module" src="/buyer-shell.js?v=download-app-menu-20261227"></script><script defer src="/tools-islamic.js?v=jadwal-nexa-20261228"></script>
   <script src="/emergency-lockdown.js?v=20261227-autologout"></script>
 </body></html>

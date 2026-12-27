@@ -1,0 +1,39 @@
+/* Jadwal shalat: tata letak dan huruf baru, warna mengikuti tema halaman. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap");
+.jd{--jl:#14141a;--jc:#fff;--jt:#14141a;--jm:#4a4a55;--ja:#2450d6;--jat:#fff;--jh:#ffd84d;--jht:#14141a;--jb:2px;--js:3px 3px 0 #14141a}
+.jd.jd-admin{--jl:#1e3552;--jc:#0a1626;--jt:#e8f0fb;--jm:#93a7c2;--ja:#2f8cff;--jat:#fff;--jh:#12294a;--jht:#e8f0fb;--jb:1px;--js:none}
+#prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd,#prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd :is(h2,h3,p,label,b,span,em,td,th,select,input,button){font-family:"Instrument Sans",system-ui,sans-serif!important}
+#prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd :is(.jd-next b,.jd-grid b,.jd-table td){font-family:"JetBrains Mono",ui-monospace,monospace!important}
+#prayerPanel .jd *{box-sizing:border-box}
+#prayerPanel .jd-title h2{margin:0;font-size:19px}
+#prayerPanel .jd-title p{margin:2px 0 14px;font-size:13px;color:var(--jm)}
+#prayerPanel .jd-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+#prayerPanel .jd-form label{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;font-size:12px;font-weight:700;color:var(--jt)}
+#prayerPanel .jd-wide,#prayerPanel .jd-go{grid-column:1/-1}
+#prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd-form :is(select,input){width:100%;min-width:0;height:46px;margin:0;padding:0 11px;font-size:14px;background-color:var(--jc)!important;color:var(--jt)!important;border:var(--jb) solid var(--jl)!important;border-radius:11px!important}
+#prayerPanel#prayerPanel#prayerPanel#prayerPanel :is(.jd-go,.jd-copy){min-height:46px;margin:0;padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;background:var(--ja)!important;color:var(--jat)!important;border:var(--jb) solid var(--jl)!important;border-radius:11px!important;box-shadow:var(--js)!important}
+#prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd-copy{min-height:40px;margin-top:12px;font-size:12.5px;background:var(--jc)!important;color:var(--jt)!important}
+#prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd-today{padding:14px;margin-bottom:18px;background:var(--jh)!important;color:var(--jht);border:var(--jb) solid var(--jl);border-radius:15px;box-shadow:var(--js)}
+#prayerPanel .jd-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
+#prayerPanel .jd-loc{font-size:14px}
+#prayerPanel .jd-head p{margin:2px 0 0;font-size:12px;color:var(--jht)}
+#prayerPanel .jd-next{margin-left:auto;text-align:right}
+#prayerPanel .jd-next span{display:block;font-size:11px;font-weight:700}
+#prayerPanel .jd-next b{display:block;font-size:24px;line-height:1.25}
+#prayerPanel .jd-next em{font-size:12px;font-style:normal;font-weight:600}
+#prayerPanel .jd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#prayerPanel .jd-grid div{padding:9px 3px;text-align:center;background:var(--jc);color:var(--jt);border:var(--jb) solid var(--jl);border-radius:10px}
+#prayerPanel .jd-grid span{display:block;font-size:11px;font-weight:700;color:inherit}
+#prayerPanel .jd-grid b{font-size:14px}
+#prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd-grid div.jd-active{background:var(--ja)!important;color:var(--jat)!important}
+#prayerPanel .jd-grid div.jd-active b{color:inherit}
+#prayerPanel .jd-month{margin:0 0 9px;font-size:14px}
+#prayerPanel .jd-scroll{overflow-x:auto;background:var(--jc);border:var(--jb) solid var(--jl);border-radius:12px}
+#prayerPanel .jd-table{width:100%;min-width:600px;border-collapse:collapse;color:var(--jt);font-size:12px}
+#prayerPanel .jd-table :is(th,td){padding:8px 6px;text-align:center;border-bottom:1px solid var(--jl);white-space:nowrap}
+#prayerPanel .jd-table :is(th,td):first-child{position:sticky;left:0;text-align:left;padding-left:11px;background:var(--jc)}
+#prayerPanel .jd-table td span{display:block;font-size:10.5px;color:var(--jm)}
+#prayerPanel .jd-table tr.jd-now td{background:var(--jh);color:var(--jht)}
+@media(min-width:640px){#prayerPanel .jd-form{grid-template-columns:1.5fr 1.5fr 1fr .8fr}#prayerPanel .jd-wide{grid-column:auto}#prayerPanel .jd-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* Satu bingkai saja di halaman pembeli. */
+html body #prayerPanel#prayerPanel#prayerPanel#prayerPanel .jd:not(.jd-admin){border:0!important;box-shadow:none!important;background:transparent!important;padding:4px 0!important}
