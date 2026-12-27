@@ -2072,6 +2072,10 @@ async function loadGameCatalog() {
       button.dataset.gameKey = key;
       button.dataset.gameName = name;
       button.setAttribute("aria-label", "Pilih " + name);
+      // Handler langsung pada kartu sebagai fallback untuk WebView Android.
+      button.addEventListener("click", () => {
+        openGameProduct(key, name);
+      });
       grid.appendChild(button);
     });
     if (!grid.children.length) grid.innerHTML = '<p class="muted">Belum ada nominal game yang tersedia.</p>';
@@ -2088,8 +2092,11 @@ function gameProductCategory(item) {
 }
 
 function openGameProduct(key, name) {
+  // Pindahkan tampilan terlebih dahulu agar navigasi tidak tertahan
+  // jika ada elemen katalog yang gagal diinisialisasi.
   activeGame = { key, name };
   selectedGameItem = null;
+  show("gameTopupView");
   $("selectedGameName").textContent = name;
   $("selectedGameLogo").src = gameLogoFor(name);
   $("selectedGameLogo").alt = name;
@@ -2160,7 +2167,6 @@ function openGameProduct(key, name) {
   });
 
   renderItems("Semua Nominal");
-  show("gameTopupView");
 }
 
 function renderManualOrderReceipt(order, productLabel) {
