@@ -464,6 +464,7 @@ function show(id) {
     "nokosTipsView",
     "gameCatalogView",
     "gameTopupView",
+    "gameTopupPaymentView",
     "whatsappServiceView",
     "requestPanel",
     "paymentPanel",
@@ -495,7 +496,7 @@ window.rakxzHandleGlobalBack = () => {
     "homeView","apkBugView","syamView","villainCrashView","villainCrashRequestView",
     "vorcelightView","vorcelightPaymentView","nokosView","nokosTipsView",
     "requestPanel","paymentPanel","successPanel","syamWhatsappView","nokosWhatsappView",
-    "gameCatalogView","gameTopupView","whatsappServiceView"
+    "gameCatalogView","gameTopupView","gameTopupPaymentView","whatsappServiceView"
   ].find(id => $(id) && !$(id).classList.contains("hidden"));
   const targets = {
     apkBugView: "homeView",
@@ -513,6 +514,7 @@ window.rakxzHandleGlobalBack = () => {
     nokosWhatsappView: "homeView",
     gameCatalogView: "homeView",
     gameTopupView: "gameCatalogView",
+    gameTopupPaymentView: "gameTopupView",
     whatsappServiceView: "homeView"
   };
   if (!visibleView || visibleView === "homeView") return false;
@@ -2083,7 +2085,6 @@ function openGameProduct(key, name) {
   $("gameZoneId").value = "";
   $("gameZoneField").hidden = key !== "ml";
   $("gamePurchaseMessage").textContent = "";
-  $("gamePurchaseButton").disabled = true;
   $("gameSelectedPack").textContent = "Pilih nominal top up.";
 
   const items = gameCatalog.filter(item => item.game_key === key);
@@ -2094,7 +2095,6 @@ function openGameProduct(key, name) {
 
   function renderItems(category) {
     selectedGameItem = null;
-    $("gamePurchaseButton").disabled = true;
     $("gameSelectedPack").textContent = "Pilih nominal top up.";
     $("gamePurchaseMessage").textContent = "";
     grid.replaceChildren();
@@ -2114,11 +2114,15 @@ function openGameProduct(key, name) {
       button.append(nameEl, priceEl);
       button.addEventListener("click", () => {
         selectedGameItem = item;
-        grid.querySelectorAll(".game-price-item").forEach(el => el.classList.remove("selected"));
+        grid.querySelectorAll(".game-price-item").forEach(el => {
+          el.classList.remove("selected");
+          el.setAttribute("aria-pressed", "false");
+        });
         button.classList.add("selected");
+        button.setAttribute("aria-pressed", "true");
         $("gameSelectedPack").textContent = item.item_name + " · " + money(item.price);
-        $("gamePurchaseButton").disabled = false;
         $("gamePurchaseMessage").textContent = "";
+        openGameCheckout();
       });
       grid.appendChild(button);
     });
@@ -2174,16 +2178,63 @@ function renderManualOrderReceipt(order, productLabel) {
   details.appendChild(box);
 }
 
-async function purchaseGameTopup() {
-  const button = $("gamePurchaseButton");
-  const message = $("gamePurchaseMessage");
+let pendingGameOrderId = null;
+let pendingGameAccountId = "";
+
+function openGameCheckout() {
   if (!activeGame || !selectedGameItem) return;
   const accountId = $("gameAccountId").value.trim();
   const zoneId = $("gameZoneId").value.trim();
-  if (accountId.length < 3) { message.textContent = "Masukkan ID akun game yang valid."; $("gameAccountId").focus(); return; }
-  if (activeGame.key === "ml" && !zoneId) { message.textContent = "Zone ID wajib diisi untuk Mobile Legends."; $("gameZoneId").focus(); return; }
-  const gameAccountId = activeGame.key === "ml" ? accountId + " (Zone ID: " + zoneId + ")" : accountId;
-  if (gameAccountId.length > 80) { message.textContent = "ID akun terlalu panjang."; return; }
+  const message = $("gamePurchaseMessage");
+  if (accountId.length < 3) {
+    message.textContent = "Masukkan ID akun game terlebih dahulu.";
+    $("gameAccountId").focus();
+    return;
+  }
+  if (activeGame.key === "ml" && !zoneId) {
+    message.textContent = "Zone ID wajib diisi untuk Mobile Legends.";
+    $("gameZoneId").focus();
+    return;
+  }
+  pendingGameAccountId = activeGame.key === "ml"
+    ? accountId + " (Zone ID: " + zoneId + ")"
+    : accountId;
+  if (pendingGameAccountId.length > 80) {
+    message.textContent = "ID akun terlalu panjang.";
+    return;
+  }
+
+  pendingGameOrderId = generateOrderId();
+  const receipt = $("gameCheckoutReceipt");
+  receipt.replaceChildren();
+  [
+    ["ID Pesanan", pendingGameOrderId],
+    ["Game", activeGame.name],
+    ["ID Akun Game", pendingGameAccountId],
+    ["Nominal", selectedGameItem.item_name],
+    ["Total Harga", money(selectedGameItem.price)],
+    ["Metode Pembayaran", "Saldo akun RAKXZ STORE"],
+    ["Status", "Menunggu Pembayaran"]
+  ].forEach(([label, value], index) => {
+    const row = document.createElement("div");
+    row.className = "game-checkout-row" + (index === 4 ? " total" : "");
+    const name = document.createElement("span");
+    name.textContent = label;
+    const content = document.createElement("strong");
+    content.textContent = String(value ?? "-");
+    row.append(name, content);
+    receipt.appendChild(row);
+  });
+  $("gameCheckoutMessage").textContent = "";
+  $("gameCheckoutPayButton").disabled = false;
+  $("gameCheckoutPayButton").textContent = "Bayar";
+  show("gameTopupPaymentView");
+}
+
+async function purchaseGameTopup() {
+  const button = $("gameCheckoutPayButton");
+  const message = $("gameCheckoutMessage");
+  if (!activeGame || !selectedGameItem || !pendingGameOrderId || !pendingGameAccountId) return;
   const original = button.textContent;
   button.disabled = true;
   button.textContent = "Memproses...";
@@ -2194,15 +2245,17 @@ async function purchaseGameTopup() {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
       body: JSON.stringify({
-        orderId: generateOrderId(),
+        orderId: pendingGameOrderId,
         gameKey: activeGame.key,
         itemName: selectedGameItem.item_name,
-        gameAccountId
+        gameAccountId: pendingGameAccountId
       })
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Top Up Game gagal dibuat.");
     orderId = result.orderId;
+    pendingGameOrderId = null;
+    pendingGameAccountId = "";
     localStorage.setItem(LAST_ORDER_KEY, orderId);
     localStorage.setItem(LAST_PAGE_KEY, "successPanel");
     show("successPanel");
@@ -2296,7 +2349,8 @@ $("openWaServices")?.addEventListener("click", () => {
 $("backGameHome")?.addEventListener("click", () => show("homeView"));
 $("backGameCatalog")?.addEventListener("click", () => show("gameCatalogView"));
 $("backWaServices")?.addEventListener("click", () => show("homeView"));
-$("gamePurchaseButton")?.addEventListener("click", purchaseGameTopup);
+$("gameCheckoutPayButton")?.addEventListener("click", purchaseGameTopup);
+$("backGameCheckout")?.addEventListener("click", () => show("gameTopupView"));
 $("waQuantity")?.addEventListener("input", updateWaServicePrice);
 $("waServiceForm")?.addEventListener("submit", submitWaServiceOrder);
 $("waShowFollowerExample")?.addEventListener("click", () => $("waFollowerExampleDialog")?.showModal());
