@@ -1,4 +1,4 @@
-// Struk pembayaran bertema neobrutalism, dipakai toko dan halaman NOKOS.
+// Struk pembayaran bertema neobrutalism, dipakai halaman toko.
 (() => {
   const X = "html:not(#_):not(#__):not(#___) body";
   const P = X + " .rk-wrap";
@@ -35,7 +35,12 @@
   ${X} .wa-service-panel:has(#waOrderSuccess:not(.hidden))>:not(#waOrderSuccess){display:none!important}
   ${X} .wa-service-panel:has(#waOrderSuccess:not(.hidden)){background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px!important}
   ${X} #waOrderSuccess{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-  html body .rk-overlay{position:fixed;inset:0;z-index:100010;overflow:auto;padding:28px 18px 40px;background:#f5f3ec}
+  ${X}:not(#____):not(#_____) .game-checkout-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 4px 72px!important}
+  ${X} .game-checkout-panel>:is(.eyebrow,h2,.game-subtitle){display:none!important}
+  ${X} #gameCheckoutReceipt{display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+  ${X} #gameCheckoutReceipt .rk-wrap{padding-bottom:0}
+  ${X} #gameCheckoutMessage{max-width:434px;margin:12px auto!important;text-align:center}
+  ${X}:not(#____) #gameCheckoutPayButton{display:flex!important;justify-content:center;align-items:center;width:calc(100% - 6px)!important;max-width:434px;min-height:48px;margin:6px auto 0!important;border:2px solid #14141a!important;border-radius:12px!important;box-shadow:3px 3px 0 #14141a!important;background:#2450d6!important;color:#fff!important;font:800 15px "Plus Jakarta Sans",system-ui,sans-serif!important}
   `;
   document.head.appendChild(style);
 
@@ -50,14 +55,15 @@
   window.rakxzReceipt = (container, data) => {
     const wrap = el("div", "rk-wrap" + (data.tone && data.tone !== "ok" ? " rk-" + data.tone : ""));
     const head = el("div", "rk-head");
-    head.append(el("div", "rk-mark", data.tone === "bad" ? "✕" : "✓"), el("h2", "", data.title));
+    if (data.mark !== false) head.append(el("div", "rk-mark", data.tone === "bad" ? "✕" : "✓"));
+    head.append(el("h2", "", data.title));
     if (data.subtitle) head.append(el("p", "", data.subtitle));
 
     const paper = el("div", "rk-paper");
     const brand = el("div", "rk-brand", "RAKXZ STORE");
-    brand.append(el("span", "", "Struk pembelian"));
+    brand.append(el("span", "", data.kind || "Struk pembelian"));
     const total = el("div", "rk-total");
-    total.append(el("span", "", "Total dibayar"), el("strong", "", data.total), el("em", "rk-status", data.status));
+    total.append(el("span", "", data.totalLabel || "Total dibayar"), el("strong", "", data.total), el("em", "rk-status", data.status));
     const list = el("dl", "rk-rows");
     for (const [label, value] of data.rows) {
       if (value === undefined || value === null || value === "") continue;
@@ -82,7 +88,8 @@
       catch { button.textContent = data.orderId; }
     } });
 
-    wrap.append(head, paper, actions);
+    wrap.append(head, paper);
+    if (actions.childElementCount) wrap.append(actions);
     container.replaceChildren(wrap);
     container.closest("#successPanel")?.classList.add("has-receipt");
     return wrap;

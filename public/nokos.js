@@ -235,44 +235,15 @@ $("server").onchange = async () => {
   }
 };
 
-function showReceipt({ id, server, countryLabel, picked, total }) {
-  const overlay = document.createElement("div");
-  overlay.className = "rk-overlay";
-  document.body.append(overlay);
-  const close = () => { overlay.remove(); document.body.style.overflow = ""; $("orders")?.scrollIntoView({ behavior: "smooth" }); };
-  document.body.style.overflow = "hidden";
-  window.rakxzReceipt(overlay, {
-    title: "Nomor Berhasil Dipesan",
-    subtitle: "Nomor dan kode OTP tampil di Nomor Saya.",
-    total: rupiah(total),
-    status: "Menunggu OTP",
-    tone: "wait",
-    orderId: id,
-    rows: [
-      ["ID Order", id.slice(0, 8).toUpperCase()],
-      ["Layanan", picked.map(item => item.label.split(" · ")[0]).join(", ")],
-      ["Server", "Server " + server],
-      ["Negara", countryLabel],
-      ["Tanggal", new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })],
-      ["Pembayaran", "Saldo wallet"]
-    ],
-    note: "Kalau OTP belum masuk, pesanan bisa dibatalkan dari Nomor Saya.",
-    actions: [{ label: "Lihat Nomor Saya", main: true, onClick: close }]
-  });
-}
-
 $("buy").onclick = async () => {
   const picked = service.value();
   const total = picked.reduce((sum, item) => sum + item.price, 0);
   if (!picked.length || !confirm(`Beli ${picked.map(item => item.label).join(", ")}? Saldo dipotong ${rupiah(total)}.`)) return;
   $("buy").disabled = true; say("Memesan nomor...");
-  const id = crypto.randomUUID(), server = $("server").value;
-  const countryLabel = country.value()[0]?.label || "";
   try {
-    await api("", { action: "order", id, server,
+    await api("", { action: "order", id: crypto.randomUUID(), server: $("server").value,
       country: country.value()[0]?.value || "", services: picked.map(item => item.value), price: total });
     say("Nomor berhasil dipesan.");
-    showReceipt({ id, server, countryLabel, picked, total });
   } catch (error) { say(error.message); }
   $("buy").disabled = false;
   refresh();

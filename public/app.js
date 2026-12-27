@@ -2213,26 +2213,23 @@ function openGameCheckout() {
   }
 
   pendingGameOrderId = generateOrderId();
-  const receipt = $("gameCheckoutReceipt");
-  receipt.replaceChildren();
-  [
-    ["ID Order", pendingGameOrderId],
-    ["Produk", "TOP UP GAME — " + activeGame.name],
-    ["ID Akun Game", pendingGameAccountId],
-    ["Nominal", selectedGameItem.item_name],
-    ["Total", money(selectedGameItem.price)],
-    ["Status", "Menunggu Pembayaran"],
-    ["Pembayaran", "Saldo wallet"],
-    ["Catatan", "Saldo akan dipotong setelah tombol Bayar ditekan."]
-  ].forEach(([label, value], index) => {
-    const row = document.createElement("div");
-    row.className = "game-checkout-row" + (index === 4 ? " total" : "");
-    const name = document.createElement("span");
-    name.textContent = label;
-    const content = document.createElement("strong");
-    content.textContent = String(value ?? "-");
-    row.append(name, content);
-    receipt.appendChild(row);
+  window.rakxzReceipt($("gameCheckoutReceipt"), {
+    mark: false,
+    title: "Konfirmasi Pembayaran",
+    subtitle: "Periksa kembali pesanan sebelum membayar.",
+    kind: "Rincian pesanan",
+    totalLabel: "Total pembayaran",
+    total: money(selectedGameItem.price),
+    status: "Menunggu Pembayaran",
+    tone: "wait",
+    rows: [
+      ["ID Order", pendingGameOrderId],
+      ["Produk", "TOP UP GAME — " + activeGame.name],
+      ["ID Akun Game", pendingGameAccountId],
+      ["Nominal", selectedGameItem.item_name],
+      ["Pembayaran", "Saldo wallet"]
+    ],
+    note: "Saldo akan dipotong setelah tombol Bayar ditekan."
   });
   $("gameCheckoutMessage").textContent = "";
   $("gameCheckoutPayButton").disabled = false;
