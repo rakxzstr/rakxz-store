@@ -6,6 +6,23 @@
   // Portfolio tidak ada di aplikasi.
   document.querySelectorAll('a[href="/"]').forEach(link => { link.href = '/dashboard'; });
 
+  // Sembunyikan menu Download Aplikasi hanya di WebView APK.
+  // File website tidak diubah; aturan ini hanya berjalan dari bridge native.
+  const hideAppDownloadMenu = () => {
+    document.querySelectorAll('a[href]').forEach(link => {
+      const path = new URL(link.href, location.href).pathname.replace(/\\.html?$/i, '').replace(/\\/$/, '');
+      const label = (link.textContent || '').replace(/\\s+/g, ' ').trim().toLowerCase();
+      if (path === '/download-app' || label === 'download aplikasi') {
+        const item = link.closest('li, .menu-item, .nav-item') || link;
+        item.style.setProperty('display', 'none', 'important');
+      }
+    });
+  };
+  hideAppDownloadMenu();
+  new MutationObserver(hideAppDownloadMenu).observe(document.documentElement, {
+    childList: true, subtree: true
+  });
+
   // WebView tidak bisa mengunduh sendiri: kirim isi file ke aplikasi untuk disimpan.
   const send = async (url, name) => {
     try {
