@@ -68,6 +68,10 @@
       "destination": "/deposit-history.html"
     },
     {
+      "source": "/download-app",
+      "destination": "/download-app.html"
+    },
+    {
       "source": "/history",
       "destination": "/history.html"
     }
