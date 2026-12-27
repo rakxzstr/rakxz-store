@@ -8,7 +8,7 @@ on:
       - ".github/workflows/build-rakxz-native.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -78,3 +78,14 @@ jobs:
           name: RAKXZ-STORE-NATIVE-APK-${{ steps.sign.outputs.suffix }}
           path: buyer-native/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+      - name: Publikasikan APK untuk halaman Download Aplikasi
+        if: steps.sign.outputs.suffix == 'RILIS'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-latest
+          name: RAKXZ STORE Android App
+          target_commitish: ${{ github.sha }}
+          body: "APK resmi RAKXZ STORE versi 3.0.2. Unduh melalui halaman Download Aplikasi."
+          files: buyer-native/build/app/outputs/flutter-apk/app-release.apk
+          overwrite_files: true
+          make_latest: false
