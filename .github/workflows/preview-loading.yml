@@ -1,0 +1,31 @@
+name: Pratinjau loading
+on:
+  push:
+    branches: [preview-loading]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Rekam
+        working-directory: buyer-native
+        run: |
+          flutter create --platforms=android --org id.web.rakxz --project-name rakxz_store . > /dev/null
+          rm -f test/widget_test.dart
+          cp ../.github/preview/preview_test.dart test/
+          flutter test test/preview_test.dart
+          pip install -q pillow
+          python3 - <<'PY'
+          import glob, base64
+          from PIL import Image
+          frames = [Image.open(f).convert('RGB').resize((312, 675), Image.LANCZOS).quantize(96) for f in sorted(glob.glob('frame_*.png'))]
+          frames[0].save('loading.gif', save_all=True, append_images=frames[1:], duration=100, loop=0)
+          text = base64.b64encode(open('loading.gif', 'rb').read()).decode()
+          for i in range(0, len(text), 4000):
+              print('GIFDATA:' + text[i:i + 4000])
+          PY
