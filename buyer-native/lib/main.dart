@@ -1,63 +1,62 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'api.dart';
-import 'pages/home.dart';
-import 'pages/login.dart';
-import 'ui.dart';
+import 'fx.dart';
+import 'login.dart';
+import 'store.dart';
 
 // Sama dengan public/supabase-config.js di website (kunci publik).
 const supabaseUrl = 'https://ngkfuwkycldpylgdpdis.supabase.co';
 const supabaseKey = 'sb_publishable_Rt1sYChTip0MlAQfV2dWzQ_LbeeCMSH';
+const signedInKey = 'signed_in';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
-  final auth = Supabase.instance.client.auth;
-
-  Api.token = () async {
-    var session = auth.currentSession;
-    if (session != null && session.isExpired) {
-      try {
-        session = (await auth.refreshSession()).session;
-      } catch (_) {}
-    }
-    return session?.accessToken;
-  };
-  Api.onUnauthorized = () async {
-    try {
-      await auth.signOut();
-    } catch (_) {}
-  };
-
-  runApp(const RakxzApp());
+  // Sesi disimpan dan diperbarui oleh website saja. Kalau dua pihak memakai
+  // refresh token yang sama, Supabase mencabut sesinya.
+  await Supabase.initialize(
+    url: supabaseUrl,
+    publishableKey: supabaseKey,
+    authOptions: const FlutterAuthClientOptions(localStorage: EmptyLocalStorage(), autoRefreshToken: false),
+  );
+  final prefs = await SharedPreferences.getInstance();
+  final scripts = [
+    await rootBundle.loadString('lib/bridge.js'),
+    await rootBundle.loadString('lib/glass.js'),
+  ];
+  runApp(RakxzApp(prefs: prefs, scripts: scripts));
 }
 
 class RakxzApp extends StatefulWidget {
-  const RakxzApp({super.key});
+  const RakxzApp({super.key, required this.prefs, required this.scripts});
+  final SharedPreferences prefs;
+  final List<String> scripts;
   @override
   State<RakxzApp> createState() => _RakxzAppState();
 }
 
 class _RakxzAppState extends State<RakxzApp> {
-  final _navigator = GlobalKey<NavigatorState>();
   late final StreamSubscription<AuthState> _subscription;
-  bool _signedIn = Supabase.instance.client.auth.currentSession != null;
+  late bool _signedIn = widget.prefs.getBool(signedInKey) ?? false;
+  Map<String, dynamic>? _session;
 
   @override
   void initState() {
     super.initState();
     _subscription = Supabase.instance.client.auth.onAuthStateChange.listen(
       (state) {
-        final signedIn = state.session != null;
-        if (signedIn == _signedIn) return;
-        // Tutup halaman yang masih terbuka (mis. Deposit) sebelum berganti akun.
-        _navigator.currentState?.popUntil((route) => route.isFirst);
-        setState(() => _signedIn = signedIn);
+        final session = state.session;
+        if (state.event != AuthChangeEvent.signedIn || session == null || _signedIn) return;
+        widget.prefs.setBool(signedInKey, true);
+        setState(() {
+          _session = session.toJson();
+          _signedIn = true;
+        });
       },
-      // Gagal memperbarui sesi (mis. offline) tidak boleh menghentikan aplikasi.
       onError: (Object error) => debugPrint('Auth: $error'),
     );
   }
@@ -68,12 +67,21 @@ class _RakxzAppState extends State<RakxzApp> {
     super.dispose();
   }
 
+  void _logout() {
+    widget.prefs.setBool(signedInKey, false);
+    setState(() {
+      _session = null;
+      _signedIn = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'RAKXZ STORE',
         debugShowCheckedModeBanner: false,
-        navigatorKey: _navigator,
-        theme: appTheme(),
-        home: _signedIn ? const HomePage() : const LoginPage(),
+        theme: glassTheme(),
+        home: _signedIn
+            ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
+            : const LoginPage(),
       );
 }

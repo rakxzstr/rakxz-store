@@ -1,16 +1,15 @@
-# RAKXZ STORE (Flutter asli, tanpa WebView)
+# RAKXZ STORE (Android) 3.0
 
-Aplikasi pembeli yang memakai API dan akun Supabase yang sama dengan website.
+Layar login dibuat asli dengan Flutter (email atau Google, tanpa Cloudflare). Setelah login,
+aplikasi menampilkan website rakxzstore.my.id dengan tema glassmorphism (`lib/glass.js`).
+Tata letak, ukuran, dan fitur mengikuti website, jadi perubahan website otomatis ikut.
 
-- Login: email + password, atau Google (bukan username).
-- Daftar dan lupa password dibuka di website.
-- Tools dan Tools Islami ada di Beranda. Daftar tool ada di `lib/pages/tools.dart`.
-- Harga lisensi APK BUG ditulis di `lib/pages/store.dart`. Kalau harga di website
-  berubah, ubah juga di sini dan build ulang.
-- Google: tambahkan `id.web.rakxz.store://login-callback` di Supabase >
-  Authentication > URL Configuration > Redirect URLs.
+Tidak ada di aplikasi: portfolio, panel admin, dan alat pembuat chat/panggilan/story palsu serta NGL.
+Daftar dan lupa password dibuka di browser HP.
 
-APK dibuat oleh GitHub Actions: `.github/workflows/build-rakxz-native.yml`.
+Login Google butuh `id.web.rakxz.store://login-callback` di Supabase > Authentication > Redirect URLs.
+
+APK dibuat oleh GitHub Actions (`Build RAKXZ STORE Native App`).
 
 ## Kunci tanda tangan
 
