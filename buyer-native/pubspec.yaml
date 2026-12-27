@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   supabase_flutter: ^2.8.0
+  google_sign_in: ^6.2.2
   shared_preferences: ^2.3.0
   webview_flutter: ^4.10.0
   webview_flutter_android: ^4.3.0
