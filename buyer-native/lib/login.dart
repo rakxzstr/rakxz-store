@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -17,6 +18,12 @@ class _LoginPageState extends State<LoginPage> {
   bool _busy = false;
   bool _hidden = true;
   String _error = '';
+
+  static const _googleWebClientId = '396519841869-cmjd159u7pver77d8m12b5clvlcnhi0c.apps.googleusercontent.com';
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    serverClientId: _googleWebClientId,
+    scopes: const ['email'],
+  );
 
   @override
   void dispose() {
@@ -52,12 +59,17 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _googleLogin() => _run(() async {
-        final opened = await Supabase.instance.client.auth.signInWithOAuth(
-          OAuthProvider.google,
-          redirectTo: loginCallback,
-          authScreenLaunchMode: LaunchMode.externalApplication,
+        final account = await _googleSignIn.signIn();
+        if (account == null) return;
+        final authentication = await account.authentication;
+        final idToken = authentication.idToken;
+        if (idToken == null || idToken.isEmpty) {
+          throw const AuthException('Token Google tidak tersedia. Periksa konfigurasi OAuth Android.');
+        }
+        await Supabase.instance.client.auth.signInWithIdToken(
+          provider: OAuthProvider.google,
+          idToken: idToken,
         );
-        if (!opened) throw const AuthException('Browser tidak bisa dibuka.');
       });
 
   void _open(String path) => launchUrl(Uri.parse('$site$path'), mode: LaunchMode.externalApplication);
