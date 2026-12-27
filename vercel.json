@@ -64,6 +64,10 @@
       "destination": "/deposit.html"
     },
     {
+      "source": "/download",
+      "destination": "/download.html"
+    },
+    {
       "source": "/deposit-history",
       "destination": "/deposit-history.html"
     },
