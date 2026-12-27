@@ -68,8 +68,11 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 --ks-key-alias rakxz --ks-pass env:KEYSTORE_PASSWORD "$apk"
           rm -f "$key" "$RUNNER_TEMP/k.pem"
-          actual=$("$tools/apksigner" verify --print-certs "$apk" | grep -m1 'SHA-256 digest' | awk '{print $NF}')
-          echo "Sidik jari APK: $actual"
+          cert_info=$("$tools/apksigner" verify --print-certs "$apk")
+          actual=$(printf '%s\n' "$cert_info" | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          sha1=$(printf '%s\n' "$cert_info" | grep -m1 'SHA-1 digest' | awk '{print $NF}')
+          echo "Sidik jari APK SHA-256: $actual"
+          echo "Sidik jari APK SHA-1: $sha1"
           if [ -n "$expected" ] && [ "$actual" != "$(echo "$expected" | tr -d ':' | tr 'A-F' 'a-f')" ]; then
             echo "::error::Kunci di secret bukan kunci RAKXZ STORE."; exit 1
           fi
