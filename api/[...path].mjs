@@ -42,9 +42,11 @@ import * as walletDepositHistory from "../netlify/functions/wallet-deposit-histo
 import * as walletDepositStatus from "../netlify/functions/wallet-deposit-status.mjs";
 import * as passwordRecoveryRequest from "../netlify/functions/password-recovery-request.mjs";
 import * as emergencyLockdown from "../netlify/functions/emergency-lockdown.mjs";
+import * as appInfo from "../netlify/functions/app-info.mjs";
 import { db } from "../netlify/functions/_shared.mjs";
 
 const functions = {
+  "app-info": appInfo.handler,
   "otp": otp.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,

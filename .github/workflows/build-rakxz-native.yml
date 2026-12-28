@@ -82,7 +82,8 @@ jobs:
           path: buyer-native/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
       - name: Publikasikan APK untuk halaman Download Aplikasi
-        if: github.ref == 'refs/heads/main' && steps.sign.outputs.suffix == 'RILIS'
+        # Hanya saat dijalankan manual (Run workflow), supaya APK yang diunggah admin tidak tertimpa.
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && steps.sign.outputs.suffix == 'RILIS'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-latest

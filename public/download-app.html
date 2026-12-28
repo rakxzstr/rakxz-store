@@ -46,9 +46,10 @@
       <h1>Aplikasi RAKXZ STORE</h1>
       <p>Belanja produk digital langsung dari HP Android Anda.</p>
       <div class="app-badges">
-        <span class="app-badge">Versi 3.1.0</span>
+        <span class="app-badge">Versi <span id="appVersion">&nbsp;3.1.0</span></span>
         <span class="app-badge">Android</span>
-        <span class="app-badge">53 MB</span>
+        <span class="app-badge" id="appSize">53 MB</span>
+        <span class="app-badge" id="appDate" hidden></span>
       </div>
       <a class="download-button" href="https://github.com/rakxzstr/rakxz-store/releases/download/app-latest/app-release.apk" download>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -58,7 +59,7 @@
 
     <section class="download-info">
       <h2>Tentang versi terbaru</h2>
-      <ul class="feature-list">
+      <ul class="feature-list" id="appFeatures">
         <li><span class="check">✓</span><span>Login dengan email atau Google, langsung dari aplikasi.</span></li>
         <li><span class="check">✓</span><span>Deposit, NOKOS, produk toko, tools, dan riwayat order dalam satu aplikasi.</span></li>
         <li><span class="check">✓</span><span>Tampilan kaca bertema biru muda dengan animasi unik.</span></li>
@@ -82,6 +83,40 @@
       Muncul <b>“Aplikasi tidak terpasang”</b>? Hapus versi lama sekali saja, lalu pasang lagi. Saldo dan riwayat tetap aman di akun Anda.
     </aside>
   </main>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      // Versi dan fitur diatur admin; jika gagal dimuat, teks bawaan tetap tampil.
+      fetch("/api/app-info", { cache: "no-store" })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(({ info }) => {
+          if (!info) return;
+          $("appVersion").textContent = "\u00a0" + info.version;
+          $("appFeatures").replaceChildren(...info.features.map(text => {
+            const item = document.createElement("li");
+            const check = document.createElement("span");
+            const label = document.createElement("span");
+            check.className = "check";
+            check.textContent = "✓";
+            label.textContent = text;
+            item.append(check, label);
+            return item;
+          }));
+        })
+        .catch(() => {});
+      // Ukuran dan tanggal mengikuti file APK di GitHub.
+      fetch("https://api.github.com/repos/rakxzstr/rakxz-store/releases/tags/app-latest")
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(release => {
+          const file = release.assets.find(a => a.name === "app-release.apk");
+          if (!file) return;
+          $("appSize").textContent = Math.round(file.size / 1e6) + " MB";
+          $("appDate").textContent = new Date(file.updated_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+          $("appDate").hidden = false;
+        })
+        .catch(() => {});
+    })();
+  </script>
   <script type="module" src="/buyer-shell.js?v=download-app-20261227"></script>
   <script src="/emergency-lockdown.js?v=20261227-autologout"></script>
 </body>

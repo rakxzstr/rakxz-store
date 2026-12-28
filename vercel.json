@@ -24,6 +24,10 @@
       "destination": "/admin.html"
     },
     {
+      "source": "/app-settings-admin",
+      "destination": "/app-settings-admin.html"
+    },
+    {
       "source": "/tools-admin",
       "destination": "/tools-admin.html"
     },

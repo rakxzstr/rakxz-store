@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Setelan Aplikasi — RAKXZ ADMIN</title>
+  <script src="/admin-tools-auth.js"></script>
+  <link rel="stylesheet" href="/admin-tools-theme.css?v=20261225">
+  <style>
+    body{margin:0;padding:0 16px 48px;line-height:1.55;font-size:14px}
+    main{max-width:720px;margin:0 auto}
+    h1{margin:0 0 4px;font-size:22px}
+    h2{margin:0 0 6px;font-size:16px}
+    p{margin:0;color:var(--mut);font-size:13px}
+    .card{margin-top:16px;padding:18px;background:var(--cd);border:1px solid var(--ln);border-radius:14px}
+    label{display:block;margin:14px 0 6px;font-size:13px;font-weight:700}
+    input,textarea{box-sizing:border-box;width:100%;padding:12px;background:var(--in);color:var(--fg);border:1px solid var(--ln);border-radius:10px;font:inherit}
+    textarea{min-height:180px;resize:vertical}
+    .btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:14px;padding:10px 16px;background:var(--ac);color:#fff;border:1px solid var(--ac);border-radius:10px;font:700 14px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+    .btn:disabled{opacity:.6;cursor:default}
+    .ghost{background:#11233a;border-color:#2c4a70}
+    ol{margin:12px 0 0;padding-left:20px;font-size:13px}
+    li{margin-bottom:5px}
+    #status{margin-top:10px;min-height:20px;font-weight:600}
+    #status.bad{color:var(--er)}
+    #status.good{color:var(--ok)}
+    #apkInfo{margin-top:8px;color:var(--fg)}
+  </style>
+</head>
+<body>
+  <header class="adm-top">
+    <a class="adm-back" href="/admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Dashboard Admin</a>
+    <div class="adm-brand">RAKXZ <span>ADMIN</span></div>
+  </header>
+  <main>
+    <h1>Setelan Aplikasi</h1>
+    <p>Atur informasi yang tampil di halaman Download Aplikasi.</p>
+
+    <form class="card" id="form">
+      <h2>Versi dan fitur baru</h2>
+      <label for="version">Versi aplikasi</label>
+      <input id="version" inputmode="decimal" placeholder="3.2.0" maxlength="11" required>
+      <label for="features">Deskripsi fitur (satu fitur per baris, maksimal 12)</label>
+      <textarea id="features" required></textarea>
+      <button class="btn" id="save" type="submit" disabled>Simpan</button>
+      <p id="status" role="status">Memuat setelan...</p>
+    </form>
+
+    <section class="card">
+      <h2>File APK</h2>
+      <p id="apkInfo">Memeriksa file APK...</p>
+      <ol>
+        <li>Ketuk tombol di bawah, lalu login GitHub.</li>
+        <li>Hapus <b>app-release.apk</b> yang lama.</li>
+        <li>Unggah APK baru dengan nama persis <b>app-release.apk</b>.</li>
+        <li>Ketuk <b>Update release</b>.</li>
+      </ol>
+      <p style="margin-top:10px">Pakai APK yang ditandatangani dengan kunci RAKXZ STORE (hasil build berakhiran RILIS). Kalau tidak, pembeli harus menghapus aplikasi lama dulu.</p>
+      <a class="btn ghost" href="https://github.com/rakxzstr/rakxz-store/releases/edit/app-latest" target="_blank" rel="noopener noreferrer">Ganti file APK di GitHub</a>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const say = (text, kind) => { $("status").textContent = text; $("status").className = kind || ""; };
+      const defaults = {
+        version: "3.1.0",
+        features: [
+          "Login dengan email atau Google, langsung dari aplikasi.",
+          "Deposit, NOKOS, produk toko, tools, dan riwayat order dalam satu aplikasi.",
+          "Tampilan kaca bertema biru muda dengan animasi unik.",
+          "Ikon aplikasi baru dan 4 tool baru: Fake FF Old, Fake Lobby ML, Clan COC, dan Remove Background V2.",
+          "Layar pemuatan dan latar bergerak yang baru.",
+          "Perubahan di toko ikut tampil tanpa perlu pasang ulang."
+        ]
+      };
+
+      fetch("/api/app-info", { cache: "no-store" })
+        .then(async r => { const d = await r.json(); if (!r.ok) throw new Error(d.error); return d.info || defaults; })
+        .then(info => {
+          $("version").value = info.version;
+          $("features").value = info.features.join("\n");
+          $("save").disabled = false;
+          say("");
+        })
+        // Tombol tetap mati supaya setelan lama tidak tertimpa teks bawaan.
+        .catch(() => say("Gagal memuat setelan. Muat ulang halaman.", "bad"));
+
+      $("form").addEventListener("submit", async event => {
+        event.preventDefault();
+        $("save").disabled = true;
+        say("Menyimpan...");
+        try {
+          const response = await fetch("/api/app-info", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-device-token": localStorage.getItem("rakxz_admin_device_token") || "",
+              "x-admin-device-id": localStorage.getItem("rakxz_admin_device_id") || ""
+            },
+            body: JSON.stringify({ version: $("version").value, features: $("features").value.split("\n") })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Gagal menyimpan.");
+          say("Tersimpan. Halaman download sudah diperbarui.", "good");
+        } catch (error) {
+          say(error.message || "Gagal menyimpan.", "bad");
+        } finally {
+          $("save").disabled = false;
+        }
+      });
+
+      fetch("https://api.github.com/repos/rakxzstr/rakxz-store/releases/tags/app-latest")
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(release => {
+          const file = release.assets.find(a => a.name === "app-release.apk");
+          $("apkInfo").textContent = file
+            ? "File sekarang: " + Math.round(file.size / 1e6) + " MB, diunggah " + new Date(file.updated_at).toLocaleString("id-ID")
+            : "Belum ada file app-release.apk. Tombol unduh pembeli tidak akan berfungsi.";
+        })
+        .catch(() => { $("apkInfo").textContent = "Info file APK belum bisa dimuat."; });
+    })();
+  </script>
+  <script src="/emergency-lockdown.js?v=20261227-autologout"></script>
+</body>
+</html>
