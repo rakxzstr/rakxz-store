@@ -3,7 +3,7 @@ import http from "node:http";
 import https from "node:https";
 import net from "node:net";
 import dns from "node:dns";
-import { db } from "../netlify/functions/_shared.mjs";
+import { db, isAdmin } from "../netlify/functions/_shared.mjs";
 
 const MAX_BYTES = 100 * 1024 * 1024;
 
@@ -65,11 +65,14 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") return fail(res, 405, "Method tidak diizinkan.");
   try {
-    const token = String(req.headers.authorization || "").match(/^Bearer\s+([A-Za-z0-9._-]+)$/i)?.[1];
-    if (!token) return fail(res, 401, "Silakan login dulu.");
     const supabase = db();
-    const { data: auth, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !auth?.user) return fail(res, 401, "Sesi berakhir. Silakan login lagi.");
+    // Pembeli memakai token login; halaman tools admin memakai sesi perangkat admin.
+    if (!(await isAdmin({ headers: req.headers }))) {
+      const token = String(req.headers.authorization || "").match(/^Bearer\s+([A-Za-z0-9._-]+)$/i)?.[1];
+      if (!token) return fail(res, 401, "Silakan login dulu.");
+      const { data: auth, error: authError } = await supabase.auth.getUser(token);
+      if (authError || !auth?.user) return fail(res, 401, "Sesi berakhir. Silakan login lagi.");
+    }
     const { data: lock, error: lockError } = await supabase.from("emergency_lockdown")
       .select("is_active").eq("id", "global").maybeSingle();
     if (lockError || lock?.is_active === true) return fail(res, 503, "Layanan sedang tidak tersedia.");
