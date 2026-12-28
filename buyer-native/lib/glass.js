@@ -23,7 +23,7 @@
     `;
     root.appendChild(style);
 
-    // Latar "jaringan digital": simpul terhubung, heksagon, jalur data, dan radar. Warna datar.
+    // Latar rapi: kisi halus, cahaya berjalan di garis kisi, busur di sudut, dan ombak lembut. Warna datar.
     const bg = document.createElement('canvas');
     bg.id = 'rk-bg';
     bg.setAttribute('aria-hidden', 'true');
@@ -36,58 +36,41 @@
       bg.width = W * ratio; bg.height = H * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
-    const TAU = Math.PI * 2;
+    const TAU = Math.PI * 2, STEP = 36;
     const frac = v => v - Math.floor(v);
+    const rect = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
     const circle = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
-    const line = (points, color, width) => {
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
-      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-      ctx.stroke();
+    const arc = (x, y, r, from, to, color, width) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(x, y, r, from, to); ctx.stroke();
     };
     const draw = t => { // t: 0..1, satu putaran 24 detik
       ctx.clearRect(0, 0, W, H);
-      circle(W * (0.05 + 0.2 * Math.sin(t * TAU)), H * 0.08, W * 0.5, 'rgba(125,211,252,.35)');
-      circle(W * (1.02 - 0.2 * Math.sin(t * TAU)), H * 0.6, W * 0.58, 'rgba(186,230,253,.65)');
-      for (let n = 0; n < 3; n++) { // radar
-        const p = frac(t * 6 + n / 3);
-        ctx.strokeStyle = `rgba(2,132,199,${0.42 * (1 - p)})`; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(W * 0.86, H * 0.2, W * 0.55 * p, 0, TAU); ctx.stroke();
-      }
-      for (let n = 0; n < 6; n++) { // heksagon berputar
-        const x = W * frac(n * 0.381 + 0.1) + 18 * Math.sin(t * TAU * 2 + n);
-        const y = H * frac(n * 0.618 + 0.15) + 24 * Math.cos(t * TAU * 3 + n * 2);
-        const r = 16 + (n % 3) * 11, turn = t * TAU * (n % 2 ? 2 : -2);
-        const hex = Array.from({ length: 7 }, (_, k) => [x + r * Math.cos(turn + k * TAU / 6), y + r * Math.sin(turn + k * TAU / 6)]);
-        line(hex, 'rgba(2,132,199,.46)', 1.5);
-      }
-      const nodes = Array.from({ length: 24 }, (_, n) => [
-        W * frac(n * 0.618 + 0.07) + 26 * Math.sin(t * TAU * (1 + n % 3) + n),
-        H * frac(n * 0.414 + 0.03) + 32 * Math.cos(t * TAU * (1 + n % 2) + n * 1.7)]);
-      const reach = W * 0.3;
-      nodes.forEach((a, i) => nodes.slice(i + 1).forEach(b => {
-        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (d < reach) line([a, b], `rgba(2,132,199,${0.48 * (1 - d / reach)})`, 1);
-      }));
-      nodes.forEach(([x, y], n) => circle(x, y, 2 + (n % 4 === 0 ? 1.5 : 0), 'rgba(2,132,199,.72)'));
-      for (let n = 0; n < 4; n++) { // jalur data dengan paket yang berjalan
-        const y = H * (0.18 + n * 0.22), bend = W * (0.3 + 0.12 * n), drop = n % 2 ? -46 : 46;
-        const path = [[0, y], [bend, y], [bend + 46, y + drop], [W, y + drop]];
-        line(path, 'rgba(2,132,199,.24)', 1.5);
-        const at = u => {
-          const lengths = path.slice(1).map((q, i) => Math.hypot(q[0] - path[i][0], q[1] - path[i][1]));
-          let left = u * lengths.reduce((a, b) => a + b, 0);
-          for (let i = 0; i < lengths.length; i++) {
-            if (left <= lengths[i]) return path[i].map((v, k) => v + (path[i + 1][k] - v) * left / lengths[i]);
-            left -= lengths[i];
-          }
-          return path[path.length - 1];
-        };
-        const head = frac(t * (4 + n) + n * 0.27);
-        for (let k = 0; k < 6; k++) {
-          const [x, yy] = at(Math.max(0, head - k * 0.018));
-          circle(x, yy, 3.4 - k * 0.45, `rgba(14,165,233,${0.9 - k * 0.14})`);
-        }
-      }
+      const left = (W % STEP) / 2;
+      for (let x = left; x <= W; x += STEP) rect(x, 0, 1, H, 'rgba(2,132,199,.09)');
+      for (let y = STEP; y < H; y += STEP) rect(0, y, W, 1, 'rgba(2,132,199,.09)');
+      for (let x = left; x <= W; x += STEP * 2)
+        for (let y = STEP; y < H; y += STEP * 2) circle(x + 0.5, y + 0.5, 1.6, 'rgba(2,132,199,.28)');
+      const columns = Math.floor(W / STEP);
+      [0.2, 0.5, 0.8].forEach((place, n) => { // tiga cahaya, bergiliran teratur
+        const x = left + STEP * Math.round(columns * place);
+        const head = frac(t * 3 + n / 3) * (H + 160);
+        for (let k = 0; k < 14; k++) rect(x - 0.5, head - (k + 1) * 9, 2, 9, `rgba(2,132,199,${0.55 * (1 - k / 14)})`);
+        circle(x + 0.5, head, 3, '#0ea5e9');
+      });
+      [0.3, 0.45, 0.6].forEach((size, n) => { // busur di sudut kanan atas
+        const r = W * size, sweep = Math.PI / 2 + (0.5 - 0.5 * Math.cos(t * TAU * 2 + n * 0.9)) * (Math.PI / 2 - 0.5);
+        arc(W, 0, r, Math.PI / 2, Math.PI, 'rgba(2,132,199,.14)', 1.5);
+        arc(W, 0, r, sweep, sweep + 0.5, 'rgba(2,132,199,.55)', 3);
+      });
+      [[0.80, 16, 1, 1, 0, 0.20], [0.85, 20, 1.3, -1, 2, 0.26], [0.91, 14, 1.6, 2, 4, 0.34]]
+        .forEach(([level, height, waves, speed, shift, alpha]) => { // ombak
+          const crest = x => H * level + height * Math.sin(x / W * TAU * waves + t * TAU * speed + shift);
+          ctx.beginPath();
+          for (let x = 0; x < W + 8; x += 8) x ? ctx.lineTo(x, crest(x)) : ctx.moveTo(x, crest(x));
+          ctx.strokeStyle = `rgba(2,132,199,${alpha + 0.12})`; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.lineTo(W + 8, H); ctx.lineTo(0, H); ctx.closePath();
+          ctx.fillStyle = `rgba(125,211,252,${alpha})`; ctx.fill();
+        });
     };
     resize();
     addEventListener('resize', resize);

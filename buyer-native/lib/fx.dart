@@ -24,7 +24,7 @@ ThemeData glassTheme() {
   );
 }
 
-/// Latar "jaringan digital": simpul terhubung, heksagon, jalur data, dan radar. Warna datar.
+/// Latar rapi: kisi halus, cahaya di garis kisi, busur di sudut, dan ombak lembut. Warna datar.
 class TechBackground extends StatefulWidget {
   const TechBackground({super.key, required this.child});
   final Widget child;
@@ -55,61 +55,68 @@ class _TechPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock.value, w = size.width, h = size.height;
+    const step = 36.0;
     double frac(double v) => v - v.floorToDouble();
     final fill = Paint();
     final stroke = Paint()..style = PaintingStyle.stroke;
+    void rect(double x, double y, double rw, double rh, Color color) =>
+        canvas.drawRect(Rect.fromLTWH(x, y, rw, rh), fill..color = color);
     void circle(Offset c, double r, Color color) => canvas.drawCircle(c, r, fill..color = color);
-    void line(Offset a, Offset b, Color color, double width) => canvas.drawLine(a, b, stroke
-      ..color = color
-      ..strokeWidth = width);
 
     canvas.drawColor(ice, BlendMode.src);
-    circle(Offset(w * (.05 + .2 * sin(t * 2 * pi)), h * .08), w * .5, sky.withValues(alpha: .35));
-    circle(Offset(w * (1.02 - .2 * sin(t * 2 * pi)), h * .6), w * .58, const Color(0xFFBAE6FD).withValues(alpha: .65));
-
-    for (var n = 0; n < 3; n++) {
-      final p = frac(t * 6 + n / 3);
-      canvas.drawCircle(Offset(w * .86, h * .2), w * .55 * p, stroke
-        ..color = deep.withValues(alpha: .42 * (1 - p))
-        ..strokeWidth = 2);
+    final left = (w % step) / 2;
+    for (var x = left; x <= w; x += step) {
+      rect(x, 0, 1, h, deep.withValues(alpha: .09));
     }
-    for (var n = 0; n < 6; n++) {
-      final c = Offset(w * frac(n * .381 + .1) + 18 * sin(t * 4 * pi + n),
-          h * frac(n * .618 + .15) + 24 * cos(t * 6 * pi + n * 2));
-      final r = 16.0 + (n % 3) * 11, turn = t * 2 * pi * (n.isOdd ? 2 : -2);
-      Offset corner(int k) => c + Offset(cos(turn + k * pi / 3), sin(turn + k * pi / 3)) * r;
-      for (var k = 0; k < 6; k++) {
-        line(corner(k), corner(k + 1), deep.withValues(alpha: .46), 1.5);
+    for (var y = step; y < h; y += step) {
+      rect(0, y, w, 1, deep.withValues(alpha: .09));
+    }
+    for (var x = left; x <= w; x += step * 2) {
+      for (var y = step; y < h; y += step * 2) {
+        circle(Offset(x + .5, y + .5), 1.6, deep.withValues(alpha: .28));
       }
     }
-    final nodes = List.generate(
-        24,
-        (n) => Offset(w * frac(n * .618 + .07) + 26 * sin(t * 2 * pi * (1 + n % 3) + n),
-            h * frac(n * .414 + .03) + 32 * cos(t * 2 * pi * (1 + n % 2) + n * 1.7)));
-    final reach = w * .3;
-    for (var i = 0; i < nodes.length; i++) {
-      for (var j = i + 1; j < nodes.length; j++) {
-        final d = (nodes[i] - nodes[j]).distance;
-        if (d < reach) line(nodes[i], nodes[j], deep.withValues(alpha: .48 * (1 - d / reach)), 1);
+    final columns = (w / step).floor();
+    const places = [.2, .5, .8];
+    for (var n = 0; n < places.length; n++) {
+      final x = left + step * (columns * places[n]).round();
+      final head = frac(t * 3 + n / 3) * (h + 160);
+      for (var k = 0; k < 14; k++) {
+        rect(x - .5, head - (k + 1) * 9, 2, 9, deep.withValues(alpha: .55 * (1 - k / 14)));
       }
-      circle(nodes[i], i % 4 == 0 ? 3.5 : 2, deep.withValues(alpha: .72));
+      circle(Offset(x + .5, head), 3, const Color(0xFF0EA5E9));
     }
-    for (var n = 0; n < 4; n++) {
-      final y = h * (.18 + n * .22), bend = w * (.3 + .12 * n), drop = n.isOdd ? -46.0 : 46.0;
-      final path = Path()
-        ..moveTo(0, y)
-        ..lineTo(bend, y)
-        ..lineTo(bend + 46, y + drop)
-        ..lineTo(w, y + drop);
-      canvas.drawPath(path, stroke
-        ..color = deep.withValues(alpha: .24)
+    const sizes = [.3, .45, .6];
+    for (var n = 0; n < sizes.length; n++) {
+      final box = Rect.fromCircle(center: Offset(w, 0), radius: w * sizes[n]);
+      final sweep = pi / 2 + (.5 - .5 * cos(t * 4 * pi + n * .9)) * (pi / 2 - .5);
+      canvas.drawArc(box, pi / 2, pi / 2, false, stroke
+        ..color = deep.withValues(alpha: .14)
         ..strokeWidth = 1.5);
-      final metric = path.computeMetrics().first;
-      final head = frac(t * (4 + n) + n * .27);
-      for (var k = 0; k < 6; k++) {
-        final at = metric.getTangentForOffset(metric.length * max(0.0, head - k * .018));
-        if (at != null) circle(at.position, 3.4 - k * .45, const Color(0xFF0EA5E9).withValues(alpha: .9 - k * .14));
+      canvas.drawArc(box, sweep, .5, false, stroke
+        ..color = deep.withValues(alpha: .55)
+        ..strokeWidth = 3);
+    }
+    // level, tinggi, jumlah gelombang, kecepatan, geser, ketebalan warna
+    const layers = [
+      [.80, 16.0, 1.0, 1.0, 0.0, .20],
+      [.85, 20.0, 1.3, -1.0, 2.0, .26],
+      [.91, 14.0, 1.6, 2.0, 4.0, .34],
+    ];
+    for (final [level, height, waves, speed, shift, alpha] in layers) {
+      double crest(double x) => h * level + height * sin(x / w * 2 * pi * waves + t * 2 * pi * speed + shift);
+      final path = Path()..moveTo(0, crest(0));
+      for (var x = 8.0; x < w + 8; x += 8) {
+        path.lineTo(x, crest(x));
       }
+      canvas.drawPath(path, stroke
+        ..color = deep.withValues(alpha: alpha + .12)
+        ..strokeWidth = 1.5);
+      path
+        ..lineTo(w + 8, h)
+        ..lineTo(0, h)
+        ..close();
+      canvas.drawPath(path, fill..color = sky.withValues(alpha: alpha));
     }
   }
 

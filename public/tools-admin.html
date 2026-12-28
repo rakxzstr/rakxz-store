@@ -418,6 +418,8 @@ a.nw:hover{border-color:var(--fg)}
 .coh p{font-size:12px}
 .coc .gnr{margin-top:10px}
 .coc .dt .info{margin:8px 0 10px}
+.bqa .b.sm[data-bd]{width:auto;padding:0 10px}
+.bqa .b.sm[data-bd] span{display:inline}
 </style>
 
 <link rel="stylesheet" href="/admin-tools-theme.css?v=20261225">
@@ -1537,7 +1539,7 @@ function upCard(x,f){
   return `<i data-lucide="check"></i><div class="g1"><b>${esc(name)}</b><p class="url">${esc(u)}</p>`
     +(tp==='v'?`<video controls playsinline preload="metadata" src="${esc(u)}"></video>`:tp==='a'?`<audio controls preload="none" src="${esc(u)}"></audio>`:tp==='i'?`<img class="upi" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}" alt="" onerror="this.remove()">`:'')
     +(meta?`<p class="upm">${esc(meta)}</p>`:'')+exp
-    +`<div class="row" style="flex-wrap:wrap;margin-top:8px"><button type="button" class="b sm" data-a="cp" data-u="${esc(u)}"><i data-lucide="copy"></i>Salin link</button><a class="b sm" href="${esc(u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Buka</a>${info?`<a class="b sm" href="${esc(info)}" target="_blank" rel="noopener"><i data-lucide="file"></i>Info file</a>`:''}</div></div>`;
+    +`<div class="row" style="flex-wrap:wrap;margin-top:8px"><button type="button" class="b sm" data-a="cp" data-u="${esc(u)}"><i data-lucide="copy"></i>Salin link</button><button type="button" class="b sm" data-a="dl" data-u="${esc(u)}" data-n="${esc(name)}"><i data-lucide="download"></i>Download</button>${info?`<a class="b sm" href="${esc(info)}" target="_blank" rel="noopener"><i data-lucide="file"></i>Info file</a>`:''}</div></div>`;
 }
 function uploader(t){
   view.innerHTML=`<section class="pn"><button class="b sm" data-back><i data-lucide="arrow-left"></i>Kembali</button>
@@ -2339,7 +2341,7 @@ function stiker(t){
   };
   const rowF=f=>{
     const c=chipsOf(f);
-    return `<div class="li bq" id="bq${f.id}">${thumbOf(f)}<div class="g1"><b title="${esc(f.file.name)}">${esc(f.file.name)}</b><p class="bqs">${esc(metaOf(f))}</p></div><div class="bqa">${f.kind==='gif'?'':`<button type="button" class="b sm" data-be="${f.id}" aria-label="Edit"><i data-lucide="crop"></i><span>Edit</span></button>`}<button type="button" class="b sm" data-bd="${f.id}" aria-label="Download .webp" title="Download .webp"><i data-lucide="download"></i></button><button type="button" class="b sm" data-bx="${f.id}" aria-label="Hapus"><i data-lucide="x"></i></button></div>${c.length?`<div class="chg">${c.map(x=>`<span${x[0]==='✓'?' class="ok"':''}>${esc(x)}</span>`).join('')}</div>`:''}<div class="prog"><i></i></div></div>`;
+    return `<div class="li bq" id="bq${f.id}">${thumbOf(f)}<div class="g1"><b title="${esc(f.file.name)}">${esc(f.file.name)}</b><p class="bqs">${esc(metaOf(f))}</p></div><div class="bqa">${f.kind==='gif'?'':`<button type="button" class="b sm" data-be="${f.id}" aria-label="Edit"><i data-lucide="crop"></i><span>Edit</span></button>`}<button type="button" class="b sm" data-bd="${f.id}" aria-label="Download .webp" title="Download .webp"><i data-lucide="download"></i><span>Download</span></button><button type="button" class="b sm" data-bx="${f.id}" aria-label="Hapus"><i data-lucide="x"></i></button></div>${c.length?`<div class="chg">${c.map(x=>`<span${x[0]==='✓'?' class="ok"':''}>${esc(x)}</span>`).join('')}</div>`:''}<div class="prog"><i></i></div></div>`;
   };
   const freeF=f=>{URL.revokeObjectURL(f.u);if(f.ou)URL.revokeObjectURL(f.ou)};
   const syncBtn=()=>{
