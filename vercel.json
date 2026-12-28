@@ -4,9 +4,6 @@
   "functions": {
     "api/[...path].mjs": {
       "maxDuration": 30
-    },
-    "api/tool-download.js": {
-      "maxDuration": 60
     }
   },
   "rewrites": [
