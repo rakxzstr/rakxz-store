@@ -165,13 +165,13 @@ class _StorePageState extends State<StorePage> {
               .invokeMethod<bool>('save', {'name': name, 'bytes': bytes}) ??
           false;
     } catch (_) {}
-    var message = 'Tersimpan di folder Download.';
+    var notice = 'Tersimpan di folder Download.';
     if (!saved) {
       if (await FilePicker.platform.saveFile(fileName: name, bytes: bytes) == null) return;
-      message = 'File tersimpan.';
+      notice = 'File tersimpan.';
     }
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(notice)));
     }
   }
 
