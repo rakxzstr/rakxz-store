@@ -607,18 +607,25 @@ async function upload(file){return (await uploadInfo(file)).url}
 const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','audio/mpeg':'mp3','audio/ogg':'ogg','audio/mp4':'m4a','application/zip':'zip','application/xml':'xml','text/xml':'xml'};
 const ext=m=>EXT[(m||'').split(';')[0]]||'';
 function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+/* Unduh tanpa membuka link: ambil langsung; kalau ditolak server asal, lewat server RAKXZ. */
+async function fileBlob(url){
+  try{const r=await fetch(url,{referrerPolicy:'no-referrer'});if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return await r.blob()}catch{}
+  if(!/^https?:/i.test(url))throw new Error('File tidak bisa dibaca.');
+  const {data}=await window.rakxzSupabaseClient.auth.getSession();
+  const r=await fetch('/api/tool-download?url='+encodeURIComponent(url),{headers:{Authorization:'Bearer '+((data.session||{}).access_token||'')}});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'Gagal mengunduh file.')}
+  return await r.blob();
+}
 async function dl(url,name,btn){
   const old=btn&&btn.innerHTML;
-  if(btn){btn.disabled=true;btn.innerHTML=SP+' Konversi...';ic()}
+  if(btn){btn.disabled=true;btn.innerHTML=SP+' Mengunduh...';ic()}
   try{
-    const r=await smart(url,{},TIMEOUT,true);
-    const b=await r.blob();
-    const n=name||'file';
-    save(b,/\.\w{2,5}$/.test(n)?n:n+'.'+(ext(b.type)||'bin'));
+    const b=await fileBlob(url);
+    const n=name||'file-'+Date.now();
+    const e=ext(b.type);save(b,e?n.replace(/\.\w{2,5}$/,'')+'.'+e:/\.\w{2,5}$/.test(n)?n:n+'.bin');
     toast('Berhasil diunduh');
   }catch(e){
-    window.open(url,'_blank');
-    toast('Konversi gagal, dibuka di tab baru');
+    toast(e.message||'Gagal mengunduh file.');
   }finally{if(btn){btn.disabled=false;btn.innerHTML=old;ic()}}
 }
 
@@ -704,7 +711,7 @@ const P={
     if(!streams.length)throw new Error('Lagu ini tidak punya stream audio yang bisa diunduh.');
     const name=safeName(d.title||'soundcloud'),cover=art.original||art.large||art.medium||art.small;
     const snip=(d.transcodings||[]).some(x=>x&&x.snipped);
-    const btn=(u,n,how,i,ico,title,sub)=>`<div class="li" style="--i:${i}"><i data-lucide="${ico}"></i><div class="g1"><b>${esc(title)}</b><p>${esc(sub)}</p></div><button type="button" class="b k sm" data-a="${how}" data-u="${esc(u)}" data-n="${esc(n)}"><i data-lucide="download"></i>Unduh</button></div>`;
+    const btn=(u,n,how,i,ico,title,sub)=>`<div class="li" style="--i:${i}"><i data-lucide="${ico}"></i><div class="g1"><b>${esc(title)}</b><p>${esc(sub)}</p></div><button type="button" class="b k sm" data-a="${how}" data-u="${esc(u)}" data-n="${esc(n)}"><i data-lucide="download"></i>Download</button></div>`;
     const html=streams.map((x,i)=>{
       const kb=(String(x.preset||'').match(/(\d+)k/)||[])[1],ex=/mp4|aac/i.test(x.mime_type||'')?'m4a':'mp3';
       return btn(x.url,name+'.'+ex,/hls/i.test(x.protocol||'')?'hls':'dl',i,'music',ex.toUpperCase()+(kb?' · '+kb+' kbps':''),snip?'Cuplikan saja (lagu berbayar)':'Audio');
@@ -717,7 +724,7 @@ const P={
     const u=j.download||(j.result&&j.result.download)||j.url;
     if(!u)throw new Error('Link XML tidak ada di respons.');
     return{title:'Auto Trace selesai',sub:'Project Alight Motion (.xml)',
-      info:[['Cara pakai','Unduh file XML, lalu impor ke Alight Motion']],
+      info:[['Cara pakai','Download file XML, lalu impor ke Alight Motion']],
       dl:[{t:'file',l:'File XML Alight Motion',u,n:'NexaDev-AutoTrace-'+Date.now().toString(36)+'.xml'}]};
   },
 apple:j=>{const d=j.data||{},a=d.audio||{};return{title:d.title,sub:d.album,thumb:d.thumbnail,info:[['Album',d.album],['Rilis',d.published],['Sumber',d.source]],dl:[{t:'audio',l:'Preview',u:d.preview,n:'preview.m4a'},{t:'audio',l:'Full MP3 '+(a.size||''),u:a.url,n:a.filename}]}},
@@ -1066,7 +1073,7 @@ const gempaR=(j,out)=>{
   out.innerHTML=`<div class="gq"><div class="mg">${esc(mag??'-')}<small>Magnitudo</small></div><div class="g1"><b>${esc(e.location||e.wilayah||j.title||'Gempa bumi')}</b><p>${esc([e.date,e.time].filter(Boolean).join(' · '))}</p></div></div>`
     +(rows.length?`<table class="info">${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`:'')
     +(sm?`<img class="gmap" loading="lazy" referrerpolicy="no-referrer" src="${esc(sm)}" alt="Shakemap" onerror="this.remove()">`:'')
-    +`<div class="row" style="flex-wrap:wrap">${map?`<a class="b sm" href="${esc(map)}" target="_blank" rel="noopener"><i data-lucide="map-pin"></i>Lihat di peta</a>`:''}${sm?`<button type="button" class="b sm" data-a="dl" data-u="${esc(sm)}" data-n="shakemap-${esc(String(e.date||Date.now()).replace(/\s+/g,'-'))}.jpg"><i data-lucide="download"></i>Unduh shakemap</button>`:''}</div>`;
+    +`<div class="row" style="flex-wrap:wrap">${map?`<a class="b sm" href="${esc(map)}" target="_blank" rel="noopener"><i data-lucide="map-pin"></i>Lihat di peta</a>`:''}${sm?`<button type="button" class="b sm" data-a="dl" data-u="${esc(sm)}" data-n="shakemap-${esc(String(e.date||Date.now()).replace(/\s+/g,'-'))}.jpg"><i data-lucide="download"></i>Download shakemap</button>`:''}</div>`;
   return 1;
 };
 
@@ -1094,7 +1101,7 @@ document.addEventListener('click',async e=>{
   try{
     const mp3=await sfxMp3(el.dataset.sfx);
     if(!box.isConnected)return;
-    box.innerHTML=`<audio controls preload="auto" src="${esc(mp3)}"></audio><div class="row" style="margin-top:8px"><button type="button" class="b sm" data-a="dl" data-u="${esc(mp3)}" data-n="${esc(safeName(el.dataset.n)+'.mp3')}"><i data-lucide="download"></i>Unduh MP3</button></div>`;
+    box.innerHTML=`<audio controls preload="auto" src="${esc(mp3)}"></audio><div class="row" style="margin-top:8px"><button type="button" class="b sm" data-a="dl" data-u="${esc(mp3)}" data-n="${esc(safeName(el.dataset.n)+'.mp3')}"><i data-lucide="download"></i>Download MP3</button></div>`;
     $('audio',box).play().catch(()=>{});
   }catch(er){toast(er.message)}
   finally{el.disabled=false;el.innerHTML='<i data-lucide="play"></i>Putar';ic()}
@@ -1114,7 +1121,7 @@ const lhCard=(x,i)=>{
   return `<div class="lhc" style="--i:${Math.min(i,8)}"><div class="lhu">${av?`<img src="${esc(av)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">`:''}<div class="g1"><b>${esc(x.title||'Tanpa judul')}</b><p class="hint">${user?'@'+esc(user):''}${x.createTime?(user?' · ':'')+esc(fdate(x.createTime)):''}</p></div></div>`
     +(m?(vid?`<video class="lhm" controls playsinline preload="none"${th?` poster="${esc(th)}"`:''} src="${esc(m)}"></video>`:`<img class="lhm" loading="lazy" referrerpolicy="no-referrer" src="${esc(m)}" alt="" onerror="this.remove()">`):'')
     +(tags.length?`<div class="gnr">${tags.map(h=>`<span>#${esc(h)}</span>`).join('')}</div>`:'')
-    +`<div class="row" style="margin-top:10px"><span class="hint g1">▲ ${esc(cfmt(x.totalUpvotes||0))} · ${esc(cfmt(x.totalComments||0))} komentar</span>${m?`<button type="button" class="b sm" data-a="dl" data-u="${esc(m)}" data-n="lahelu-${esc(pid||Date.now())}.${vid?'mp4':fext(m,'jpg')}"><i data-lucide="download"></i>Unduh</button>`:''}${pid?`<a class="b sm" href="https://lahelu.com/post/${encodeURIComponent(pid)}" target="_blank" rel="noopener" aria-label="Buka di Lahelu"><i data-lucide="external-link"></i></a>`:''}</div></div>`;
+    +`<div class="row" style="margin-top:10px"><span class="hint g1">▲ ${esc(cfmt(x.totalUpvotes||0))} · ${esc(cfmt(x.totalComments||0))} komentar</span>${m?`<button type="button" class="b sm" data-a="dl" data-u="${esc(m)}" data-n="lahelu-${esc(pid||Date.now())}.${vid?'mp4':fext(m,'jpg')}"><i data-lucide="download"></i>Download</button>`:''}${pid?`<a class="b sm" href="https://lahelu.com/post/${encodeURIComponent(pid)}" target="_blank" rel="noopener" aria-label="Buka di Lahelu"><i data-lucide="external-link"></i></a>`:''}</div></div>`;
 };
 
 /* --- form cari dipakai bareng --- */
@@ -1431,13 +1438,13 @@ async function shareWa(b,link,name,btn){
       if(navigator.canShare({files:[f]})){await navigator.share({files:[f],text:msg});return}
     }catch(e){if(e&&e.name==='AbortError')return}
   }
-  if(!link){toast('Browser ini tidak bisa share file. Unduh dulu lalu kirim manual.');return}
+  if(!link){toast('Browser ini tidak bisa share file. Download dulu lalu kirim manual.');return}
   window.open('https://wa.me/?text='+encodeURIComponent(msg+'\n'+link),'_blank','noopener');
 }
 
 /* ===== render hasil ===== */
 const IC={audio:'music',video:'film',file:'file-down',link:'link'};
-const row=(x,i)=>`<div class="li" style="--i:${i}"><i data-lucide="${IC[x.t]||'file'}"></i><div class="g1"><b>${esc(x.l)}</b>${x.t==='audio'?`<audio controls preload="none" src="${esc(x.u)}"></audio>`:x.t==='video'?`<video controls playsinline preload="metadata" src="${esc(x.u)}"></video>`:''}</div>${x.t==='link'?`<a class="b sm" href="${esc(x.u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i></a>`:x.direct?`<a class="b k sm" href="${esc(x.u)}" target="_blank" rel="noopener" download="${esc(x.n||'')}"><i data-lucide="download"></i>Unduh</a>`:`<button class="b sm" data-a="dl" data-u="${esc(x.u)}" data-n="${esc(x.n||'')}"><i data-lucide="download"></i></button>`}<button class="b sm" data-a="cp" data-u="${esc(x.u)}"><i data-lucide="copy"></i></button></div>`;
+const row=(x,i)=>`<div class="li" style="--i:${i}"><i data-lucide="${IC[x.t]||'file'}"></i><div class="g1"><b>${esc(x.l)}</b>${x.t==='audio'?`<audio controls preload="none" src="${esc(x.u)}"></audio>`:x.t==='video'?`<video controls playsinline preload="metadata" src="${esc(x.u)}"></video>`:''}</div>${x.t==='link'?`<a class="b sm" href="${esc(x.u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i></a>`:`<button type="button" class="b k sm" data-a="dl" data-u="${esc(x.u)}" data-n="${esc(x.n||'')}"><i data-lucide="download"></i>Download</button>`}<button class="b sm" data-a="cp" data-u="${esc(x.u)}"><i data-lucide="copy"></i></button></div>`;
 function ayatHtml(m){
   const qr=m.qari||[];
   return `<div class="sec">Ayat (${m.ayat.length})</div>`
@@ -1461,7 +1468,7 @@ function show(m,box){
   +(m.text?`<div class="txt">${md(m.text)}</div><div class="row" style="margin-bottom:12px"><button class="b sm" data-a="cp" data-u="${esc(m.text)}"><i data-lucide="copy"></i>Salin jawaban</button></div>`:'')
   +(inf.length?`<table class="info">${inf.map(([k,v])=>k==='#'?sh(v):`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>`:'')
   +(m.desc?`<details class="dt"${m.descOpen?' open':''} style="margin:0 0 14px"><summary>${esc(m.descLabel||'Tentang surat')}</summary><p>${esc(m.desc)}</p></details>`:'')
-  +(gal.length?`<div class="gal">${gal.map((x,i)=>`<div class="g" style="--i:${i}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(x.u)}" onerror="this.closest('.g').remove()"><button class="b sm" data-a="dl" data-u="${esc(x.u)}" data-n="${esc(x.n||'')}"><i data-lucide="download"></i>${esc(x.l)}</button></div>`).join('')}</div>`:'')
+  +(gal.length?`<div class="gal">${gal.map((x,i)=>`<div class="g" style="--i:${i}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(x.u)}" onerror="this.closest('.g').remove()"><button class="b sm" data-a="dl" data-u="${esc(x.u)}" data-n="${esc(x.n||'')}"><i data-lucide="download"></i>Download</button></div>`).join('')}</div>`:'')
   +rows.map(row).join('')
   +(m.html||'')
   +(curAyat.length?ayatHtml(m):'')
@@ -1471,11 +1478,9 @@ function showImg(b,t,box,src,api){
   const u=src||URL.createObjectURL(b);
   const fname=t.id+'-'+Date.now()+'.'+(b?(ext(b.type)||'png'):fext(u,'gif'));
   const bgs=t.chk?`<div class="bgsw" id="bgsw"><button type="button" class="on" data-bg="chk">Transparan</button><button type="button" data-bg="bw">Putih</button><button type="button" data-bg="bb">Hitam</button></div>`:'';
-  box.innerHTML=`<div class="res">${bgs}<img class="big${t.chk?' chk':''}" id="bg" src="${esc(u)}" referrerpolicy="no-referrer"><div class="row">${src
-    ?`<a class="b k" style="flex:1" href="${esc(u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Buka &amp; simpan gambar</a>`
-    :`<button class="b k" style="flex:1" id="sv"><i data-lucide="download"></i>Unduh</button><a class="b" href="${u}" target="_blank"><i data-lucide="external-link"></i></a>`}</div>${t.share?`<div class="row" style="margin-top:8px"><button type="button" class="b wa" style="flex:1" id="swa"><i data-lucide="share-2"></i>Share ke WhatsApp</button></div>`:''}${src?'<p style="margin-top:10px">Server membatasi unduhan langsung. Tahan lama gambar untuk menyimpan.</p>':''}</div>`;
+  box.innerHTML=`<div class="res">${bgs}<img class="big${t.chk?' chk':''}" id="bg" src="${esc(u)}" referrerpolicy="no-referrer"><div class="row"><button type="button" class="b k" style="flex:1" id="sv"><i data-lucide="download"></i>Download</button></div>${t.share?`<div class="row" style="margin-top:8px"><button type="button" class="b wa" style="flex:1" id="swa"><i data-lucide="share-2"></i>Share ke WhatsApp</button></div>`:''}</div>`;
   $('#bg').onerror=()=>{box.innerHTML='<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">Gagal memuat gambar dari server.</span></div>';ic()};
-  if(!src)$('#sv').onclick=()=>save(b,fname);
+  $('#sv').onclick=()=>b?save(b,fname):dl(u,fname,$('#sv'));
   const wa=$('#swa');
   if(wa)wa.onclick=()=>shareWa(b,src||api,fname,wa);
   const sw=$('#bgsw');
@@ -1485,11 +1490,9 @@ function showImg(b,t,box,src,api){
 function showVid(b,t,box,src){
   const u=src||URL.createObjectURL(b);
   const fname=t.id+'-'+Date.now()+'.'+(b?(ext(b.type)||'mp4'):fext(u,'mp4'));
-  box.innerHTML=`<div class="res"><video class="big" id="bv" src="${esc(u)}" controls playsinline loop preload="metadata"></video><div class="row">${src
-    ?`<button type="button" class="b k" style="flex:1" data-a="dl" data-u="${esc(u)}" data-n="${esc(fname)}"><i data-lucide="download"></i>Unduh video</button><a class="b" href="${esc(u)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i></a>`
-    :`<button type="button" class="b k" style="flex:1" id="sv"><i data-lucide="download"></i>Unduh video</button><a class="b" href="${u}" target="_blank"><i data-lucide="external-link"></i></a>`}</div>${src?'<p style="margin-top:10px">Video diputar langsung dari server. Kalau unduhan gagal, video dibuka di tab baru.</p>':''}</div>`;
+  box.innerHTML=`<div class="res"><video class="big" id="bv" src="${esc(u)}" controls playsinline loop preload="metadata"></video><div class="row"><button type="button" class="b k" style="flex:1" id="sv"><i data-lucide="download"></i>Download video</button></div></div>`;
   $('#bv').onerror=()=>{box.innerHTML='<div class="err"><i data-lucide="triangle-alert"></i><span class="g1">Gagal memuat video dari server.</span></div>';ic()};
-  if(!src)$('#sv').onclick=()=>save(b,fname);
+  $('#sv').onclick=()=>b?save(b,fname):dl(u,fname,$('#sv'));
 }
 
 /* ===== halaman ===== */
@@ -2148,7 +2151,7 @@ function stiker(t){
         <div class="fl"><label for="bt2">Teks bawah (disukai)</label><input id="bt2" maxlength="${BOT.maxText}" placeholder="bikin sendiri" autocomplete="off"></div>
       </div>
       <button type="button" class="b p" id="bsd1"><i data-lucide="send"></i>Kirim ke WhatsApp</button>
-      <button type="button" class="b" id="bsd1d" style="width:100%;margin-top:8px"><i data-lucide="download"></i>Unduh stiker (.webp)</button>
+      <button type="button" class="b" id="bsd1d" style="width:100%;margin-top:8px"><i data-lucide="download"></i>Download stiker (.webp)</button>
     </div>
     <div id="bmf" hidden>
       <label class="drop" id="bdz" for="bf" style="margin-top:0"><div class="big-ic"><i data-lucide="sticker"></i></div><strong>Seret &amp; lepas di sini,<br>atau <u>pilih file</u></strong>
@@ -2359,7 +2362,7 @@ function stiker(t){
   };
   const rowF=f=>{
     const c=chipsOf(f);
-    return `<div class="li bq" id="bq${f.id}">${thumbOf(f)}<div class="g1"><b title="${esc(f.file.name)}">${esc(f.file.name)}</b><p class="bqs">${esc(metaOf(f))}</p></div><div class="bqa">${f.kind==='gif'?'':`<button type="button" class="b sm" data-be="${f.id}" aria-label="Edit"><i data-lucide="crop"></i><span>Edit</span></button>`}<button type="button" class="b sm" data-bd="${f.id}" aria-label="Unduh .webp" title="Unduh .webp"><i data-lucide="download"></i></button><button type="button" class="b sm" data-bx="${f.id}" aria-label="Hapus"><i data-lucide="x"></i></button></div>${c.length?`<div class="chg">${c.map(x=>`<span${x[0]==='✓'?' class="ok"':''}>${esc(x)}</span>`).join('')}</div>`:''}<div class="prog"><i></i></div></div>`;
+    return `<div class="li bq" id="bq${f.id}">${thumbOf(f)}<div class="g1"><b title="${esc(f.file.name)}">${esc(f.file.name)}</b><p class="bqs">${esc(metaOf(f))}</p></div><div class="bqa">${f.kind==='gif'?'':`<button type="button" class="b sm" data-be="${f.id}" aria-label="Edit"><i data-lucide="crop"></i><span>Edit</span></button>`}<button type="button" class="b sm" data-bd="${f.id}" aria-label="Download .webp" title="Download .webp"><i data-lucide="download"></i></button><button type="button" class="b sm" data-bx="${f.id}" aria-label="Hapus"><i data-lucide="x"></i></button></div>${c.length?`<div class="chg">${c.map(x=>`<span${x[0]==='✓'?' class="ok"':''}>${esc(x)}</span>`).join('')}</div>`:''}<div class="prog"><i></i></div></div>`;
   };
   const freeF=f=>{URL.revokeObjectURL(f.u);if(f.ou)URL.revokeObjectURL(f.ou)};
   const syncBtn=()=>{

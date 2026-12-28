@@ -157,12 +157,21 @@ class _StorePageState extends State<StorePage> {
       }
       return;
     }
-    final path = await FilePicker.platform.saveFile(
-        fileName: (file['name'] as String).replaceAll(RegExp(r'[\\/:]'), '_'),
-        bytes: base64Decode(file['data'] as String));
-    if (path != null && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('File tersimpan.')));
+    final name = (file['name'] as String).replaceAll(RegExp(r'[\\/:]'), '_');
+    final bytes = base64Decode(file['data'] as String);
+    var saved = false;
+    try {
+      saved = await const MethodChannel('rakxz/download')
+              .invokeMethod<bool>('save', {'name': name, 'bytes': bytes}) ??
+          false;
+    } catch (_) {}
+    var message = 'Tersimpan di folder Download.';
+    if (!saved) {
+      if (await FilePicker.platform.saveFile(fileName: name, bytes: bytes) == null) return;
+      message = 'File tersimpan.';
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
   }
 

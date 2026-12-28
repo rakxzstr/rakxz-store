@@ -88,7 +88,7 @@ jobs:
           tag_name: app-latest
           name: RAKXZ STORE Android App
           target_commitish: ${{ github.sha }}
-          body: "APK resmi RAKXZ STORE versi 3.1.0. Unduh melalui halaman Download Aplikasi."
+          body: "APK resmi RAKXZ STORE versi 3.1.1. Unduh melalui halaman Download Aplikasi."
           files: buyer-native/build/app/outputs/flutter-apk/app-release.apk
           overwrite_files: true
           make_latest: false
