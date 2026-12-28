@@ -22,3 +22,8 @@ put("</activity>", """    <meta-data android:name="flutter_deeplinking_enabled" 
             </intent-filter>
         </activity>""")
 path.write_text(text, encoding="utf-8")
+
+# Unduhan langsung ke folder Download.
+activity = pathlib.Path(__file__).parent / "android/app/src/main/kotlin/id/web/rakxz/rakxz_store/MainActivity.kt"
+assert activity.exists(), activity
+activity.write_text((pathlib.Path(__file__).parent / "MainActivity.kt").read_text(encoding="utf-8"), encoding="utf-8")
