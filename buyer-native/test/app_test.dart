@@ -36,6 +36,22 @@ void main() {
     expect(html, contains(sessionKey));
   });
 
+  test('hanya versi yang lebih baru dari rilis resmi yang dianggap pembaruan', () {
+    String info(int build, [String url = 'https://github.com/rakxzstr/rakxz-store/releases/download/app-latest/app-release.apk']) =>
+        '{"build":$build,"version":"9.0.0","title":"t","description":"d","changes":["a"],"url":"$url"}';
+    expect(AppUpdate.newer(info(120), 119)?.version, '9.0.0');
+    expect(AppUpdate.newer(info(119), 119), isNull);
+    expect(AppUpdate.newer(info(120, 'https://jahat.example/app.apk'), 119), isNull);
+    expect(AppUpdate.newer('<html>error</html>', 119), isNull);
+  });
+
+  test('lokasi dikirim dengan sesi website', () {
+    final script = locationScript(-6.2, 106.8, 12);
+    expect(script, contains('/api/user-location'));
+    expect(script, contains(sessionKey));
+    expect(script, contains('106.8'));
+  });
+
   testWidgets('layar login tampil dan menolak isian kosong', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: glassTheme(), home: const LoginPage()));
     // Animasi latar berulang, jadi tidak bisa memakai pumpAndSettle.

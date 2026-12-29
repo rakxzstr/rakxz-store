@@ -23,7 +23,7 @@
     `;
     root.appendChild(style);
 
-    // Latar "globe digital": bintang, globe titik berputar, orbit, dan lantai kisi bergerak.
+    // Latar "tata surya": planet-planet mengorbit planet bercincin, dengan bintang berkelip.
     const bg = document.createElement('canvas');
     bg.id = 'rk-bg';
     bg.setAttribute('aria-hidden', 'true');
@@ -39,47 +39,64 @@
     const TAU = Math.PI * 2;
     const frac = v => v - Math.floor(v);
     const circle = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
-    const line = (x1, y1, x2, y2, color, width) => {
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    // jari-jari orbit, ukuran planet, putaran per 24 detik, posisi awal, warna, warna bayangan
+    const PLANETS = [
+      [0.27, 0.022, 4, 0.0, '#ffd48a', '#e09b45'],
+      [0.39, 0.034, 3, 2.2, '#8fd0ff', '#4a93e0'],
+      [0.52, 0.027, 2, 4.1, '#ff9d8a', '#d85f55'],
+      [0.66, 0.046, 1, 1.1, '#b9e4c9', '#68ad8a']];
+    const FLAT = 0.42, LEAN = -0.3;
+    const planet = (x, y, r, color, shade) => {
+      circle(x, y, r * 1.9, 'rgba(156,201,255,.12)');
+      circle(x, y, r, shade);
+      circle(x - r * 0.22, y - r * 0.22, r * 0.74, color);
+      circle(x - r * 0.38, y - r * 0.4, r * 0.2, 'rgba(255,255,255,.75)');
     };
     const draw = t => { // t: 0..1, satu putaran 24 detik
       ctx.clearRect(0, 0, W, H);
-      const horizon = H * 0.76;
-      for (let n = 0; n < 40; n++) { // bintang berkelip
+      for (let n = 0; n < 46; n++) { // bintang berkelip
         const glow = 0.5 + 0.5 * Math.sin(t * TAU * 8 + n * 2.4);
-        circle(W * frac(n * 0.618 + 0.05), horizon * frac(n * 0.414 + 0.02), 0.8 + glow, `rgba(224,242,255,${0.15 + 0.45 * glow})`);
+        circle(W * frac(n * 0.618 + 0.05), H * frac(n * 0.414 + 0.02), 0.6 + glow, `rgba(224,242,255,${0.12 + 0.45 * glow})`);
       }
-      const cx = W / 2, cy = H * 0.4, R = W * 0.4, tilt = 0.42, spin = t * TAU * 2;
-      circle(cx, cy, R * 1.06, 'rgba(96,165,250,.10)');
-      for (let la = -4; la <= 4; la++) { // globe titik
-        const lat = la * Math.PI / 10;
-        for (let lo = 0; lo < 28; lo++) {
-          const lon = lo * TAU / 28 + spin;
-          const x = Math.cos(lat) * Math.sin(lon), y0 = Math.sin(lat), z0 = Math.cos(lat) * Math.cos(lon);
-          const y = y0 * Math.cos(tilt) - z0 * Math.sin(tilt), z = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
-          const depth = (z + 1) / 2;
-          circle(cx + R * x, cy + R * y, 0.8 + 1.8 * depth, `rgba(156,201,255,${0.12 + 0.6 * depth})`);
-        }
-      }
-      [[1.28, 0.34, -0.35, 3, 0], [1.16, 0.5, 0.55, -4, 2]].forEach(([size, flat, lean, speed, shift]) => { // orbit
-        const at = a => {
-          const x = R * size * Math.cos(a), y = R * size * flat * Math.sin(a);
-          return [cx + x * Math.cos(lean) - y * Math.sin(lean), cy + x * Math.sin(lean) + y * Math.cos(lean)];
-        };
-        for (let k = 0; k < 72; k++) line(...at(k * TAU / 72), ...at((k + 1) * TAU / 72), 'rgba(156,201,255,.28)', 1);
-        const head = t * TAU * speed + shift, back = speed > 0 ? -1 : 1;
-        for (let k = 11; k >= 0; k--) {
-          const [x, y] = at(head + back * k * 0.07);
-          circle(x, y, 4 - k * 0.28, `rgba(224,242,255,${0.95 - k * 0.075})`);
-        }
+      const cx = W / 2, cy = H * 0.42, core = W * 0.13;
+      const point = (radius, a) => {
+        const x = W * radius * Math.cos(a), y = W * radius * FLAT * Math.sin(a);
+        return [cx + x * Math.cos(LEAN) - y * Math.sin(LEAN), cy + x * Math.sin(LEAN) + y * Math.cos(LEAN)];
+      };
+      PLANETS.forEach(([radius]) => {
+        ctx.strokeStyle = 'rgba(156,201,255,.24)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(cx, cy, W * radius, W * radius * FLAT, LEAN, 0, TAU); ctx.stroke();
       });
-      for (let k = -9; k <= 9; k++) line(W / 2 + k * W * 0.055, horizon, W / 2 + k * W * 0.3, H, 'rgba(96,165,250,.35)', 1);
-      for (let i = 0; i < 9; i++) { // lantai kisi yang mendekat
-        const p = frac(i / 9 + t * 12), y = horizon + (H - horizon) * p * p;
-        line(0, y, W, y, `rgba(156,201,255,${0.08 + 0.5 * p})`, 1 + p);
-      }
-      line(0, horizon, W, horizon, 'rgba(224,242,255,.75)', 2);
-      line(0, horizon, W, horizon, 'rgba(96,165,250,.25)', 10);
+      const moving = PLANETS.map(([radius, size, speed, start, color, shade]) => {
+        const a = t * TAU * speed + start;
+        return { radius, a, r: W * size, color, shade, front: Math.sin(a) >= 0 };
+      });
+      const show = body => {
+        for (let k = 14; k >= 1; k--) { // ekor cahaya
+          const [x, y] = point(body.radius, body.a - k * 0.045);
+          circle(x, y, body.r * (1 - k / 16) * 0.55, `rgba(224,242,255,${0.34 * (1 - k / 15)})`);
+        }
+        const [x, y] = point(body.radius, body.a);
+        planet(x, y, body.r, body.color, body.shade);
+        if (body.radius > 0.6) { // bulan
+          const m = t * TAU * 8;
+          circle(x + body.r * 1.9 * Math.cos(m), y + body.r * 0.9 * Math.sin(m), body.r * 0.26, '#e0f2ff');
+        }
+      };
+      const ring = (from, to) => {
+        ctx.strokeStyle = 'rgba(224,242,255,.8)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(cx, cy, core * 1.75, core * 0.5, LEAN, from, to); ctx.stroke();
+        ctx.strokeStyle = 'rgba(156,201,255,.35)'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.ellipse(cx, cy, core * 1.48, core * 0.42, LEAN, from, to); ctx.stroke();
+      };
+      moving.filter(p => !p.front).forEach(show);
+      ring(Math.PI, TAU);
+      circle(cx, cy, core * 1.35, 'rgba(96,165,250,.16)');
+      circle(cx, cy, core, '#2f6fd0');
+      circle(cx - core * 0.16, cy - core * 0.16, core * 0.8, '#4f97ee');
+      circle(cx - core * 0.34, cy - core * 0.36, core * 0.3, 'rgba(255,255,255,.35)');
+      ring(0, Math.PI);
+      moving.filter(p => p.front).forEach(show);
     };
     resize();
     addEventListener('resize', resize);

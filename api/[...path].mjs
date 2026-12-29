@@ -1,5 +1,8 @@
 
 import * as otp from "../netlify/functions/otp.mjs";
+import * as userLocation from "../netlify/functions/user-location.mjs";
+import * as ipLokasi from "../netlify/functions/ip-lokasi.mjs";
+import * as appVersion from "../netlify/functions/app-version.mjs";
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
 import * as adminDeviceLogin from "../netlify/functions/admin-device-login.mjs";
 import * as adminDeviceLoginApproval from "../netlify/functions/admin-device-login-approval.mjs";
@@ -15,6 +18,7 @@ import * as buyerNokosRecords from "../netlify/functions/buyer-nokos-records.mjs
 import * as adminDeviceRevoke from "../netlify/functions/admin-device-revoke.mjs";
 import * as buyerDashboard from "../netlify/functions/buyer-dashboard.mjs";
 import * as buyerLogin from "../netlify/functions/buyer-login.mjs";
+import * as buyerLoginActivity from "../netlify/functions/buyer-login-activity.mjs";
 import * as buyerProfile from "../netlify/functions/buyer-profile.mjs";
 import * as buyerRegister from "../netlify/functions/buyer-register.mjs";
 import * as createOrder from "../netlify/functions/create-order.mjs";
@@ -61,6 +65,7 @@ const functions = {
   "admin-device-revoke": adminDeviceRevoke.handler,
   "buyer-dashboard": buyerDashboard.handler,
   "buyer-login": buyerLogin.handler,
+  "buyer-login-activity": buyerLoginActivity.handler,
   "buyer-profile": buyerProfile.handler,
   "buyer-register": buyerRegister.handler,
   "create-order": createOrder.handler,
@@ -87,7 +92,10 @@ const functions = {
   "wallet-deposit-history": walletDepositHistory.handler,
   "wallet-deposit-status": walletDepositStatus.handler,
   "password-recovery-request": passwordRecoveryRequest.handler,
-  "emergency-lockdown": emergencyLockdown.handler
+  "emergency-lockdown": emergencyLockdown.handler,
+  "user-location": userLocation.handler,
+  "ip-lokasi": ipLokasi.handler,
+  "app-version": appVersion.handler
 };
 
 async function readRawBody(req) {
@@ -147,7 +155,9 @@ export default async function handler(req, res) {
       "dipayku-webhook",
       "store-status",
       "get-nokos-stock",
-      "get-game-topup-catalog"
+      "get-game-topup-catalog",
+      "ip-lokasi",
+      "app-version"
     ]);
 
     if (!lockdownExempt.has(functionName)) {

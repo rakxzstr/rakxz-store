@@ -10,7 +10,14 @@ def put(marker, value):
     assert marker in text, marker
     text = text.replace(marker, value, 1)
 
-put("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application')
+put("<application", "".join(f'<uses-permission android:name="android.permission.{name}"/>\n    ' for name in (
+    "INTERNET", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "REQUEST_INSTALL_PACKAGES")) + "<application")
+# Untuk menyerahkan APK pembaruan ke pemasang Android.
+put("</application>", '''    <provider android:name=".ApkProvider" android:authorities="id.web.rakxz.rakxz_store.apk"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/apk_paths"/>
+        </provider>
+    </application>''')
 text = re.sub(r'android:label="[^"]*"', 'android:label="RAKXZ STORE"', text, count=1)
 # Tautan kembali dari login Google. app_links yang menanganinya, bukan router Flutter.
 put("</activity>", """    <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>

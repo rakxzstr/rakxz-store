@@ -1,6 +1,34 @@
 
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
+// Aplikasi Android versi lama (tanpa saluran RakxzApp) diminta memperbarui.
+(async () => {
+  if (!window.RakxzDownload || window.RakxzApp || document.getElementById("rakxzUpdateWall")) return;
+  try {
+    const info = await (await fetch("/api/app-version", { cache: "no-store" })).json();
+    if (!(info.build > 0) || !String(info.url || "").startsWith("https://github.com/rakxzstr/")) return;
+    const wall = document.createElement("div");
+    wall.id = "rakxzUpdateWall";
+    wall.style.cssText = "position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:24px;background:#12357a;color:#fff;font:15px/1.6 system-ui,sans-serif;text-align:center";
+    const box = document.createElement("div");
+    box.style.cssText = "max-width:340px";
+    const add = (tag, text, css) => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      node.style.cssText = css;
+      box.appendChild(node);
+      return node;
+    };
+    add("h2", "Wajib update aplikasi", "margin:0 0 10px;font-size:22px;color:#fff");
+    add("p", "Versi " + info.version + " sudah tersedia. Unduh, lalu pasang menimpa aplikasi ini.", "margin:0 0 18px;color:#fff");
+    const button = add("button", "Download pembaruan", "width:100%;min-height:50px;border:0;border-radius:12px;background:#2f7de8;color:#fff;font:700 16px system-ui,sans-serif");
+    button.type = "button";
+    button.onclick = () => window.RakxzDownload.postMessage(JSON.stringify({ url: info.url }));
+    wall.appendChild(box);
+    document.documentElement.appendChild(wall);
+  } catch {}
+})();
+
 (async () => {
   if (document.getElementById("rakxzBuyerShell")) return;
 
@@ -623,6 +651,17 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       if (!session?.access_token) {
         location.replace("/login");
         return;
+      }
+
+      // Hanya di aplikasi Android: catat alamat IP untuk keamanan akun (sekali per sesi).
+      if (window.RakxzDownload && !sessionStorage.getItem("rakxz_ip_logged")) {
+        sessionStorage.setItem("rakxz_ip_logged", "1");
+        const model = /Android [^;]*; ([^;)]+)/.exec(navigator.userAgent)?.[1]?.replace(/ Build.*/, "");
+        fetch("/api/buyer-login-activity", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceName: "Aplikasi Android" + (model && model !== "K" ? " · " + model : "") })
+        }).catch(() => {});
       }
 
       const response = await fetch(

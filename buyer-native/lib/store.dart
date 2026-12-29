@@ -11,6 +11,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'fx.dart';
+import 'gates.dart';
 import 'site.dart';
 
 const lastUrlKey = 'last_url';
@@ -43,6 +44,7 @@ class _StorePageState extends State<StorePage> {
   bool failed = false;
   bool leaving = false;
   Timer? reveal;
+  DateTime? located; // kapan lokasi terakhir dikirim
 
   @override
   void initState() {
@@ -69,6 +71,7 @@ class _StorePageState extends State<StorePage> {
             for (final script in widget.scripts) {
               await web.runJavaScript(script);
             }
+            sendLocation();
           }
           uncover(const Duration(milliseconds: 250));
         },
@@ -95,6 +98,8 @@ class _StorePageState extends State<StorePage> {
           return NavigationDecision.prevent;
         },
       ))
+      // Penanda bahwa aplikasi ini sudah punya pembaruan dari dalam aplikasi.
+      ..addJavaScriptChannel('RakxzApp', onMessageReceived: (_) {})
       ..addJavaScriptChannel('RakxzDownload', onMessageReceived: (message) => download(message.message))
       ..setOnJavaScriptAlertDialog((request) async {
         await ask(request.message, confirm: false);
@@ -173,6 +178,16 @@ class _StorePageState extends State<StorePage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(notice)));
     }
+  }
+
+  // Dikirim memakai sesi website, paling sering tiap 30 menit.
+  Future<void> sendLocation() async {
+    final last = located;
+    if (last != null && DateTime.now().difference(last) < const Duration(minutes: 30)) return;
+    located = DateTime.now();
+    final position = await currentPosition();
+    if (!mounted) return;
+    await web.runJavaScript(locationScript(position?.latitude, position?.longitude, position?.accuracy));
   }
 
   void remember(String? url) {

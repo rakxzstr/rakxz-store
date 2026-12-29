@@ -224,7 +224,13 @@ function render(d,prov,kab,bl,th){
 }
 /* Pilihan awal dari lokasi IP; kalau tidak cocok, pembeli memilih sendiri. */
 async function guessRegion(provinces){
- const info=await get("https://ipapi.co/json/");
+ let info=null;
+ try{
+  const own=await (await fetch("/api/ip-lokasi",{cache:"no-store"})).json();
+  const codes={AC:"aceh",BA:"bali",BB:"bangkabelitung",BT:"banten",BE:"bengkulu",GO:"gorontalo",JA:"jambi",JB:"jawabarat",JT:"jawatengah",JI:"jawatimur",KB:"kalimantanbarat",KS:"kalimantanselatan",KT:"kalimantantengah",KI:"kalimantantimur",KU:"kalimantanutara",KR:"kepulauanriau",LA:"lampung",MA:"maluku",MU:"malukuutara",NB:"nusatenggarabarat",NT:"nusatenggaratimur",PA:"papua",PB:"papuabarat",RI:"riau",SR:"sulawesibarat",SN:"sulawesiselatan",ST:"sulawesitengah",SG:"sulawesitenggara",SA:"sulawesiutara",SB:"sumaterabarat",SS:"sumateraselatan",SU:"sumaterautara",JK:"jakarta",YO:"yogyakarta"};
+  if(own.country==="ID"&&codes[own.region])info={country_code:"ID",region:codes[own.region],city:own.city};
+ }catch(e){}
+ if(!info)info=await get("https://ipapi.co/json/");
  if(info.country_code!=="ID")return null;
  const id={jakarta:"jakarta",westjava:"jawabarat",centraljava:"jawatengah",eastjava:"jawatimur",yogyakarta:"yogyakarta",banten:"banten",bali:"bali",northsumatra:"sumaterautara",westsumatra:"sumaterabarat",southsumatra:"sumateraselatan",riau:"riau",lampung:"lampung",southsulawesi:"sulawesiselatan",northsulawesi:"sulawesiutara",eastkalimantan:"kalimantantimur",southkalimantan:"kalimantanselatan",westkalimantan:"kalimantanbarat",aceh:"aceh"};
  const region=flat(info.region),want=id[region]||Object.entries(id).find(([k])=>region.includes(k))?.[1]||region;

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lokasi Pengguna — Admin RAKXZ STORE</title>
+<script src="/admin-tools-auth.js?v=20261229"></script>
+<style>
+body{margin:0;background:#07111f;color:#eaf3ff;font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 14px 48px}
+a{color:#7cc4ff}
+h1{font-size:21px;margin:14px 0 2px}
+.hint{color:#93abc8;font-size:12.5px;margin:0 0 14px}
+input,button{box-sizing:border-box;width:100%;min-height:44px;border-radius:10px;border:1px solid #23486f;background:#0d1d33;color:inherit;font:inherit;padding:0 13px}
+button{background:#1769d6;border-color:#1769d6;font-weight:700;margin:8px 0 14px}
+.card{border:1px solid #1d3b5e;background:#0b1a2e;border-radius:13px;padding:13px 14px;margin-bottom:10px;overflow-wrap:anywhere}
+.card b{display:block}
+.card span{color:#93abc8;font-size:12.5px;display:block}
+.card a{display:inline-block;margin-top:6px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a href="/admin">← Dashboard Admin</a>
+<h1>Lokasi Pengguna</h1>
+<p class="hint">Dicatat dari aplikasi Android setelah pengguna mengizinkan lokasi. Data dihapus otomatis setelah 30 hari. Gunakan hanya untuk keamanan akun.</p>
+<input id="cari" type="search" placeholder="Cari email, IP, atau kota">
+<button id="muat" type="button">Muat ulang</button>
+<div id="daftar"><p class="hint">Memuat...</p></div>
+</main>
+<script>
+(() => {
+  const list = document.getElementById('daftar'), search = document.getElementById('cari');
+  let rows = [];
+  const el = (tag, text, parent) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  };
+  const show = () => {
+    const q = search.value.trim().toLowerCase();
+    const found = rows.filter(r => [r.email, r.ip, r.city].join(' ').toLowerCase().includes(q));
+    list.textContent = '';
+    if (!found.length) { el('p', 'Belum ada data.', list).className = 'hint'; return; }
+    for (const r of found) {
+      const card = el('div', '', list);
+      card.className = 'card';
+      el('b', r.email || '(tanpa email)', card);
+      el('span', new Date(r.created_at).toLocaleString('id-ID'), card);
+      el('span', 'IP: ' + (r.ip || '-'), card);
+      el('span', 'Perkiraan dari IP: ' + ([r.city, r.region, r.country].filter(Boolean).join(', ') || '-'), card);
+      if (typeof r.latitude === 'number' && typeof r.longitude === 'number') {
+        el('span', 'GPS: ' + r.latitude.toFixed(6) + ', ' + r.longitude.toFixed(6) + (r.accuracy ? ' (±' + Math.round(r.accuracy) + ' m)' : ''), card);
+        const map = el('a', 'Buka di Google Maps', card);
+        map.href = 'https://www.google.com/maps?q=' + r.latitude + ',' + r.longitude;
+        map.target = '_blank';
+        map.rel = 'noopener noreferrer';
+      } else el('span', 'GPS: tidak tersedia', card);
+    }
+  };
+  const load = async () => {
+    list.textContent = '';
+    el('p', 'Memuat...', list).className = 'hint';
+    try {
+      const response = await fetch('/api/user-location', { cache: 'no-store', headers: {
+        'x-admin-device-token': localStorage.getItem('rakxz_admin_device_token') || '',
+        'x-admin-device-id': localStorage.getItem('rakxz_admin_device_id') || ''
+      } });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Gagal memuat.');
+      rows = data.rows;
+      show();
+    } catch (error) {
+      list.textContent = '';
+      el('p', error.message, list).className = 'hint';
+    }
+  };
+  search.addEventListener('input', show);
+  document.getElementById('muat').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>

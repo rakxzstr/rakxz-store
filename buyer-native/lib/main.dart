@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'fx.dart';
+import 'gates.dart';
 import 'login.dart';
 import 'store.dart';
 
@@ -85,8 +86,13 @@ class _RakxzAppState extends State<RakxzApp> {
           value: SystemUiOverlayStyle.light.copyWith(statusBarColor: navy, systemNavigationBarColor: navy),
           child: ColoredBox(color: navy, child: child),
         ),
-        home: _signedIn
-            ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
-            : const LoginPage(),
+        // Urutan: pembaruan wajib, izin lokasi, baru login atau toko.
+        home: UpdateGate(
+          child: LocationGate(
+            child: _signedIn
+                ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
+                : const LoginPage(),
+          ),
+        ),
       );
 }

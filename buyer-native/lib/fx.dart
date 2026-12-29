@@ -26,7 +26,7 @@ ThemeData glassTheme() {
   );
 }
 
-/// Latar "globe digital": bintang, globe titik berputar, orbit, dan lantai kisi bergerak.
+/// Latar "tata surya": planet-planet mengorbit planet bercincin, dengan bintang berkelip.
 class TechBackground extends StatefulWidget {
   const TechBackground({super.key, required this.child});
   final Widget child;
@@ -54,6 +54,14 @@ class _TechPainter extends CustomPainter {
   _TechPainter(this.clock) : super(repaint: clock);
   final Animation<double> clock;
 
+  // jari-jari orbit, ukuran planet, putaran per 24 detik, posisi awal, warna, warna bayangan
+  static const _planets = [
+    (.27, .022, 4, 0.0, Color(0xFFFFD48A), Color(0xFFE09B45)),
+    (.39, .034, 3, 2.2, Color(0xFF8FD0FF), Color(0xFF4A93E0)),
+    (.52, .027, 2, 4.1, Color(0xFFFF9D8A), Color(0xFFD85F55)),
+    (.66, .046, 1, 1.1, Color(0xFFB9E4C9), Color(0xFF68AD8A)),
+  ];
+
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock.value, w = size.width, h = size.height;
@@ -61,60 +69,68 @@ class _TechPainter extends CustomPainter {
     final fill = Paint();
     final stroke = Paint()..style = PaintingStyle.stroke;
     void circle(Offset c, double r, Color color) => canvas.drawCircle(c, r, fill..color = color);
-    void line(Offset a, Offset b, Color color, double width) => canvas.drawLine(a, b, stroke
-      ..color = color
-      ..strokeWidth = width);
 
     canvas.drawColor(navy, BlendMode.src);
-    final horizon = h * .76;
-    for (var n = 0; n < 40; n++) {
+    for (var n = 0; n < 46; n++) {
       final glow = .5 + .5 * sin(t * 16 * pi + n * 2.4);
-      circle(Offset(w * frac(n * .618 + .05), horizon * frac(n * .414 + .02)), .8 + glow,
-          bright.withValues(alpha: .15 + .45 * glow));
+      circle(Offset(w * frac(n * .618 + .05), h * frac(n * .414 + .02)), .6 + glow,
+          bright.withValues(alpha: .12 + .45 * glow));
     }
-    final center = Offset(w / 2, h * .4);
-    final radius = w * .4, spin = t * 4 * pi;
-    const tilt = .42;
-    circle(center, radius * 1.06, const Color(0xFF60A5FA).withValues(alpha: .10));
-    for (var la = -4; la <= 4; la++) {
-      final lat = la * pi / 10;
-      for (var lo = 0; lo < 28; lo++) {
-        final lon = lo * 2 * pi / 28 + spin;
-        final x = cos(lat) * sin(lon), y0 = sin(lat), z0 = cos(lat) * cos(lon);
-        final y = y0 * cos(tilt) - z0 * sin(tilt), z = y0 * sin(tilt) + z0 * cos(tilt);
-        final depth = (z + 1) / 2;
-        circle(center + Offset(x, y) * radius, .8 + 1.8 * depth, sky.withValues(alpha: .12 + .6 * depth));
-      }
-    }
-    // ukuran, kepipihan, kemiringan, kecepatan, geser
-    const orbits = [
-      [1.28, .34, -.35, 3.0, 0.0],
-      [1.16, .5, .55, -4.0, 2.0],
-    ];
-    for (final [scale, flat, lean, speed, shift] in orbits) {
-      Offset at(double a) {
-        final x = radius * scale * cos(a), y = radius * scale * flat * sin(a);
-        return center + Offset(x * cos(lean) - y * sin(lean), x * sin(lean) + y * cos(lean));
-      }
 
-      for (var k = 0; k < 72; k++) {
-        line(at(k * 2 * pi / 72), at((k + 1) * 2 * pi / 72), sky.withValues(alpha: .28), 1);
+    const flat = .42, lean = -.3;
+    final center = Offset(w / 2, h * .42);
+    final core = w * .13;
+    Offset point(double radius, double a) {
+      final x = w * radius * cos(a), y = w * radius * flat * sin(a);
+      return center + Offset(x * cos(lean) - y * sin(lean), x * sin(lean) + y * cos(lean));
+    }
+
+    void ellipse(double rx, double ry, double from, double sweep, Color color, double width) {
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(lean);
+      canvas.drawArc(Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2), from, sweep, false,
+          stroke
+            ..color = color
+            ..strokeWidth = width);
+      canvas.restore();
+    }
+
+    for (final (radius, _, _, _, _, _) in _planets) {
+      ellipse(w * radius, w * radius * flat, 0, 2 * pi, sky.withValues(alpha: .24), 1);
+    }
+
+    void show((double, double, int, double, Color, Color) body) {
+      final (radius, scale, speed, start, color, shade) = body;
+      final a = t * 2 * pi * speed + start, r = w * scale;
+      for (var k = 14; k >= 1; k--) {
+        circle(point(radius, a - k * .045), r * (1 - k / 16) * .55, bright.withValues(alpha: .34 * (1 - k / 15)));
       }
-      final head = t * 2 * pi * speed + shift, back = speed > 0 ? -1 : 1;
-      for (var k = 11; k >= 0; k--) {
-        circle(at(head + back * k * .07), 4 - k * .28, bright.withValues(alpha: .95 - k * .075));
+      final at = point(radius, a);
+      circle(at, r * 1.9, sky.withValues(alpha: .12));
+      circle(at, r, shade);
+      circle(at - Offset(r, r) * .22, r * .74, color);
+      circle(at - Offset(r * .38, r * .4), r * .2, Colors.white.withValues(alpha: .75));
+      if (radius > .6) {
+        final m = t * 16 * pi;
+        circle(at + Offset(r * 1.9 * cos(m), r * .9 * sin(m)), r * .26, bright);
       }
     }
-    for (var k = -9; k <= 9; k++) {
-      line(Offset(w / 2 + k * w * .055, horizon), Offset(w / 2 + k * w * .3, h),
-          const Color(0xFF60A5FA).withValues(alpha: .35), 1);
+
+    bool front((double, double, int, double, Color, Color) p) => sin(t * 2 * pi * p.$3 + p.$4) >= 0;
+    void ring(double from) {
+      ellipse(core * 1.75, core * .5, from, pi, bright.withValues(alpha: .8), 3);
+      ellipse(core * 1.48, core * .42, from, pi, sky.withValues(alpha: .35), 7);
     }
-    for (var i = 0; i < 9; i++) {
-      final p = frac(i / 9 + t * 12), y = horizon + (h - horizon) * p * p;
-      line(Offset(0, y), Offset(w, y), sky.withValues(alpha: .08 + .5 * p), 1 + p);
-    }
-    line(Offset(0, horizon), Offset(w, horizon), bright.withValues(alpha: .75), 2);
-    line(Offset(0, horizon), Offset(w, horizon), const Color(0xFF60A5FA).withValues(alpha: .25), 10);
+
+    _planets.where((p) => !front(p)).forEach(show);
+    ring(pi);
+    circle(center, core * 1.35, const Color(0xFF60A5FA).withValues(alpha: .16));
+    circle(center, core, const Color(0xFF2F6FD0));
+    circle(center - Offset(core, core) * .16, core * .8, const Color(0xFF4F97EE));
+    circle(center - Offset(core * .34, core * .36), core * .3, Colors.white.withValues(alpha: .35));
+    ring(0);
+    _planets.where(front).forEach(show);
   }
 
   @override

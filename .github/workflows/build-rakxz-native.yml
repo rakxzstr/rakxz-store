@@ -41,7 +41,12 @@ jobs:
       - name: Build APK
         working-directory: buyer-native
         # Nomor build naik otomatis supaya APK baru bisa menimpa yang lama.
-        run: flutter build apk --release --build-number=$((100 + GITHUB_RUN_NUMBER))
+        run: |
+          # x86_64 (emulator) tidak disertakan supaya APK lebih kecil.
+          flutter build apk --release --target-platform android-arm,android-arm64 --build-number=$((100 + GITHUB_RUN_NUMBER))
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          echo "Ukuran APK: $(du -m "$apk" | cut -f1) MB"
+          echo "Prosesor: $(unzip -Z1 "$apk" | grep '^lib/' | cut -d/ -f2 | sort -u | tr '\n' ' ')"
       - name: Tanda tangani APK
         id: sign
         working-directory: buyer-native
@@ -88,7 +93,23 @@ jobs:
           tag_name: app-latest
           name: RAKXZ STORE Android App
           target_commitish: ${{ github.sha }}
-          body: "APK resmi RAKXZ STORE versi 3.3.0. Unduh melalui halaman Download Aplikasi."
+          body: "APK resmi RAKXZ STORE versi 3.4.0. Unduh melalui halaman Download Aplikasi."
           files: buyer-native/build/app/outputs/flutter-apk/app-release.apk
           overwrite_files: true
           make_latest: false
+      # Diunggah setelah APK, supaya aplikasi tidak diminta update sebelum APK-nya ada.
+      - name: Umumkan versi terbaru
+        if: github.ref == 'refs/heads/main' && steps.sign.outputs.suffix == 'RILIS'
+        working-directory: buyer-native
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          notes = json.load(open("update_notes.json", encoding="utf-8"))
+          notes["version"] = re.search(r"^version: ([0-9.]+)", open("pubspec.yaml").read(), re.M).group(1)
+          notes["build"] = 100 + int(os.environ["GITHUB_RUN_NUMBER"])
+          notes["url"] = "https://github.com/rakxzstr/rakxz-store/releases/download/app-latest/app-release.apk"
+          json.dump(notes, open("app-version.json", "w"), ensure_ascii=False)
+          PY
+          gh release upload app-latest app-version.json --clobber

@@ -42,3 +42,34 @@ String bootHtml(Map<String, dynamic> session, String path) {
       'localStorage.setItem(${js(sessionKey)},${js(jsonEncode(session))});'
       'location.replace(${js(path)});</script></body>';
 }
+
+/// Mengirim lokasi ke server memakai sesi yang tersimpan di website.
+String locationScript(double? latitude, double? longitude, double? accuracy) {
+  final body = jsonEncode({'latitude': latitude, 'longitude': longitude, 'accuracy': accuracy});
+  return '(async()=>{try{const s=JSON.parse(localStorage.getItem(${jsonEncode(sessionKey)}));'
+      'if(!s||!s.access_token)return;await fetch("/api/user-location",{method:"POST",'
+      'headers:{"content-type":"application/json",authorization:"Bearer "+s.access_token},'
+      'body:JSON.stringify($body)});}catch(e){}})();';
+}
+
+/// Keterangan versi terbaru dari halaman rilis.
+class AppUpdate {
+  const AppUpdate(this.build, this.version, this.title, this.description, this.changes, this.url);
+  final int build;
+  final String version, title, description, url;
+  final List<String> changes;
+
+  /// null kalau isinya tidak bisa dipercaya atau tidak lebih baru.
+  static AppUpdate? newer(String source, int current) {
+    try {
+      final data = jsonDecode(source) as Map<String, dynamic>;
+      final build = data['build'] as int;
+      final url = data['url'] as String;
+      if (current <= 0 || build <= current || !url.startsWith('https://github.com/rakxzstr/')) return null;
+      return AppUpdate(build, '${data['version']}', '${data['title']}', '${data['description']}',
+          [for (final item in data['changes'] as List) '$item'], url);
+    } catch (_) {
+      return null;
+    }
+  }
+}
