@@ -34,3 +34,9 @@ path.write_text(text, encoding="utf-8")
 activity = pathlib.Path(__file__).parent / "android/app/src/main/kotlin/id/web/rakxz/rakxz_store/MainActivity.kt"
 assert activity.exists(), activity
 activity.write_text((pathlib.Path(__file__).parent / "MainActivity.kt").read_text(encoding="utf-8"), encoding="utf-8")
+
+# Sisa pustaka x86 milik plugin ikut dibuang (mesin Flutter x86 memang tidak dibuat).
+gradle = pathlib.Path(__file__).parent / "android/app/build.gradle.kts"
+assert gradle.exists(), gradle
+with gradle.open("a", encoding="utf-8") as file:
+    file.write('\nandroid {\n    packaging {\n        jniLibs {\n            excludes.add("**/x86/**")\n            excludes.add("**/x86_64/**")\n        }\n    }\n}\n')
