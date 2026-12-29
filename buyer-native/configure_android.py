@@ -11,7 +11,7 @@ def put(marker, value):
     text = text.replace(marker, value, 1)
 
 put("<application", "".join(f'<uses-permission android:name="android.permission.{name}"/>\n    ' for name in (
-    "INTERNET", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION", "REQUEST_INSTALL_PACKAGES")) + "<application")
+    "INTERNET", "REQUEST_INSTALL_PACKAGES")) + "<application")
 # Untuk menyerahkan APK pembaruan ke pemasang Android.
 put("</application>", '''    <provider android:name=".ApkProvider" android:authorities="id.web.rakxz.rakxz_store.apk"
             android:exported="false" android:grantUriPermissions="true">

@@ -43,15 +43,6 @@ String bootHtml(Map<String, dynamic> session, String path) {
       'location.replace(${js(path)});</script></body>';
 }
 
-/// Mengirim lokasi ke server memakai sesi yang tersimpan di website.
-String locationScript(double? latitude, double? longitude, double? accuracy) {
-  final body = jsonEncode({'latitude': latitude, 'longitude': longitude, 'accuracy': accuracy});
-  return '(async()=>{try{const s=JSON.parse(localStorage.getItem(${jsonEncode(sessionKey)}));'
-      'if(!s||!s.access_token)return;await fetch("/api/user-location",{method:"POST",'
-      'headers:{"content-type":"application/json",authorization:"Bearer "+s.access_token},'
-      'body:JSON.stringify($body)});}catch(e){}})();';
-}
-
 /// Keterangan versi terbaru dari halaman rilis.
 class AppUpdate {
   const AppUpdate(this.build, this.version, this.title, this.description, this.changes, this.url);

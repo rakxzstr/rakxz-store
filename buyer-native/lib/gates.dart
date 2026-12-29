@@ -4,26 +4,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:geolocator/geolocator.dart';
 
 import 'fx.dart';
 import 'site.dart';
 
 const _native = MethodChannel('rakxz/update');
 const _versionUrl = 'https://github.com/rakxzstr/rakxz-store/releases/download/app-latest/app-version.json';
-
-Future<Position?> currentPosition() async {
-  try {
-    return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)));
-  } catch (_) {
-    try {
-      return await Geolocator.getLastKnownPosition();
-    } catch (_) {
-      return null;
-    }
-  }
-}
 
 class _Page extends StatelessWidget {
   const _Page({required this.children});
@@ -174,110 +160,5 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
         if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, textAlign: TextAlign.center)),
       ]),
     );
-  }
-}
-
-enum _Problem { none, service, denied, blocked, approximate }
-
-/// Lokasi wajib aktif. Layar ini terus muncul sampai pengguna mengizinkan.
-class LocationGate extends StatefulWidget {
-  const LocationGate({super.key, required this.child});
-  final Widget child;
-  @override
-  State<LocationGate> createState() => _LocationGateState();
-}
-
-class _LocationGateState extends State<LocationGate> with WidgetsBindingObserver {
-  _Problem? problem;
-  bool opened = false; // toko sudah pernah tampil, jadi jangan dibuang
-  bool asking = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    check();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) check();
-  }
-
-  Future<_Problem> look() async {
-    final permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.deniedForever) return _Problem.blocked;
-    if (permission == LocationPermission.denied) return _Problem.denied;
-    if (await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.reduced) return _Problem.approximate;
-    if (!await Geolocator.isLocationServiceEnabled()) return _Problem.service;
-    return _Problem.none;
-  }
-
-  Future<void> check() async {
-    if (asking) return;
-    final found = await look();
-    if (mounted) {
-      setState(() {
-        problem = found;
-        opened = opened || found == _Problem.none;
-      });
-    }
-  }
-
-  Future<void> fix() async {
-    asking = true;
-    try {
-      switch (problem) {
-        case _Problem.denied:
-        case _Problem.approximate:
-          final result = await Geolocator.requestPermission();
-          if (result == LocationPermission.deniedForever ||
-              (problem == _Problem.approximate && await Geolocator.getLocationAccuracy() == LocationAccuracyStatus.reduced)) {
-            await Geolocator.openAppSettings();
-          }
-        case _Problem.blocked:
-          await Geolocator.openAppSettings();
-        case _Problem.service:
-          await Geolocator.openLocationSettings();
-        default:
-      }
-    } catch (_) {}
-    asking = false;
-    await check();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (problem == null) return const Scaffold(body: TechBackground(child: TechLoader()));
-    final gate = _Page(children: [
-      const Icon(Icons.location_on_outlined, size: 54),
-      const SizedBox(height: 10),
-      const Text('Izin lokasi diperlukan', style: _title, textAlign: TextAlign.center),
-      const SizedBox(height: 10),
-      const Text(
-          'Untuk keamanan akun, lokasi (GPS) dan alamat IP Anda dicatat selama memakai aplikasi, '
-          'dapat dilihat admin RAKXZ STORE, dan disimpan 30 hari.',
-          textAlign: TextAlign.center),
-      const SizedBox(height: 18),
-      FilledButton(
-          onPressed: fix,
-          child: Text(switch (problem!) {
-            _Problem.service => 'Aktifkan lokasi HP',
-            _Problem.blocked => 'Buka pengaturan aplikasi',
-            _Problem.approximate => 'Izinkan lokasi akurat',
-            _ => 'Izinkan lokasi',
-          })),
-    ]);
-    // Susunannya tetap, supaya halaman toko tidak dimuat ulang saat layar izin muncul lagi.
-    return Stack(fit: StackFit.expand, children: [
-      if (opened) widget.child else const SizedBox.shrink(),
-      if (problem != _Problem.none) gate,
-    ]);
   }
 }

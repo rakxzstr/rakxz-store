@@ -44,7 +44,6 @@ class _StorePageState extends State<StorePage> {
   bool failed = false;
   bool leaving = false;
   Timer? reveal;
-  DateTime? located; // kapan lokasi terakhir dikirim
 
   @override
   void initState() {
@@ -61,8 +60,8 @@ class _StorePageState extends State<StorePage> {
             covered = true;
           });
           guard(uri);
-          // Tirai tidak boleh menutup selamanya kalau ada gambar yang lambat.
-          uncover(const Duration(seconds: 6));
+          // Cadangan: setelah ini layar loading website (dengan tombol muat ulang) yang terlihat.
+          uncover(const Duration(seconds: 25));
         },
         onPageFinished: (url) async {
           if (url.startsWith(bootUrl)) return;
@@ -72,9 +71,13 @@ class _StorePageState extends State<StorePage> {
             for (final script in widget.scripts) {
               await web.runJavaScript(script);
             }
-            sendLocation();
           }
-          uncover(const Duration(milliseconds: 250));
+          // Halaman dengan layar loading sendiri memberi tahu lewat RakxzReady saat sudah siap.
+          var waits = false;
+          try {
+            waits = '${await web.runJavaScriptReturningResult('!!window.__rakxzBoot && !window.__rakxzReady')}' == 'true';
+          } catch (_) {}
+          if (!waits) uncover(const Duration(milliseconds: 250));
         },
         onUrlChange: (change) {
           guard(Uri.tryParse(change.url ?? ''));
@@ -101,6 +104,7 @@ class _StorePageState extends State<StorePage> {
       ))
       // Penanda bahwa aplikasi ini sudah punya pembaruan dari dalam aplikasi.
       ..addJavaScriptChannel('RakxzApp', onMessageReceived: (_) {})
+      ..addJavaScriptChannel('RakxzReady', onMessageReceived: (_) => uncover(const Duration(milliseconds: 150)))
       ..addJavaScriptChannel('RakxzTheme', onMessageReceived: (message) {
         final dark = message.message == 'dark';
         themeMode.value = dark ? ThemeMode.dark : ThemeMode.light;
@@ -185,16 +189,6 @@ class _StorePageState extends State<StorePage> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(notice)));
     }
-  }
-
-  // Dikirim memakai sesi website, paling sering tiap 30 menit.
-  Future<void> sendLocation() async {
-    final last = located;
-    if (last != null && DateTime.now().difference(last) < const Duration(minutes: 30)) return;
-    located = DateTime.now();
-    final position = await currentPosition();
-    if (!mounted) return;
-    await web.runJavaScript(locationScript(position?.latitude, position?.longitude, position?.accuracy));
   }
 
   void remember(String? url) {

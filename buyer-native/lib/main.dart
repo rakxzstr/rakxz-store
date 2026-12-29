@@ -92,13 +92,11 @@ class _RakxzAppState extends State<RakxzApp> {
               .copyWith(statusBarColor: pageColor, systemNavigationBarColor: pageColor),
           child: ColoredBox(color: pageColor, child: child),
         ),
-        // Urutan: pembaruan wajib, izin lokasi, baru login atau toko.
+        // Pembaruan wajib dulu, baru login atau toko.
         home: UpdateGate(
-          child: LocationGate(
-            child: _signedIn
-                ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
-                : const LoginPage(),
-          ),
+          child: _signedIn
+              ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
+              : const LoginPage(),
         ),
         ),
       );

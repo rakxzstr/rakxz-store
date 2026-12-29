@@ -180,7 +180,8 @@ function showDashboard() {
 // ========================================
 // ANIMASI WELCOME SETELAH LOGIN ADMIN VALID
 // ========================================
-function showAdminWelcomeThenDashboard() {
+async function showAdminWelcomeThenDashboard() {
+  await window.rakxzAdminLocation;
   return new Promise(resolve => {
     const overlay = $("adminWelcome");
     const percent = $("adminWelcomePercent");

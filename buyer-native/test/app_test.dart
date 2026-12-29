@@ -45,13 +45,6 @@ void main() {
     expect(AppUpdate.newer('<html>error</html>', 119), isNull);
   });
 
-  test('lokasi dikirim dengan sesi website', () {
-    final script = locationScript(-6.2, 106.8, 12);
-    expect(script, contains('/api/user-location'));
-    expect(script, contains(sessionKey));
-    expect(script, contains('106.8'));
-  });
-
   testWidgets('layar login tampil dan menolak isian kosong', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.light), home: const LoginPage()));
     // Indikator berputar terus, jadi tidak memakai pumpAndSettle.
@@ -63,7 +56,7 @@ void main() {
     expect(find.textContaining('Isi email dan password'), findsOneWidget);
   });
 
-  testWidgets('layar loading berjalan di tema gelap', (tester) async {
+  testWidgets('layar loading berjalan terus tanpa error', (tester) async {
     await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.light), home: const Scaffold(body: TechBackground(child: TechLoader()))));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 700));

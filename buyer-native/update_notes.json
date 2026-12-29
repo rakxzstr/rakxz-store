@@ -2,9 +2,8 @@
   "title": "RAKXZ STORE",
   "description": "Aplikasi resmi RAKXZ STORE untuk belanja produk digital.",
   "changes": [
-    "Tampilan baru yang bersih dengan tema terang dan gelap (atur di Profil)",
-    "Izin lokasi untuk keamanan akun",
-    "Pembaruan bisa diunduh langsung dari aplikasi",
-    "Ukuran aplikasi lebih kecil"
+    "Animasi loading baru yang lebih menarik",
+    "Halaman tampil setelah semua isinya selesai dimuat",
+    "Aplikasi tidak lagi meminta izin lokasi"
   ]
 }

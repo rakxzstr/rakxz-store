@@ -1,6 +1,5 @@
 
 import * as otp from "../netlify/functions/otp.mjs";
-import * as userLocation from "../netlify/functions/user-location.mjs";
 import * as ipLokasi from "../netlify/functions/ip-lokasi.mjs";
 import * as appVersion from "../netlify/functions/app-version.mjs";
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
@@ -93,7 +92,6 @@ const functions = {
   "wallet-deposit-status": walletDepositStatus.handler,
   "password-recovery-request": passwordRecoveryRequest.handler,
   "emergency-lockdown": emergencyLockdown.handler,
-  "user-location": userLocation.handler,
   "ip-lokasi": ipLokasi.handler,
   "app-version": appVersion.handler
 };
