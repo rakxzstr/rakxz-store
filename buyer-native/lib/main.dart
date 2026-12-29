@@ -25,6 +25,7 @@ Future<void> main() async {
     authOptions: const FlutterAuthClientOptions(localStorage: EmptyLocalStorage(), autoRefreshToken: false),
   );
   final prefs = await SharedPreferences.getInstance();
+  if (prefs.getBool('dark') ?? false) themeMode.value = ThemeMode.dark;
   final scripts = [
     await rootBundle.loadString('lib/bridge.js'),
     await rootBundle.loadString('lib/glass.js'),
@@ -77,14 +78,19 @@ class _RakxzAppState extends State<RakxzApp> {
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: themeMode,
+        builder: (context, mode, _) => MaterialApp(
         title: 'RAKXZ STORE',
         debugShowCheckedModeBanner: false,
-        theme: glassTheme(),
-        // Ikon status bar terang supaya terlihat di latar biru tua.
+        theme: appTheme(Brightness.light),
+        darkTheme: appTheme(Brightness.dark),
+        themeMode: mode,
+        // Ikon status bar mengikuti terang atau gelap.
         builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light.copyWith(statusBarColor: navy, systemNavigationBarColor: navy),
-          child: ColoredBox(color: navy, child: child),
+          value: (mode == ThemeMode.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(statusBarColor: pageColor, systemNavigationBarColor: pageColor),
+          child: ColoredBox(color: pageColor, child: child),
         ),
         // Urutan: pembaruan wajib, izin lokasi, baru login atau toko.
         home: UpdateGate(
@@ -93,6 +99,7 @@ class _RakxzAppState extends State<RakxzApp> {
                 ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
                 : const LoginPage(),
           ),
+        ),
         ),
       );
 }

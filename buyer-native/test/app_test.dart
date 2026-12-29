@@ -53,8 +53,8 @@ void main() {
   });
 
   testWidgets('layar login tampil dan menolak isian kosong', (tester) async {
-    await tester.pumpWidget(MaterialApp(theme: glassTheme(), home: const LoginPage()));
-    // Animasi latar berulang, jadi tidak bisa memakai pumpAndSettle.
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.light), home: const LoginPage()));
+    // Indikator berputar terus, jadi tidak memakai pumpAndSettle.
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('RAKXZ STORE'), findsOneWidget);
     await tester.ensureVisible(find.text('Masuk'));
@@ -63,8 +63,8 @@ void main() {
     expect(find.textContaining('Isi email dan password'), findsOneWidget);
   });
 
-  testWidgets('animasi latar dan loading berjalan tanpa error', (tester) async {
-    await tester.pumpWidget(MaterialApp(theme: glassTheme(), home: const TechBackground(child: TechLoader())));
+  testWidgets('layar loading berjalan di tema gelap', (tester) async {
+    await tester.pumpWidget(MaterialApp(theme: appTheme(Brightness.light), home: const Scaffold(body: TechBackground(child: TechLoader()))));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 700));
     }

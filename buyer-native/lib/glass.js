@@ -1,113 +1,35 @@
-// Tema glassmorphism untuk halaman website di dalam aplikasi.
-// Hanya warna, bayangan, dan animasi: ukuran dan tata letak tidak disentuh.
+// Tema polos terang/gelap untuk halaman website di dalam aplikasi.
+// Hanya warna dan bayangan: ukuran dan tata letak tidak disentuh.
 (() => {
   if (window.__rakxzGlass) return;
   window.__rakxzGlass = true;
 
   const run = () => {
     const root = document.documentElement;
-    // Gaya halaman memakai selektor sangat kuat, jadi latar dasar dipasang langsung.
-    root.style.setProperty('background', '#153e8a', 'important');
-    document.body.style.setProperty('background', 'transparent', 'important');
+    const THEMES = {
+      light: { page: '#ffffff', card: '#ffffff', tint: '#eff6ff', line: '#e2e8f0', text: '#111827', muted: '#64748b',
+        floating: 'rgba(255,255,255,.97)', red: '#dc2626', green: '#15803d', blue: '#2563eb', yellow: '#b45309',
+        shadow: '0 1px 3px rgba(15,23,42,.08), 0 8px 24px rgba(15,23,42,.07)' },
+      dark: { page: '#0f172a', card: '#1e293b', tint: '#1e3a5f', line: '#334155', text: '#f1f5f9', muted: '#94a3b8',
+        floating: 'rgba(15,23,42,.97)', red: '#fca5a5', green: '#86efac', blue: '#93c5fd', yellow: '#fde68a',
+        shadow: '0 8px 24px rgba(0,0,0,.35)' },
+    };
+    let dark = !!window.__rakxzDark;
+    let theme = THEMES[dark ? 'dark' : 'light'];
     const style = document.createElement('style');
     style.id = 'rk-glass-style';
-    style.textContent = `
-      html{background:#153e8a!important;color-scheme:dark}
-      body{background:transparent!important}
-      body *{transition-property:transform,opacity,visibility!important;text-shadow:none!important}
-      html:not(#_):not(#__):not(#___) body ::placeholder{color:#b4ccf0!important;opacity:1!important}
-      #rk-bg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
-      .rk-ripple{position:fixed;z-index:2147483647;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;border:2px solid #cfe4ff;animation:rk-ripple .55s ease-out forwards}
-      @keyframes rk-ripple{from{transform:scale(.15);opacity:1}to{transform:scale(1.2);opacity:0}}
-      @media (prefers-reduced-motion:reduce){.rk-ripple{animation:none!important}}
-    `;
     root.appendChild(style);
-
-    // Latar "tata surya": planet-planet mengorbit planet bercincin, dengan bintang berkelip.
-    const bg = document.createElement('canvas');
-    bg.id = 'rk-bg';
-    bg.setAttribute('aria-hidden', 'true');
-    root.appendChild(bg);
-    const ctx = bg.getContext('2d');
-    let W = 0, H = 0;
-    const resize = () => {
-      const ratio = Math.min(devicePixelRatio || 1, 2);
-      W = innerWidth; H = innerHeight;
-      bg.width = W * ratio; bg.height = H * ratio;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const base = () => {
+      theme = THEMES[dark ? 'dark' : 'light'];
+      root.style.setProperty('background', theme.page, 'important');
+      document.body.style.setProperty('background', theme.page, 'important');
+      style.textContent = `
+        html{color-scheme:${dark ? 'dark' : 'light'}}
+        body *{transition-property:transform,opacity,visibility!important;text-shadow:none!important}
+        html:not(#_):not(#__):not(#___) body ::placeholder{color:${theme.muted}!important;opacity:1!important}
+      `;
     };
-    const TAU = Math.PI * 2;
-    const frac = v => v - Math.floor(v);
-    const circle = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
-    // jari-jari orbit, ukuran planet, putaran per 24 detik, posisi awal, warna, warna bayangan
-    const PLANETS = [
-      [0.27, 0.022, 4, 0.0, '#ffd48a', '#e09b45'],
-      [0.39, 0.034, 3, 2.2, '#8fd0ff', '#4a93e0'],
-      [0.52, 0.027, 2, 4.1, '#ff9d8a', '#d85f55'],
-      [0.66, 0.046, 1, 1.1, '#b9e4c9', '#68ad8a']];
-    const FLAT = 0.42, LEAN = -0.3;
-    const planet = (x, y, r, color, shade) => {
-      circle(x, y, r * 1.9, 'rgba(156,201,255,.12)');
-      circle(x, y, r, shade);
-      circle(x - r * 0.22, y - r * 0.22, r * 0.74, color);
-      circle(x - r * 0.38, y - r * 0.4, r * 0.2, 'rgba(255,255,255,.75)');
-    };
-    const draw = t => { // t: 0..1, satu putaran 24 detik
-      ctx.clearRect(0, 0, W, H);
-      for (let n = 0; n < 46; n++) { // bintang berkelip
-        const glow = 0.5 + 0.5 * Math.sin(t * TAU * 8 + n * 2.4);
-        circle(W * frac(n * 0.618 + 0.05), H * frac(n * 0.414 + 0.02), 0.6 + glow, `rgba(224,242,255,${0.12 + 0.45 * glow})`);
-      }
-      const cx = W / 2, cy = H * 0.42, core = W * 0.13;
-      const point = (radius, a) => {
-        const x = W * radius * Math.cos(a), y = W * radius * FLAT * Math.sin(a);
-        return [cx + x * Math.cos(LEAN) - y * Math.sin(LEAN), cy + x * Math.sin(LEAN) + y * Math.cos(LEAN)];
-      };
-      PLANETS.forEach(([radius]) => {
-        ctx.strokeStyle = 'rgba(156,201,255,.24)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.ellipse(cx, cy, W * radius, W * radius * FLAT, LEAN, 0, TAU); ctx.stroke();
-      });
-      const moving = PLANETS.map(([radius, size, speed, start, color, shade]) => {
-        const a = t * TAU * speed + start;
-        return { radius, a, r: W * size, color, shade, front: Math.sin(a) >= 0 };
-      });
-      const show = body => {
-        for (let k = 14; k >= 1; k--) { // ekor cahaya
-          const [x, y] = point(body.radius, body.a - k * 0.045);
-          circle(x, y, body.r * (1 - k / 16) * 0.55, `rgba(224,242,255,${0.34 * (1 - k / 15)})`);
-        }
-        const [x, y] = point(body.radius, body.a);
-        planet(x, y, body.r, body.color, body.shade);
-        if (body.radius > 0.6) { // bulan
-          const m = t * TAU * 8;
-          circle(x + body.r * 1.9 * Math.cos(m), y + body.r * 0.9 * Math.sin(m), body.r * 0.26, '#e0f2ff');
-        }
-      };
-      const ring = (from, to) => {
-        ctx.strokeStyle = 'rgba(224,242,255,.8)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.ellipse(cx, cy, core * 1.75, core * 0.5, LEAN, from, to); ctx.stroke();
-        ctx.strokeStyle = 'rgba(156,201,255,.35)'; ctx.lineWidth = 7;
-        ctx.beginPath(); ctx.ellipse(cx, cy, core * 1.48, core * 0.42, LEAN, from, to); ctx.stroke();
-      };
-      moving.filter(p => !p.front).forEach(show);
-      ring(Math.PI, TAU);
-      circle(cx, cy, core * 1.35, 'rgba(96,165,250,.16)');
-      circle(cx, cy, core, '#2f6fd0');
-      circle(cx - core * 0.16, cy - core * 0.16, core * 0.8, '#4f97ee');
-      circle(cx - core * 0.34, cy - core * 0.36, core * 0.3, 'rgba(255,255,255,.35)');
-      ring(0, Math.PI);
-      moving.filter(p => p.front).forEach(show);
-    };
-    resize();
-    addEventListener('resize', resize);
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let last = 0;
-    const loop = now => { // 30 fps cukup dan hemat baterai
-      if (now - last >= 33) { last = now; draw(frac(now / 24000)); }
-      if (!reduced.matches) requestAnimationFrame(loop);
-    };
-    draw(0);
-    if (!reduced.matches) requestAnimationFrame(loop);
+    base();
 
     const parse = value => {
       const m = /rgba?\(([^)]+)\)/.exec(value || '');
@@ -124,7 +46,7 @@
 
     const changed = new Map(); // elemen -> properti yang kita ubah
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
-    const skip = el => SKIP.test(el.tagName) || el.closest('#rk-bg,[class*="qr" i],[id*="qr" i]');
+    const skip = el => SKIP.test(el.tagName) || el.closest('#rk-theme,[class*="qr" i],[id*="qr" i]');
 
     const restore = el => {
       const list = changed.get(el);
@@ -137,26 +59,23 @@
       changed.delete(el);
     };
 
-    // Warna latar pengganti menurut warna asli.
+    // Warna latar pengganti menurut warna asli. solid = berwarna penuh, teksnya putih.
     const surface = (el, cs) => {
       const c = parse(cs.backgroundColor);
       const gradient = cs.backgroundImage.includes('gradient') && !cs.backgroundImage.includes('url(');
-      let base = c && c.a > 0.2 ? c : null;
-      if (!base && gradient) base = parse(cs.backgroundImage);
-      if (!base) return null;
-      const floating = cs.position === 'fixed' || cs.position === 'sticky';
-      const colorful = base.chroma > 0.28 && base.lum < 0.93;
-      if (colorful) {
-        // Warna datar tanpa gradasi. Kuning dan biru website jadi biru terang.
-        if ((base.h >= 35 && base.h <= 65) || (base.h >= 185 && base.h <= 285)) return { bg: '#2f7de8' };
-        if (base.h >= 90 && base.h <= 170) return { bg: '#15803d' };
-        if (base.h < 25 || base.h > 320) return { bg: '#d92d48' };
-        return { bg: 'rgba(96,165,250,.34)' };
+      let color = c && c.a > 0.2 ? c : null;
+      if (!color && gradient) color = parse(cs.backgroundImage);
+      if (!color) return null;
+      const full = el === document.body || (el.offsetWidth >= innerWidth * 0.98 && el.offsetHeight >= innerHeight * 0.9);
+      if (color.chroma > 0.28 && color.lum < 0.93) {
+        if (full) return { bg: theme.page };
+        if ((color.h >= 35 && color.h <= 65) || (color.h >= 185 && color.h <= 285)) return { bg: '#2563eb', solid: true };
+        if (color.h >= 90 && color.h <= 170) return { bg: '#15803d', solid: true };
+        if (color.h < 25 || color.h > 320) return { bg: '#dc2626', solid: true };
+        return { bg: theme.tint };
       }
-      if (floating) return { bg: 'rgba(17,50,116,.95)', blur: true };
-      if (el === document.body || (el.offsetWidth >= innerWidth * 0.98 && el.offsetHeight >= innerHeight * 0.9)) return { bg: 'transparent' };
-      if (base.lum > 0.6) return { bg: 'rgba(36,90,180,.55)' };
-      return { bg: 'rgba(9,32,84,.62)' };
+      if (cs.position === 'fixed' || cs.position === 'sticky') return { bg: theme.floating };
+      return { bg: full ? theme.page : theme.card };
     };
 
     const paint = scope => {
@@ -169,15 +88,21 @@
           borders: ['top', 'right', 'bottom', 'left'].map(side => [side, parseFloat(cs.getPropertyValue(`border-${side}-width`)), cs.getPropertyValue(`border-${side}-color`)]) },
           look: surface(el, { position: cs.position, backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage }) };
       });
-      for (const { el, look } of plan) if (look && look.bg !== 'transparent') el.setAttribute('data-rk', 'dark');
+      for (const { el, look } of plan) if (look) el.setAttribute('data-rk', look.solid ? 'solid' : 'surface');
 
-      // Semua permukaan gelap, jadi teks gelap dibuat terang dengan rona yang sama.
-      const light = c => {
-        if (c.chroma <= 0.3) return '#ffffff';
-        if (c.h < 25 || c.h > 320) return '#ffb3bd';
-        if (c.h >= 90 && c.h <= 170) return '#a7f3c0';
-        if (c.h >= 25 && c.h < 90) return '#fde68a';
-        return '#cfe4ff';
+      const onSolid = el => {
+        for (let n = el; n && n !== root; n = n.parentElement) {
+          if (n.dataset?.rk) return n.dataset.rk === 'solid';
+        }
+        return false;
+      };
+      // Warna teks: netral jadi teks utama atau redup, warna bermakna dipertahankan ronanya.
+      const ink = c => {
+        if (c.chroma <= 0.3) return c.lum > 0.38 && c.lum < 0.72 ? theme.muted : theme.text;
+        if (c.h < 25 || c.h > 320) return theme.red;
+        if (c.h >= 90 && c.h <= 170) return theme.green;
+        if (c.h >= 25 && c.h < 90) return theme.yellow;
+        return theme.blue;
       };
 
       for (const { el, cs, look } of plan) {
@@ -190,23 +115,63 @@
         if (look) {
           set('background-color', look.bg);
           set('background-image', 'none');
-          if (look.blur) { set('backdrop-filter', 'blur(14px)'); set('-webkit-backdrop-filter', 'blur(14px)'); }
         }
+        const solid = onSolid(el);
         const text = parse(cs.color);
-        if (text && text.a > 0.3 && text.lum < 0.82) set('color', light(text));
+        if (text && text.a > 0.3) set('color', solid ? '#ffffff' : ink(text));
         for (const [side, width, color] of cs.borders) {
           const c = parse(color);
-          if (width && c && c.a > 0.2 && (c.chroma < 0.28 || c.lum < 0.5)) set(`border-${side}-color`, 'rgba(156,201,255,.42)');
+          if (width && c && c.a > 0.2) set(`border-${side}-color`, look?.solid ? look.bg : theme.line);
         }
-        if (cs.shadow !== 'none') set('box-shadow', look ? '0 10px 26px rgba(3,14,45,.35), inset 0 1px 0 rgba(255,255,255,.14)' : '0 5px 14px rgba(3,14,45,.3)');
+        if (cs.shadow !== 'none') set('box-shadow', look ? theme.shadow : 'none');
         if (el instanceof SVGElement) {
           for (const prop of ['fill', 'stroke']) {
             const c = parse(cs[prop]);
-            if (c && c.a > 0.3 && c.lum < 0.82) set(prop, light(c));
+            if (c && c.a > 0.3) set(prop, solid ? '#ffffff' : ink(c));
           }
         }
         if (list.length) changed.set(el, list);
       }
+    };
+
+    // Pengaturan tema di halaman Profil.
+    const themeCard = () => {
+      if (!/^\/profile(\.html)?\/?$/.test(location.pathname) || document.getElementById('rk-theme')) return;
+      const first = document.querySelector('.profile-card, main section, main > div');
+      if (!first) return;
+      const card = document.createElement('section');
+      card.id = 'rk-theme';
+      const draw = () => {
+        card.style.cssText = `box-sizing:border-box;margin:0 0 16px;padding:18px;border-radius:16px;font-family:inherit;` +
+          `background:${theme.card};color:${theme.text};border:1px solid ${theme.line};box-shadow:${theme.shadow}`;
+        card.innerHTML = `<b style="display:block;font-size:16px;margin-bottom:4px;color:${theme.text}!important">Tema aplikasi</b>` +
+          `<span style="display:block;font-size:13px;color:${theme.muted};margin-bottom:12px">Pilih tampilan yang nyaman di mata Anda.</span>` +
+          '<div style="display:flex;gap:10px">' + [['light', 'Terang'], ['dark', 'Gelap']].map(([key, label]) => {
+            const on = (key === 'dark') === dark;
+            return `<button type="button" data-theme="${key}" aria-pressed="${on}" style="flex:1;min-height:46px;border-radius:12px;font:700 14px inherit;font-family:inherit;` +
+              `background:${on ? '#2563eb' : 'transparent'};color:${on ? '#ffffff' : theme.text};border:1px solid ${on ? '#2563eb' : theme.line}">${label}</button>`;
+          }).join('') + '</div>';
+        // Gaya halaman sangat kuat, jadi warna tombol pilihan dipaksa di sini.
+        card.querySelectorAll('button[data-theme]').forEach(button => {
+          const on = button.getAttribute('aria-pressed') === 'true';
+          button.style.setProperty('background', on ? '#2563eb' : 'transparent', 'important');
+          button.style.setProperty('color', on ? '#ffffff' : theme.text, 'important');
+          button.style.setProperty('border', `1px solid ${on ? '#2563eb' : theme.line}`, 'important');
+          button.style.setProperty('box-shadow', 'none', 'important');
+        });
+      };
+      card.addEventListener('click', event => {
+        const button = event.target.closest('button[data-theme]');
+        if (!button) return;
+        dark = button.dataset.theme === 'dark';
+        window.__rakxzDark = dark;
+        base();
+        paint(document.body);
+        draw();
+        window.RakxzTheme?.postMessage(button.dataset.theme);
+      });
+      draw();
+      first.parentNode.insertBefore(card, first);
     };
 
     // Alat yang tidak disediakan di aplikasi (chat/panggilan/story palsu dan pesan massal).
@@ -239,22 +204,9 @@
       for (const el of changed.keys()) if (!el.isConnected) changed.delete(el);
     };
 
+    themeCard();
     paint(document.body);
     watch();
-
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!still) {
-      [...document.querySelectorAll('[data-rk]')].filter(el => getComputedStyle(el).position !== 'fixed').slice(0, 14)
-        .forEach((el, i) => el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: i * 45, fill: 'backwards', easing: 'ease-out' }));
-      document.addEventListener('pointerdown', event => {
-        if (!event.target.closest('a,button,[role="button"],.tile,select,summary')) return;
-        const ring = document.createElement('span');
-        ring.className = 'rk-ripple';
-        ring.style.cssText = `left:${event.clientX}px;top:${event.clientY}px`;
-        root.appendChild(ring);
-        setTimeout(() => ring.remove(), 600);
-      }, { passive: true, capture: true });
-    }
   };
 
   if (document.body && document.readyState !== 'loading') run();

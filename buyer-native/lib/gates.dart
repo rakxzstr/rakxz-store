@@ -158,7 +158,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
         const SizedBox(height: 8),
         Text('${info.title} versi ${info.version}', style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
-        Text(info.description, style: const TextStyle(color: soft)),
+        Text(info.description),
         const SizedBox(height: 14),
         const Text('Yang baru', style: TextStyle(fontWeight: FontWeight.w700)),
         for (final change in info.changes) Padding(padding: const EdgeInsets.only(top: 4), child: Text('• $change')),

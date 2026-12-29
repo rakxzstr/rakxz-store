@@ -96,7 +96,8 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(height: 14),
                       const Text('RAKXZ STORE',
                           style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 2)),
-                      const Text('Masuk dengan akun yang sama seperti di website.', style: TextStyle(color: soft)),
+                      Text('Masuk dengan akun yang sama seperti di website.',
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       const SizedBox(height: 20),
                       GlassCard(
                         child: AutofillGroup(

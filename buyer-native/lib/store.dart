@@ -51,7 +51,7 @@ class _StorePageState extends State<StorePage> {
     super.initState();
     web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(navy)
+      ..setBackgroundColor(pageColor)
       ..setNavigationDelegate(NavigationDelegate(
         onProgress: (value) => setState(() => progress = value),
         onPageStarted: (url) {
@@ -68,6 +68,7 @@ class _StorePageState extends State<StorePage> {
           if (url.startsWith(bootUrl)) return;
           remember(url);
           if (isStore(Uri.tryParse(url))) {
+            await web.runJavaScript('window.__rakxzDark=$isDark;');
             for (final script in widget.scripts) {
               await web.runJavaScript(script);
             }
@@ -100,6 +101,12 @@ class _StorePageState extends State<StorePage> {
       ))
       // Penanda bahwa aplikasi ini sudah punya pembaruan dari dalam aplikasi.
       ..addJavaScriptChannel('RakxzApp', onMessageReceived: (_) {})
+      ..addJavaScriptChannel('RakxzTheme', onMessageReceived: (message) {
+        final dark = message.message == 'dark';
+        themeMode.value = dark ? ThemeMode.dark : ThemeMode.light;
+        widget.prefs.setBool('dark', dark);
+        web.setBackgroundColor(pageColor);
+      })
       ..addJavaScriptChannel('RakxzDownload', onMessageReceived: (message) => download(message.message))
       ..setOnJavaScriptAlertDialog((request) async {
         await ask(request.message, confirm: false);
@@ -262,7 +269,7 @@ class _StorePageState extends State<StorePage> {
               ),
               if (progress < 100)
                 LinearProgressIndicator(
-                    value: progress / 100, minHeight: 2, color: sky, backgroundColor: Colors.transparent),
+                    value: progress / 100, minHeight: 2, color: blue, backgroundColor: Colors.transparent),
               if (failed)
                 TechBackground(
                   child: Center(
