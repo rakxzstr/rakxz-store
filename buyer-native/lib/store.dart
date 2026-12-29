@@ -49,7 +49,7 @@ class _StorePageState extends State<StorePage> {
     super.initState();
     web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(ice)
+      ..setBackgroundColor(navy)
       ..setNavigationDelegate(NavigationDelegate(
         onProgress: (value) => setState(() => progress = value),
         onPageStarted: (url) {
@@ -247,7 +247,7 @@ class _StorePageState extends State<StorePage> {
               ),
               if (progress < 100)
                 LinearProgressIndicator(
-                    value: progress / 100, minHeight: 2, color: deep, backgroundColor: Colors.transparent),
+                    value: progress / 100, minHeight: 2, color: sky, backgroundColor: Colors.transparent),
               if (failed)
                 TechBackground(
                   child: Center(

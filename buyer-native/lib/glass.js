@@ -7,23 +7,23 @@
   const run = () => {
     const root = document.documentElement;
     // Gaya halaman memakai selektor sangat kuat, jadi latar dasar dipasang langsung.
-    root.style.setProperty('background', '#d7f0fd', 'important');
+    root.style.setProperty('background', '#153e8a', 'important');
     document.body.style.setProperty('background', 'transparent', 'important');
     const style = document.createElement('style');
     style.id = 'rk-glass-style';
     style.textContent = `
-      html{background:#d7f0fd!important;color-scheme:light}
+      html{background:#153e8a!important;color-scheme:dark}
       body{background:transparent!important}
       body *{transition-property:transform,opacity,visibility!important;text-shadow:none!important}
-      ::placeholder{color:#5b7488!important;opacity:1!important}
+      html:not(#_):not(#__):not(#___) body ::placeholder{color:#b4ccf0!important;opacity:1!important}
       #rk-bg{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
-      .rk-ripple{position:fixed;z-index:2147483647;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;border:2px solid #0ea5e9;animation:rk-ripple .55s ease-out forwards}
+      .rk-ripple{position:fixed;z-index:2147483647;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;pointer-events:none;border:2px solid #cfe4ff;animation:rk-ripple .55s ease-out forwards}
       @keyframes rk-ripple{from{transform:scale(.15);opacity:1}to{transform:scale(1.2);opacity:0}}
       @media (prefers-reduced-motion:reduce){.rk-ripple{animation:none!important}}
     `;
     root.appendChild(style);
 
-    // Latar rapi: kisi halus, cahaya berjalan di garis kisi, busur di sudut, dan ombak lembut. Warna datar.
+    // Latar "globe digital": bintang, globe titik berputar, orbit, dan lantai kisi bergerak.
     const bg = document.createElement('canvas');
     bg.id = 'rk-bg';
     bg.setAttribute('aria-hidden', 'true');
@@ -36,41 +36,50 @@
       bg.width = W * ratio; bg.height = H * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
-    const TAU = Math.PI * 2, STEP = 36;
+    const TAU = Math.PI * 2;
     const frac = v => v - Math.floor(v);
-    const rect = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
     const circle = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
-    const arc = (x, y, r, from, to, color, width) => {
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(x, y, r, from, to); ctx.stroke();
+    const line = (x1, y1, x2, y2, color, width) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
     };
     const draw = t => { // t: 0..1, satu putaran 24 detik
       ctx.clearRect(0, 0, W, H);
-      const left = (W % STEP) / 2;
-      for (let x = left; x <= W; x += STEP) rect(x, 0, 1, H, 'rgba(2,132,199,.09)');
-      for (let y = STEP; y < H; y += STEP) rect(0, y, W, 1, 'rgba(2,132,199,.09)');
-      for (let x = left; x <= W; x += STEP * 2)
-        for (let y = STEP; y < H; y += STEP * 2) circle(x + 0.5, y + 0.5, 1.6, 'rgba(2,132,199,.28)');
-      const columns = Math.floor(W / STEP);
-      [0.2, 0.5, 0.8].forEach((place, n) => { // tiga cahaya, bergiliran teratur
-        const x = left + STEP * Math.round(columns * place);
-        const head = frac(t * 3 + n / 3) * (H + 160);
-        for (let k = 0; k < 14; k++) rect(x - 0.5, head - (k + 1) * 9, 2, 9, `rgba(2,132,199,${0.55 * (1 - k / 14)})`);
-        circle(x + 0.5, head, 3, '#0ea5e9');
+      const horizon = H * 0.76;
+      for (let n = 0; n < 40; n++) { // bintang berkelip
+        const glow = 0.5 + 0.5 * Math.sin(t * TAU * 8 + n * 2.4);
+        circle(W * frac(n * 0.618 + 0.05), horizon * frac(n * 0.414 + 0.02), 0.8 + glow, `rgba(224,242,255,${0.15 + 0.45 * glow})`);
+      }
+      const cx = W / 2, cy = H * 0.4, R = W * 0.4, tilt = 0.42, spin = t * TAU * 2;
+      circle(cx, cy, R * 1.06, 'rgba(96,165,250,.10)');
+      for (let la = -4; la <= 4; la++) { // globe titik
+        const lat = la * Math.PI / 10;
+        for (let lo = 0; lo < 28; lo++) {
+          const lon = lo * TAU / 28 + spin;
+          const x = Math.cos(lat) * Math.sin(lon), y0 = Math.sin(lat), z0 = Math.cos(lat) * Math.cos(lon);
+          const y = y0 * Math.cos(tilt) - z0 * Math.sin(tilt), z = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+          const depth = (z + 1) / 2;
+          circle(cx + R * x, cy + R * y, 0.8 + 1.8 * depth, `rgba(156,201,255,${0.12 + 0.6 * depth})`);
+        }
+      }
+      [[1.28, 0.34, -0.35, 3, 0], [1.16, 0.5, 0.55, -4, 2]].forEach(([size, flat, lean, speed, shift]) => { // orbit
+        const at = a => {
+          const x = R * size * Math.cos(a), y = R * size * flat * Math.sin(a);
+          return [cx + x * Math.cos(lean) - y * Math.sin(lean), cy + x * Math.sin(lean) + y * Math.cos(lean)];
+        };
+        for (let k = 0; k < 72; k++) line(...at(k * TAU / 72), ...at((k + 1) * TAU / 72), 'rgba(156,201,255,.28)', 1);
+        const head = t * TAU * speed + shift, back = speed > 0 ? -1 : 1;
+        for (let k = 11; k >= 0; k--) {
+          const [x, y] = at(head + back * k * 0.07);
+          circle(x, y, 4 - k * 0.28, `rgba(224,242,255,${0.95 - k * 0.075})`);
+        }
       });
-      [0.3, 0.45, 0.6].forEach((size, n) => { // busur di sudut kanan atas
-        const r = W * size, sweep = Math.PI / 2 + (0.5 - 0.5 * Math.cos(t * TAU * 2 + n * 0.9)) * (Math.PI / 2 - 0.5);
-        arc(W, 0, r, Math.PI / 2, Math.PI, 'rgba(2,132,199,.14)', 1.5);
-        arc(W, 0, r, sweep, sweep + 0.5, 'rgba(2,132,199,.55)', 3);
-      });
-      [[0.80, 16, 1, 1, 0, 0.20], [0.85, 20, 1.3, -1, 2, 0.26], [0.91, 14, 1.6, 2, 4, 0.34]]
-        .forEach(([level, height, waves, speed, shift, alpha]) => { // ombak
-          const crest = x => H * level + height * Math.sin(x / W * TAU * waves + t * TAU * speed + shift);
-          ctx.beginPath();
-          for (let x = 0; x < W + 8; x += 8) x ? ctx.lineTo(x, crest(x)) : ctx.moveTo(x, crest(x));
-          ctx.strokeStyle = `rgba(2,132,199,${alpha + 0.12})`; ctx.lineWidth = 1.5; ctx.stroke();
-          ctx.lineTo(W + 8, H); ctx.lineTo(0, H); ctx.closePath();
-          ctx.fillStyle = `rgba(125,211,252,${alpha})`; ctx.fill();
-        });
+      for (let k = -9; k <= 9; k++) line(W / 2 + k * W * 0.055, horizon, W / 2 + k * W * 0.3, H, 'rgba(96,165,250,.35)', 1);
+      for (let i = 0; i < 9; i++) { // lantai kisi yang mendekat
+        const p = frac(i / 9 + t * 12), y = horizon + (H - horizon) * p * p;
+        line(0, y, W, y, `rgba(156,201,255,${0.08 + 0.5 * p})`, 1 + p);
+      }
+      line(0, horizon, W, horizon, 'rgba(224,242,255,.75)', 2);
+      line(0, horizon, W, horizon, 'rgba(96,165,250,.25)', 10);
     };
     resize();
     addEventListener('resize', resize);
@@ -121,16 +130,16 @@
       const floating = cs.position === 'fixed' || cs.position === 'sticky';
       const colorful = base.chroma > 0.28 && base.lum < 0.93;
       if (colorful) {
-        // Warna datar tanpa gradasi. Kuning dan biru website jadi biru muda.
-        if ((base.h >= 35 && base.h <= 65) || (base.h >= 185 && base.h <= 285)) return { bg: '#7dd3fc', ink: true };
-        if (base.h >= 90 && base.h <= 170) return { bg: '#86efac', ink: true };
-        if (base.h < 25 || base.h > 320) return { bg: '#e0364c', white: true };
-        return { bg: 'rgba(125,211,252,.45)', ink: true };
+        // Warna datar tanpa gradasi. Kuning dan biru website jadi biru terang.
+        if ((base.h >= 35 && base.h <= 65) || (base.h >= 185 && base.h <= 285)) return { bg: '#2f7de8' };
+        if (base.h >= 90 && base.h <= 170) return { bg: '#15803d' };
+        if (base.h < 25 || base.h > 320) return { bg: '#d92d48' };
+        return { bg: 'rgba(96,165,250,.34)' };
       }
-      if (floating) return { bg: 'rgba(240,250,255,.92)', blur: true };
+      if (floating) return { bg: 'rgba(17,50,116,.95)', blur: true };
       if (el === document.body || (el.offsetWidth >= innerWidth * 0.98 && el.offsetHeight >= innerHeight * 0.9)) return { bg: 'transparent' };
-      if (base.lum > 0.6) return { bg: 'rgba(255,255,255,.55)' };
-      return { bg: '#0c4a6e', white: true };
+      if (base.lum > 0.6) return { bg: 'rgba(36,90,180,.55)' };
+      return { bg: 'rgba(9,32,84,.62)' };
     };
 
     const paint = scope => {
@@ -139,20 +148,20 @@
       // Baca semua warna asli dulu, baru diubah, supaya warisan warna tidak terbaca ganda.
       const plan = elements.map(el => {
         const cs = getComputedStyle(el);
-        return { el, cs: { color: cs.color, position: cs.position, shadow: cs.boxShadow, fill: cs.fill, stroke: cs.stroke,
+        return { el, cs: { color: cs.color, shadow: cs.boxShadow, fill: cs.fill, stroke: cs.stroke,
           borders: ['top', 'right', 'bottom', 'left'].map(side => [side, parseFloat(cs.getPropertyValue(`border-${side}-width`)), cs.getPropertyValue(`border-${side}-color`)]) },
-          look: surface(el, cs) };
+          look: surface(el, { position: cs.position, backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage }) };
       });
-      // Latar gelap atau merah butuh teks putih.
-      const whiteBg = new Set(plan.filter(p => p.look?.white).map(p => p.el));
-      const onDark = el => {
-        for (let n = el; n && n !== root; n = n.parentElement) {
-          if (whiteBg.has(n) || n.dataset?.rk === 'dark') return true;
-          if (n.dataset?.rk === 'light') return false;
-        }
-        return false;
+      for (const { el, look } of plan) if (look && look.bg !== 'transparent') el.setAttribute('data-rk', 'dark');
+
+      // Semua permukaan gelap, jadi teks gelap dibuat terang dengan rona yang sama.
+      const light = c => {
+        if (c.chroma <= 0.3) return '#ffffff';
+        if (c.h < 25 || c.h > 320) return '#ffb3bd';
+        if (c.h >= 90 && c.h <= 170) return '#a7f3c0';
+        if (c.h >= 25 && c.h < 90) return '#fde68a';
+        return '#cfe4ff';
       };
-      for (const { el, look } of plan) if (look && look.bg !== 'transparent') el.setAttribute('data-rk', look.white ? 'dark' : 'light');
 
       for (const { el, cs, look } of plan) {
         const list = [];
@@ -166,25 +175,17 @@
           set('background-image', 'none');
           if (look.blur) { set('backdrop-filter', 'blur(14px)'); set('-webkit-backdrop-filter', 'blur(14px)'); }
         }
-        const dark = onDark(el);
         const text = parse(cs.color);
-        if (dark) set('color', '#ffffff');
-        else if (text && text.a > 0.3) {
-          // Teks putih di atas biru muda sulit dibaca, jadi digelapkan.
-          if (text.lum > 0.75) set('color', '#06283d');
-          else if (text.chroma > 0.3 && text.h >= 185 && text.h <= 285) set('color', '#0369a1');
-        }
+        if (text && text.a > 0.3 && text.lum < 0.82) set('color', light(text));
         for (const [side, width, color] of cs.borders) {
           const c = parse(color);
-          if (width && c && c.a > 0.2 && (c.chroma < 0.28 || c.lum < 0.2)) set(`border-${side}-color`, 'rgba(2,132,199,.34)');
+          if (width && c && c.a > 0.2 && (c.chroma < 0.28 || c.lum < 0.5)) set(`border-${side}-color`, 'rgba(156,201,255,.42)');
         }
-        if (cs.shadow !== 'none') set('box-shadow', look ? '0 10px 26px rgba(3,105,161,.16), inset 0 1px 0 rgba(255,255,255,.9)' : '0 5px 14px rgba(3,105,161,.14)');
+        if (cs.shadow !== 'none') set('box-shadow', look ? '0 10px 26px rgba(3,14,45,.35), inset 0 1px 0 rgba(255,255,255,.14)' : '0 5px 14px rgba(3,14,45,.3)');
         if (el instanceof SVGElement) {
           for (const prop of ['fill', 'stroke']) {
             const c = parse(cs[prop]);
-            if (!c || c.a <= 0.3) continue;
-            if (dark) set(prop, '#ffffff');
-            else if (c.lum > 0.75) set(prop, '#06283d');
+            if (c && c.a > 0.3 && c.lum < 0.82) set(prop, light(c));
           }
         }
         if (list.length) changed.set(el, list);

@@ -3,28 +3,30 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-const ice = Color(0xFFD7F0FD);
-const sky = Color(0xFF7DD3FC);
-const deep = Color(0xFF0284C7);
-const ink = Color(0xFF06283D);
-const soft = Color(0xFF45637A);
+const navy = Color(0xFF153E8A); // latar: biru tua yang cerah
+const sky = Color(0xFF9CC9FF);
+const bright = Color(0xFFE0F2FF);
+const accent = Color(0xFF2F7DE8);
+const soft = Color(0xFFB4CCF0);
 
 ThemeData glassTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: sky).copyWith(primary: deep, onSurface: ink);
+  final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.dark)
+      .copyWith(primary: sky, onSurface: Colors.white, surface: const Color(0xFF1A4696));
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: ice,
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: sky, foregroundColor: ink)),
+    scaffoldBackgroundColor: navy,
+    filledButtonTheme:
+        FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.white)),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white.withValues(alpha: .65),
+      fillColor: Colors.white.withValues(alpha: .10),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     ),
   );
 }
 
-/// Latar rapi: kisi halus, cahaya di garis kisi, busur di sudut, dan ombak lembut. Warna datar.
+/// Latar "globe digital": bintang, globe titik berputar, orbit, dan lantai kisi bergerak.
 class TechBackground extends StatefulWidget {
   const TechBackground({super.key, required this.child});
   final Widget child;
@@ -55,69 +57,64 @@ class _TechPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final t = clock.value, w = size.width, h = size.height;
-    const step = 36.0;
     double frac(double v) => v - v.floorToDouble();
     final fill = Paint();
     final stroke = Paint()..style = PaintingStyle.stroke;
-    void rect(double x, double y, double rw, double rh, Color color) =>
-        canvas.drawRect(Rect.fromLTWH(x, y, rw, rh), fill..color = color);
     void circle(Offset c, double r, Color color) => canvas.drawCircle(c, r, fill..color = color);
+    void line(Offset a, Offset b, Color color, double width) => canvas.drawLine(a, b, stroke
+      ..color = color
+      ..strokeWidth = width);
 
-    canvas.drawColor(ice, BlendMode.src);
-    final left = (w % step) / 2;
-    for (var x = left; x <= w; x += step) {
-      rect(x, 0, 1, h, deep.withValues(alpha: .09));
+    canvas.drawColor(navy, BlendMode.src);
+    final horizon = h * .76;
+    for (var n = 0; n < 40; n++) {
+      final glow = .5 + .5 * sin(t * 16 * pi + n * 2.4);
+      circle(Offset(w * frac(n * .618 + .05), horizon * frac(n * .414 + .02)), .8 + glow,
+          bright.withValues(alpha: .15 + .45 * glow));
     }
-    for (var y = step; y < h; y += step) {
-      rect(0, y, w, 1, deep.withValues(alpha: .09));
-    }
-    for (var x = left; x <= w; x += step * 2) {
-      for (var y = step; y < h; y += step * 2) {
-        circle(Offset(x + .5, y + .5), 1.6, deep.withValues(alpha: .28));
+    final center = Offset(w / 2, h * .4);
+    final radius = w * .4, spin = t * 4 * pi;
+    const tilt = .42;
+    circle(center, radius * 1.06, const Color(0xFF60A5FA).withValues(alpha: .10));
+    for (var la = -4; la <= 4; la++) {
+      final lat = la * pi / 10;
+      for (var lo = 0; lo < 28; lo++) {
+        final lon = lo * 2 * pi / 28 + spin;
+        final x = cos(lat) * sin(lon), y0 = sin(lat), z0 = cos(lat) * cos(lon);
+        final y = y0 * cos(tilt) - z0 * sin(tilt), z = y0 * sin(tilt) + z0 * cos(tilt);
+        final depth = (z + 1) / 2;
+        circle(center + Offset(x, y) * radius, .8 + 1.8 * depth, sky.withValues(alpha: .12 + .6 * depth));
       }
     }
-    final columns = (w / step).floor();
-    const places = [.2, .5, .8];
-    for (var n = 0; n < places.length; n++) {
-      final x = left + step * (columns * places[n]).round();
-      final head = frac(t * 3 + n / 3) * (h + 160);
-      for (var k = 0; k < 14; k++) {
-        rect(x - .5, head - (k + 1) * 9, 2, 9, deep.withValues(alpha: .55 * (1 - k / 14)));
-      }
-      circle(Offset(x + .5, head), 3, const Color(0xFF0EA5E9));
-    }
-    const sizes = [.3, .45, .6];
-    for (var n = 0; n < sizes.length; n++) {
-      final box = Rect.fromCircle(center: Offset(w, 0), radius: w * sizes[n]);
-      final sweep = pi / 2 + (.5 - .5 * cos(t * 4 * pi + n * .9)) * (pi / 2 - .5);
-      canvas.drawArc(box, pi / 2, pi / 2, false, stroke
-        ..color = deep.withValues(alpha: .14)
-        ..strokeWidth = 1.5);
-      canvas.drawArc(box, sweep, .5, false, stroke
-        ..color = deep.withValues(alpha: .55)
-        ..strokeWidth = 3);
-    }
-    // level, tinggi, jumlah gelombang, kecepatan, geser, ketebalan warna
-    const layers = [
-      [.80, 16.0, 1.0, 1.0, 0.0, .20],
-      [.85, 20.0, 1.3, -1.0, 2.0, .26],
-      [.91, 14.0, 1.6, 2.0, 4.0, .34],
+    // ukuran, kepipihan, kemiringan, kecepatan, geser
+    const orbits = [
+      [1.28, .34, -.35, 3.0, 0.0],
+      [1.16, .5, .55, -4.0, 2.0],
     ];
-    for (final [level, height, waves, speed, shift, alpha] in layers) {
-      double crest(double x) => h * level + height * sin(x / w * 2 * pi * waves + t * 2 * pi * speed + shift);
-      final path = Path()..moveTo(0, crest(0));
-      for (var x = 8.0; x < w + 8; x += 8) {
-        path.lineTo(x, crest(x));
+    for (final [scale, flat, lean, speed, shift] in orbits) {
+      Offset at(double a) {
+        final x = radius * scale * cos(a), y = radius * scale * flat * sin(a);
+        return center + Offset(x * cos(lean) - y * sin(lean), x * sin(lean) + y * cos(lean));
       }
-      canvas.drawPath(path, stroke
-        ..color = deep.withValues(alpha: alpha + .12)
-        ..strokeWidth = 1.5);
-      path
-        ..lineTo(w + 8, h)
-        ..lineTo(0, h)
-        ..close();
-      canvas.drawPath(path, fill..color = sky.withValues(alpha: alpha));
+
+      for (var k = 0; k < 72; k++) {
+        line(at(k * 2 * pi / 72), at((k + 1) * 2 * pi / 72), sky.withValues(alpha: .28), 1);
+      }
+      final head = t * 2 * pi * speed + shift, back = speed > 0 ? -1 : 1;
+      for (var k = 11; k >= 0; k--) {
+        circle(at(head + back * k * .07), 4 - k * .28, bright.withValues(alpha: .95 - k * .075));
+      }
     }
+    for (var k = -9; k <= 9; k++) {
+      line(Offset(w / 2 + k * w * .055, horizon), Offset(w / 2 + k * w * .3, h),
+          const Color(0xFF60A5FA).withValues(alpha: .35), 1);
+    }
+    for (var i = 0; i < 9; i++) {
+      final p = frac(i / 9 + t * 12), y = horizon + (h - horizon) * p * p;
+      line(Offset(0, y), Offset(w, y), sky.withValues(alpha: .08 + .5 * p), 1 + p);
+    }
+    line(Offset(0, horizon), Offset(w, horizon), bright.withValues(alpha: .75), 2);
+    line(Offset(0, horizon), Offset(w, horizon), const Color(0xFF60A5FA).withValues(alpha: .25), 10);
   }
 
   @override
@@ -135,9 +132,9 @@ class GlassCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: .55),
+              color: const Color(0xFF245AB4).withValues(alpha: .55),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: Colors.white),
+              border: Border.all(color: sky.withValues(alpha: .42)),
             ),
             child: child,
           ),
@@ -194,7 +191,7 @@ class _OrbitPainter extends CustomPainter {
       final p = (t * 2 + n / 2) % 1.0;
       canvas.drawCircle(center, r * (.45 + .75 * p), paint
         ..strokeWidth = 2
-        ..color = deep.withValues(alpha: .35 * (1 - p)));
+        ..color = sky.withValues(alpha: .4 * (1 - p)));
     }
     // Tiga lapis busur dengan arah dan kecepatan berbeda
     void arcs(double radius, double turn, int count, double sweep, double width, Color color) {
@@ -206,11 +203,11 @@ class _OrbitPainter extends CustomPainter {
       }
     }
 
-    arcs(r * .94, t * 2 * pi, 2, 1.9, 4, deep);
-    arcs(r * .78, -t * 4 * pi, 3, 1.1, 3, const Color(0xFF38BDF8));
+    arcs(r * .94, t * 2 * pi, 2, 1.9, 4, bright);
+    arcs(r * .78, -t * 4 * pi, 3, 1.1, 3, const Color(0xFF60A5FA));
     arcs(r * .62, t * 6 * pi, 12, .2, 2, sky);
     // Titik yang mengorbit
-    final dot = Paint()..color = const Color(0xFF0EA5E9);
+    final dot = Paint()..color = bright;
     for (var n = 0; n < 3; n++) {
       final a = t * 2 * pi * (n + 1) + n * 2.1;
       canvas.drawCircle(center + Offset(cos(a), sin(a)) * r * (.94 - n * .16), 5.0 - n, dot);
@@ -257,7 +254,7 @@ class _TechLoaderState extends State<TechLoader> with SingleTickerProviderStateM
                               fontSize: 22,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 3,
-                              color: Color.lerp(ink, deep, wave(n)))),
+                              color: Color.lerp(Colors.white, sky, wave(n)))),
                     ),
                 ]),
                 const SizedBox(height: 16),
@@ -270,7 +267,7 @@ class _TechLoaderState extends State<TechLoader> with SingleTickerProviderStateM
                         height: 7 + 19 * wave(n),
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: BoxDecoration(
-                            color: Color.lerp(sky, deep, wave(n)), borderRadius: BorderRadius.circular(3)),
+                            color: Color.lerp(accent, bright, wave(n)), borderRadius: BorderRadius.circular(3)),
                       ),
                   ]),
                 ),
