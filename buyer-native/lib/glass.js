@@ -8,7 +8,7 @@
     const root = document.documentElement;
     const THEMES = {
       light: { page: '#ffffff', card: '#ffffff', tint: '#eff6ff', line: '#e2e8f0', text: '#111827', muted: '#64748b',
-        floating: 'rgba(255,255,255,.97)', red: '#dc2626', green: '#15803d', blue: '#2563eb', yellow: '#b45309',
+        floating: 'rgba(255,255,255,.97)', red: '#dc2626', green: '#15803d', blue: '#1976d2', yellow: '#b45309',
         shadow: '0 1px 3px rgba(15,23,42,.08), 0 8px 24px rgba(15,23,42,.07)' },
       dark: { page: '#0f172a', card: '#1e293b', tint: '#1e3a5f', line: '#334155', text: '#f1f5f9', muted: '#94a3b8',
         floating: 'rgba(15,23,42,.97)', red: '#fca5a5', green: '#86efac', blue: '#93c5fd', yellow: '#fde68a',
@@ -69,7 +69,7 @@
       const full = el === document.body || (el.offsetWidth >= innerWidth * 0.98 && el.offsetHeight >= innerHeight * 0.9);
       if (color.chroma > 0.28 && color.lum < 0.93) {
         if (full) return { bg: theme.page };
-        if ((color.h >= 35 && color.h <= 65) || (color.h >= 185 && color.h <= 285)) return { bg: '#2563eb', solid: true };
+        if ((color.h >= 35 && color.h <= 65) || (color.h >= 185 && color.h <= 285)) return { bg: '#1e88e5', solid: true };
         if (color.h >= 90 && color.h <= 170) return { bg: '#15803d', solid: true };
         if (color.h < 25 || color.h > 320) return { bg: '#dc2626', solid: true };
         return { bg: theme.tint };
@@ -149,14 +149,14 @@
           '<div style="display:flex;gap:10px">' + [['light', 'Terang'], ['dark', 'Gelap']].map(([key, label]) => {
             const on = (key === 'dark') === dark;
             return `<button type="button" data-theme="${key}" aria-pressed="${on}" style="flex:1;min-height:46px;border-radius:12px;font:700 14px inherit;font-family:inherit;` +
-              `background:${on ? '#2563eb' : 'transparent'};color:${on ? '#ffffff' : theme.text};border:1px solid ${on ? '#2563eb' : theme.line}">${label}</button>`;
+              `background:${on ? '#1e88e5' : 'transparent'};color:${on ? '#ffffff' : theme.text};border:1px solid ${on ? '#1e88e5' : theme.line}">${label}</button>`;
           }).join('') + '</div>';
         // Gaya halaman sangat kuat, jadi warna tombol pilihan dipaksa di sini.
         card.querySelectorAll('button[data-theme]').forEach(button => {
           const on = button.getAttribute('aria-pressed') === 'true';
-          button.style.setProperty('background', on ? '#2563eb' : 'transparent', 'important');
+          button.style.setProperty('background', on ? '#1e88e5' : 'transparent', 'important');
           button.style.setProperty('color', on ? '#ffffff' : theme.text, 'important');
-          button.style.setProperty('border', `1px solid ${on ? '#2563eb' : theme.line}`, 'important');
+          button.style.setProperty('border', `1px solid ${on ? '#1e88e5' : theme.line}`, 'important');
           button.style.setProperty('box-shadow', 'none', 'important');
         });
       };

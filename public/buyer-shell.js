@@ -21,7 +21,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
     };
     add("h2", "Wajib update aplikasi", "margin:0 0 10px;font-size:22px;color:#fff");
     add("p", "Versi " + info.version + " sudah tersedia. Unduh, lalu pasang menimpa aplikasi ini.", "margin:0 0 18px;color:#fff");
-    const button = add("button", "Download pembaruan", "width:100%;min-height:50px;border:0;border-radius:12px;background:#2f7de8;color:#fff;font:700 16px system-ui,sans-serif");
+    const button = add("button", "Download pembaruan", "width:100%;min-height:50px;border:0;border-radius:12px;background:#1e88e5;color:#fff;font:700 16px system-ui,sans-serif");
     button.type = "button";
     button.onclick = () => window.RakxzDownload.postMessage(JSON.stringify({ url: info.url }));
     wall.appendChild(box);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const blue = Color(0xFF2563EB);
+const blue = Color(0xFF1E88E5);
 
 /// Pilihan terang/gelap, diatur pengguna dari halaman Profil.
 final themeMode = ValueNotifier<ThemeMode>(ThemeMode.light);
