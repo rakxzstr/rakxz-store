@@ -21,7 +21,6 @@
       if (!!value === dark) return;
       dark = !!value;
       try { localStorage.setItem('rk_dark', dark ? '1' : '0'); } catch (_) {}
-      loaderColors();
       waitColors();
       repaint?.();
       window.RakxzTheme?.postMessage(dark ? 'dark' : 'light');
@@ -30,59 +29,8 @@
   try { localStorage.setItem('rk_dark', dark ? '1' : '0'); } catch (_) {}
   window.RakxzTheme?.postMessage(dark ? 'dark' : 'light');
 
-  // ---------- Layar loading ----------
-  const loader = document.createElement('div');
-  loader.id = 'rk-loader';
-  loader.setAttribute('role', 'status');
-  loader.setAttribute('aria-label', 'Memuat halaman');
-  loader.innerHTML = `<style>
-#rk-loader{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--rk-bg)!important;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:opacity .35s ease}
-#rk-loader.rk-out{opacity:0;pointer-events:none}
-#rk-loader *{box-sizing:border-box;margin:0;padding:0}
-#rk-loader .rk-gyro{position:relative;width:176px;height:176px}
-#rk-loader svg{position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible}
-#rk-loader .rk-hex{transform-origin:88px 88px;animation:rk-spin 9s linear infinite}
-#rk-loader .rk-rings{transform-origin:88px 88px;animation:rk-spin 6s linear infinite reverse}
-#rk-loader .rk-logo{position:absolute;left:56px;top:56px;width:64px;height:64px;border-radius:18px;animation:rk-beat 1.4s ease-in-out infinite}
-#rk-loader .rk-name{display:flex;gap:1px;font-size:20px;font-weight:800;letter-spacing:2px;color:var(--rk-text)!important;perspective:300px}
-#rk-loader .rk-name b{color:inherit!important;font-weight:800;white-space:pre;animation:rk-flip 2.2s ease-in-out infinite}
-#rk-loader .rk-eq{display:flex;align-items:center;gap:6px;height:22px}
-#rk-loader .rk-eq i{display:block;width:6px;height:22px;border-radius:6px;background:#1e88e5!important;animation:rk-eq .9s ease-in-out infinite}
-#rk-loader .rk-slow{display:none;flex-direction:column;align-items:center;gap:10px;padding:0 24px;text-align:center;font-size:13px;color:var(--rk-text)!important}
-#rk-loader.rk-late .rk-slow{display:flex}
-#rk-loader button{min-width:190px;min-height:44px;border-radius:12px;border:1px solid #1e88e5;font:700 14px system-ui,sans-serif;cursor:pointer;background:#1e88e5!important;color:#fff!important}
-#rk-loader button+button{background:transparent!important;color:var(--rk-text)!important}
-@keyframes rk-spin{to{transform:rotate(360deg)}}
-@keyframes rk-beat{50%{transform:scale(1.1)}}
-@keyframes rk-flip{0%,55%,100%{transform:rotateY(0)}30%{transform:rotateY(360deg);color:#1e88e5}}
-@keyframes rk-eq{0%,100%{transform:scaleY(.3);opacity:.45}50%{transform:scaleY(1);opacity:1}}
-</style>
-<div class="rk-gyro">
-  <svg viewBox="0 0 176 176">
-    <polygon class="rk-hex" points="88,4 160.7,46 160.7,130 88,172 15.3,130 15.3,46" stroke="#64b5f6" stroke-width="1.5" stroke-dasharray="26 16" opacity=".7"/>
-    <g class="rk-rings">${[0, 60, 120].map((angle, i) => `<g transform="rotate(${angle} 88 88)">
-      <ellipse cx="88" cy="88" rx="76" ry="29" stroke="#1e88e5" stroke-width="1.6" opacity=".45"/>
-      <circle r="5" fill="#1e88e5"><animateMotion dur="${(1.5 + i * 0.35).toFixed(2)}s" repeatCount="indefinite" path="M164 88A76 29 0 1 1 12 88A76 29 0 1 1 164 88"/></circle></g>`).join('')}</g>
-  </svg>
-  <img class="rk-logo" src="/images/app-logo.png" alt="">
-</div>
-<div class="rk-name">${[...'RAKXZ STORE'].map((c, i) => `<b style="animation-delay:${(i * 0.09).toFixed(2)}s">${c}</b>`).join('')}</div>
-<div class="rk-eq">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i style="animation-delay:${(i * 0.1).toFixed(1)}s"></i>`).join('')}</div>
-<div class="rk-slow">
-  <span>Koneksi sedang lambat, halaman masih dimuat.</span>
-  <button type="button" data-rk="reload">Muat ulang</button>
-  <button type="button" data-rk="show">Tampilkan sekarang</button>
-</div>`;
-  const loaderColors = () => {
-    loader.style.setProperty('--rk-bg', dark ? '#0f172a' : '#ffffff');
-    loader.style.setProperty('--rk-text', dark ? '#f1f5f9' : '#111827');
-    root.style.setProperty('background', dark ? '#0f172a' : '#ffffff', 'important');
-  };
-  // Animasi penuh hanya saat website atau aplikasi baru dibuka.
-  // Pindah halaman sesudahnya memakai kerangka berkilau di tiap kolom.
-  let opening = true;
-  try { opening = !sessionStorage.getItem('rk_opened'); } catch (_) {}
-
+  // ---------- Memuat halaman: hanya kerangka berkilau ----------
+  // Animasi pembuka hanya ada di aplikasi Android, tidak di website.
   const shimmer = document.createElement('style');
   shimmer.textContent = `
 #rk-sk{position:fixed;inset:0;z-index:2147482000;overflow:hidden;background:var(--rk-bg)}
@@ -102,6 +50,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       ? { bg: '#0f172a', card: '#1e293b', line: '#334155', base: '#334155', shine: '#4b5d78' }
       : { bg: '#ffffff', card: '#ffffff', line: '#e2e8f0', base: '#e6ebf2', shine: '#f7f9fc' };
     for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--rk-${name}`, value);
+    root.style.setProperty('background', colors.bg, 'important');
   };
 
   const sketch = document.createElement('div');
@@ -157,13 +106,9 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     }).join('');
   };
 
-  loaderColors();
   waitColors();
-  if (opening) root.appendChild(loader);
-  else {
-    root.appendChild(sketch);
-    draw();
-  }
+  root.appendChild(sketch);
+  draw();
 
   // Bagian yang masih menulis "Memuat..." di dalam halaman ikut berkilau.
   const markWaiting = () => {
@@ -205,9 +150,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
   let parsed = document.readyState !== 'loading';
   addEventListener('DOMContentLoaded', () => { parsed = true; lastActivity = Date.now(); }, { once: true });
-  let loaded = document.readyState === 'complete';
   let done = false;
-  addEventListener('load', () => { loaded = true; lastActivity = Date.now(); });
   const started = Date.now();
   // Hanya gambar yang terlihat di layar yang ditunggu.
   const imagesReady = () => [...document.images].every(image =>
@@ -218,35 +161,25 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     done = true;
     clearInterval(timer);
     try { repaint?.(); } catch (error) { console.error(error); }
-    try { sessionStorage.setItem('rk_opened', '1'); } catch (_) {}
-    if (opening) {
-      loader.classList.add('rk-out');
-      setTimeout(() => loader.remove(), 350);
-    } else {
-      sketch.remove();
-    }
+    sketch.remove();
     window.__rakxzReady = true;
     window.RakxzReady?.postMessage('ready');
   };
   const timer = setInterval(() => {
     const age = Date.now() - started;
-    if (age > 20000) (opening ? loader : sketch).classList.add('rk-late');
-    if (!opening && parsed) draw();
-    if (age < (opening ? 900 : 300)) return;
-    if (!(opening ? loaded : parsed) || pending || Date.now() - lastActivity < 250) return;
+    if (age > 20000) sketch.classList.add('rk-late');
+    if (parsed) draw();
+    if (age < 300 || !parsed || pending || Date.now() - lastActivity < 250) return;
     const checking = root.classList.contains('auth-checking') ||
       (location.pathname.startsWith('/store') && document.body?.classList.contains('auth-checking'));
     if (!document.body || checking || !imagesReady()) return;
-    if (opening && document.fonts && document.fonts.status === 'loading') return;
     reveal();
   }, 100);
-  for (const layer of [loader, sketch]) {
-    layer.addEventListener('click', event => {
-      const action = event.target.closest('button')?.dataset.rk;
-      if (action === 'reload') location.reload();
-      if (action === 'show') reveal();
-    });
-  }
+  sketch.addEventListener('click', event => {
+    const action = event.target.closest('button')?.dataset.rk;
+    if (action === 'reload') location.reload();
+    if (action === 'show') reveal();
+  });
 
   // ---------- Tema ----------
   const paintTheme = () => {
@@ -290,7 +223,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
     const changed = new Map(); // elemen -> properti yang kita ubah
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
-    const skip = el => SKIP.test(el.tagName) || el.closest('#rk-theme,#rk-loader,#rk-sk,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
+    const skip = el => SKIP.test(el.tagName) || el.closest('#rk-theme,#rk-sk,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
 
     const restore = el => {
       const list = changed.get(el);
