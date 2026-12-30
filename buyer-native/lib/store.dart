@@ -41,6 +41,7 @@ class _StorePageState extends State<StorePage> {
   late final WebViewController web;
   int progress = 0;
   bool covered = true;
+  bool opening = true; // layar loading penuh hanya saat aplikasi baru dibuka
   bool failed = false;
   bool leaving = false;
   Timer? reveal;
@@ -57,11 +58,11 @@ class _StorePageState extends State<StorePage> {
           final uri = Uri.tryParse(url);
           setState(() {
             failed = false;
-            covered = true;
+            covered = opening;
           });
           guard(uri);
-          // Cadangan: setelah ini layar loading website (dengan tombol muat ulang) yang terlihat.
-          uncover(const Duration(seconds: 25));
+          // Cadangan: setelah ini layar loading website yang terlihat.
+          if (opening) uncover(const Duration(seconds: 10));
         },
         onPageFinished: (url) async {
           if (url.startsWith(bootUrl)) return;
@@ -104,6 +105,7 @@ class _StorePageState extends State<StorePage> {
       ))
       // Penanda bahwa aplikasi ini sudah punya pembaruan dari dalam aplikasi.
       ..addJavaScriptChannel('RakxzApp', onMessageReceived: (_) {})
+      ..addJavaScriptChannel('RakxzBackground', onMessageReceived: (message) => background(message.message))
       ..addJavaScriptChannel('RakxzReady', onMessageReceived: (_) => uncover(const Duration(milliseconds: 150)))
       ..addJavaScriptChannel('RakxzTheme', onMessageReceived: (message) {
         final dark = message.message == 'dark';
@@ -145,7 +147,12 @@ class _StorePageState extends State<StorePage> {
   void uncover(Duration delay) {
     reveal?.cancel();
     reveal = Timer(delay, () {
-      if (mounted) setState(() => covered = false);
+      if (mounted) {
+        setState(() {
+          covered = false;
+          opening = false;
+        });
+      }
     });
   }
 
@@ -162,6 +169,18 @@ class _StorePageState extends State<StorePage> {
     leaving = true;
     widget.prefs.remove(lastUrlKey);
     widget.onLogout();
+  }
+
+  Future<void> background(String message) async {
+    final file = jsonDecode(message) as Map<String, dynamic>;
+    final name = '${file['name']}'.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    var started = false;
+    try {
+      started = await const MethodChannel('rakxz/download')
+              .invokeMethod<bool>('background', {'url': file['url'], 'name': name}) ??
+          false;
+    } catch (_) {}
+    await web.runJavaScript('window.__rakxzFetched?.(${int.tryParse('${file['id']}') ?? 0}, $started);');
   }
 
   Future<void> download(String message) async {

@@ -46,7 +46,6 @@ class UpdateGate extends StatefulWidget {
 
 class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
   AppUpdate? update;
-  bool checked = false;
   double? progress; // null = belum mengunduh
   String? apk;
   String note = '';
@@ -82,10 +81,7 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
     } catch (_) {}
     client.close(force: true);
     if (mounted) {
-      setState(() {
-        update = found ?? update;
-        checked = true;
-      });
+      setState(() => update = found ?? update);
     }
   }
 
@@ -134,7 +130,6 @@ class _UpdateGateState extends State<UpdateGate> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (!checked) return const Scaffold(body: TechBackground(child: TechLoader()));
     final info = update;
     if (info == null) return widget.child;
     return PopScope(

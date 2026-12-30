@@ -96,8 +96,39 @@ class _RakxzAppState extends State<RakxzApp> {
         home: UpdateGate(
           child: _signedIn
               ? StorePage(prefs: widget.prefs, scripts: widget.scripts, session: _session, onLogout: _logout)
-              : const LoginPage(),
+              : const Splash(child: LoginPage()),
         ),
         ),
       );
+}
+
+/// Animasi pembuka singkat sebelum layar login.
+class Splash extends StatefulWidget {
+  const Splash({super.key, required this.child});
+  final Widget child;
+  @override
+  State<Splash> createState() => _SplashState();
+}
+
+class _SplashState extends State<Splash> {
+  static bool shown = false; // sekali saja tiap aplikasi dibuka
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!shown) {
+      timer = Timer(const Duration(milliseconds: 900), () => setState(() => shown = true));
+    }
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      shown ? widget.child : const Scaffold(body: TechBackground(child: TechLoader()));
 }

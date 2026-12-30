@@ -82,7 +82,7 @@ class TechLoader extends StatefulWidget {
 
 class _TechLoaderState extends State<TechLoader> with SingleTickerProviderStateMixin {
   late final AnimationController clock =
-      AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
+      AnimationController(vsync: this, duration: const Duration(seconds: 36))..repeat();
 
   @override
   void dispose() {
@@ -92,19 +92,18 @@ class _TechLoaderState extends State<TechLoader> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     const name = 'RAKXZ STORE';
     return Center(
       child: AnimatedBuilder(
         animation: clock,
         builder: (context, _) {
-          final t = clock.value * 12; // detik
+          final t = clock.value * 36; // detik
           return Column(mainAxisSize: MainAxisSize.min, children: [
             SizedBox.square(
-              dimension: 148,
+              dimension: 176,
               child: Stack(alignment: Alignment.center, children: [
-                Positioned.fill(child: CustomPaint(painter: _Rings(t))),
-                Transform.scale(scale: 1 + .09 * pow(sin(pi * t / 1.4), 2), child: const OrbitLogo(size: 76)),
+                Positioned.fill(child: CustomPaint(painter: _Gyro(t))),
+                Transform.scale(scale: 1 + .1 * pow(sin(pi * t / 1.4), 2), child: const OrbitLogo(size: 64)),
               ]),
             ),
             const SizedBox(height: 22),
@@ -112,57 +111,86 @@ class _TechLoaderState extends State<TechLoader> with SingleTickerProviderStateM
               label: name,
               child: ExcludeSemantics(
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  for (var i = 0; i < name.length; i++)
-                    Transform.translate(
-                      offset: Offset(0, -7 * max(0.0, sin(2 * pi * (t - i * .08) / 1.3))),
-                      child: Text(name[i] == ' ' ? '\u00a0' : name[i],
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 2)),
-                    ),
+                  for (var i = 0; i < name.length; i++) _letter(context, name[i], (t - i * .09) % 2.2 / 2.2),
                 ]),
               ),
             ),
             const SizedBox(height: 22),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(9),
-              child: Container(
-                width: 168,
-                height: 5,
-                color: dark ? const Color(0xFF1E3A5F) : const Color(0xFFE3F2FD),
-                alignment: Alignment(-2.6 + 5.2 * Curves.easeInOut.transform(t / 1.2 % 1), 0),
-                child: const FractionallySizedBox(widthFactor: .45, heightFactor: 1, child: ColoredBox(color: blue)),
-              ),
+            SizedBox(
+              height: 22,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (var i = 0; i < 7; i++)
+                  Container(
+                    width: 6,
+                    height: 7 + 15 * pow(sin(pi * (t - i * .1) / .9), 2).toDouble(),
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(color: blue, borderRadius: BorderRadius.circular(6)),
+                  ),
+              ]),
             ),
           ]);
         },
       ),
     );
   }
+
+  // Huruf berputar bergiliran.
+  Widget _letter(BuildContext context, String letter, double phase) {
+    final turn = phase < .55 ? Curves.easeInOut.transform(phase / .55) : 0.0;
+    final normal = Theme.of(context).colorScheme.onSurface;
+    return Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, .003)
+        ..rotateY(2 * pi * turn),
+      child: Text(letter == ' ' ? '\u00a0' : letter,
+          style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 2,
+              color: Color.lerp(normal, blue, sin(pi * turn)))),
+    );
+  }
 }
 
-/// Dua cincin yang berputar berlawanan arah.
-class _Rings extends CustomPainter {
-  const _Rings(this.t);
+/// Giroskop: tiga lintasan elips dengan titik berlari di dalam segi enam.
+class _Gyro extends CustomPainter {
+  const _Gyro(this.t);
   final double t;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final outer = 2 * pi * t / 1.5;
-    canvas.drawArc(Rect.fromCircle(center: center, radius: 70), outer, 1.7, false,
-        line..color = blue..strokeWidth = 4);
-    canvas.drawCircle(center + Offset(cos(outer - .5), sin(outer - .5)) * 70, 4, Paint()..color = blue);
-    final inner = -2 * pi * t / 1.1;
+    canvas.translate(size.width / 2, size.height / 2);
+    final line = Paint()..style = PaintingStyle.stroke;
+
+    canvas.save();
+    canvas.rotate(2 * pi * t / 9);
     line
-      ..color = const Color(0xFF64B5F6)
-      ..strokeWidth = 3;
-    for (var i = 0; i < 2; i++) {
-      canvas.drawArc(Rect.fromCircle(center: center, radius: 58), inner + i * pi, 1.05, false, line);
+      ..color = const Color(0xB364B5F6)
+      ..strokeWidth = 1.5;
+    for (var side = 0; side < 6; side++) {
+      final from = Offset.fromDirection(-pi / 2 + side * pi / 3, 84);
+      final to = Offset.fromDirection(-pi / 2 + (side + 1) * pi / 3, 84);
+      for (var d = 0.0; d < 84; d += 42) {
+        canvas.drawLine(Offset.lerp(from, to, d / 84)!, Offset.lerp(from, to, (d + 26) / 84)!, line);
+      }
+    }
+    canvas.restore();
+
+    canvas.rotate(-2 * pi * t / 6);
+    for (var i = 0; i < 3; i++) {
+      canvas.save();
+      canvas.rotate(i * pi / 3);
+      line
+        ..color = blue.withValues(alpha: .45)
+        ..strokeWidth = 1.6;
+      canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: 152, height: 58), line);
+      final a = 2 * pi * t / (1.5 + i * .35);
+      canvas.drawCircle(Offset(76 * cos(a), 29 * sin(a)), 5, Paint()..color = blue);
+      canvas.restore();
     }
   }
 
   @override
-  bool shouldRepaint(_Rings old) => old.t != t;
+  bool shouldRepaint(_Gyro old) => old.t != t;
 }

@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-  <script src="/rk-ui.js?v=350"></script>
+  <script src="/rk-download.js?v=360"></script>
+  <script src="/rk-ui.js?v=360"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3efe6">
 <title>Tools — RAKXZ STORE</title>
@@ -611,25 +612,29 @@ const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':
 const ext=m=>EXT[(m||'').split(';')[0]]||'';
 function save(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
 /* Unduh tanpa membuka link: ambil langsung; kalau ditolak server asal, lewat server RAKXZ. */
-async function fileBlob(url){
-  try{const r=await fetch(url,{referrerPolicy:'no-referrer'});if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return await r.blob()}catch{}
+async function fileBlob(url,item){
+  try{const r=await fetch(url,{referrerPolicy:'no-referrer'});if(r.ok&&!/text\/html/i.test(r.headers.get('content-type')||''))return await (item?rakxzDownloads.read(r,item):r.blob())}catch{}
   if(!/^https?:/i.test(url))throw new Error('File tidak bisa dibaca.');
   const {data}=await window.rakxzSupabaseClient.auth.getSession();
   const r=await fetch('/api/tool-download?url='+encodeURIComponent(url),{headers:{Authorization:'Bearer '+((data.session||{}).access_token||'')}});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'Gagal mengunduh file.')}
-  return await r.blob();
+  return await (item?rakxzDownloads.read(r,item):r.blob());
 }
 async function dl(url,name,btn){
-  const old=btn&&btn.innerHTML;
-  if(btn){btn.disabled=true;btn.innerHTML=SP+' Mengunduh...';ic()}
+  if(btn){if(btn.dataset.busy)return;btn.dataset.busy='1';btn.disabled=true}
+  const n=name||'file-'+Date.now();
+  let item;
   try{
-    const b=await fileBlob(url);
-    const n=name||'file-'+Date.now();
+    if(await rakxzDownloads.native(url,n)){toast('Download berjalan di latar belakang. Cek notifikasi.');return}
+    item=rakxzDownloads.card(n);
+    toast('Download berjalan di latar belakang');
+    const b=await fileBlob(url,item);
     const e=ext(b.type);save(b,e?n.replace(/\.\w{2,5}$/,'')+'.'+e:/\.\w{2,5}$/.test(n)?n:n+'.bin');
-    toast('Berhasil diunduh');
+    item.end('Selesai',true);
   }catch(e){
+    if(item)item.end('Gagal',false);
     toast(e.message||'Gagal mengunduh file.');
-  }finally{if(btn){btn.disabled=false;btn.innerHTML=old;ic()}}
+  }finally{if(btn){delete btn.dataset.busy;btn.disabled=false}}
 }
 
 /* HLS (SoundCloud): ambil playlist, unduh semua potongan, gabung jadi satu file audio */
