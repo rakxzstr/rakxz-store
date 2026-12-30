@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
   <script src="/rk-download.js?v=360"></script>
-  <script src="/rk-ui.js?v=360b"></script>
+  <script src="/rk-ui.js?v=370"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3efe6">
 <title>Tools — RAKXZ STORE</title>
@@ -438,6 +438,7 @@ try {
   if(error || !data?.session){window.location.replace('/login');}
   else {
     document.documentElement.classList.remove('auth-checking');
+    document.body.classList.remove('auth-checking');
     const shell=document.createElement('script');shell.type='module';shell.src='/buyer-shell.js?v=ip-20261229';document.body.appendChild(shell);
   }
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)window.location.replace('/login');});

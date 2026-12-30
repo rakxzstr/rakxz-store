@@ -1,0 +1,111 @@
+/* Tema Biru Safir: tata letak kartu halaman pembeli. Dimuat oleh rk-ui.js. */
+html:not(#a):not(#b):not(#c):not(#d) .rks-floating-back,html:not(#a):not(#b):not(#c):not(#d) .top,html:not(#a):not(#b):not(#c):not(#d) header.topbar .hero-icon{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rk-reveal{opacity:1!important;transform:none!important}
+html:not(#a):not(#b):not(#c):not(#d) main{gap:12px}
+html:not(#a):not(#b):not(#c):not(#d) :is(.panel,.profile-card,.deposit-card,.history-card,.dash-balance,.dash-stat,.dash-link,.hero,.hero-islamic,.download-hero,.download-info,.auth-card,#rk-theme,.history-panel,.stat,.tl){border-radius:18px!important;border-width:1px!important}
+html:not(#a):not(#b):not(#c):not(#d) :is(.panel,.profile-card,.deposit-card,.download-info,#rk-theme){padding:18px!important;margin:0 0 12px!important}
+html:not(#a):not(#b):not(#c):not(#d) :is(input,select,textarea){border-radius:12px!important;border-width:1px!important;min-height:48px}
+html:not(#a):not(#b):not(#c):not(#d) :is(button,.primary,.secondary,.download-button,.dash-deposit-btn,.refresh-button){border-radius:12px!important;border-width:1px!important;box-shadow:none}
+html:not(#a):not(#b):not(#c):not(#d) h1{font-size:23px!important;line-height:1.25!important;letter-spacing:-.3px!important;margin:4px 0 6px!important}
+html:not(#a):not(#b):not(#c):not(#d) h2{font-size:17px!important;line-height:1.3!important;margin:0 0 8px!important}
+html:not(#a):not(#b):not(#c):not(#d) #rk-back{display:inline-flex;align-items:center;gap:6px;margin:14px 16px 0;font:700 13px system-ui;text-decoration:none}
+
+/* dashboard */
+html:not(#a):not(#b):not(#c):not(#d) .dashboard-wrap{padding:16px!important;display:flex;flex-direction:column;gap:12px}
+html:not(#a):not(#b):not(#c):not(#d) .dashboard-wrap>section{margin:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-welcome{border:0!important;background:none!important;box-shadow:none!important;padding:2px 2px 0!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-welcome h1{font-size:21px!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-balance{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:18px!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-balance>*{grid-column:1;margin:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-balance .dash-deposit-btn{grid-column:2;grid-row:1/span 3;width:auto!important;padding:11px 14px!important;font-size:13px!important;min-height:0}
+html:not(#a):not(#b):not(#c):not(#d) .dash-stats{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+html:not(#a):not(#b):not(#c):not(#d) .dash-stat{padding:14px 16px!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-section-title{margin:8px 2px 0!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-link{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:flex-start!important;text-align:left!important;padding:16px 14px!important;min-height:0!important;gap:4px}
+html:not(#a):not(#b):not(#c):not(#d) .dash-icon{width:42px!important;height:42px!important;margin:0 0 8px!important;border-radius:12px!important;border:0!important;box-shadow:none!important;display:grid!important;place-items:center}
+html:not(#a):not(#b):not(#c):not(#d) .dash-title{font-weight:800!important;font-size:14px!important}
+html:not(#a):not(#b):not(#c):not(#d) .dash-link small{font-size:11.5px!important;line-height:1.45!important}
+
+/* toko */
+html:not(#a):not(#b):not(#c):not(#d) main.wrap{padding:14px 16px!important}
+html:not(#a):not(#b):not(#c):not(#d) #homeView{display:flex;flex-direction:column;gap:12px}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-home-hero{padding:20px!important;margin:0!important;min-height:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-home-hero h1 br{display:none}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-home-hero p{font-size:13px!important;line-height:1.6!important;margin:6px 0!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-hero-eyebrow,html:not(#a):not(#b):not(#c):not(#d) .rakxz-hero-slogan{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-hero-points span{font-size:11px!important}
+html:not(#a):not(#b):not(#c):not(#d) #catalog{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-catalog-heading{margin:6px 2px 12px!important;padding:0!important;text-align:left!important}
+
+/* nokos */
+html:not(#a):not(#b):not(#c):not(#d) .admin-wrap{padding:14px 16px!important}
+html:not(#a):not(#b):not(#c):not(#d) .admin-wrap .hero{padding:18px!important;margin:0 0 12px!important;min-height:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .admin-wrap label{margin-bottom:10px!important}
+
+/* deposit */
+html:not(#a):not(#b):not(#c):not(#d) .deposit-wrap,html:not(#a):not(#b):not(#c):not(#d) .history-wrap,html:not(#a):not(#b):not(#c):not(#d) .profile-wrap{padding:14px 16px!important}
+html:not(#a):not(#b):not(#c):not(#d) .deposit-card .balance{border-radius:14px!important;padding:16px!important}
+html:not(#a):not(#b):not(#c):not(#d) .deposit-card .subtitle{font-size:13px!important}
+
+/* riwayat */
+html:not(#a):not(#b):not(#c):not(#d) .history-wrap>.panel{border:0!important;background:none!important;box-shadow:none!important;padding:0 2px!important;margin:0 0 4px!important}
+html:not(#a):not(#b):not(#c):not(#d) .history-wrap>.panel p{font-size:13px!important;margin:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .history-wrap>section:not(.panel){padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:0!important}
+html:not(#a):not(#b):not(#c):not(#d) #historyList{padding:0!important;text-align:left!important;display:flex;flex-direction:column;gap:12px}
+html:not(#a):not(#b):not(#c):not(#d) .history-card{padding:16px!important;margin:0!important;width:100%!important;box-sizing:border-box;text-align:left!important}
+html:not(#a):not(#b):not(#c):not(#d) .history-card *{text-align:left!important}
+
+/* profil: akun di atas, tema di bawah */
+html:not(#a):not(#b):not(#c):not(#d) .profile-wrap{display:flex;flex-direction:column}
+html:not(#a):not(#b):not(#c):not(#d) #rk-theme{order:9}
+
+/* tools */
+html:not(#a):not(#b):not(#c):not(#d) #view .chips{margin:10px 0!important;gap:8px!important}
+html:not(#a):not(#b):not(#c):not(#d) #view .chip{border-radius:999px!important;padding:8px 14px!important;box-shadow:none!important}
+html:not(#a):not(#b):not(#c):not(#d) #view .grid,html:not(#a):not(#b):not(#c):not(#d) #view .tiles{grid-template-columns:repeat(3,1fr)!important;gap:10px!important}
+
+/* islami */
+html:not(#a):not(#b):not(#c):not(#d) .islamic-wrap{padding:14px 16px!important}
+html:not(#a):not(#b):not(#c):not(#d) .hero-islamic{padding:18px!important;margin:0 0 12px!important}
+html:not(#a):not(#b):not(#c):not(#d) .hero-islamic a{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .tabs button{border-radius:12px!important}
+
+/* download */
+html:not(#a):not(#b):not(#c):not(#d) .download-wrap{padding:14px 16px!important}
+html:not(#a):not(#b):not(#c):not(#d) .download-back{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .download-hero{padding:22px 18px!important;margin:0 0 12px!important}
+
+/* catat nokos */
+html:not(#a):not(#b):not(#c):not(#d) .stats{gap:12px!important}
+html:not(#a):not(#b):not(#c):not(#d) #rakxzBuyerShell{background:var(--rk-card)!important;border-bottom:1px solid var(--rk-line)!important;height:60px!important;min-height:60px!important;padding:0 12px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0!important;box-sizing:border-box;width:100%!important}
+html:not(#a):not(#b):not(#c):not(#d) :is(.rks-menu-btn,.rks-profile){width:38px!important;height:38px!important;min-height:0!important;padding:0!important;border-radius:12px!important;border:1px solid var(--rk-line)!important;box-shadow:none!important;display:grid!important;place-items:center}
+html:not(#a):not(#b):not(#c):not(#d) .rks-left{display:flex!important;align-items:center;gap:10px}
+html:not(#a):not(#b):not(#c):not(#d) .rks-right{display:flex!important;align-items:center;gap:8px}
+html:not(#a):not(#b):not(#c):not(#d) .rks-brand{font-size:18px!important;position:static!important;transform:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rks-balance{border-radius:999px!important;box-shadow:none!important;border:0!important;padding:8px 12px!important}
+html:not(#a):not(#b):not(#c):not(#d) main{margin-top:0!important;padding-top:12px!important}
+html:not(#a):not(#b):not(#c):not(#d) main>:first-child{margin-top:0!important}
+html:not(#a):not(#b):not(#c):not(#d) body>header{margin-top:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .rk-badge{border:0!important;border-radius:999px!important;font-size:10px!important;padding:5px 10px!important;letter-spacing:1px!important;display:inline-block;margin:0 0 6px}
+html:not(#a):not(#b):not(#c):not(#d) .dash-welcome .rk-badge{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-hero-topline{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-home-hero h1 br{display:inline}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-home-hero h1{font-size:22px!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-catalog-heading p:not(.eyebrow),html:not(#a):not(#b):not(#c):not(#d) .rakxz-catalog-heading .rakxz-catalog-copy,html:not(#a):not(#b):not(#c):not(#d) .rakxz-catalog-heading>span{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-catalog-heading .eyebrow{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d) .rakxz-catalog-heading h2{margin:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid{display:flex!important;flex-direction:column!important;gap:10px!important}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid>*{display:grid!important;grid-template-columns:48px 1fr 14px!important;grid-template-rows:auto auto;column-gap:14px;align-items:center!important;text-align:left!important;padding:14px!important;min-height:0!important;width:100%!important;margin:0!important;border-radius:18px!important;border-width:1px!important;box-sizing:border-box}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid>*::after{content:"›";grid-column:3;grid-row:1/span 2;font-size:22px;opacity:.45}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid .category-icon{grid-column:1;grid-row:1/span 2;width:48px!important;height:48px!important;margin:0!important;border:0!important;box-shadow:none!important;border-radius:14px!important;display:grid!important;place-items:center}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid .category-content{display:contents!important}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid :is(.category-name,.category-description){grid-column:2;margin:0!important;text-align:left!important;letter-spacing:0!important}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid .category-name{font-size:15px!important;font-weight:800!important}
+html:not(#a):not(#b):not(#c):not(#d) .category-grid .category-description{font-size:12px!important;line-height:1.4!important}
+html:not(#a):not(#b):not(#c):not(#d) #view{padding-top:0!important}
+html:not(#a):not(#b):not(#c):not(#d) #catalog .category-grid>button.category-bar{aspect-ratio:auto!important;height:auto!important;min-height:0!important;padding:14px!important;gap:2px 14px!important}
+html:not(#a):not(#b):not(#c):not(#d) .panel+.panel{margin-top:12px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) body #rakxzBuyerShell :is(.rks-left,.rks-right){display:flex!important;align-items:center!important;gap:8px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) body #rakxzBuyerShell .rks-brand{position:static!important;transform:none!important;margin:0!important;font-size:19px!important;left:auto!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) body #rakxzBuyerShell .rks-menu-btn{position:static!important;flex:0 0 38px!important}

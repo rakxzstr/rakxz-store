@@ -13,9 +13,13 @@ export async function handler(event){
   if(!req.expires_at||new Date(req.expires_at).getTime()<=Date.now()){await supabase.from("admin_device_login_requests").update({status:"expired",token_value:null}).eq("request_id",id);return json(410,{error:"Kode verifikasi sudah kedaluwarsa. Silakan login kembali."});}
   const attempts=Number(req.verification_attempts||0);
   if(attempts>=5){await supabase.from("admin_device_login_requests").update({status:"expired",token_value:null}).eq("request_id",id);return json(429,{error:"Batas percobaan kode tercapai. Silakan login kembali."});}
+  // Kuota dipakai sebelum kode dibandingkan; permintaan yang datang bersamaan tidak bisa menebak lebih dari 5 kali.
+  const {data:claimed,error:claimError}=await supabase.from("admin_device_login_requests").update({verification_attempts:attempts+1}).eq("request_id",id).eq("status","pending").eq("verification_attempts",attempts).select("request_id");
+  if(claimError)throw claimError;
+  if(!claimed?.length)return json(429,{error:"Tunggu sebentar, lalu coba kode lagi."});
   const expected=createHash("sha256").update(code+":"+secret).digest("hex");
   if(expected!==req.verification_code_hash){
-    const next=attempts+1;await supabase.from("admin_device_login_requests").update({verification_attempts:next,...(next>=5?{status:"expired",token_value:null}:{})}).eq("request_id",id).eq("status","pending");
+    const next=attempts+1;await supabase.from("admin_device_login_requests").update(next>=5?{status:"expired",token_value:null}:{verification_attempts:next}).eq("request_id",id).eq("status","pending");
     return json(401,{error:"Kode verifikasi salah.",attemptsLeft:Math.max(0,5-next)});
   }
   const {count:activeCount,error:countError}=await supabase.from("admin_devices").select("device_id",{count:"exact",head:true}).eq("is_active",true);

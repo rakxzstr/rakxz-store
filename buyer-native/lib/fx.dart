@@ -2,27 +2,27 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-const blue = Color(0xFF1E88E5);
+const blue = Color(0xFF0B5FD0);
 
 /// Pilihan terang/gelap, diatur pengguna dari halaman Profil.
 final themeMode = ValueNotifier<ThemeMode>(ThemeMode.light);
 
 bool get isDark => themeMode.value == ThemeMode.dark;
-Color get pageColor => isDark ? const Color(0xFF0F172A) : Colors.white;
+Color get pageColor => isDark ? const Color(0xFF0F172A) : const Color(0xFFF4F6FA);
 
 ThemeData appTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final scheme = ColorScheme.fromSeed(seedColor: blue, brightness: brightness).copyWith(
     primary: dark ? const Color(0xFF93C5FD) : blue,
     surface: dark ? const Color(0xFF1E293B) : Colors.white,
-    onSurface: dark ? const Color(0xFFF1F5F9) : const Color(0xFF111827),
-    onSurfaceVariant: dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-    outlineVariant: dark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+    onSurface: dark ? const Color(0xFFF1F5F9) : const Color(0xFF101B2D),
+    onSurfaceVariant: dark ? const Color(0xFF94A3B8) : const Color(0xFF5C6A80),
+    outlineVariant: dark ? const Color(0xFF334155) : const Color(0xFFE5E9F1),
   );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor: dark ? const Color(0xFF0F172A) : Colors.white,
+    scaffoldBackgroundColor: dark ? const Color(0xFF0F172A) : const Color(0xFFF4F6FA),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: blue,

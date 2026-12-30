@@ -117,7 +117,10 @@ export default async function handler(req, res) {
       .replace(/^\/api\/?/, "")
       .split("/")[0];
 
-    const selectedFunction = functions[functionName];
+    // hasOwn: nama seperti "constructor" bukan endpoint.
+    const selectedFunction = Object.hasOwn(functions, functionName)
+      ? functions[functionName]
+      : null;
 
     if (!selectedFunction) {
       return res.status(404).json({
@@ -127,14 +130,13 @@ export default async function handler(req, res) {
 
     const headers = { ...req.headers };
 
-    if (!headers["x-nf-client-connection-ip"]) {
-      const forwarded = headers["x-forwarded-for"];
-
-      if (typeof forwarded === "string") {
-        headers["x-nf-client-connection-ip"] =
-          forwarded.split(",")[0].trim();
-      }
-    }
+    // Alamat IP hanya boleh berasal dari Vercel. Header kiriman pengunjung dibuang,
+    // supaya batas percobaan login tidak bisa dilewati dengan memalsukan IP.
+    delete headers["x-nf-client-connection-ip"];
+    delete headers["cf-connecting-ip"];
+    const clientIp = String(headers["x-real-ip"] || headers["x-forwarded-for"] || "")
+      .split(",")[0].trim();
+    if (clientIp) headers["x-nf-client-connection-ip"] = clientIp;
 
     const event = {
       httpMethod: req.method,

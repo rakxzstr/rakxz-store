@@ -19,6 +19,8 @@ put("</application>", '''    <provider android:name=".ApkProvider" android:autho
         </provider>
     </application>''')
 text = re.sub(r'android:label="[^"]*"', 'android:label="RAKXZ STORE"', text, count=1)
+# Sesi login tidak ikut cadangan HP dan tidak ada lalu lintas tanpa HTTPS.
+put("<application", '<application android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false"')
 # Tautan kembali dari login Google. app_links yang menanganinya, bukan router Flutter.
 put("</activity>", """    <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
             <intent-filter>

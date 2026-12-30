@@ -2,8 +2,9 @@
   "title": "RAKXZ STORE",
   "description": "Aplikasi resmi RAKXZ STORE untuk belanja produk digital.",
   "changes": [
-    "Download di Tools berjalan di latar belakang",
-    "Animasi loading baru saat aplikasi dibuka",
-    "Halaman lebih cepat tampil, dengan kerangka berkilau saat memuat"
+    "Tampilan baru Biru Safir dengan kartu yang lebih rapi.",
+    "Efek memuat hanya di bagian yang sedang memuat.",
+    "Keamanan diperketat: sesi login tidak ikut cadangan HP.",
+    "Perbaikan tulisan aneh saat login Google."
   ]
 }

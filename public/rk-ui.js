@@ -29,86 +29,26 @@
   try { localStorage.setItem('rk_dark', dark ? '1' : '0'); } catch (_) {}
   window.RakxzTheme?.postMessage(dark ? 'dark' : 'light');
 
-  // ---------- Memuat halaman: hanya kerangka berkilau ----------
-  // Animasi pembuka hanya ada di aplikasi Android, tidak di website.
+  // ---------- Memuat: berkilau hanya di tulisan yang sedang memuat ----------
+  // Tidak ada kerangka seukuran layar; halaman tanpa data (mis. portfolio) tampil biasa.
   const shimmer = document.createElement('style');
   shimmer.textContent = `
-#rk-sk{position:fixed;inset:0;z-index:2147482000;overflow:hidden;background:var(--rk-bg)}
-#rk-sk .rk-box{position:absolute;box-sizing:border-box;overflow:hidden;background:var(--rk-card);border:1px solid var(--rk-line)}
-#rk-sk .rk-box i{position:absolute;left:12px;height:10px;border-radius:6px}
-#rk-sk .rk-box i,#rk-sk .rk-box.rk-solid,[data-rk-wait]{background-image:linear-gradient(100deg,var(--rk-base) 30%,var(--rk-shine) 50%,var(--rk-base) 70%)!important;background-size:220% 100%!important;animation:rk-shine 1.1s linear infinite}
-[data-rk-wait]{-webkit-text-fill-color:transparent!important;border-radius:8px}
+html:not(.rk-painted) body{visibility:hidden}
+[data-rk-wait]{background-image:linear-gradient(100deg,var(--rk-base) 30%,var(--rk-shine) 50%,var(--rk-base) 70%)!important;background-size:220% 100%!important;animation:rk-shine 1.1s linear infinite;-webkit-text-fill-color:transparent!important;border-radius:8px}
 input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infinite}
-#rk-sk .rk-slow{position:absolute;left:16px;right:16px;bottom:16px;display:none;justify-content:center;gap:10px}
-#rk-sk.rk-late .rk-slow{display:flex}
-#rk-sk button{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:#1e88e5;color:#fff;font:700 14px system-ui,sans-serif}
 @keyframes rk-shine{from{background-position:120% 0}to{background-position:-100% 0}}
 @keyframes rk-pulse{50%{opacity:.45}}`;
   root.appendChild(shimmer);
+  const painted = () => root.classList.add('rk-painted');
+  setTimeout(painted, 4000); // cadangan kalau halaman macet
   const waitColors = () => {
     const colors = dark
       ? { bg: '#0f172a', card: '#1e293b', line: '#334155', base: '#334155', shine: '#4b5d78' }
-      : { bg: '#ffffff', card: '#ffffff', line: '#e2e8f0', base: '#e6ebf2', shine: '#f7f9fc' };
+      : { bg: '#F4F6FA', card: '#ffffff', line: '#E5E9F1', base: '#e2e8f2', shine: '#f7f9fc' };
     for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--rk-${name}`, value);
     root.style.setProperty('background', colors.bg, 'important');
   };
-
-  const sketch = document.createElement('div');
-  sketch.id = 'rk-sk';
-  sketch.setAttribute('role', 'status');
-  sketch.setAttribute('aria-label', 'Memuat halaman');
-  sketch.innerHTML = '<div></div><div class="rk-slow"><button type="button" data-rk="reload">Muat ulang</button><button type="button" data-rk="show">Tampilkan</button></div>';
-
-  const isColumn = el => {
-    const cs = getComputedStyle(el);
-    const fill = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor)?.[1].split(/[\s,/]+/).filter(Boolean);
-    return parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) > 0 || cs.boxShadow !== 'none' ||
-      (!!fill && Number(fill[3] ?? 1) > 0.2 && el !== document.body);
-  };
-  const columns = () => {
-    const found = [];
-    const walk = el => {
-      for (const child of el.children) {
-        if (/^(SCRIPT|STYLE|TEMPLATE|LINK)$/.test(child.tagName)) continue;
-        const r = child.getBoundingClientRect();
-        const cs = getComputedStyle(child);
-        if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
-        const visible = r.width >= 40 && r.height >= 28 && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0;
-        if (visible && isColumn(child)) {
-          const before = found.length;
-          if (r.height > innerHeight * 0.5) walk(child);
-          if (found.length === before) found.push([r.left, r.top, r.width, Math.min(r.height, innerHeight - r.top), parseFloat(cs.borderTopLeftRadius) || 0]);
-        } else {
-          walk(child);
-        }
-        if (found.length > 40) return;
-      }
-    };
-    if (document.body) walk(document.body);
-    return found;
-  };
-  let drawn = '';
-  const draw = () => {
-    let list = columns();
-    if (!list.length) {
-      const w = innerWidth - 32;
-      list = [[16, 14, w, 44, 12], [16, 80, w, 130, 16], [16, 226, w, 96, 16], [16, 338, w, 160, 16]];
-    }
-    const key = JSON.stringify(list);
-    if (key === drawn) return;
-    drawn = key;
-    sketch.firstChild.innerHTML = list.map(([x, y, w, h, radius]) => {
-      const place = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${Math.min(Math.max(radius, 10), 24)}px`;
-      if (h < 64) return `<div class="rk-box rk-solid" style="${place}"></div>`;
-      const lines = [[16, 45], [36, 70], [56, 55]].filter(([top]) => top + 20 < h)
-        .map(([top, width]) => `<i style="top:${top}px;width:${width}%"></i>`).join('');
-      return `<div class="rk-box" style="${place}">${lines}</div>`;
-    }).join('');
-  };
-
   waitColors();
-  root.appendChild(sketch);
-  draw();
 
   // Bagian yang masih menulis "Memuat..." di dalam halaman ikut berkilau.
   const markWaiting = () => {
@@ -148,47 +88,29 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     return send.apply(this, args);
   };
 
+  // Aplikasi diberi tahu kapan halaman sudah siap ditampilkan.
   let parsed = document.readyState !== 'loading';
   addEventListener('DOMContentLoaded', () => { parsed = true; lastActivity = Date.now(); }, { once: true });
-  let done = false;
   const started = Date.now();
-  // Hanya gambar yang terlihat di layar yang ditunggu.
-  const imagesReady = () => [...document.images].every(image =>
-    image.complete || image.loading === 'lazy' || image.getBoundingClientRect().top > innerHeight);
-
-  const reveal = () => {
-    if (done) return;
-    done = true;
-    clearInterval(timer);
-    try { repaint?.(); } catch (error) { console.error(error); }
-    sketch.remove();
-    window.__rakxzReady = true;
-    window.RakxzReady?.postMessage('ready');
-  };
   const timer = setInterval(() => {
     const age = Date.now() - started;
-    if (age > 20000) sketch.classList.add('rk-late');
-    if (parsed) draw();
-    if (age < 300 || !parsed || pending || Date.now() - lastActivity < 250) return;
-    const checking = root.classList.contains('auth-checking') ||
-      (location.pathname.startsWith('/store') && document.body?.classList.contains('auth-checking'));
-    if (!document.body || checking || !imagesReady()) return;
-    reveal();
+    if (age < 20000) {
+      if (age < 300 || !parsed || pending || Date.now() - lastActivity < 250) return;
+      if (!document.body || root.classList.contains('auth-checking') || document.body.classList.contains('auth-checking')) return;
+    }
+    clearInterval(timer);
+    window.__rakxzReady = true;
+    window.RakxzReady?.postMessage('ready');
   }, 100);
-  sketch.addEventListener('click', event => {
-    const action = event.target.closest('button')?.dataset.rk;
-    if (action === 'reload') location.reload();
-    if (action === 'show') reveal();
-  });
 
   // ---------- Tema ----------
   const paintTheme = () => {
     const root = document.documentElement;
     const THEMES = {
-      light: { page: '#ffffff', card: '#ffffff', tint: '#eff6ff', line: '#e2e8f0', text: '#111827', muted: '#64748b',
-        floating: 'rgba(255,255,255,.97)', red: '#dc2626', green: '#15803d', blue: '#1976d2', yellow: '#b45309',
-        shadow: '0 1px 3px rgba(15,23,42,.08), 0 8px 24px rgba(15,23,42,.07)' },
-      dark: { page: '#0f172a', card: '#1e293b', tint: '#1e3a5f', line: '#334155', text: '#f1f5f9', muted: '#94a3b8',
+      light: { page: '#F4F6FA', card: '#ffffff', tint: '#E8F1FE', line: '#E5E9F1', text: '#101B2D', muted: '#5C6A80', primary: '#0B5FD0', hero: '#0B3D91',
+        floating: 'rgba(255,255,255,.97)', red: '#dc2626', green: '#15803d', blue: '#0B5FD0', yellow: '#b45309',
+        shadow: '0 1px 2px rgba(16,27,45,.04), 0 6px 16px rgba(16,27,45,.05)' },
+      dark: { page: '#0f172a', card: '#1e293b', tint: '#1e3a5f', line: '#334155', text: '#f1f5f9', muted: '#94a3b8', primary: '#93c5fd', hero: '#0B3D91',
         floating: 'rgba(15,23,42,.97)', red: '#fca5a5', green: '#86efac', blue: '#93c5fd', yellow: '#fde68a',
         shadow: '0 8px 24px rgba(0,0,0,.35)' },
     };
@@ -223,7 +145,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
     const changed = new Map(); // elemen -> properti yang kita ubah
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
-    const skip = el => SKIP.test(el.tagName) || el.closest('#rk-theme,#rk-sk,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
+    const skip = el => SKIP.test(el.tagName) || el.closest('#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
 
     const restore = el => {
       const list = changed.get(el);
@@ -246,7 +168,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       const full = el === document.body || (el.offsetWidth >= innerWidth * 0.98 && el.offsetHeight >= innerHeight * 0.9);
       if (color.chroma > 0.28 && color.lum < 0.93) {
         if (full) return { bg: theme.page };
-        if ((color.h >= 35 && color.h <= 65) || (color.h >= 185 && color.h <= 285)) return { bg: '#1e88e5', solid: true };
+        if ((color.h >= 35 && color.h <= 65) || (color.h >= 185 && color.h <= 285)) return { bg: '#0B5FD0', solid: true };
         if (color.h >= 90 && color.h <= 170) return { bg: '#15803d', solid: true };
         if (color.h < 25 || color.h > 320) return { bg: '#dc2626', solid: true };
         return { bg: theme.tint };
@@ -326,14 +248,14 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
           '<div style="display:flex;gap:10px">' + [['light', 'Terang'], ['dark', 'Gelap']].map(([key, label]) => {
             const on = (key === 'dark') === dark;
             return `<button type="button" data-theme="${key}" aria-pressed="${on}" style="flex:1;min-height:46px;border-radius:12px;font:700 14px inherit;font-family:inherit;` +
-              `background:${on ? '#1e88e5' : 'transparent'};color:${on ? '#ffffff' : theme.text};border:1px solid ${on ? '#1e88e5' : theme.line}">${label}</button>`;
+              `background:${on ? '#0B5FD0' : 'transparent'};color:${on ? '#ffffff' : theme.text};border:1px solid ${on ? '#0B5FD0' : theme.line}">${label}</button>`;
           }).join('') + '</div>';
         // Gaya halaman sangat kuat, jadi warna tombol pilihan dipaksa di sini.
         card.querySelectorAll('button[data-theme]').forEach(button => {
           const on = button.getAttribute('aria-pressed') === 'true';
-          button.style.setProperty('background', on ? '#1e88e5' : 'transparent', 'important');
+          button.style.setProperty('background', on ? '#0B5FD0' : 'transparent', 'important');
           button.style.setProperty('color', on ? '#ffffff' : theme.text, 'important');
-          button.style.setProperty('border', `1px solid ${on ? '#1e88e5' : theme.line}`, 'important');
+          button.style.setProperty('border', `1px solid ${on ? '#0B5FD0' : theme.line}`, 'important');
           button.style.setProperty('box-shadow', 'none', 'important');
         });
       };
@@ -358,6 +280,48 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       guard();
     }
 
+    // Aksen tema Biru Safir di atas warna dasar.
+    const decorate = () => {
+      const set = (selector, styles) => document.querySelectorAll(selector).forEach(el => {
+        for (const [prop, value] of Object.entries(styles)) el.style.setProperty(prop, value, 'important');
+      });
+      const ink = color => ({ color, '-webkit-text-fill-color': color });
+      set('.dash-balance,.deposit-card .balance', { background: theme.hero, 'border-color': theme.hero });
+      set('.dash-balance *,.deposit-card .balance *,.deposit-card .balance', ink('#ffffff'));
+      set('.dash-balance *:not(.dash-deposit-btn),.deposit-card .balance *', { background: 'transparent' });
+      set('.dash-balance .dash-deposit-btn', { background: '#ffffff', 'border-color': '#ffffff', ...ink('#0B3D91') });
+      for (const el of document.querySelectorAll('main span,main p,main div,main small,main .eyebrow')) {
+        if (el.hasAttribute('data-rk-wait') || el.closest('#rk-theme,.dash-balance,.balance,.download-hero')) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.height || r.height >= 34 || !(parseFloat(getComputedStyle(el).letterSpacing) > 1) && !el.classList.contains('rk-badge')) continue;
+        if (!el.classList.contains('rk-badge')) el.classList.add('rk-badge');
+        for (const [prop, value] of Object.entries({ background: theme.tint, width: 'fit-content', ...ink(theme.primary) })) el.style.setProperty(prop, value, 'important');
+      }
+      set('.dash-welcome', { background: 'transparent', 'box-shadow': 'none' });
+      set('.rks-brand,.rks-brand *', ink(theme.text));
+      set('.rks-brand span', ink(theme.primary));
+      set('.rks-menu-btn,.rks-profile', { background: theme.card, color: theme.text });
+      set('.rks-menu-btn,.rks-profile', { 'border-color': theme.line });
+      set('.rks-menu-btn *,.rks-profile *', { color: theme.text, stroke: theme.text });
+      set('.rks-balance', { background: theme.tint, ...ink(theme.primary) });
+      set('.category-icon,.dash-icon', { background: theme.tint, color: theme.primary });
+      set('.category-icon svg,.dash-icon svg', { color: theme.primary });
+      set('.dash-icon svg', { stroke: theme.primary });
+      const main = document.querySelector('main');
+      if (main && document.getElementById('rakxzGlobalBack') && !/dashboard/.test(location.pathname)) {
+        let back = document.getElementById('rk-back');
+        if (!back) {
+          back = document.createElement('a');
+          back.id = 'rk-back';
+          back.href = '#';
+          back.textContent = '‹ Kembali';
+          back.addEventListener('click', event => { event.preventDefault(); document.getElementById('rakxzGlobalBack')?.click(); });
+          main.before(back);
+        }
+        back.style.setProperty('color', theme.primary, 'important');
+      }
+    };
+
     const queue = new Set();
     let timer;
     const observer = new MutationObserver(records => {
@@ -375,20 +339,32 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       queue.clear();
       targets.filter(el => !targets.some(other => other !== el && other.contains(el))).forEach(paint);
       for (const el of changed.keys()) if (!el.isConnected) changed.delete(el);
+      decorate();
     };
 
     repaint = () => {
       base();
       paint(document.body);
+      decorate();
       redrawCard?.();
     };
     themeCard();
     paint(document.body);
+    decorate();
     watch();
   };
 
 
-  const start = () => { try { paintTheme(); } catch (error) { console.error(error); } };
+  const start = () => {
+    const layout = document.createElement('link');
+    layout.rel = 'stylesheet';
+    layout.href = '/safir.css?v=370';
+    layout.onload = layout.onerror = () => {
+      try { paintTheme(); } catch (error) { console.error(error); }
+      painted();
+    };
+    document.head.appendChild(layout);
+  };
   if (document.body && document.readyState !== 'loading') start();
   else document.addEventListener('DOMContentLoaded', start, { once: true });
 })();
