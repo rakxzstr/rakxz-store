@@ -1,5 +1,7 @@
 
 import * as otp from "../netlify/functions/otp.mjs";
+import * as smm from "../netlify/functions/smm.mjs";
+import * as topup from "../netlify/functions/topup.mjs";
 import * as ipLokasi from "../netlify/functions/ip-lokasi.mjs";
 import * as appVersion from "../netlify/functions/app-version.mjs";
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
@@ -26,9 +28,6 @@ import * as createWalletDeposit from "../netlify/functions/create-wallet-deposit
 import * as deleteNokosStock from "../netlify/functions/delete-nokos-stock.mjs";
 import * as dipaykuWebhook from "../netlify/functions/dipayku-webhook.mjs";
 import * as getNokosStock from "../netlify/functions/get-nokos-stock.mjs";
-import * as getGameTopupCatalog from "../netlify/functions/get-game-topup-catalog.mjs";
-import * as createGameTopupOrder from "../netlify/functions/create-game-topup-order.mjs";
-import * as createWhatsappServiceOrder from "../netlify/functions/create-whatsapp-service-order.mjs";
 import * as updateWhatsappServiceOrder from "../netlify/functions/update-whatsapp-service-order.mjs";
 import * as listWhatsappServiceOrders from "../netlify/functions/list-whatsapp-service-orders.mjs";
 import * as listOrders from "../netlify/functions/list-orders.mjs";
@@ -47,6 +46,8 @@ import { db } from "../netlify/functions/_shared.mjs";
 
 const functions = {
   "otp": otp.handler,
+  "smm": smm.handler,
+  "topup": topup.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-login-approval": adminDeviceLoginApproval.handler,
@@ -71,9 +72,6 @@ const functions = {
   "delete-nokos-stock": deleteNokosStock.handler,
   "dipayku-webhook": dipaykuWebhook.handler,
   "get-nokos-stock": getNokosStock.handler,
-  "get-game-topup-catalog": getGameTopupCatalog.handler,
-  "create-game-topup-order": createGameTopupOrder.handler,
-  "create-whatsapp-service-order": createWhatsappServiceOrder.handler,
   "update-whatsapp-service-order": updateWhatsappServiceOrder.handler,
   "list-whatsapp-service-orders": listWhatsappServiceOrders.handler,
   "list-orders": listOrders.handler,
@@ -151,7 +149,6 @@ export default async function handler(req, res) {
       "dipayku-webhook",
       "store-status",
       "get-nokos-stock",
-      "get-game-topup-catalog",
       "ip-lokasi",
       "app-version"
     ]);

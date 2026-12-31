@@ -31,7 +31,7 @@ Buka Vercel → Project → Settings → Environment Variables.
 | `ADMIN_SESSION_SECRET` | Secret untuk sesi admin dan pembatasan percobaan |
 | `DIPAYKU_API_KEY` | API key pembayaran Dipayuk |
 | `DIPAYKU_CALLBACK_URL` | Opsional; domain website saja (contoh `https://domainanda.com`). Kode menambahkan `/api/dipayku-webhook` sendiri |
-| `DITZNESIA_API_KEY` | API key provider NOKOS otomatis |
+| `DITZNESIA_API_KEY` | API key Ditznesia: NOKOS, Suntik Sosmed, dan Top Up Game |
 | `TELEGRAM_BOT_TOKEN` | Token bot Telegram |
 | `TELEGRAM_CHAT_ID` | ID chat Telegram admin |
 | `TELEGRAM_WEBHOOK_SECRET` | Secret webhook Telegram untuk perintah `/off` dan `/on` |
@@ -73,6 +73,13 @@ Setelah mengubah environment variables, lakukan redeploy di Vercel.
 - Setelah pembayaran diverifikasi, sistem mengalokasikan stok secara otomatis.
 - Alokasi menggunakan fungsi database `assign_nokos_coupon`.
 - Jika stok habis, pesanan menunggu stok hingga admin menambahkan stok kembali.
+
+## Suntik Sosmed dan Top Up Game
+
+- Otomatis lewat API Ditznesia; harga jual = harga provider + Rp1.000 per pesanan.
+- Jalankan `supabase-ditz-orders.sql` sekali di Supabase sebelum dipakai.
+- Status dan refund diperbarui saat buyer membuka daftar pesanannya.
+- Pesanan berstatus `review` dicek manual di dashboard Ditznesia. Jika gagal: `select ditz_refund('<id>');`
 
 ## Status SYAM
 

@@ -943,6 +943,14 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
 @media(prefers-reduced-motion:reduce){html body *,html body *:before,html body *:after{transition:none!important;animation:none!important}}
   </style>
   <link rel="stylesheet" href="/neobrutalism.css?v=logo-besar-20261226">
+<style>
+.ditz-form{display:flex;flex-direction:column;gap:10px}
+.ditz-form label{display:flex;flex-direction:column;gap:5px}
+.ditz-form .wa-total-wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ditz-form :is(select,input){width:100%;min-width:0;box-sizing:border-box;min-height:46px;padding:0 12px;font-size:16px;border:1px solid rgba(23,19,10,.2);border-radius:12px;background:#fff;color:#17130A}
+.ditz-orders{display:flex;flex-direction:column;gap:8px}
+.ditz-order{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid rgba(23,19,10,.14);border-radius:12px;background:#fff;color:#17130A;overflow-wrap:anywhere}
+</style>
 </head>
 
 <body class="auth-checking">
@@ -980,13 +988,13 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
           </span>
         </button>
 
-        <button id="openWaServices" class="category-bar" type="button" aria-label="Buka kategori Suntik Saluran WhatsApp">
+        <button id="openSmm" class="category-bar" type="button" aria-label="Buka kategori Suntik Sosmed">
           <span class="category-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-3.8a8.2 8.2 0 1 1 15-4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8.2c.3-.5.6-.5 1-.5h.4c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.5.4-1.1.6-1.8.4-1.1-.3-2.4-1-3.7-2.2-1-.9-1.8-2.1-2-3.1-.2-.7 0-1.3.3-1.8Z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-7a2.5 2.5 0 0 1 2.5 3L13 9h5.5a2 2 0 0 1 2 2.4l-1.4 7.5a2.5 2.5 0 0 1-2.5 2.1H7"/></svg>
           </span>
           <span class="category-content">
-            <b class="category-name">SUNTIK SALURAN</b>
-            <small class="category-description">Layanan pengikut untuk saluran WhatsApp</small>
+            <b class="category-name">SUNTIK SOSMED</b>
+            <small class="category-description">Followers, likes, dan views berbagai sosial media</small>
           </span>
         </button>
 
@@ -1024,6 +1032,8 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
       <h2>Katalog TOP UP GAME</h2>
       <p class="game-subtitle">Pilih game yang ingin kamu isi ulang.</p>
       <div id="gameCatalogGrid" class="game-catalog-grid"></div>
+      <h3>Pesanan Terakhir</h3>
+      <div id="gameOrders" class="ditz-orders"></div>
     </section>
   </section>
 
@@ -1108,63 +1118,29 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
         rel="noopener noreferrer">Chat Telegram Admin</a>
     </section>
   </section>
-<!-- HALAMAN LAYANAN SUNTIK SALURAN WHATSAPP -->
-  <section id="whatsappServiceView" class="hidden">
+<!-- HALAMAN SUNTIK SOSMED -->
+  <section id="smmView" class="hidden">
     <div class="page-navigation">
-      <button id="backWaServices" class="icon-button" type="button"
-        aria-label="Kembali ke halaman utama">←</button>
+      <button id="backSmm" class="icon-button" type="button" aria-label="Kembali ke halaman utama">←</button>
     </div>
-
     <section class="panel wa-service-panel">
-      <p class="eyebrow">LAYANAN WHATSAPP</p>
-      <h2>Suntik Saluran WhatsApp</h2>
-      <p class="muted">Pilih layanan, masukkan tautan saluran, lalu tentukan jumlah sesuai batas pesanan.</p>
-
-      <div id="waOrderSuccess" class="wa-order-success hidden" role="status" aria-live="polite"></div>
-
-<form id="waServiceForm">
-        <label class="wa-label" id="waLinkLabel" for="waChannelLink">Link Saluran</label>
-        <input id="waChannelLink" class="wa-link-input" type="url"
-          placeholder="https://whatsapp.com/channel/..." required maxlength="500"
-          autocomplete="url">
-        <div id="waFollowerExampleWrap" class="wa-example-actions">
-          <button id="waShowFollowerExample" class="wa-example-trigger" type="button">
-            <span><b>Lihat Contoh Link Saluran</b><small>Contoh untuk layanan suntik pengikut</small></span><span aria-hidden="true">›</span>
-          </button>
-        </div>
-<div class="wa-fields-row">
-          <label class="wa-label" for="waQuantity">
-            <span id="waQuantityLabel">Jumlah Pengikut</span>
-            <input id="waQuantity" type="number" inputmode="numeric"
-              min="10" max="20000" step="1" placeholder="Masukkan jumlah" required>
-          </label>
-
-          <div class="wa-total-wrap">
-            <span class="wa-label">Total Harga</span>
-            <output id="waTotalPrice" class="wa-total-price">Rp0</output>
-          </div>
-        </div>
-
-        <div class="wa-limits" id="waLimits">MIN: 10 <span>•</span> MAX: 20.000</div>
-
-<p id="waValidationMessage" class="wa-validation" aria-live="polite"></p>
-        <button id="waBuyButton" class="wa-buy-button" type="submit" disabled>
-          Bayar
-        </button>
+      <p class="eyebrow">SOSIAL MEDIA</p>
+      <h2>Suntik Sosmed</h2>
+      <p class="muted">Pilih platform dan layanan, masukkan link atau username, lalu tentukan jumlah.</p>
+      <form id="smmForm" class="ditz-form">
+        <label class="wa-label">Platform<select id="smmPlatform" required></select></label>
+        <label class="wa-label">Jenis<select id="smmType" required></select></label>
+        <label class="wa-label">Layanan<select id="smmService" required></select></label>
+        <label class="wa-label">Link / Username<input id="smmTarget" type="text" maxlength="300" autocomplete="off" required></label>
+        <label class="wa-label">Jumlah<input id="smmQuantity" type="number" inputmode="numeric" step="1" required></label>
+        <div class="wa-limits" id="smmLimits"></div>
+        <div class="wa-total-wrap"><span class="wa-label">Total Harga</span><output id="smmTotal" class="wa-total-price">Rp0</output></div>
+        <p id="smmMessage" class="wa-validation" aria-live="polite"></p>
+        <button id="smmBuy" class="wa-buy-button" type="submit" disabled>Bayar</button>
       </form>
-
-      <dialog id="waFollowerExampleDialog" class="wa-example-dialog" aria-labelledby="waFollowerExampleTitle">
-        <div class="wa-example-header">
-          <div><p class="eyebrow">PANDUAN LINK</p><h3 id="waFollowerExampleTitle">Contoh Link Saluran Khusus Layanan Suntik Whatsapp</h3></div>
-          <button class="wa-example-close" type="button" data-close-wa-dialog="waFollowerExampleDialog" aria-label="Tutup">×</button>
-        </div>
-        <section class="wa-example-section">
-          <p class="wa-example-url">https://whatsapp.com/channel/XXXXXXXXXX</p>
-          <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link saluran.</p>
-        </section>
-      </dialog>
-
-</section>
+      <h3>Pesanan Terakhir</h3>
+      <div id="smmOrders" class="ditz-orders"></div>
+    </section>
   </section>
 
   <!-- HALAMAN TIPS NOKOS -->
@@ -1218,7 +1194,8 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
 <script type="module" src="/buyer-shell.js?v=beranda-380"></script>
 <script src="/game-logos.js?v=pubg-icon-fix-20261214"></script>
 <script src="/receipt.js?v=struk-20261227d"></script>
-<script src="/app.js?v=popup-382"></script>
+<script src="/app.js?v=popup-383"></script>
+<script src="/sosmed-topup.js?v=1"></script>
 <script type="module" src="/effects.js"></script>
 
 

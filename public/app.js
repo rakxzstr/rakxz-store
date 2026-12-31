@@ -472,7 +472,7 @@ function show(id) {
     "gameCatalogView",
     "gameTopupView",
     "gameTopupPaymentView",
-    "whatsappServiceView",
+    "smmView",
     "requestPanel",
     "paymentPanel",
     "successPanel",
@@ -503,7 +503,7 @@ window.rakxzHandleGlobalBack = () => {
     "homeView","apkBugView","syamView","villainCrashView","villainCrashRequestView",
     "vorcelightView","vorcelightPaymentView","nokosView","nokosTipsView",
     "requestPanel","paymentPanel","successPanel","syamWhatsappView","nokosWhatsappView",
-    "gameCatalogView","gameTopupView","gameTopupPaymentView","whatsappServiceView"
+    "gameCatalogView","gameTopupView","gameTopupPaymentView","smmView"
   ].find(id => $(id) && !$(id).classList.contains("hidden"));
   const targets = {
     apkBugView: "homeView",
@@ -522,7 +522,7 @@ window.rakxzHandleGlobalBack = () => {
     gameCatalogView: "homeView",
     gameTopupView: "gameCatalogView",
     gameTopupPaymentView: "gameTopupView",
-    whatsappServiceView: "homeView"
+    smmView: "homeView"
   };
   if (!visibleView || visibleView === "homeView") return false;
   show(targets[visibleView] || "homeView");
@@ -585,7 +585,7 @@ function installPageBackArrows() {
     "backVorcelight",
     "backSyamWhatsapp",
     "backNokosWhatsapp",
-    "backWaServices",
+    "backSmm",
     "backNokosHome",
     "backNokosTips",
     "backCatalog",
@@ -1782,406 +1782,6 @@ if ($("historyOrderId")) {
    TOP UP GAME + SUNTIK SALURAN
    Semua pesanan diproses manual oleh admin.
 ================================================== */
-const GAME_ORDER = [
-  ["aov", "Arena of Valor"],
-  ["blood", "Blood Strike"],
-  ["codm", "Call of Duty Mobile"],
-  ["delta", "Delta Force"],
-  ["fc", "FC Mobile"],
-  ["ff", "Free Fire"],
-  ["hok", "Honor of Kings"],
-  ["ml", "Mobile Legends: Bang Bang"],
-  ["pubg", "PUBG Mobile"]
-];
-let gameCatalog = [];
-let activeGame = null;
-let selectedGameItem = null;
-
-function gameLogoFor(name) {
-  const logos = window.RAKXZ_GAME_LOGOS || {};
-  const key = name === "Mobile Legends: Bang Bang" ? "mobile legend"
-    : name === "Call of Duty Mobile" ? "call of duty"
-    : name === "PUBG Mobile" ? "pubg"
-    : String(name).toLowerCase();
-  return logos[key] || "";
-}
-
-// Delegasi klik katalog agar kartu game tetap responsif pada browser mobile/WebView.
-document.addEventListener("click", event => {
-  const card = event.target.closest("#gameCatalogGrid .game-card[data-game-key]");
-  if (!card) return;
-  event.preventDefault();
-  const key = card.dataset.gameKey;
-  const name = card.dataset.gameName;
-  if (key && name) openGameProduct(key, name);
-});
-
-async function loadGameCatalog() {
-  const grid = $("gameCatalogGrid");
-  if (!grid) return;
-  grid.innerHTML = '<p class="muted">Memuat katalog game...</p>';
-  try {
-    const response = await fetch("/api/get-game-topup-catalog", { cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error(data.error || "Katalog game gagal dimuat.");
-    gameCatalog = data.items || [];
-    grid.replaceChildren();
-    GAME_ORDER.forEach(([key, name]) => {
-      if (!gameCatalog.some(item => item.game_key === key)) return;
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "game-card";
-      const logo = document.createElement("img");
-      logo.alt = "";
-      logo.loading = "lazy";
-      logo.src = gameLogoFor(name);
-      logo.onerror = () => { logo.hidden = true; };
-      logo.style.cssText = "width:54px;height:54px;object-fit:cover;border-radius:12px";
-      const label = document.createElement("strong");
-      label.textContent = name;
-      label.style.cssText = "font-size:10px;text-align:center;line-height:1.25";
-      button.append(logo, label);
-      button.dataset.gameKey = key;
-      button.dataset.gameName = name;
-      button.setAttribute("aria-label", "Pilih " + name);
-      // Handler langsung pada kartu sebagai fallback untuk WebView Android.
-      button.addEventListener("click", () => {
-        openGameProduct(key, name);
-      });
-      grid.appendChild(button);
-    });
-    if (!grid.children.length) grid.innerHTML = '<p class="muted">Belum ada nominal game yang tersedia.</p>';
-  } catch (error) {
-    grid.textContent = error.message || "Gagal memuat katalog game.";
-  }
-}
-
-function gameProductCategory(item) {
-  const value = String(item.item_name || "").toLowerCase();
-  if (/member|membership|weekly|monthly|mingguan|bulanan|battle pass|\bbp\b|\bpass\b|subscription|level up pass/.test(value)) return "Membership & Pass";
-  if (/diamond|voucher|\bcp\b|token|coin|\bgold\b|point|\buc\b|gem|crystal|shell|star/.test(value)) return "Mata Uang Game";
-  return "Item Spesial";
-}
-
-function gameCurrencyTabName(key) {
-  const names = {
-    aov: "Voucher",
-    blood: "Gold",
-    codm: "CP",
-    delta: "Delta Coins",
-    fc: "FC Points",
-    ff: "Diamond",
-    hok: "Token",
-    ml: "Diamond",
-    pubg: "UC"
-  };
-  return names[key] || "Mata Uang";
-}
-
-function openGameProduct(key, name) {
-  // Pindahkan tampilan terlebih dahulu agar navigasi tidak tertahan
-  // jika ada elemen katalog yang gagal diinisialisasi.
-  activeGame = { key, name };
-  selectedGameItem = null;
-  show("gameTopupView");
-  $("selectedGameName").textContent = name;
-  $("selectedGameLogo").src = gameLogoFor(name);
-  $("selectedGameLogo").alt = name;
-  $("gameAccountId").value = "";
-  $("gameZoneId").value = "";
-  $("gameZoneField").hidden = key !== "ml";
-  $("gamePurchaseMessage").textContent = "";
-  $("gameSelectedPack").textContent = "Pilih nominal top up.";
-
-  const items = gameCatalog.filter(item => item.game_key === key);
-  const categories = [...new Set(items.map(gameProductCategory))];
-  const tabs = $("gameProductTabs");
-  const grid = $("gamePriceGrid");
-  tabs.replaceChildren();
-
-  function renderItems(category) {
-    selectedGameItem = null;
-    $("gameSelectedPack").textContent = "Pilih nominal top up.";
-    $("gamePurchaseMessage").textContent = "";
-    grid.replaceChildren();
-
-    const visibleItems = category === "Semua Nominal"
-      ? items
-      : items.filter(item => gameProductCategory(item) === category);
-
-    visibleItems.forEach(item => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "game-price-item";
-      const nameEl = document.createElement("span");
-      nameEl.textContent = item.item_name;
-      const priceEl = document.createElement("strong");
-      priceEl.textContent = money(item.price);
-      button.append(nameEl, priceEl);
-      button.addEventListener("click", () => {
-        selectedGameItem = item;
-        grid.querySelectorAll(".game-price-item").forEach(el => {
-          el.classList.remove("selected");
-          el.setAttribute("aria-pressed", "false");
-        });
-        button.classList.add("selected");
-        button.setAttribute("aria-pressed", "true");
-        $("gameSelectedPack").textContent = item.item_name + " · " + money(item.price);
-        $("gamePurchaseMessage").textContent = "";
-        openGameCheckout();
-      });
-      grid.appendChild(button);
-    });
-  }
-
-  const tabItems = [
-    { category: "Semua Nominal", label: "Semua Nominal" },
-    ...categories.map(category => ({
-      category,
-      label: category === "Mata Uang Game" ? gameCurrencyTabName(key) : category
-    }))
-  ];
-  tabItems.forEach(({ category, label }, index) => {
-    const tab = document.createElement("button");
-    tab.type = "button";
-    tab.className = "game-product-tab" + (index === 0 ? " active" : "");
-    tab.textContent = label;
-    tab.setAttribute("aria-pressed", index === 0 ? "true" : "false");
-    tab.addEventListener("click", () => {
-      tabs.querySelectorAll(".game-product-tab").forEach(el => {
-        el.classList.remove("active");
-        el.setAttribute("aria-pressed", "false");
-      });
-      tab.classList.add("active");
-      tab.setAttribute("aria-pressed", "true");
-      renderItems(category);
-    });
-    tabs.appendChild(tab);
-  });
-
-  renderItems("Semua Nominal");
-}
-
-function renderManualOrderReceipt(order, productLabel, accountId) {
-  const details = $("paymentDetails");
-  if (!details) return;
-  window.rakxzReceipt(details, {
-    title: "Pesanan Berhasil Dibuat",
-    subtitle: "Pembayaran sudah diterima.",
-    total: money(order.total || 0),
-    status: order.status || "Menunggu diproses",
-    tone: "wait",
-    orderId: order.orderId,
-    rows: [
-      ["ID Order", order.orderId],
-      ["Produk", productLabel],
-      ["ID Akun Game", accountId],
-      ["Nominal", order.itemName],
-      ["Tanggal", formatOrderDate(order.createdAt || new Date().toISOString())],
-      ["Pembayaran", "Saldo wallet"],
-      ["Sisa saldo", order.balance === undefined ? "" : money(order.balance)]
-    ],
-    note: "Pesanan akan diproses manual oleh admin.",
-    actions: [{ label: "Riwayat Order", href: "/history.html", main: true }]
-  });
-}
-
-let pendingGameOrderId = null;
-let pendingGameAccountId = "";
-
-function openGameCheckout() {
-  if (!activeGame || !selectedGameItem) return;
-  const accountId = $("gameAccountId").value.trim();
-  const zoneId = $("gameZoneId").value.trim();
-  const message = $("gamePurchaseMessage");
-  if (accountId.length < 3) {
-    message.textContent = "Masukkan ID akun game terlebih dahulu.";
-    $("gameAccountId").focus();
-    return;
-  }
-  if (activeGame.key === "ml" && !zoneId) {
-    message.textContent = "Zone ID wajib diisi untuk Mobile Legends.";
-    $("gameZoneId").focus();
-    return;
-  }
-  pendingGameAccountId = activeGame.key === "ml"
-    ? accountId + " (Zone ID: " + zoneId + ")"
-    : accountId;
-  if (pendingGameAccountId.length > 80) {
-    message.textContent = "ID akun terlalu panjang.";
-    return;
-  }
-
-  pendingGameOrderId = generateOrderId();
-  window.rakxzReceipt($("gameCheckoutReceipt"), {
-    mark: false,
-    title: "Konfirmasi Pembayaran",
-    subtitle: "Periksa kembali pesanan sebelum membayar.",
-    kind: "Rincian pesanan",
-    totalLabel: "Total pembayaran",
-    total: money(selectedGameItem.price),
-    status: "Menunggu Pembayaran",
-    tone: "wait",
-    rows: [
-      ["ID Order", pendingGameOrderId],
-      ["Produk", "TOP UP GAME — " + activeGame.name],
-      ["ID Akun Game", pendingGameAccountId],
-      ["Nominal", selectedGameItem.item_name],
-      ["Pembayaran", "Saldo wallet"]
-    ],
-    note: "Saldo akan dipotong setelah tombol Bayar ditekan."
-  });
-  $("gameCheckoutMessage").textContent = "";
-  $("gameCheckoutPayButton").disabled = false;
-  $("gameCheckoutPayButton").textContent = "Bayar";
-  show("gameTopupPaymentView");
-}
-
-async function purchaseGameTopup() {
-  const button = $("gameCheckoutPayButton");
-  const message = $("gameCheckoutMessage");
-  if (!activeGame || !selectedGameItem || !pendingGameOrderId || !pendingGameAccountId) return;
-  const original = button.textContent;
-  button.disabled = true;
-  button.textContent = "Memproses...";
-  message.textContent = "Memeriksa saldo dan membuat pesanan...";
-  try {
-    const token = await getBuyerAccessToken();
-    const response = await fetch("/api/create-game-topup-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({
-        orderId: pendingGameOrderId,
-        gameKey: activeGame.key,
-        itemName: selectedGameItem.item_name,
-        gameAccountId: pendingGameAccountId
-      })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Top Up Game gagal dibuat.");
-    orderId = result.orderId;
-    const accountId = pendingGameAccountId;
-    pendingGameOrderId = null;
-    pendingGameAccountId = "";
-    localStorage.setItem(LAST_ORDER_KEY, orderId);
-    localStorage.setItem(LAST_PAGE_KEY, "successPanel");
-    show("successPanel");
-    if ($("orderPageHeading")) $("orderPageHeading").textContent = "Pesanan Berhasil Dibuat";
-    if ($("finalOrderId")) $("finalOrderId").hidden = true;
-    if ($("copyOrder")) $("copyOrder").hidden = true;
-    renderManualOrderReceipt(result, "TOP UP GAME — " + result.gameName, accountId);
-    window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
-    message.textContent = "";
-  } catch (error) {
-    message.textContent = error.message || "Gagal membuat pesanan.";
-  } finally {
-    button.disabled = false;
-    button.textContent = original;
-  }
-}
-
-function updateWaServicePrice() {
-  const quantity = Number($("waQuantity")?.value || 0);
-  const valid = Number.isInteger(quantity) && quantity >= 10 && quantity <= 20000;
-  const total = valid ? quantity * 75 : 0;
-  if ($("waTotalPrice")) $("waTotalPrice").textContent = money(total);
-  if ($("waBuyButton")) $("waBuyButton").disabled = !valid;
-  if ($("waValidationMessage")) $("waValidationMessage").textContent =
-    quantity && !valid ? "Jumlah minimal 10 dan maksimal 20.000." : "";
-  return valid ? { quantity, total } : null;
-}
-
-async function submitWaServiceOrder(event) {
-  event.preventDefault();
-  const form = $("waServiceForm");
-  const button = $("waBuyButton");
-  const link = $("waChannelLink").value.trim();
-  const pricing = updateWaServicePrice();
-  if (!pricing) return;
-  let parsed;
-  try { parsed = new URL(link); } catch {}
-  if (!parsed || !["http:", "https:"].includes(parsed.protocol) ||
-      parsed.hostname.replace(/^www\./, "") !== "whatsapp.com" ||
-      !parsed.pathname.startsWith("/channel/")) {
-    $("waValidationMessage").textContent = "Masukkan link Saluran WhatsApp yang valid.";
-    return;
-  }
-  const original = button.textContent;
-  button.disabled = true;
-  button.textContent = "Memproses...";
-  $("waValidationMessage").textContent = "Memeriksa saldo wallet...";
-  try {
-    const token = await getBuyerAccessToken();
-    const response = await fetch("/api/create-whatsapp-service-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ channelLink: link, quantity: pricing.quantity })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Suntik Saluran gagal dibuat.");
-    $("waOrderSuccess").classList.remove("hidden");
-    window.rakxzReceipt($("waOrderSuccess"), {
-      title: "Order Berhasil",
-      subtitle: "Pembayaran sudah diterima.",
-      total: money(result.total || pricing.total),
-      status: "Menunggu diproses",
-      tone: "wait",
-      orderId: result.orderId,
-      rows: [
-        ["ID Order", result.orderId || "-"],
-        ["Layanan", "Suntik Pengikut Saluran"],
-        ["Jumlah", pricing.quantity.toLocaleString("id-ID")],
-        ["Link saluran", link],
-        ["Tanggal", formatOrderDate(new Date().toISOString())],
-        ["Pembayaran", "Saldo wallet"],
-        ["Sisa saldo", result.balance === undefined ? "" : money(result.balance)]
-      ],
-      note: "Admin akan memproses pesanan ini secara manual.",
-      actions: [
-        { label: "Riwayat Order", href: "/history.html", main: true },
-        { label: "Pesan lagi", onClick: () => $("openWaServices").click() }
-      ]
-    });
-    form.classList.add("hidden");
-    $("waValidationMessage").textContent = "Pesanan berhasil dibuat. Admin akan memprosesnya secara manual.";
-    window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
-  } catch (error) {
-    $("waValidationMessage").textContent = error.message || "Gagal membuat pesanan.";
-  } finally {
-    button.disabled = false;
-    button.textContent = original;
-  }
-}
-
-$("openGameTopup")?.addEventListener("click", async () => {
-  hideStoreClosedMessage();
-  show("gameCatalogView");
-  await loadGameCatalog();
-});
-$("openWaServices")?.addEventListener("click", () => {
-  hideStoreClosedMessage();
-  $("waOrderSuccess")?.classList.add("hidden");
-  $("waServiceForm")?.classList.remove("hidden");
-  if ($("waChannelLink")) $("waChannelLink").value = "";
-  if ($("waQuantity")) $("waQuantity").value = "";
-  if ($("waTotalPrice")) $("waTotalPrice").textContent = "Rp0";
-  if ($("waBuyButton")) $("waBuyButton").disabled = true;
-  if ($("waValidationMessage")) $("waValidationMessage").textContent = "";
-  show("whatsappServiceView");
-});
-$("backGameHome")?.addEventListener("click", () => show("homeView"));
-$("backGameCatalog")?.addEventListener("click", () => show("gameCatalogView"));
-$("backWaServices")?.addEventListener("click", () => show("homeView"));
-$("gameCheckoutPayButton")?.addEventListener("click", purchaseGameTopup);
-$("backGameCheckout")?.addEventListener("click", () => show("gameTopupView"));
-$("waQuantity")?.addEventListener("input", updateWaServicePrice);
-$("waServiceForm")?.addEventListener("submit", submitWaServiceOrder);
-$("waShowFollowerExample")?.addEventListener("click", () => $("waFollowerExampleDialog")?.showModal());
-document.querySelectorAll("[data-close-wa-dialog]").forEach(button => {
-  button.addEventListener("click", () => $(button.dataset.closeWaDialog)?.close());
-});
-
-
 // ==================================================
 // INISIALISASI
 // ==================================================
@@ -2192,7 +1792,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Dibuka dari ikon di beranda: langsung ke kategori yang dipilih.
   const category = {
     apk: "openSyam",
-    suntik: "openWaServices",
+    suntik: "openSmm",
     game: "openGameTopup"
   }[new URLSearchParams(location.search).get("p")];
 
