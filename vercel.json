@@ -43,8 +43,8 @@
       "destination": "/tools.html"
     },
     {
-      "source": "/store",
-      "destination": "/store.html"
+      "source": "/produk",
+      "destination": "/produk.html"
     },
     {
       "source": "/dashboard",
@@ -84,6 +84,11 @@
       "source": "/portfolio.html",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/store",
+      "destination": "/dashboard",
+      "permanent": false
     }
   ],
   "cleanUrls": true,
@@ -114,6 +119,21 @@
         {
           "key": "Permissions-Policy",
           "value": "geolocation=(self), camera=(self), microphone=(), payment=()"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(js|css)",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=86400"
         }
       ]
     }

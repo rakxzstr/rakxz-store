@@ -103,6 +103,39 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     window.RakxzReady?.postMessage('ready');
   }, 100);
 
+  // Data yang sudah pernah dimuat langsung ditampilkan saat pindah halaman,
+  // lalu diganti diam-diam begitu data terbaru tiba.
+  const KEEP = ['buyerName', 'walletBalance', 'orderCount', 'storeStatus', 'storeDot', 'accountEmail',
+    'historyList', 'depositHistoryList', 'rakxzGlobalBalance'];
+  const store = (() => { try { sessionStorage.getItem('x'); return sessionStorage; } catch { return null; } })();
+  if (store && /^\/(login|register)/.test(location.pathname)) {
+    Object.keys(store).filter(key => key.startsWith('rk_last:')).forEach(key => store.removeItem(key));
+  } else if (store) {
+    const fresh = new Set(); // sudah berisi data terbaru di halaman ini
+    const shown = {};
+    const keep = () => {
+      for (const id of KEEP) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const text = el.textContent.trim();
+        const key = `rk_last:${id === 'walletBalance' || id === 'rakxzGlobalBalance' ? id : location.pathname + ':' + id}`;
+        const empty = id === 'storeDot' ? !/open|closed/.test(el.className)
+          : /^(saldo: )?(memuat|mengambil)/i.test(text) || text === '' || text === '-' || (id === 'buyerName' && text === 'Pengguna');
+        if (/gagal|tidak dapat|belum berhasil/i.test(text) || text === '—') continue;
+        if (!empty) {
+          if (el.innerHTML === shown[id]) continue;
+          fresh.add(id);
+          try { store.setItem(key, JSON.stringify([el.innerHTML, el.className])); } catch {}
+        } else if (!fresh.has(id)) {
+          let saved = null;
+          try { saved = JSON.parse(store.getItem(key)); } catch {}
+          if (saved) { el.innerHTML = saved[0]; el.className = saved[1]; shown[id] = el.innerHTML; }
+        }
+      }
+    };
+    new MutationObserver(keep).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+  }
+
   // ---------- Tema ----------
   const paintTheme = () => {
     const root = document.documentElement;
@@ -145,7 +178,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
     const changed = new Map(); // elemen -> properti yang kita ubah
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
-    const skip = el => SKIP.test(el.tagName) || el.closest('#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
+    const skip = el => SKIP.test(el.tagName) || el.closest('.home-hero,.home-ico,#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
 
     const restore = el => {
       const list = changed.get(el);
@@ -308,7 +341,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       set('.category-icon svg,.dash-icon svg', { color: theme.primary });
       set('.dash-icon svg', { stroke: theme.primary });
       const main = document.querySelector('main');
-      if (main && document.getElementById('rakxzGlobalBack') && !/dashboard/.test(location.pathname)) {
+      if (main && document.getElementById('rakxzGlobalBack') && !/dashboard|produk/.test(location.pathname)) {
         let back = document.getElementById('rk-back');
         if (!back) {
           back = document.createElement('a');
@@ -358,7 +391,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
   const start = () => {
     const layout = document.createElement('link');
     layout.rel = 'stylesheet';
-    layout.href = '/safir.css?v=370';
+    layout.href = '/safir.css?v=380';
     layout.onload = layout.onerror = () => {
       try { paintTheme(); } catch (error) { console.error(error); }
       painted();

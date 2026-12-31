@@ -452,6 +452,12 @@ function hideStoreClosedMessage() {
 // ==================================================
 
 function show(id) {
+  // Daftar produk sekarang ada di beranda.
+  if (id === "homeView") {
+    localStorage.setItem(LAST_PAGE_KEY, "homeView");
+    location.replace("/dashboard");
+    return;
+  }
   if (id === "successPanel") $("successPanel")?.classList.remove("has-receipt");
   const views = [
     "homeView",
@@ -2409,6 +2415,19 @@ document.querySelectorAll("[data-close-wa-dialog]").forEach(button => {
 
 document.addEventListener("DOMContentLoaded", () => {
   installPageBackArrows();
+
+  // Dibuka dari ikon di beranda: langsung ke kategori yang dipilih.
+  const category = {
+    apk: "openSyam",
+    suntik: "openWaServices",
+    game: "openGameTopup"
+  }[new URLSearchParams(location.search).get("p")];
+
+  if (category) {
+    localStorage.removeItem(LAST_AWAY_KEY);
+    $(category).click();
+    return;
+  }
 
   const sessionExpired = resetSessionIfExpired();
 
