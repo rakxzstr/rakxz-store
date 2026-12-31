@@ -21,8 +21,6 @@ import * as buyerLoginActivity from "../netlify/functions/buyer-login-activity.m
 import * as buyerProfile from "../netlify/functions/buyer-profile.mjs";
 import * as buyerRegister from "../netlify/functions/buyer-register.mjs";
 import * as createOrder from "../netlify/functions/create-order.mjs";
-import * as createVorcelightWalletOrder from "../netlify/functions/create-vorcelight-wallet-order.mjs";
-import * as createSyamInvoice from "../netlify/functions/create-syam-invoice.mjs";
 import * as cancelWalletDeposit from "../netlify/functions/cancel-wallet-deposit.mjs";
 import * as createWalletDeposit from "../netlify/functions/create-wallet-deposit.mjs";
 import * as deleteNokosStock from "../netlify/functions/delete-nokos-stock.mjs";
@@ -68,8 +66,6 @@ const functions = {
   "buyer-profile": buyerProfile.handler,
   "buyer-register": buyerRegister.handler,
   "create-order": createOrder.handler,
-  "create-vorcelight-wallet-order": createVorcelightWalletOrder.handler,
-  "create-syam-invoice": createSyamInvoice.handler,
   "cancel-wallet-deposit": cancelWalletDeposit.handler,
   "create-wallet-deposit": createWalletDeposit.handler,
   "delete-nokos-stock": deleteNokosStock.handler,
