@@ -1,9 +1,11 @@
-# RAKXZ STORE — Netlify
+# RAKXZ STORE — Vercel
 
 ## Struktur Proyek
 
 - `public/` — Website buyer, login, dashboard, dan admin.
-- `netlify/functions/` — Backend autentikasi, pesanan, pembayaran, wallet, NOKOS, dan admin.
+- `netlify/functions/` — Handler backend autentikasi, pesanan, pembayaran, wallet, NOKOS, dan admin. Nama folder ini peninggalan Netlify.
+- `api/[...path].mjs` — Router Vercel yang melayani handler tersebut di `/api/<nama>`. Handler baru harus didaftarkan di sini.
+- `vercel.json` — Konfigurasi rewrite, header, dan durasi fungsi.
 - `supabase-setup.sql` — Setup database awal versi lama.
 - `supabase-admin-login-rate-limit.sql` — Pengaturan pembatasan percobaan login admin.
 
@@ -15,34 +17,37 @@
 4. Jangan menjalankan ulang SQL setup lama pada database aktif tanpa memeriksa dampaknya.
 5. Migrasi `supabase-payment-nokos-migration.sql` belum tersedia di repository. Jangan menganggap file tersebut tersedia atau menjalankannya dari sumber yang tidak diketahui.
 
-Seluruh akses database backend menggunakan Supabase Service Role Key melalui Netlify Functions. Jangan pernah memasukkan key tersebut ke frontend atau membagikannya.
+Seluruh akses database backend menggunakan Supabase Service Role Key melalui API di server. Jangan pernah memasukkan key tersebut ke frontend atau membagikannya.
 
-## Environment Variables Netlify
+## Environment Variables Vercel
 
-Buka Netlify → Site configuration → Environment variables.
+Buka Vercel → Project → Settings → Environment Variables.
 
 | Nama variabel | Keterangan |
 |---|---|
 | `SUPABASE_URL` | URL project Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service Role Key Supabase |
 | `ADMIN_PASSWORD` | Password admin |
-| `ADMIN_SESSION_SECRET` | Secret untuk menandatangani dan memvalidasi sesi admin |
+| `ADMIN_SESSION_SECRET` | Secret untuk sesi admin dan pembatasan percobaan |
 | `DIPAYKU_API_KEY` | API key pembayaran Dipayuk |
-| `DIPAYKU_CALLBACK_URL` | Opsional; URL webhook Dipayuk |
-| `TELEGRAM_BOT_TOKEN` | Token bot Telegram untuk notifikasi |
-| `TELEGRAM_CHAT_ID` | ID chat Telegram penerima notifikasi |
+| `DIPAYKU_CALLBACK_URL` | Opsional; domain website saja (contoh `https://domainanda.com`). Kode menambahkan `/api/dipayku-webhook` sendiri |
+| `DITZNESIA_API_KEY` | API key provider NOKOS otomatis |
+| `TELEGRAM_BOT_TOKEN` | Token bot Telegram |
+| `TELEGRAM_CHAT_ID` | ID chat Telegram admin |
+| `TELEGRAM_WEBHOOK_SECRET` | Secret webhook Telegram untuk perintah `/off` dan `/on` |
+| `TURNSTILE_SECRET_KEY` | Secret Cloudflare Turnstile (`TURNSTILE_SECRET` juga diterima) |
+| `TURNSTILE_HOSTNAMES` | Daftar domain yang diizinkan, dipisah koma |
+| `CRON_SECRET` | Secret untuk endpoint `/api/cron/cleanup-buyer-accounts` |
 | `SUPABASE_PUBLISHABLE_KEY` | Opsional; key publik untuk autentikasi buyer |
 | `SUPABASE_ANON_KEY` | Alternatif key publik jika menggunakan konfigurasi lama |
 
 **Catatan konfigurasi:**
 
-- `ADMIN_SESSION_SECRET` wajib tersedia karena digunakan backend untuk sesi admin dan pembatasan login buyer.
+- `ADMIN_SESSION_SECRET` wajib tersedia karena digunakan backend untuk sesi admin dan pembatasan percobaan.
 - Gunakan secret acak yang kuat dan jangan samakan dengan password admin.
-- `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` harus diisi agar notifikasi Telegram tetap aktif.
-- `DIPAYKU_CALLBACK_URL` dapat dikosongkan jika backend menggunakan URL callback otomatis.
 - Jangan pernah memasukkan `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, atau `ADMIN_SESSION_SECRET` ke file frontend.
 
-Setelah mengubah environment variables, lakukan deploy ulang Netlify.
+Setelah mengubah environment variables, lakukan redeploy di Vercel.
 
 ## Alur Pembayaran Dipayuk
 
@@ -51,7 +56,7 @@ Setelah mengubah environment variables, lakukan deploy ulang Netlify.
 - Status pembayaran hanya dinyatakan berhasil setelah webhook dengan signature HMAC terverifikasi atau pemeriksaan status invoice membuktikan pembayaran lunas.
 - Status `pending` atau `expired` tidak dianggap sebagai pembayaran berhasil.
 - API key Dipayuk hanya digunakan di backend.
-- Webhook menggunakan endpoint `/.netlify/functions/dipayku-webhook`.
+- Webhook menggunakan endpoint `/api/dipayku-webhook`.
 
 ## Wallet Buyer
 
@@ -106,7 +111,7 @@ Website menggunakan:
 ## Dokumentasi
 
 - Supabase: https://supabase.com/docs
-- Netlify: https://docs.netlify.com/
+- Vercel: https://vercel.com/docs
 - Dipayuk: https://www.dipayuk.com/docs
 
 Jangan mengubah alur pembayaran, wallet, alokasi NOKOS, maupun notifikasi Telegram tanpa audit dan pengujian yang sesuai.
