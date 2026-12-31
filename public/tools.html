@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
   <script src="/rk-download.js?v=360"></script>
-  <script src="/rk-ui.js?v=380"></script>
+  <script src="/rk-ui.js?v=381"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3efe6">
 <title>Tools — RAKXZ STORE</title>
@@ -3215,7 +3215,7 @@ document.addEventListener('click',async e=>{
   if(d.a==='rt'){const bx=el.closest('.rdf');if(!bx)return;const im=document.createElement('img');im.className='rd';im.alt='';im.referrerPolicy='no-referrer';im.dataset.o=d.u;im.dataset.i=d.i;im.onload=()=>im.classList.add('ld');im.onerror=()=>imgFail(im);im.src=d.u;bx.replaceWith(im);return}
   if(d.a==='dl')return dl(d.u,d.n,el);
   if(d.a==='hls')return hlsDl(d.u,d.n,el);
-  if(d.a==='cp'){try{await navigator.clipboard.writeText(d.u);toast('Disalin')}catch{prompt('Salin:',d.u)}return}
+  if(d.a==='cp'){try{await navigator.clipboard.writeText(d.u);toast('Disalin')}catch{window.rakxzCopyBox('Salin:',d.u)}return}
   if(d.paste){try{const s=await navigator.clipboard.readText();$('#f_'+d.paste).value=s.trim()}catch{toast('Izin clipboard ditolak')}return}
   if(d.up){
     const fi=document.createElement('input');fi.type='file';fi.accept=d.acc||'image/*';

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <script src="/rk-ui.js?v=380"></script>
+  <script src="/rk-ui.js?v=381"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0175C2">
   <title>Catatan NOKOS</title>
@@ -168,7 +168,7 @@
     function startEdit(item){editingId=item.id;$("formTitle").textContent="Edit Catatan";$("recordName").value=item.name;$("recordPhone").value=item.phone;$("recordStatus").value=item.status;$("saveButton").textContent="Simpan Perubahan";$("recordName").focus();}
     function resetForm(){editingId=null;$("recordForm").reset();$("recordStatus").value="Tersedia";$("formTitle").textContent="Tambah Catatan";$("saveButton").textContent="+ Simpan";}
     async function updateRecord(id,changes){try{await api("PATCH",{id,...changes});notice("Catatan berhasil diperbarui.");await loadRecords();}catch(error){notice(error.message,true);}}
-    async function deleteRecord(item){if(!confirm("Hapus catatan nomor "+item.phone+"?"))return;try{await api("DELETE",{id:item.id});notice("Catatan berhasil dihapus.");await loadRecords();}catch(error){notice(error.message,true);}}
+    async function deleteRecord(item){if(!(await window.rakxzConfirm("Hapus catatan nomor "+item.phone+"?")))return;try{await api("DELETE",{id:item.id});notice("Catatan berhasil dihapus.");await loadRecords();}catch(error){notice(error.message,true);}}
     $("recordForm").addEventListener("submit",async e=>{
       e.preventDefault();const button=$("saveButton");button.disabled=true;
       const payload={name:$("recordName").value,phone:$("recordPhone").value,status:$("recordStatus").value};

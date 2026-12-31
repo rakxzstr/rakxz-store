@@ -177,7 +177,7 @@ const DOWNLOAD_URL =
 
 const NOKOS_LICENSE = "Nokos Whatsapp Indonesia";
 const SYAM_CUSTOM_DAILY_PRICE = 2000;
-const ADMIN_WHATSAPP_NUMBER = "6283839008764";
+const ADMIN_WHATSAPP_NUMBER = "6287891566255";
 const ADMIN_TELEGRAM_USERNAME = "rakxzstr";
 const VORCELIGHT_PRICES = {
   "Member 30 Hari": { price: 10000, original: 20000 },

@@ -238,7 +238,7 @@ $("server").onchange = async () => {
 $("buy").onclick = async () => {
   const picked = service.value();
   const total = picked.reduce((sum, item) => sum + item.price, 0);
-  if (!picked.length || !confirm(`Beli ${picked.map(item => item.label).join(", ")}? Saldo dipotong ${rupiah(total)}.`)) return;
+  if (!picked.length || !(await window.rakxzConfirm(`Beli ${picked.map(item => item.label).join(", ")}? Saldo dipotong ${rupiah(total)}.`))) return;
   $("buy").disabled = true; say("Memesan nomor...");
   try {
     await api("", { action: "order", id: crypto.randomUUID(), server: $("server").value,

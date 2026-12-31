@@ -136,6 +136,52 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     new MutationObserver(keep).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   }
 
+  // Kotak pesan milik situs, pengganti popup bawaan browser ("... says").
+  const popup = (message, { cancel = false, input = null } = {}) => new Promise(resolve => {
+    const c = dark
+      ? { card: '#1e293b', text: '#f1f5f9', line: '#334155' }
+      : { card: '#ffffff', text: '#101B2D', line: '#E5E9F1' };
+    const make = (tag, css, text) => {
+      const node = document.createElement(tag);
+      node.style.cssText = css;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const box = make('dialog', `box-sizing:border-box;width:min(340px,calc(100vw - 40px));margin:auto;padding:20px;border:1px solid ${c.line};border-radius:18px;background:${c.card};color:${c.text};box-shadow:0 20px 50px rgba(16,27,45,.3);font:14px/1.55 system-ui,sans-serif;text-align:left`);
+    box.id = 'rk-dialog';
+    box.appendChild(make('p', `margin:0 0 16px;color:${c.text};white-space:pre-line;overflow-wrap:anywhere`, String(message)));
+    let field = null;
+    if (input !== null) {
+      field = make('input', `box-sizing:border-box;width:100%;margin:0 0 16px;padding:11px 12px;border:1px solid ${c.line};border-radius:12px;background:transparent;color:${c.text};font:14px system-ui,sans-serif`);
+      field.value = input;
+      field.readOnly = true;
+      field.onfocus = () => field.select();
+      box.appendChild(field);
+    }
+    const row = make('div', 'display:flex;gap:10px');
+    const done = value => { box.close(); box.remove(); resolve(value); };
+    const button = (label, main, value) => {
+      const node = make('button', `flex:1;min-height:46px;border-radius:12px;font:700 14px system-ui,sans-serif;cursor:pointer;border:1px solid ${main ? '#0B5FD0' : c.line};background:${main ? '#0B5FD0' : 'transparent'};color:${main ? '#ffffff' : c.text}`, label);
+      node.type = 'button';
+      // Gaya halaman sangat kuat, jadi warna tombol dipaksa di sini.
+      for (const [prop, val] of Object.entries({ background: main ? '#0B5FD0' : 'transparent', color: main ? '#ffffff' : c.text,
+        border: `1px solid ${main ? '#0B5FD0' : c.line}`, 'box-shadow': 'none', 'text-shadow': 'none', transform: 'none', margin: '0' })) node.style.setProperty(prop, val, 'important');
+      node.onclick = () => done(value);
+      row.appendChild(node);
+      return node;
+    };
+    if (cancel) button('Batal', false, false);
+    const ok = button('OK', true, true);
+    box.appendChild(row);
+    box.addEventListener('cancel', event => { event.preventDefault(); done(false); });
+    root.appendChild(box);
+    box.showModal();
+    ok.focus();
+  });
+  window.alert = message => { popup(message); };
+  window.rakxzConfirm = message => popup(message, { cancel: true });
+  window.rakxzCopyBox = (label, value) => popup(label, { input: value });
+
   // ---------- Tema ----------
   const paintTheme = () => {
     const root = document.documentElement;
