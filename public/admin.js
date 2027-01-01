@@ -43,17 +43,8 @@ const $ = id => document.getElementById(id);
   zoneLabel = "Sesi terlindungi · Zona " + timeZone.replace("_", " ");
   updateClock();
 
-  // Hanya perkiraan wilayah jaringan; izin lokasi diminta sekali saat login.
-  if (ipEl) {
-    const online = "Pusat kendali online";
-    fetch("https://ipapi.co/json/", { cache: "no-store" })
-      .then(response => response.ok ? response.json() : Promise.reject())
-      .then(data => {
-        const area = [data.city, data.region].filter(Boolean).join(", ");
-        ipEl.textContent = online + (area ? " · Pos " + area : "");
-      })
-      .catch(() => { ipEl.textContent = online; });
-  }
+  // Lokasi pusat kendali ditetapkan tetap; perkiraan dari IP sering meleset.
+  if (ipEl) ipEl.textContent = "Pusat kendali online · Bandung, West Java";
 })();
 
 
