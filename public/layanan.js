@@ -18,7 +18,7 @@ function logo(name, image) {
   img.alt = ""; img.loading = "lazy";
   const known = window.RAKXZ_GAME_LOGOS || {};
   const key = Object.keys(known).find(k => name.toLowerCase().includes(k));
-  img.src = image || (kind !== "tp" ? "" : key ? known[key] : "/api/ppob?action=logo&game=" + encodeURIComponent(name));
+  img.src = image || (kind !== "tp" ? "" : key !== undefined ? known[key] : "/api/ppob?action=logo&game=" + encodeURIComponent(name));
   if (!img.getAttribute("src")) return fallback();
   img.onerror = () => img.replaceWith(fallback());
   return img;

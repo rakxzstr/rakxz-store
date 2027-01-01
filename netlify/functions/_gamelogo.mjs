@@ -9,6 +9,7 @@ const PACKAGES = {
   twitter: ["com.twitter.android"], x: ["com.twitter.android"], whatsapp: ["com.whatsapp"], shopee: ["com.shopee.id"],
   spotify: ["com.spotify.music"], threads: ["com.instagram.barcelona"], snackvideo: ["com.kwai.bulldog"],
   discord: ["com.discord"], tokopedia: ["com.tokopedia.tkpd"], twitch: ["tv.twitch.android.app"], linkedin: ["com.linkedin.android"],
+  "gangstar mirage": ["com.levelinfinite.gst"], "laplace m": ["com.zlongame.sea.fzdl"], valorant: ["com.triad.games.valorant"],
   "genshin impact": ["com.miHoYo.GenshinImpact"], "honkai star rail": ["com.HoYoverse.hkrpgoversea"],
   "zenless zone zero": ["com.HoYoverse.Nap"], "magic chess": ["com.mobilechess.gp"], roblox: ["com.roblox.client"],
   "stumble guys": ["com.kitkagames.fallbuddies"], "clash of clans": ["com.supercell.clashofclans"],
