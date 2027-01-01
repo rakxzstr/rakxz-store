@@ -7,7 +7,8 @@ const KINDS = {
   tp: ["Game", '<path d="M7 8h10a4 4 0 0 1 4 5l-1 4a2 2 0 0 1-3.4 1L14 16h-4l-2.6 2A2 2 0 0 1 4 17l-1-4a4 4 0 0 1 4-5ZM8 11v4M6 13h4M16 12h.01M18 14h.01"/>'],
   pd: ["Pulsa & Data", '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>'],
   ap: ["Premium", '<path d="m3 7 5 4 4-7 4 7 5-4-2 12H5Z"/>'],
-  vc: ["Voucher", '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4ZM14 7v10"/>']
+  vc: ["Voucher", '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4ZM14 7v10"/>'],
+  bl: ["Tagihan", '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6M9 16h3"/>']
 };
 const NOTES = { tp: "Pilih game", pd: "Pilih operator", ap: "Pilih aplikasi", vc: "Pilih voucher" };
 let kind = new URLSearchParams(location.search).get("k"), group = null, items = [], current = null, orderKey = "";
@@ -58,6 +59,8 @@ async function load() {
   group = null; items = []; $("grid").replaceChildren(); $("search").value = "";
   $("info").textContent = "Memuat produk…";
   [...$("tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === wanted));
+  $("search").hidden = wanted === "bl";
+  if (wanted === "bl") { $("heading").textContent = "Tagihan"; $("back").hidden = true; $("info").textContent = "Pembayaran tagihan segera hadir."; return; }
   try {
     const response = await fetch("/api/ppob?action=products&kind=" + wanted);
     const data = await response.json();

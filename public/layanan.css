@@ -3,6 +3,7 @@
 .layanan .hero{padding:20px;margin:0 0 16px}
 .layanan .panel{padding:14px!important}
 #tabs,#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 @media(min-width:700px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #tabs button,#grid .card{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;margin:0;padding:8px 3px!important;text-align:center;font-size:11px!important;line-height:1.25;overflow-wrap:anywhere}
 html:not(#_):not(#__):not(#___):not(#____) body #tabs button[aria-pressed=true]{background:#2450d6!important;color:#fff!important}
