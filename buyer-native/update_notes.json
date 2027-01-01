@@ -2,8 +2,6 @@
   "title": "RAKXZ STORE",
   "description": "Aplikasi resmi RAKXZ STORE untuk belanja produk digital.",
   "changes": [
-    "Beranda baru yang lebih rapi: menu utama, produk, dan menu lainnya terpisah.",
-    "Ikon lebih kecil dan berwarna.",
-    "Pindah halaman lebih cepat tanpa memuat berulang."
+    "Bar pemuat di bagian atas layar sudah dihapus."
   ]
 }

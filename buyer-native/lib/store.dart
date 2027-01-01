@@ -39,7 +39,6 @@ class StorePage extends StatefulWidget {
 
 class _StorePageState extends State<StorePage> {
   late final WebViewController web;
-  int progress = 0;
   bool covered = true;
   bool opening = true; // layar loading penuh hanya saat aplikasi baru dibuka
   bool failed = false;
@@ -53,7 +52,6 @@ class _StorePageState extends State<StorePage> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(pageColor)
       ..setNavigationDelegate(NavigationDelegate(
-        onProgress: (value) => setState(() => progress = value),
         onPageStarted: (url) {
           final uri = Uri.tryParse(url);
           setState(() {
@@ -280,9 +278,6 @@ class _StorePageState extends State<StorePage> {
                       : const SizedBox.expand(),
                 ),
               ),
-              if (progress < 100)
-                LinearProgressIndicator(
-                    value: progress / 100, minHeight: 2, color: blue, backgroundColor: Colors.transparent),
               if (failed)
                 TechBackground(
                   child: Center(
