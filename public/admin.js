@@ -40,57 +40,19 @@ const $ = id => document.getElementById(id);
   updateClock();
   setInterval(updateClock, 1000);
 
-  // GPS hanya dipakai untuk mencari zona waktu, bukan menyimpan koordinat.
-  if (!navigator.geolocation) {
-    zoneLabel = "GPS tidak didukung browser · memakai zona waktu perangkat";
-    updateClock();
-  } else {
-    navigator.geolocation.getCurrentPosition(
-      async position => {
-        if (locationEl) locationEl.textContent = "Lokasi diizinkan · menentukan zona waktu...";
-        try {
-          const lat = position.coords.latitude;
-          const lon = position.coords.longitude;
-          const response = await fetch(
-            "https://timeapi.io/api/timezone/coordinate?latitude=" +
-            encodeURIComponent(lat) +
-            "&longitude=" +
-            encodeURIComponent(lon)
-          );
-          if (!response.ok) throw new Error("Zona waktu tidak tersedia");
-          const data = await response.json();
-          if (!data.timeZone) throw new Error("Zona waktu tidak ditemukan");
-          timeZone = data.timeZone;
-          zoneLabel = "Zona waktu GPS: " + timeZone;
-        } catch {
-          zoneLabel = "GPS aktif · memakai zona waktu perangkat";
-        }
-        updateClock();
-      },
-      () => {
-        zoneLabel = "Izin lokasi ditolak · memakai zona waktu perangkat";
-        updateClock();
-      },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
-    );
-  }
+  zoneLabel = "Sesi terlindungi · Zona " + timeZone.replace("_", " ");
+  updateClock();
 
-  // IP publik berasal dari jaringan/ISP; lokasi IP hanya perkiraan.
+  // Hanya perkiraan wilayah jaringan; izin lokasi diminta sekali saat login.
   if (ipEl) {
+    const online = "Pusat kendali online";
     fetch("https://ipapi.co/json/", { cache: "no-store" })
-      .then(response => {
-        if (!response.ok) throw new Error("IP tidak tersedia");
-        return response.json();
-      })
+      .then(response => response.ok ? response.json() : Promise.reject())
       .then(data => {
-        if (data.error) throw new Error("IP tidak tersedia");
-        const area = [data.city, data.region, data.country_name].filter(Boolean).join(", ");
-        ipEl.textContent = "IP publik: " + (data.ip || "Tidak diketahui") +
-          (area ? " · Perkiraan: " + area : "");
+        const area = [data.city, data.region].filter(Boolean).join(", ");
+        ipEl.textContent = online + (area ? " · Pos " + area : "");
       })
-      .catch(() => {
-        ipEl.textContent = "IP publik/lokasi jaringan tidak tersedia";
-      });
+      .catch(() => { ipEl.textContent = online; });
   }
 })();
 
@@ -200,7 +162,6 @@ document.addEventListener("visibilitychange", loadUserCount);
 // ANIMASI WELCOME SETELAH LOGIN ADMIN VALID
 // ========================================
 async function showAdminWelcomeThenDashboard() {
-  await window.rakxzAdminLocation;
   return new Promise(resolve => {
     const overlay = $("adminWelcome");
     const percent = $("adminWelcomePercent");
@@ -383,6 +344,30 @@ function showTelegramCodeModal() {
   });
 }
 
+// Lokasi akurat wajib untuk login. Browser hanya bertanya sekali; server juga menolak login tanpa titik ini.
+const MAX_LOCATION_ACCURACY = 500; // meter
+function getAdminLocation() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error("Browser ini tidak mendukung lokasi."));
+    let best = null, watch = null;
+    const done = error => {
+      clearTimeout(timer);
+      navigator.geolocation.clearWatch(watch);
+      if (error) reject(new Error(error));
+      else resolve({ latitude: best.latitude, longitude: best.longitude, accuracy: best.accuracy });
+    };
+    const timer = setTimeout(() => done(best
+      ? "Titik lokasi belum akurat (±" + Math.round(best.accuracy) + " m, maksimal ±500 m). Nyalakan GPS atau Wi-Fi, lalu coba lagi."
+      : "Lokasi belum terbaca. Pilih Izinkan dan pastikan GPS menyala, lalu coba lagi."), 25000);
+    watch = navigator.geolocation.watchPosition(position => {
+      if (!best || position.coords.accuracy < best.accuracy) best = position.coords;
+      if (best.accuracy <= MAX_LOCATION_ACCURACY) done();
+    }, error => {
+      if (error.code === 1) done("Izin lokasi ditolak. Ubah Lokasi menjadi Izinkan di pengaturan situs, lalu coba lagi.");
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  });
+}
+
 // ========================================
 // LOGIN ADMIN
 // ========================================
@@ -396,7 +381,10 @@ $("loginForm").addEventListener("submit", async e => {
   button.disabled=true;button.textContent="Memeriksa password...";$("loginError").textContent="";
   try{
     const deviceId=getDeviceId();
-    const response=await fetch("/api/admin-device-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,deviceId,deviceName:getAdminDeviceName(),method})});
+    button.textContent="Membaca lokasi...";
+    const location=await getAdminLocation();
+    button.textContent="Memverifikasi...";
+    const response=await fetch("/api/admin-device-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password,deviceId,deviceName:getAdminDeviceName(),method,location})});
     let data=await response.json();
     if(response.status===202&&data.telegramCodeRequired){
       const code=await showTelegramCodeModal();

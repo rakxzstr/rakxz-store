@@ -2,7 +2,6 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <script src="/admin-location-gate.js?v=350"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin — RAKXZ STORE</title>
   <meta name="theme-color" content="#07162F">
@@ -81,6 +80,8 @@
         </select>
       </label>
 
+      <p style="margin:0 0 12px;font-size:12.5px;line-height:1.6;opacity:.8">Saat masuk, izinkan lokasi akurat. Titik GPS dikirim ke Telegram admin sebagai catatan keamanan.</p>
+
       <button class="primary" type="submit">
         Masuk Dashboard
       </button>
@@ -102,8 +103,8 @@
         <span class="admin-clock-label">JAM DIGITAL</span>
         <strong id="adminClockTime">00:00:00</strong>
         <small id="adminClockDate">Memuat tanggal...</small>
-        <small id="adminLocationStatus">Meminta izin lokasi...</small>
-        <small id="adminIpStatus">Memeriksa IP publik...</small>
+        <small id="adminLocationStatus">Sesi terlindungi</small>
+        <small id="adminIpStatus">Menyambungkan pusat kendali...</small>
       </div>
       <button
         type="button"
@@ -403,7 +404,7 @@
   </main>
 </div>
 
-<script src="/admin.js?v=351"></script>
+<script src="/admin.js?v=352"></script>
 <script src="/admin-menu.js"></script>
 
   <script src="/emergency-lockdown.js?v=20261227-autologout"></script>
