@@ -10,6 +10,7 @@ import * as adminDeviceLoginApproval from "../netlify/functions/admin-device-log
 import * as adminDeviceLoginStatus from "../netlify/functions/admin-device-login-status.mjs";
 import * as adminDeviceLoginVerify from "../netlify/functions/admin-device-login-verify.mjs";
 import * as adminBuyerList from "../netlify/functions/admin-buyer-list.mjs";
+import * as adminUserCount from "../netlify/functions/admin-user-count.mjs";
 import * as adminBuyerDetail from "../netlify/functions/admin-buyer-detail.mjs";
 import * as adminWalletAdjust from "../netlify/functions/admin-wallet-adjust.mjs";
 import * as adminDeleteBuyer from "../netlify/functions/admin-delete-buyer.mjs";
@@ -57,6 +58,7 @@ const functions = {
   "admin-device-login-status": adminDeviceLoginStatus.handler,
   "admin-device-login-verify": adminDeviceLoginVerify.handler,
   "admin-buyer-list": adminBuyerList.handler,
+  "admin-user-count": adminUserCount.handler,
   "admin-buyer-detail": adminBuyerDetail.handler,
   "admin-wallet-adjust": adminWalletAdjust.handler,
   "admin-delete-buyer": adminDeleteBuyer.handler,

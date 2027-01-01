@@ -175,7 +175,26 @@ function showLogin(message = "") {
 function showDashboard() {
   $("loginPanel").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
+  loadUserCount();
 }
+
+// Total user diperbarui tiap 10 detik selama dashboard utama terlihat.
+async function loadUserCount() {
+  if (document.hidden || !adminToken ||
+      $("dashboard").classList.contains("hidden") ||
+      !$("dashboardView").classList.contains("active")) return;
+  try {
+    const response = await fetch("/api/admin-user-count", { headers: authHeaders(), cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    $("userCountValue").textContent = Number(result.total).toLocaleString("id-ID");
+    $("userCountInfo").textContent = "Diperbarui " + new Date().toLocaleTimeString("id-ID") + " · otomatis tiap 10 detik";
+  } catch (error) {
+    $("userCountInfo").textContent = "Gagal memperbarui. Dicoba lagi sebentar lagi.";
+  }
+}
+setInterval(loadUserCount, 10000);
+document.addEventListener("visibilitychange", loadUserCount);
 
 // ========================================
 // ANIMASI WELCOME SETELAH LOGIN ADMIN VALID
