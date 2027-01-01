@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top Up & Produk Digital — RAKXZ STORE</title>
+<link rel="stylesheet" href="/layanan.css?v=1">
+</head>
+<body>
+<header><a href="/produk.html" aria-label="Kembali">←</a><div><b>Top Up & Produk Digital</b><small>Bayar pakai saldo wallet</small></div><a href="/history.html">Riwayat</a></header>
+<main>
+  <nav id="tabs" aria-label="Kategori"></nav>
+  <input id="search" type="search" placeholder="Cari game atau produk…" autocomplete="off">
+  <button id="back" type="button" hidden>← Semua</button>
+  <h2 id="heading"></h2>
+  <p id="info" role="status"></p>
+  <div id="grid"></div>
+</main>
+<dialog id="buy">
+  <form method="dialog">
+    <h3 id="itemName"></h3>
+    <p id="itemPrice"></p>
+    <label id="targetLabel"><span></span><input id="target" autocomplete="off"></label>
+    <label id="zoneLabel">Zone ID<input id="zone" autocomplete="off"></label>
+    <button id="check" type="button">Cek nama akun</button>
+    <p id="message" role="status"></p>
+    <div class="actions"><button value="close">Batal</button><button id="pay" type="button">Bayar sekarang</button></div>
+  </form>
+</dialog>
+<script src="/supabase-config.js"></script>
+<script type="module" src="/layanan.js?v=1"></script>
+</body>
+</html>

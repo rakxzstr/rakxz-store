@@ -956,7 +956,7 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
       <div class="rakxz-hero-topline"><span class="rakxz-hero-dot"></span> DIGITAL NEEDS, MADE SIMPLE</div>
       <p class="eyebrow">SELAMAT DATANG DI RAKXZ STORE</p>
       <h1>Beli Kebutuhan Digitalmu<br>Disini Dengan<br><span>Mudah</span></h1>
-      <p class="rakxz-hero-description">Mulai dari lisensi dan akses akun, nomor WhatsApp, layanan saluran, hingga top up game. Temukan layanan digital pilihanmu dengan proses yang praktis dan bantuan admin.</p>
+      <p class="rakxz-hero-description">Mulai dari lisensi dan akses akun, nomor WhatsApp, pulsa, hingga top up game. Temukan layanan digital pilihanmu dengan proses yang praktis dan bantuan admin.</p>
       <div class="rakxz-hero-slogan">Satu tempat. Banyak solusi. Semua lebih praktis.</div>
       <div class="rakxz-hero-points"><span>✓ Pilihan layanan digital</span><span>✓ Bantuan admin</span><span>✓ Praktis dan mudah</span></div>
     </section>
@@ -981,25 +981,15 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
           </span>
         </button>
 
-        <button id="openWaServices" class="category-bar" type="button" aria-label="Buka kategori Suntik Saluran WhatsApp">
-          <span class="category-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M20.2 11.6a8.2 8.2 0 0 1-12.1 7.2L4 20l1.2-3.8a8.2 8.2 0 1 1 15-4.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.4 8.2c.3-.5.6-.5 1-.5h.4c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.8 1.2 1.5 2 1.9.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.5.4-1.1.6-1.8.4-1.1-.3-2.4-1-3.7-2.2-1-.9-1.8-2.1-2-3.1-.2-.7 0-1.3.3-1.8Z" fill="currentColor"/></svg>
-          </span>
-          <span class="category-content">
-            <b class="category-name">SUNTIK SALURAN</b>
-            <small class="category-description">Layanan pengikut untuk saluran WhatsApp</small>
-          </span>
-        </button>
-
-        <button id="openGameTopup" class="category-bar" type="button" aria-label="Buka katalog TOP UP GAME">
+        <a href="/layanan?k=tp" class="category-bar" aria-label="Buka Top Up dan Produk Digital">
           <span class="category-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 8.5h11a4 4 0 0 1 3.8 5.2l-1 3.2a2.5 2.5 0 0 1-4.2 1l-2.1-2.1h-4l-2.1 2.1a2.5 2.5 0 0 1-4.2-1l-1-3.2a4 4 0 0 1 3.8-5.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11v4M6 13h4m5-1h.01M17 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
           </span>
           <span class="category-content">
-            <b class="category-name">TOP UP GAME</b>
-            <small class="category-description">Top up game favorit dengan praktis</small>
+            <b class="category-name">TOP UP & PRODUK</b>
+            <small class="category-description">Game, pulsa, data, premium, voucher</small>
           </span>
-        </button>
+        </a>
 
 
       </div>
@@ -1110,63 +1100,7 @@ html body .nokos-copy-button{background:var(--rks-red)!important;color:#fff!impo
     </section>
   </section>
 <!-- HALAMAN LAYANAN SUNTIK SALURAN WHATSAPP -->
-  <section id="whatsappServiceView" class="hidden">
-    <div class="page-navigation">
-      <button id="backWaServices" class="icon-button" type="button"
-        aria-label="Kembali ke halaman utama">←</button>
-    </div>
-
-    <section class="panel wa-service-panel">
-      <p class="eyebrow">LAYANAN WHATSAPP</p>
-      <h2>Suntik Saluran WhatsApp</h2>
-      <p class="muted">Pilih layanan, masukkan tautan saluran, lalu tentukan jumlah sesuai batas pesanan.</p>
-
-      <div id="waOrderSuccess" class="wa-order-success hidden" role="status" aria-live="polite"></div>
-
-<form id="waServiceForm">
-        <label class="wa-label" id="waLinkLabel" for="waChannelLink">Link Saluran</label>
-        <input id="waChannelLink" class="wa-link-input" type="url"
-          placeholder="https://whatsapp.com/channel/..." required maxlength="500"
-          autocomplete="url">
-        <div id="waFollowerExampleWrap" class="wa-example-actions">
-          <button id="waShowFollowerExample" class="wa-example-trigger" type="button">
-            <span><b>Lihat Contoh Link Saluran</b><small>Contoh untuk layanan suntik pengikut</small></span><span aria-hidden="true">›</span>
-          </button>
-        </div>
-<div class="wa-fields-row">
-          <label class="wa-label" for="waQuantity">
-            <span id="waQuantityLabel">Jumlah Pengikut</span>
-            <input id="waQuantity" type="number" inputmode="numeric"
-              min="10" max="20000" step="1" placeholder="Masukkan jumlah" required>
-          </label>
-
-          <div class="wa-total-wrap">
-            <span class="wa-label">Total Harga</span>
-            <output id="waTotalPrice" class="wa-total-price">Rp0</output>
-          </div>
-        </div>
-
-        <div class="wa-limits" id="waLimits">MIN: 10 <span>•</span> MAX: 20.000</div>
-
-<p id="waValidationMessage" class="wa-validation" aria-live="polite"></p>
-        <button id="waBuyButton" class="wa-buy-button" type="submit" disabled>
-          Bayar
-        </button>
-      </form>
-
-      <dialog id="waFollowerExampleDialog" class="wa-example-dialog" aria-labelledby="waFollowerExampleTitle">
-        <div class="wa-example-header">
-          <div><p class="eyebrow">PANDUAN LINK</p><h3 id="waFollowerExampleTitle">Contoh Link Saluran Khusus Layanan Suntik Whatsapp</h3></div>
-          <button class="wa-example-close" type="button" data-close-wa-dialog="waFollowerExampleDialog" aria-label="Tutup">×</button>
-        </div>
-        <section class="wa-example-section">
-          <p class="wa-example-url">https://whatsapp.com/channel/XXXXXXXXXX</p>
-          <p class="wa-example-conclusion"><b>Kesimpulan:</b> Hanya butuh link saluran.</p>
-        </section>
-      </dialog>
-
-</section>
-  </section>
+  
 
   <!-- HALAMAN TIPS NOKOS -->
   <section id="nokosTipsView" class="hidden">

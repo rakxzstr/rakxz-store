@@ -77,6 +77,10 @@
     {
       "source": "/history",
       "destination": "/history.html"
+    },
+    {
+      "source": "/layanan",
+      "destination": "/layanan.html"
     }
   ],
   "redirects": [

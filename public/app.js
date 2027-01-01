@@ -472,7 +472,7 @@ function show(id) {
     "gameCatalogView",
     "gameTopupView",
     "gameTopupPaymentView",
-    "whatsappServiceView",
+
     "requestPanel",
     "paymentPanel",
     "successPanel",
@@ -503,7 +503,7 @@ window.rakxzHandleGlobalBack = () => {
     "homeView","apkBugView","syamView","villainCrashView","villainCrashRequestView",
     "vorcelightView","vorcelightPaymentView","nokosView","nokosTipsView",
     "requestPanel","paymentPanel","successPanel","syamWhatsappView","nokosWhatsappView",
-    "gameCatalogView","gameTopupView","gameTopupPaymentView","whatsappServiceView"
+    "gameCatalogView","gameTopupView","gameTopupPaymentView"
   ].find(id => $(id) && !$(id).classList.contains("hidden"));
   const targets = {
     apkBugView: "homeView",
@@ -522,7 +522,6 @@ window.rakxzHandleGlobalBack = () => {
     gameCatalogView: "homeView",
     gameTopupView: "gameCatalogView",
     gameTopupPaymentView: "gameTopupView",
-    whatsappServiceView: "homeView"
   };
   if (!visibleView || visibleView === "homeView") return false;
   show(targets[visibleView] || "homeView");
@@ -2307,103 +2306,17 @@ async function purchaseGameTopup() {
   }
 }
 
-function updateWaServicePrice() {
-  const quantity = Number($("waQuantity")?.value || 0);
-  const valid = Number.isInteger(quantity) && quantity >= 10 && quantity <= 20000;
-  const total = valid ? quantity * 75 : 0;
-  if ($("waTotalPrice")) $("waTotalPrice").textContent = money(total);
-  if ($("waBuyButton")) $("waBuyButton").disabled = !valid;
-  if ($("waValidationMessage")) $("waValidationMessage").textContent =
-    quantity && !valid ? "Jumlah minimal 10 dan maksimal 20.000." : "";
-  return valid ? { quantity, total } : null;
-}
 
-async function submitWaServiceOrder(event) {
-  event.preventDefault();
-  const form = $("waServiceForm");
-  const button = $("waBuyButton");
-  const link = $("waChannelLink").value.trim();
-  const pricing = updateWaServicePrice();
-  if (!pricing) return;
-  let parsed;
-  try { parsed = new URL(link); } catch {}
-  if (!parsed || !["http:", "https:"].includes(parsed.protocol) ||
-      parsed.hostname.replace(/^www\./, "") !== "whatsapp.com" ||
-      !parsed.pathname.startsWith("/channel/")) {
-    $("waValidationMessage").textContent = "Masukkan link Saluran WhatsApp yang valid.";
-    return;
-  }
-  const original = button.textContent;
-  button.disabled = true;
-  button.textContent = "Memproses...";
-  $("waValidationMessage").textContent = "Memeriksa saldo wallet...";
-  try {
-    const token = await getBuyerAccessToken();
-    const response = await fetch("/api/create-whatsapp-service-order", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ channelLink: link, quantity: pricing.quantity })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ok) throw new Error(result.error || "Pesanan Suntik Saluran gagal dibuat.");
-    $("waOrderSuccess").classList.remove("hidden");
-    window.rakxzReceipt($("waOrderSuccess"), {
-      title: "Order Berhasil",
-      subtitle: "Pembayaran sudah diterima.",
-      total: money(result.total || pricing.total),
-      status: "Menunggu diproses",
-      tone: "wait",
-      orderId: result.orderId,
-      rows: [
-        ["ID Order", result.orderId || "-"],
-        ["Layanan", "Suntik Pengikut Saluran"],
-        ["Jumlah", pricing.quantity.toLocaleString("id-ID")],
-        ["Link saluran", link],
-        ["Tanggal", formatOrderDate(new Date().toISOString())],
-        ["Pembayaran", "Saldo wallet"],
-        ["Sisa saldo", result.balance === undefined ? "" : money(result.balance)]
-      ],
-      note: "Admin akan memproses pesanan ini secara manual.",
-      actions: [
-        { label: "Riwayat Order", href: "/history.html", main: true },
-        { label: "Pesan lagi", onClick: () => $("openWaServices").click() }
-      ]
-    });
-    form.classList.add("hidden");
-    $("waValidationMessage").textContent = "Pesanan berhasil dibuat. Admin akan memprosesnya secara manual.";
-    window.dispatchEvent(new CustomEvent("rakxz:balance-updated", { detail: { balance: result.balance } }));
-  } catch (error) {
-    $("waValidationMessage").textContent = error.message || "Gagal membuat pesanan.";
-  } finally {
-    button.disabled = false;
-    button.textContent = original;
-  }
-}
 
 $("openGameTopup")?.addEventListener("click", async () => {
   hideStoreClosedMessage();
   show("gameCatalogView");
   await loadGameCatalog();
 });
-$("openWaServices")?.addEventListener("click", () => {
-  hideStoreClosedMessage();
-  $("waOrderSuccess")?.classList.add("hidden");
-  $("waServiceForm")?.classList.remove("hidden");
-  if ($("waChannelLink")) $("waChannelLink").value = "";
-  if ($("waQuantity")) $("waQuantity").value = "";
-  if ($("waTotalPrice")) $("waTotalPrice").textContent = "Rp0";
-  if ($("waBuyButton")) $("waBuyButton").disabled = true;
-  if ($("waValidationMessage")) $("waValidationMessage").textContent = "";
-  show("whatsappServiceView");
-});
 $("backGameHome")?.addEventListener("click", () => show("homeView"));
 $("backGameCatalog")?.addEventListener("click", () => show("gameCatalogView"));
-$("backWaServices")?.addEventListener("click", () => show("homeView"));
 $("gameCheckoutPayButton")?.addEventListener("click", purchaseGameTopup);
 $("backGameCheckout")?.addEventListener("click", () => show("gameTopupView"));
-$("waQuantity")?.addEventListener("input", updateWaServicePrice);
-$("waServiceForm")?.addEventListener("submit", submitWaServiceOrder);
-$("waShowFollowerExample")?.addEventListener("click", () => $("waFollowerExampleDialog")?.showModal());
 document.querySelectorAll("[data-close-wa-dialog]").forEach(button => {
   button.addEventListener("click", () => $(button.dataset.closeWaDialog)?.close());
 });
@@ -2419,7 +2332,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Dibuka dari ikon di beranda: langsung ke kategori yang dipilih.
   const category = {
     apk: "openSyam",
-    suntik: "openWaServices",
     game: "openGameTopup"
   }[new URLSearchParams(location.search).get("p")];
 

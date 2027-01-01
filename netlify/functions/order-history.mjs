@@ -1,5 +1,36 @@
 
 import { db, json } from "./_shared.mjs";
+import { sync } from "./ppob.mjs";
+
+const PPOB_STATUS = {
+  ordering: "Diproses", processing: "Diproses", success: "Berhasil",
+  refunded: "Gagal, saldo kembali", review: "Sedang Dicek Admin"
+};
+const PPOB_PRODUCT = { tp: "TOP UP GAME", pd: "PULSA & DATA", ap: "APLIKASI PREMIUM", vc: "VOUCHER" };
+
+// Status diperbarui saat riwayat dibuka, lalu dibaca ulang.
+async function ppobHistory(supabase, buyerId) {
+  const read = () => supabase.from("ppob_orders").select("*").eq("buyer_id", buyerId)
+    .order("created_at", { ascending: false }).limit(100);
+  let { data, error } = await read();
+  if (error) { console.error("ORDER HISTORY PPOB:", error.message); return []; }
+  const open = (data || []).filter(o => ["ordering", "processing"].includes(o.status)).slice(0, 5);
+  if (open.length) {
+    await Promise.all(open.map(o => sync(supabase, o).catch(e => console.error("PPOB sync:", e.message))));
+    ({ data } = await read());
+  }
+  return (data || []).map(o => ({
+    order_id: o.order_id,
+    product: PPOB_PRODUCT[o.kind],
+    license: o.name + (o.sn ? ` · SN: ${o.sn}` : ""),
+    price: o.price,
+    payment_total: o.price,
+    payment_status: o.status === "refunded" ? "refund" : "paid",
+    username: [o.target, o.zone].filter(Boolean).join(" / "),
+    status: PPOB_STATUS[o.status],
+    created_at: o.created_at
+  }));
+}
 
 const SYAM_COMPLETED_STATUSES = [
   "Berhasil",
@@ -171,7 +202,7 @@ export async function handler(event) {
     });
 
     const allOrders = safeOrders
-      .concat((otpOrders || []).map(toHistory))
+      .concat((otpOrders || []).map(toHistory), await ppobHistory(supabase, buyerId))
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 
     return json(200, {
