@@ -3,13 +3,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const $ = id => document.getElementById(id);
 const supabase = window.rakxzSupabaseClient || createClient(window.RAKXZ_SUPABASE_URL, window.RAKXZ_SUPABASE_KEY);
 const rupiah = n => "Rp" + Number(n).toLocaleString("id-ID");
-const KINDS = {
-  tp: ["Game", '<path d="M7 8h10a4 4 0 0 1 4 5l-1 4a2 2 0 0 1-3.4 1L14 16h-4l-2.6 2A2 2 0 0 1 4 17l-1-4a4 4 0 0 1 4-5ZM8 11v4M6 13h4M16 12h.01M18 14h.01"/>'],
-  pd: ["Pulsa & Data", '<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/>'],
-  ap: ["Premium", '<path d="m3 7 5 4 4-7 4 7 5-4-2 12H5Z"/>'],
-  vc: ["Voucher", '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4ZM14 7v10"/>'],
-  bl: ["Tagihan", '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6M9 16h3"/>']
-};
+// Kategori dipilih dari dashboard lewat ?k=.
+const KINDS = { tp: "Top Up Game", pd: "Pulsa & Data", ap: "Aplikasi Premium", vc: "Voucher", bl: "Tagihan" };
 const NOTES = { tp: "Pilih game", pd: "Pilih operator", ap: "Pilih aplikasi", vc: "Pilih voucher" };
 let kind = new URLSearchParams(location.search).get("k"), group = null, items = [], current = null, orderKey = "";
 if (!KINDS[kind]) kind = "tp";
@@ -60,9 +55,8 @@ async function load() {
   const wanted = kind;
   group = null; items = []; $("grid").replaceChildren(); $("search").value = "";
   $("info").textContent = "Memuat produk…";
-  [...$("tabs").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === wanted));
   $("search").hidden = wanted === "bl";
-  if (wanted === "bl") { $("heading").textContent = "Tagihan"; $("back").hidden = true; $("info").textContent = "Pembayaran tagihan segera hadir."; return; }
+  if (wanted === "bl") { $("heading").textContent = ""; $("back").hidden = true; $("info").textContent = "Pembayaran tagihan segera hadir."; return; }
   try {
     const response = await fetch("/api/ppob?action=products&kind=" + wanted);
     const data = await response.json();
@@ -116,14 +110,8 @@ $("pay").onclick = async () => {
   } catch (e) { $("message").textContent = e.message; }
 };
 
-for (const [key, [label, icon]] of Object.entries(KINDS)) {
-  const button = el("button", "");
-  button.type = "button"; button.dataset.kind = key;
-  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + "</svg>";
-  button.append(label);
-  button.onclick = () => { kind = key; load(); };
-  $("tabs").append(button);
-}
+$("title").textContent = KINDS[kind];
+document.title = KINDS[kind] + " — RAKXZ STORE";
 $("search").oninput = render;
 $("back").onclick = () => { group = null; render(); };
 load();
