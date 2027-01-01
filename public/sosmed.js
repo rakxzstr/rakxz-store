@@ -41,7 +41,11 @@ async function loadPlatforms() {
       const node = button("card", p.key, () => pickPlatform(p));
       const mark = el("span", "badge", badge[0]);
       mark.style.setProperty("--c", badge[1]);
-      node.append(mark, el("span", "", name));
+      // Ikon resmi dari Google Play; lencana huruf hanya kalau gagal dimuat.
+      const icon = el("img", "app-icon");
+      icon.alt = ""; icon.src = "/api/ppob?action=logo&game=" + encodeURIComponent(name);
+      icon.onerror = () => icon.replaceWith(mark);
+      node.append(icon, el("span", "", name));
       return node;
     }));
     $("info").textContent = platforms.length ? "" : "Layanan belum tersedia.";

@@ -46,3 +46,4 @@ html:not(#_):not(#__):not(#___):not(#____) body dialog#buy .actions button:disab
 dialog#buy input{background:#fff;color:#101b2d;border:1px solid #d5ddea;border-radius:10px;padding:10px;box-sizing:border-box}
 html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .badge{display:grid!important;place-items:center!important;line-height:1!important;margin:0!important}
 #typeStep,#serviceStep{margin-top:18px}
+.app-icon{width:42px;height:42px;border-radius:12px;object-fit:cover}
