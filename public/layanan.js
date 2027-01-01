@@ -15,22 +15,24 @@ let kind = new URLSearchParams(location.search).get("k"), group = null, items = 
 if (!KINDS[kind]) kind = "tp";
 
 const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || "" });
-const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// Logo: dari penyedia, lalu /images/games/<nama>.png, lalu inisial.
+// Logo: dari penyedia, lalu Google Play (khusus game), lalu inisial.
 function logo(name, image) {
   const fallback = () => el("span", "logo", name.split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase());
   const img = el("img", "logo");
   img.alt = ""; img.loading = "lazy";
-  img.src = image || "/images/games/" + slug(name) + ".png";
+  const known = window.RAKXZ_GAME_LOGOS || {};
+  const key = Object.keys(known).find(k => name.toLowerCase().includes(k));
+  img.src = image || (kind !== "tp" ? "" : key ? known[key] : "/api/ppob?action=logo&game=" + encodeURIComponent(name));
+  if (!img.getAttribute("src")) return fallback();
   img.onerror = () => img.replaceWith(fallback());
   return img;
 }
 
-function card(name, image, price, onClick) {
+function card(name, image, price, onClick, brand) {
   const button = el("button", "card");
   button.type = "button";
-  button.append(logo(name, image), el("span", "", name));
+  button.append(logo(brand || name, image), el("span", "", name));
   if (price) button.append(el("strong", "", price));
   button.onclick = onClick;
   return button;
@@ -48,7 +50,7 @@ function render() {
   } else {
     cards = items.filter(p => (group === null || p.group === group) && (p.name + " " + p.group).toLowerCase().includes(query))
       .sort((a, b) => a.price - b.price).slice(0, 200)
-      .map(p => card(p.name, p.image, rupiah(p.price), () => open(p)));
+      .map(p => card(p.name, p.image, rupiah(p.price), () => open(p), p.group));
   }
   $("grid").replaceChildren(...cards);
   $("info").textContent = cards.length ? "" : "Produk belum tersedia.";
@@ -107,7 +109,6 @@ $("check").onclick = async () => {
 };
 
 $("pay").onclick = async () => {
-  if (!confirm("Bayar " + rupiah(current.price) + " untuk " + current.name + "? Pastikan tujuan sudah benar.")) return;
   $("pay").disabled = true; $("message").textContent = "Memproses…";
   try {
     await post({ action: "order", id: orderKey, price: current.price, ...form() });

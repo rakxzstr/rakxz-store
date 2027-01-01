@@ -18,3 +18,34 @@ html:not(#_):not(#__):not(#___):not(#____) body #tabs button[aria-pressed=true]{
 #buy input{width:100%}
 .actions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
 [hidden]{display:none!important}
+
+/* Suntik Sosmed */
+.step{display:flex;align-items:center;gap:8px;font-size:15px;margin:16px 0 10px}
+.step:first-child{margin-top:0}
+.step b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2450d6;color:#fff;font-size:12px}
+#platforms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#platforms .card{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin:0;padding:10px 3px!important;font-size:11px!important;overflow-wrap:anywhere}
+.badge{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--c);color:#fff!important;-webkit-text-fill-color:#fff;font-weight:800;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .chip{width:auto;margin:0;padding:8px 14px!important;border-radius:99px!important;font-size:12px!important}
+html:not(#_):not(#__):not(#___):not(#____) body :is(#platforms,#types) button[aria-pressed=true]{background:#2450d6!important;color:#fff!important}
+#services{display:grid;gap:8px}
+#services .service{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;padding:12px!important;text-align:left}
+.service span{display:grid;gap:4px;min-width:0}
+.service b{font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+.service small{font-size:11px;font-weight:500;opacity:.75}
+.service strong{display:grid;flex:none;text-align:right;font-size:13px}
+.total{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+/* Tema situs mewarnai semua span dan dialog, jadi lencana dan kotak bayar dipertegas. */
+html:not(#_):not(#__):not(#___):not(#____) body .badge{background:var(--c)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;width:42px;height:42px;padding:0!important;border:0!important;white-space:nowrap}
+.step,.step:first-child{margin-top:16px}
+.panel>.step:first-child{margin-top:0}
+html:not(#_):not(#__):not(#___):not(#____) body dialog#buy{background:#fff!important;color:#101b2d!important}
+html:not(#_):not(#__):not(#___):not(#____) body dialog#buy :is(h3,p,label,strong,form){background:transparent!important;color:#101b2d!important;-webkit-text-fill-color:#101b2d}
+html[data-theme=dark]:not(#_):not(#__):not(#___):not(#____) body dialog#buy,html.rk-dark:not(#_):not(#__):not(#___):not(#____) body dialog#buy{background:#131c2e!important}
+html:not(#_):not(#__):not(#___):not(#____) body dialog#buy .actions button{background:#eef2f8!important;color:#101b2d!important;-webkit-text-fill-color:#101b2d;border:1px solid #d5ddea!important;box-shadow:none!important;width:100%;margin:0}
+html:not(#_):not(#__):not(#___):not(#____) body dialog#buy .actions button.primary{background:#0b5fd0!important;color:#fff!important;-webkit-text-fill-color:#fff;border-color:#0b5fd0!important}
+html:not(#_):not(#__):not(#___):not(#____) body dialog#buy .actions button:disabled{opacity:.45}
+dialog#buy input{background:#fff;color:#101b2d;border:1px solid #d5ddea;border-radius:10px;padding:10px;box-sizing:border-box}
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) body .badge{display:grid!important;place-items:center!important;line-height:1!important;margin:0!important}
+#typeStep,#serviceStep{margin-top:18px}

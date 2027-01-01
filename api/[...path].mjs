@@ -1,6 +1,7 @@
 
 import * as otp from "../netlify/functions/otp.mjs";
 import * as ppob from "../netlify/functions/ppob.mjs";
+import * as smm from "../netlify/functions/smm.mjs";
 import * as ipLokasi from "../netlify/functions/ip-lokasi.mjs";
 import * as appVersion from "../netlify/functions/app-version.mjs";
 import * as adminDeviceList from "../netlify/functions/admin-device-list.mjs";
@@ -49,6 +50,7 @@ import { db } from "../netlify/functions/_shared.mjs";
 const functions = {
   "otp": otp.handler,
   "ppob": ppob.handler,
+  "smm": smm.handler,
   "admin-device-list": adminDeviceList.handler,
   "admin-device-login": adminDeviceLogin.handler,
   "admin-device-login-approval": adminDeviceLoginApproval.handler,

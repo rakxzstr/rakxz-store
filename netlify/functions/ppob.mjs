@@ -3,6 +3,7 @@
 import { randomUUID, randomInt } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 import { sendReceipt } from "./_receipt.mjs";
+import { gameLogo } from "./_gamelogo.mjs";
 
 const BASE = "https://www.ditznesia.com/api/dev";
 const MARKUP = 1000;
@@ -142,6 +143,15 @@ export async function handler(event) {
       const rows = must(await sb.from("ppob_orders").select("*").eq("provider_order_id", providerId).eq("status", "processing"));
       for (const order of rows || []) await sync(sb, order);
       return json(200, { ok: true });
+    }
+    // Ikon game untuk <img src>; disimpan di CDN supaya Google Play jarang dipanggil.
+    if (event.httpMethod === "GET" && q.action === "logo") {
+      const name = String(q.game || "").trim().slice(0, 60);
+      const image = name ? await gameLogo(name).catch(() => "") : "";
+      return { statusCode: image ? 302 : 404, body: "", headers: {
+        ...(image ? { Location: image } : {}),
+        "Cache-Control": image ? "public, s-maxage=604800, max-age=86400" : "public, max-age=600"
+      } };
     }
     if (event.httpMethod === "GET" && q.action === "products") {
       if (!KINDS.includes(q.kind)) return json(400, { error: "Kategori tidak tersedia." });

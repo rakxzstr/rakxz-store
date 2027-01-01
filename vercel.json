@@ -81,6 +81,10 @@
     {
       "source": "/layanan",
       "destination": "/layanan.html"
+    },
+    {
+      "source": "/sosmed",
+      "destination": "/sosmed.html"
     }
   ],
   "redirects": [
@@ -92,6 +96,18 @@
     {
       "source": "/store",
       "destination": "/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/produk",
+      "has": [
+        {
+          "type": "query",
+          "key": "p",
+          "value": "suntik"
+        }
+      ],
+      "destination": "/sosmed",
       "permanent": false
     }
   ],

@@ -224,7 +224,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
     const changed = new Map(); // elemen -> properti yang kita ubah
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
-    const skip = el => SKIP.test(el.tagName) || el.closest('.home-hero,.home-ico,#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
+    const skip = el => SKIP.test(el.tagName) || el.closest('.home-hero,.home-ico,#buy,.badge,#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
 
     const restore = el => {
       const list = changed.get(el);

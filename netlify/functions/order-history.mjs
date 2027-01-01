@@ -1,6 +1,7 @@
 
 import { db, json } from "./_shared.mjs";
 import { sync } from "./ppob.mjs";
+import { sync as syncSmm } from "./_ditznesia.mjs";
 
 const PPOB_STATUS = {
   ordering: "Diproses", processing: "Diproses", success: "Berhasil",
@@ -28,6 +29,30 @@ async function ppobHistory(supabase, buyerId) {
     payment_status: o.status === "refunded" ? "refund" : "paid",
     username: [o.target, o.zone].filter(Boolean).join(" / "),
     status: PPOB_STATUS[o.status],
+    created_at: o.created_at
+  }));
+}
+
+const SMM_STATUS = {
+  ordering: "Diproses", pending: "Menunggu", processing: "Diproses", in_progress: "Diproses",
+  success: "Berhasil", completed: "Selesai", partial: "Sebagian", canceled: "Dibatalkan, saldo kembali",
+  failed: "Gagal, saldo kembali", refunded: "Saldo kembali", review: "Sedang Dicek Admin"
+};
+
+async function smmHistory(supabase, buyerId) {
+  await syncSmm(supabase, buyerId, "smm").catch(e => console.error("SMM sync:", e.message));
+  const { data, error } = await supabase.from("ditz_orders").select("*").eq("buyer_id", buyerId)
+    .eq("kind", "smm").order("created_at", { ascending: false }).limit(100);
+  if (error) { console.error("ORDER HISTORY SMM:", error.message); return []; }
+  return (data || []).map(o => ({
+    order_id: "SMM-" + o.id.replace(/-/g, "").slice(0, 10).toUpperCase(),
+    product: "SUNTIK SOSMED",
+    license: `${o.name} · Jumlah ${o.quantity}` + (o.refunded ? ` · Saldo kembali Rp${Number(o.refunded).toLocaleString("id-ID")}` : ""),
+    price: o.price,
+    payment_total: o.price,
+    payment_status: Number(o.refunded) >= Number(o.price) ? "refund" : "paid",
+    username: o.target,
+    status: SMM_STATUS[o.status] || o.status,
     created_at: o.created_at
   }));
 }
@@ -202,7 +227,7 @@ export async function handler(event) {
     });
 
     const allOrders = safeOrders
-      .concat((otpOrders || []).map(toHistory), await ppobHistory(supabase, buyerId))
+      .concat((otpOrders || []).map(toHistory), await ppobHistory(supabase, buyerId), await smmHistory(supabase, buyerId))
       .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 
     return json(200, {
