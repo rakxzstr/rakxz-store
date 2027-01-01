@@ -1,0 +1,20 @@
+/* Warna, huruf, dan kotak mengikuti style.css + neobrutalism.css; di sini hanya tata letak. */
+.layanan{max-width:992px;margin:0 auto;padding:16px 14px 32px}
+.layanan .hero{padding:20px;margin:0 0 16px}
+.layanan .panel{padding:14px!important}
+#tabs,#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+@media(min-width:700px){#grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#tabs button,#grid .card{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;margin:0;padding:8px 3px!important;text-align:center;font-size:11px!important;line-height:1.25;overflow-wrap:anywhere}
+html:not(#_):not(#__):not(#___):not(#____) body #tabs button[aria-pressed=true]{background:#2450d6!important;color:#fff!important}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#search{width:100%;margin:14px 0 8px}
+#heading{font-size:16px;margin:10px 0}
+.logo{width:100%;max-width:56px;aspect-ratio:1;border-radius:12px;object-fit:cover;display:grid;place-items:center;background:#eef2ff;color:#2450d6;font-weight:800;font-size:16px}
+#grid strong{margin-top:auto;font-size:11px}
+#buy{width:min(92vw,400px);border:0;border-radius:16px;padding:18px}
+#buy::backdrop{background:#0009}
+#buy label{display:block;margin-top:10px}
+#buy input{width:100%}
+.actions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+[hidden]{display:none!important}

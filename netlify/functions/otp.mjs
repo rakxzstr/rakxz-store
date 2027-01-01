@@ -1,6 +1,7 @@
 // NOKOS otomatis via Ditznesia. API key hanya ada di server (env DITZNESIA_API_KEY).
 import { randomUUID } from "node:crypto";
 import { db, json } from "./_shared.mjs";
+import { sendReceipt } from "./_receipt.mjs";
 
 const BASE = "https://www.ditznesia.com/api/dev";
 const MARKUP = 1000;
@@ -65,6 +66,12 @@ async function sync(sb, order) {
     must(await sb.from("otp_orders")
       .update({ status: "success", otp, sms_text: info.sms_text || null })
       .eq("id", order.id).is("refunded_at", null));
+    // Struk hanya saat OTP pertama masuk, bukan saat kirim ulang.
+    if (order.status === "pending") await sendReceipt("ORDER BERHASIL", [
+      ["ID Order", "NKS-" + order.id.replace(/-/g, "").slice(0, 10).toUpperCase()],
+      ["Produk", "NOKOS " + order.service_name], ["Negara", order.country_name],
+      ["Total", "Rp" + Number(order.price).toLocaleString("id-ID")], ["Pembayaran", "Saldo wallet (LUNAS)"]
+    ]);
   } else if (order.status === "pending") {
     if (info.status === "canceled") await refund(sb, order.id);
     else if (expired) {

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top Up & Produk Digital — RAKXZ STORE</title>
+<script src="/rk-ui.js?v=381"></script>
+<meta name="theme-color" content="#07111f">
+<link rel="stylesheet" href="/style.css?v=neo-public-20261224">
+<link rel="stylesheet" href="/neobrutalism.css?v=logo-besar-20261226">
+<link rel="stylesheet" href="/layanan.css?v=3">
+</head>
+<body>
+<header class="top"><a class="brand" href="/dashboard">RAKXZ <span>STORE</span></a><span class="tag">TOP UP</span></header>
+<main class="layanan">
+  <section class="hero"><p class="eyebrow">PRODUK DIGITAL</p><h1>Top Up &amp; Produk Digital</h1><p class="muted">Bayar pakai saldo wallet · <a href="/deposit">Isi saldo</a></p></section>
+  <section class="panel">
+  <nav id="tabs" aria-label="Kategori"></nav>
+  <input id="search" type="search" placeholder="Cari game atau produk…" autocomplete="off">
+  <button id="back" type="button" hidden>← Semua</button>
+  <h2 id="heading"></h2>
+  <p id="info" role="status"></p>
+  <div id="grid"></div>
+  </section>
+</main>
+<dialog id="buy">
+  <form method="dialog">
+    <h3 id="itemName"></h3>
+    <p id="itemPrice"></p>
+    <label id="targetLabel"><span></span><input id="target" autocomplete="off"></label>
+    <label id="zoneLabel">Zone ID<input id="zone" autocomplete="off"></label>
+    <button id="check" type="button">Cek nama akun</button>
+    <p id="message" role="status"></p>
+    <div class="actions"><button value="close">Batal</button><button id="pay" class="primary" type="button">Bayar sekarang</button></div>
+  </form>
+</dialog>
+<script src="/supabase-config.js"></script>
+<script type="module" src="/buyer-shell.js?v=beranda-380"></script>
+<script type="module" src="/layanan.js?v=3"></script>
+<script src="/emergency-lockdown.js?v=20261227-autologout"></script>
+</body>
+</html>
