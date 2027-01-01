@@ -136,7 +136,7 @@ function combo(id, onChange) {
     const term = clean(input.value.trim());
     const found = items.filter(item => clean(item.label).includes(term));
     cursor = -1;
-    panel.replaceChildren(...found.slice(0, 150).map(item => {
+    panel.replaceChildren(...found.map(item => {
       const button = element("button", item.label);
       button.type = "button";
       button.tabIndex = -1;

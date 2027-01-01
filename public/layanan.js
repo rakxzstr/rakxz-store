@@ -20,7 +20,14 @@ function logo(name, image) {
   const key = Object.keys(known).find(k => name.toLowerCase().includes(k));
   img.src = image || (kind !== "tp" ? "" : key !== undefined ? known[key] : "/api/ppob?action=logo&game=" + encodeURIComponent(name));
   if (!img.getAttribute("src")) return fallback();
-  img.onerror = () => img.replaceWith(fallback());
+  // Game yang ikonnya dicari otomatis dan ternyata tidak ada, disembunyikan dari daftar game.
+  const auto = kind === "tp" && !image && key === undefined;
+  if (auto) img.loading = "eager";
+  img.onerror = () => {
+    const tile = img.closest(".card");
+    if (auto && group === null && tile) tile.remove();
+    else img.replaceWith(fallback());
+  };
   return img;
 }
 
@@ -44,7 +51,7 @@ function render() {
     cards = groups.map(p => card(p.group, p.image, "", () => { group = p.group; render(); scrollTo(0, 0); }));
   } else {
     cards = items.filter(p => (group === null || p.group === group) && (p.name + " " + p.group).toLowerCase().includes(query))
-      .sort((a, b) => a.price - b.price).slice(0, 200)
+      .sort((a, b) => a.price - b.price)
       .map(p => card(p.name, p.image, rupiah(p.price), () => open(p), p.group));
   }
   $("grid").replaceChildren(...cards);
@@ -62,7 +69,11 @@ async function load() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error);
     if (wanted !== kind) return;
-    items = data.products; render();
+    // Game tanpa ikon tidak ditampilkan.
+    const known = window.RAKXZ_GAME_LOGOS || {};
+    items = wanted !== "tp" ? data.products : data.products.filter(p =>
+      p.image || known[Object.keys(known).find(k => p.group.toLowerCase().includes(k))] !== "");
+    render();
   } catch (e) {
     if (wanted === kind) $("info").textContent = e.message || "Gagal memuat produk.";
   }

@@ -81,7 +81,7 @@ async function pickType(value) {
 
 function render() {
   const query = $("search").value.trim().toLowerCase();
-  const shown = services.filter(s => s.name.toLowerCase().includes(query)).sort((a, b) => a.per1000 - b.per1000).slice(0, 150);
+  const shown = services.filter(s => s.name.toLowerCase().includes(query)).sort((a, b) => a.per1000 - b.per1000);
   $("services").replaceChildren(...shown.map(s => {
     const node = button("service", String(s.id), () => open(s));
     const text = el("span", "");
