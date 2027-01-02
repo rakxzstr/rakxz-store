@@ -4,8 +4,8 @@ const $ = id => document.getElementById(id);
 const supabase = window.rakxzSupabaseClient || createClient(window.RAKXZ_SUPABASE_URL, window.RAKXZ_SUPABASE_KEY);
 const rupiah = n => "Rp" + Number(n).toLocaleString("id-ID");
 // Kategori dipilih dari dashboard lewat ?k=.
-const KINDS = { tp: "Top Up Game", pd: "Pulsa & Data", ap: "Aplikasi Premium", vc: "Voucher", bl: "Tagihan" };
-const NOTES = { tp: "Pilih game", pd: "Pilih operator", ap: "Pilih aplikasi", vc: "Pilih voucher" };
+const KINDS = { tp: "Top Up Game", ap: "Aplikasi Premium" };
+const NOTES = { tp: "Pilih game", ap: "Pilih aplikasi" };
 let kind = new URLSearchParams(location.search).get("k"), group = null, items = [], current = null, orderKey = "";
 if (!KINDS[kind]) kind = "tp";
 
@@ -69,8 +69,6 @@ async function load() {
   const wanted = kind;
   group = null; items = []; $("grid").replaceChildren(); $("search").value = "";
   $("info").textContent = "Memuat produk…";
-  $("search").hidden = wanted === "bl";
-  if (wanted === "bl") { $("heading").textContent = ""; $("back").hidden = true; $("info").textContent = "Pembayaran tagihan segera hadir."; return; }
   try {
     const response = await fetch("/api/ppob?action=products&kind=" + wanted);
     const data = await response.json();

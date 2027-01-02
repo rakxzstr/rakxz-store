@@ -1,5 +1,5 @@
-// Produk otomatis via Ditznesia: tp = game, pd = pulsa/data, ap = premium, vc = voucher.
-// Tagihan (bl) belum dipasang: nominal tagihannya harus diverifikasi dulu agar saldo tidak salah potong.
+// Produk otomatis via Ditznesia: tp = game, ap = premium.
+// Pulsa/data (pd) dan voucher (vc) sudah tidak dijual; labelnya disimpan untuk pesanan lama.
 import { randomUUID, randomInt } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 import { sendReceipt } from "./_receipt.mjs";
@@ -7,7 +7,7 @@ import { gameLogo } from "./_gamelogo.mjs";
 
 const BASE = "https://www.ditznesia.com/api/dev";
 const MARKUP = 1000;
-const KINDS = ["tp", "pd", "ap", "vc"];
+const KINDS = ["tp", "ap"];
 const LABEL = { tp: "TOP UP GAME", pd: "PULSA & DATA", ap: "APLIKASI PREMIUM", vc: "VOUCHER" };
 
 async function ditz(path, params = {}) {
@@ -168,7 +168,7 @@ export async function handler(event) {
     const body = JSON.parse(event.body || "{}");
     if (body.action === "order") return await placeOrder(sb, auth.user.id, body);
     if (body.action === "check") {
-      if (!["tp", "pd"].includes(body.kind)) return json(400, { error: "Tidak tersedia." });
+      if (body.kind !== "tp") return json(400, { error: "Tidak tersedia." });
       const params = { code: String(body.code || ""), target: String(body.target || "") };
       const info = body.kind === "tp"
         ? await ditz("/tp-check", { ...params, zone: String(body.zone || "") })
