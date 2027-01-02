@@ -49,39 +49,40 @@ async function loadPlatforms() {
       return node;
     }));
     $("info").textContent = platforms.length ? "" : "Layanan belum tersedia.";
+    if (platforms.length) pickPlatform(platforms[0]);
   } catch (e) { $("info").textContent = e.message; }
 }
 
-function pickPlatform(p) {
-  platform = p.key; type = ""; services = []; request++;
+// Semua layanan platform langsung tampil; tombol jenis hanya untuk menyaring.
+async function pickPlatform(p) {
+  platform = p.key; type = ""; services = [];
+  const mine = ++request;
   pressed($("platforms"), platform);
-  $("serviceStep").hidden = true; $("info").textContent = "";
-  $("types").replaceChildren(...(p.types || []).map(t => {
-    const value = String(t.key ?? t);
-    const node = button("chip", value, () => pickType(value));
-    node.textContent = String(t.label ?? value);
+  const types = (p.types || []).map(t => ({ value: String(t.key ?? t), label: String(t.label ?? t.key ?? t) }));
+  $("types").replaceChildren(...[{ value: "", label: "Semua" }, ...types].map(t => {
+    const node = button("chip", t.value, () => { type = t.value; pressed($("types"), type); render(); });
+    node.textContent = t.label;
     return node;
   }));
+  pressed($("types"), "");
   $("typeStep").hidden = false;
-}
-
-async function pickType(value) {
-  type = value;
-  const mine = ++request;
-  pressed($("types"), type);
-  services = []; $("search").value = ""; $("services").replaceChildren();
+  $("search").value = ""; $("services").replaceChildren();
   $("serviceStep").hidden = false; $("info").textContent = "Memuat layanan…";
-  try {
-    const data = await api("?" + new URLSearchParams({ action: "services", platform, type }));
-    if (mine !== request) return;
-    services = data.services; markup = data.markup;
-    render();
-  } catch (e) { if (mine === request) $("info").textContent = e.message; }
+  const results = await Promise.allSettled(types.map(async t => {
+    const data = await api("?" + new URLSearchParams({ action: "services", platform: p.key, type: t.value }));
+    markup = data.markup;
+    return data.services.map(service => ({ ...service, type: t.value }));
+  }));
+  if (mine !== request) return;
+  services = results.flatMap(r => r.status === "fulfilled" ? r.value : []);
+  const failed = results.find(r => r.status === "rejected");
+  if (!services.length && failed) { $("info").textContent = failed.reason.message; return; }
+  render();
 }
 
 function render() {
   const query = $("search").value.trim().toLowerCase();
-  const shown = services.filter(s => s.name.toLowerCase().includes(query)).sort((a, b) => a.per1000 - b.per1000);
+  const shown = services.filter(s => (!type || s.type === type) && s.name.toLowerCase().includes(query)).sort((a, b) => a.per1000 - b.per1000);
   $("services").replaceChildren(...shown.map(s => {
     const node = button("service", String(s.id), () => open(s));
     const text = el("span", "");
@@ -119,7 +120,7 @@ $("pay").onclick = async () => {
   if (!total) return;
   $("pay").disabled = true; $("message").textContent = "Memproses…";
   try {
-    await api("", { id: orderId, platform, type, serviceId: current.id,
+    await api("", { id: orderId, platform, type: current.type, serviceId: current.id,
       target: $("target").value.trim(), quantity: Number($("quantity").value), price: total });
     location.href = "/history.html";
   } catch (e) { $("message").textContent = e.message; price(); }

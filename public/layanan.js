@@ -42,7 +42,8 @@ function card(name, image, price, onClick, brand) {
 
 function render() {
   const query = $("search").value.trim().toLowerCase();
-  const showGroups = group === null && !query;
+  // Top up game dipilih per game; kategori lain langsung menampilkan semua produk.
+  const showGroups = kind === "tp" && group === null && !query;
   $("back").hidden = group === null;
   $("heading").textContent = group ?? (query ? "Hasil pencarian" : NOTES[kind]);
   let cards;
@@ -50,9 +51,15 @@ function render() {
     const groups = [...new Map(items.map(p => [p.group, p])).values()].sort((a, b) => a.group.localeCompare(b.group));
     cards = groups.map(p => card(p.group, p.image, "", () => { group = p.group; render(); scrollTo(0, 0); }));
   } else {
-    cards = items.filter(p => (group === null || p.group === group) && (p.name + " " + p.group).toLowerCase().includes(query))
-      .sort((a, b) => a.price - b.price)
-      .map(p => card(p.name, p.image, rupiah(p.price), () => open(p), p.group));
+    const found = items.filter(p => (group === null || p.group === group) && (p.name + " " + p.group).toLowerCase().includes(query))
+      .sort((a, b) => (kind === "tp" ? 0 : a.group.localeCompare(b.group)) || a.price - b.price);
+    let heading = "";
+    cards = found.flatMap(p => {
+      const item = card(p.name, p.image, rupiah(p.price), () => open(p), p.group);
+      if (kind === "tp" || p.group === heading) return [item];
+      heading = p.group;
+      return [el("h3", "group-title", heading), item];
+    });
   }
   $("grid").replaceChildren(...cards);
   $("info").textContent = cards.length ? "" : "Produk belum tersedia.";
