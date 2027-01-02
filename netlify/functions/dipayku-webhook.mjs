@@ -1,6 +1,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { db, json } from "./_shared.mjs";
+import { sendReceipt } from "./_receipt.mjs";
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -13,55 +14,14 @@ function escapeHTML(value) {
 }
 
 async function sendPaymentNotification(order) {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (!botToken || !chatId) {
-    console.error("Konfigurasi Telegram belum lengkap.");
-    return;
-  }
-
-  const lines = [
-    "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
-    "",
-    `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
-    `<b>Username:</b> ${escapeHTML(order.username || "-")}`,
-    `<b>Produk:</b> ${escapeHTML(order.product)}`,
-    `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
-    `<b>Total:</b> Rp${Number(order.payment_total || 0).toLocaleString("id-ID")}`,
-    "<b>Pembayaran:</b> LUNAS"
-  ];
-
-  if (order.product === "NOKOS") {
-    lines.push(
-      "",
-      `<b>Nomor NOKOS:</b> ${escapeHTML(order.nokos_number || "Menunggu alokasi stok")}`,
-      `<b>Kode NOKOS:</b> ${escapeHTML(order.nokos_code || "Belum diisi admin")}`
-    );
-  }
-
-  try {
-    const response = await fetch(
-      `https://api.telegram.org/bot${botToken}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: lines.join("\n"),
-          parse_mode: "HTML"
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.ok) {
-      console.error("Telegram notification gagal:", result);
-    }
-  } catch (error) {
-    console.error("Telegram notification error:", error);
-  }
+  return sendReceipt("PEMBAYARAN BERHASIL", [
+    ["ID Order", order.order_id],
+    ["Username", order.username || "-"],
+    ["Produk", order.product || "-"],
+    ["Lisensi", order.license || "-"],
+    ["Total", "Rp" + Number(order.payment_total || 0).toLocaleString("id-ID")],
+    ["Pembayaran", "LUNAS"]
+  ]);
 }
 
 async function processWalletDeposit(supabase, data) {
