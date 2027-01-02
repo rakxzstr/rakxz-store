@@ -1,5 +1,6 @@
 
 import { db, json } from "./_shared.mjs";
+import { sendReceipt } from "./_receipt.mjs";
 
 function getBearerToken(event) {
   const authorization =
@@ -21,45 +22,14 @@ function escapeHTML(value) {
 }
 
 async function notifyTelegram(order) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (!token || !chatId) return;
-
-  const message = [
-    "<b>RAKXZ STORE — PEMBAYARAN BERHASIL</b>",
-    "",
-    `<b>ID Order:</b> ${escapeHTML(order.order_id)}`,
-    `<b>Produk:</b> ${escapeHTML(order.product)}`,
-    `<b>Lisensi:</b> ${escapeHTML(order.license)}`,
-    `<b>Total:</b> Rp${Number(order.payment_total || 0).toLocaleString("id-ID")}`,
-    "<b>Pembayaran:</b> LUNAS"
-  ].join("\n");
-
-  try {
-    const response = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: message,
-          parse_mode: "HTML"
-        })
-      }
-    );
-
-    const result = await response.json();
-
-    if (!response.ok || !result.ok) {
-      console.error("Telegram notification gagal:", result);
-    }
-  } catch (error) {
-    console.error("Telegram notification error:", error);
-  }
+  return sendReceipt("PEMBAYARAN BERHASIL", [
+    ["ID Order", order.order_id],
+    ["Username", order.username || "-"],
+    ["Produk", order.product || "-"],
+    ["Lisensi", order.license || "-"],
+    ["Total", "Rp" + Number(order.payment_total || 0).toLocaleString("id-ID")],
+    ["Pembayaran", "LUNAS"]
+  ]);
 }
 
 async function refreshPaymentIfNeeded(supabase, order) {
