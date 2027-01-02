@@ -1,14 +1,14 @@
-// Kirim struk ke admin; struk pembayaran berhasil juga disalin ke channel.
+// Kirim struk memakai kredensial Telegram khusus, terpisah dari bot notification.
 const esc = value => String(value ?? "-").replace(/[&<>]/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;"
 })[char]);
 
 export async function sendReceipt(title, rows) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const adminChat = process.env.TELEGRAM_CHAT_ID;
+  const token = process.env.TELEGRAM_RECEIPT_BOT_TOKEN;
+  const adminChat = process.env.TELEGRAM_RECEIPT_ADMIN_CHAT_ID;
   const channel = process.env.TELEGRAM_RECEIPT_CHANNEL || "@testirakxz";
   if (!token || !adminChat) {
-    console.error("Konfigurasi Telegram struk belum lengkap.");
+    console.error("Konfigurasi Telegram struk belum lengkap: TELEGRAM_RECEIPT_BOT_TOKEN dan TELEGRAM_RECEIPT_ADMIN_CHAT_ID wajib diisi.");
     return false;
   }
 
