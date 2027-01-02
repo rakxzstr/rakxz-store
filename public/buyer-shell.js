@@ -631,15 +631,15 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       item("/nokos", "cart", "NOKOS", true) + item("/deposit", "wallet", "Saldo") + item("/profile", "profile", "Akun");
     const css = document.createElement("style");
     css.textContent = `
-      #rk-nav{box-sizing:border-box;position:fixed;left:10px;right:10px;bottom:8px;z-index:99990;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:64px;padding:0 4px 7px;border-radius:22px;background:var(--rk-card,#fff);border:1px solid var(--rk-line,#E5E9F1);box-shadow:0 8px 24px rgba(16,27,45,.14)}
-      #rk-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#64748b;font:600 11px system-ui,sans-serif}
+      #rk-nav{box-sizing:border-box;position:fixed;left:10px;right:10px;bottom:8px;z-index:99990;display:flex;align-items:flex-end;height:66px;padding:0 4px 8px;border-radius:22px;background:var(--rk-card,#fff);border:1px solid var(--rk-line,#E5E9F1);box-shadow:0 8px 24px rgba(16,27,45,.14)}
+      #rk-nav a{flex:1;min-width:0;line-height:14px;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#64748b;font:600 11px system-ui,sans-serif}
       #rk-nav i{display:grid;place-items:center;width:46px;height:28px;border-radius:14px;font-style:normal}
       #rk-nav svg{width:22px;height:22px;flex:none}
       #rk-nav a.on{color:#1977e8}
       #rk-nav a.on i{background:rgba(11,95,208,.14)}
       #rk-nav a.main i{width:62px;height:62px;border-radius:50%;background:#0B5FD0;color:#fff;border:4px solid var(--rk-card,#fff);box-shadow:0 8px 18px rgba(11,95,208,.4);margin-bottom:6px}
       #rk-nav a.main svg{width:30px;height:30px}
-      html body{padding-bottom:96px!important}
+      html body{padding-bottom:104px!important}
       html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body :is(#rakxzBuyerShell .rks-menu-btn,#rakxzBuyerShell .rks-profile,#rakxzBuyerDrawer,#rakxzBuyerOverlay,#rakxzGlobalBack){display:none!important}
       ${["/dashboard", "/history", "/nokos", "/deposit", "/profile"].includes(path) ? "#rk-back{display:none!important}" : ""}
     `;

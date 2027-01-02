@@ -439,7 +439,7 @@ try {
   else {
     document.documentElement.classList.remove('auth-checking');
     document.body.classList.remove('auth-checking');
-    const shell=document.createElement('script');shell.type='module';shell.src='/buyer-shell.js?v=391';document.body.appendChild(shell);
+    const shell=document.createElement('script');shell.type='module';shell.src='/buyer-shell.js?v=392';document.body.appendChild(shell);
   }
   client.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||!session)window.location.replace('/login');});
 } catch(error) { console.error('Pemeriksaan login Tools gagal:',error); window.location.replace('/login'); }
