@@ -1,5 +1,6 @@
 // Suntik Sosmed (tabel ditz_orders). API key hanya ada di server.
 import { db, json } from "./_shared.mjs";
+import { sendReceipt } from "./_receipt.mjs";
 
 const BASE = "https://www.ditznesia.com/api/dev";
 export const MARKUP = 1000;
@@ -67,8 +68,19 @@ export async function sync(sb, userId, kind) {
         await alertAdmin("Pesanan partial perlu dicek manual: " + order.id);
       }
     } else if (status) {
-      must(await sb.from("ditz_orders").update({ status, result: info.data ? String(info.data).slice(0, 500) : order.result })
-        .eq("id", order.id).is("refunded_at", null));
+      const changed = must(await sb.from("ditz_orders").update({
+        status, result: info.data ? String(info.data).slice(0, 500) : order.result
+      }).eq("id", order.id).eq("status", order.status).is("refunded_at", null).select("id"));
+      if (changed?.length && ["success", "completed"].includes(status)) {
+        await sendReceipt("ORDER BERHASIL", [
+          ["ID Order", "SMM-" + order.id.replace(/-/g, "").slice(0, 10).toUpperCase()],
+          ["Produk", "SUNTIK SOSMED — " + order.name],
+          ["Tujuan", order.target],
+          ["Jumlah", order.quantity],
+          ["Total", "Rp" + Number(order.price).toLocaleString("id-ID")],
+          ["Pembayaran", "Saldo wallet (LUNAS)"]
+        ]);
+      }
     }
   }
 }
