@@ -438,12 +438,15 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
   const start = () => {
     const layout = document.createElement('link');
     layout.rel = 'stylesheet';
-    layout.href = '/safir.css?v=394';
+    layout.href = '/safir.css?v=391';
     layout.onload = layout.onerror = () => {
       try { paintTheme(); } catch (error) { console.error(error); }
       painted();
     };
     document.head.appendChild(layout);
+    if (!location.pathname.startsWith('/catatnokos')) {
+      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/halus.css?v=394' }));
+    }
   };
   if (document.body && document.readyState !== 'loading') start();
   else document.addEventListener('DOMContentLoaded', start, { once: true });

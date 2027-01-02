@@ -1,0 +1,29 @@
+/* Kerapian dan gerak halus halaman pembeli. Catat NOKOS tidak memuatnya. */
+/* kerapian: judul riwayat dan saldo NOKOS sejajar dengan kartu */
+html:not(#a):not(#b):not(#c):not(#d):not(#e) body .history-wrap>.panel{padding:0 4px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) body .admin-wrap .hero a.brand{font-size:inherit!important;letter-spacing:0!important;text-decoration:underline;position:static!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) body .admin-wrap #buy:disabled{opacity:.5;border-color:transparent!important;box-shadow:none!important}
+
+/* gerak halus */
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+#rk-nav{view-transition-name:rk-nav}
+:is(a,button,summary,input,select,textarea,.card,.history-card,.deposit-item,.home-ico,#rk-nav i){transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease,color .2s ease}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) :is(button,.card,.chip,.category-bar,summary.row-sum):not(:disabled):active{transform:scale(.97)}
+.home-item:active .home-ico,#rk-nav a:not(.main):active i{transform:scale(.9)}
+@keyframes rk-enter{from{opacity:0;translate:0 10px}}
+@keyframes rk-pop{from{opacity:0;scale:.96}}
+html.rk-painted main>*{animation:rk-enter .34s cubic-bezier(.2,.7,.2,1) backwards}
+html.rk-painted main>:nth-child(2){animation-delay:.05s}
+html.rk-painted main>:nth-child(3){animation-delay:.1s}
+html.rk-painted main>:nth-child(n+4){animation-delay:.14s}
+dialog[open]{animation:rk-pop .2s ease-out}
+details[open]>:not(summary){animation:rk-enter .22s ease-out}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  @view-transition{navigation:none}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+html:not(#_):not(#__):not(#___):not(#____):not(#_____) body dialog#buy{border:0!important;box-shadow:0 18px 50px rgba(8,20,45,.28)!important}
