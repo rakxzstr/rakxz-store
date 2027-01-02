@@ -274,62 +274,45 @@ async function loadHistory(silent = false) {
         `;
       }
 
-      return `
-        <article class="history-card"${isLive(order) ? ' data-live="1"' : ""}>
-          <div class="history-top">
-            <div class="history-product">
-              ${escapeHTML(order.product)}
-            </div>
+      const sub = isOtp
+        ? [order.nokos_number, order.nokos_code && "OTP " + order.nokos_code].filter(Boolean).join(" · ") || order.license
+        : order.license;
 
-            <span class="history-status ${status.className}">
-              ${escapeHTML(status.text)}
+      return `
+        <details class="history-card" data-id="${escapeHTML(order.order_id)}"${isLive(order) ? ' data-live="1"' : ""}>
+          <summary class="row-sum">
+            <span class="row-main">
+              <b>${escapeHTML(order.product)}</b>
+              <span class="row-sub">${escapeHTML(sub || "-")}</span>
+              <span class="row-date">${formatDate(order.created_at)}</span>
             </span>
-          </div>
+            <span class="row-end">
+              <b>${rupiah(order.payment_total || order.price)}</b>
+              <span class="history-status ${status.className}">${escapeHTML(status.text)}</span>
+            </span>
+          </summary>
 
           <div class="history-info">
-            <strong>ID Order:</strong>
-            ${escapeHTML(order.order_id)}
-            <br>
-
-            <strong>Paket:</strong>
-            ${escapeHTML(order.license)}
-            <br>
-
-            <strong>Harga:</strong>
-            ${rupiah(order.price)}
-            <br>
-
-            <strong>Total Pembayaran:</strong>
-            ${rupiah(order.payment_total || order.price)}
-            <br>
-
-            <strong>Status Pembayaran:</strong>
-            ${escapeHTML(order.payment_status || "-")}
-            <br>
-
-            <strong>Tanggal:</strong>
-            ${formatDate(order.created_at)}
-
-            ${
-              order.status === "Ditolak" && order.rejection_reason
-                ? `
-                  <br>
-                  <strong>Alasan Penolakan:</strong>
-                  ${escapeHTML(order.rejection_reason)}
-                `
-                : ""
-            }
+            <strong>ID Order:</strong> ${escapeHTML(order.order_id)}<br>
+            <strong>Paket:</strong> ${escapeHTML(order.license)}<br>
+            <strong>Harga:</strong> ${rupiah(order.price)}<br>
+            <strong>Status Pembayaran:</strong> ${escapeHTML(order.payment_status || "-")}
+            ${order.status === "Ditolak" && order.rejection_reason
+              ? `<br><strong>Alasan Penolakan:</strong> ${escapeHTML(order.rejection_reason)}` : ""}
           </div>
 
           ${credentials}
-        </article>
+        </details>
       `;
     }).join("");
 
     // Gambar ulang hanya kalau ada yang berubah, supaya halaman tidak berkedip.
     if (html !== shown) {
       shown = html;
+      // Baris yang sedang dibuka tetap terbuka setelah diperbarui.
+      const open = new Set([...list.querySelectorAll("details[open]")].map(row => row.dataset.id));
       list.innerHTML = html;
+      list.querySelectorAll("details").forEach(row => { row.open = open.has(row.dataset.id); });
     }
 
   } catch (error) {

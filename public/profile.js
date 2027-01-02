@@ -103,8 +103,17 @@ async function loadProfile() {
 
     const profile = result.profile;
 
-    $("accountEmail").textContent =
-      "Email akun: " + (profile.email || currentUser.email || "-");
+    const email = profile.email || currentUser.email || "-";
+    const name = profile.display_name || profile.username || email.split("@")[0];
+    $("accountEmail").textContent = email;
+    $("accountName").textContent = name;
+    $("avatar").textContent = name.charAt(0).toUpperCase();
+
+    const stats = result.stats || {};
+    const rupiah = value => "Rp" + Number(value || 0).toLocaleString("id-ID");
+    $("statBalance").textContent = rupiah(stats.balance);
+    $("statDeposit").textContent = rupiah(stats.totalDeposit);
+    $("statOrders").textContent = Number(stats.successOrders || 0).toLocaleString("id-ID");
 
     $("displayName").value = profile.display_name || "";
     $("phoneNumber").value = profile.phone_number || "";
@@ -219,6 +228,77 @@ $("passwordForm").addEventListener("submit", async event => {
     button.textContent = "Ubah Password";
   }
 });
+
+$("redeemForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("redeemButton");
+  button.disabled = true;
+  button.textContent = "Memproses...";
+  try {
+    const response = await fetchWithSessionRefresh("/api/redeem", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+      body: JSON.stringify({ code: $("redeemCode").value.trim() })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Gagal memakai kode.");
+    $("redeemCode").value = "";
+    message("redeemMessage", "Berhasil! Saldo bertambah Rp" + Number(result.amount).toLocaleString("id-ID") + ".", true);
+    window.dispatchEvent(new Event("rakxz:balance-updated"));
+    loadProfile();
+  } catch (error) {
+    message("redeemMessage", error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Pakai Kode";
+  }
+});
+
+// Tema terang/gelap disimpan oleh rk-ui.js.
+function showTheme() {
+  for (const button of $("themeSeg").children) {
+    button.setAttribute("aria-pressed", String((button.dataset.theme === "dark") === Boolean(window.__rakxzDark)));
+  }
+}
+$("themeSeg").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  window.__rakxzDark = button.dataset.theme === "dark";
+  showTheme();
+});
+showTheme();
+
+$("accountLogout").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) return alert("Gagal keluar dari akun. Silakan coba lagi.");
+  sessionStorage.removeItem("rkz_active_order");
+  location.replace("/login");
+});
+
+// Hanya di aplikasi Android.
+if (window.RakxzDownload) {
+  $("openWebsite").hidden = false;
+  $("openWebsite").onclick = () => window.RakxzDownload.postMessage(JSON.stringify({ url: "https://rakxzstore.my.id" }));
+}
+// Nomor versi diisi aplikasi setelah halaman selesai dimuat.
+const showVersion = () => {
+  if (!window.__rakxzVersion) return;
+  $("appVersion").textContent = "RAKXZ STORE Android · Versi " + window.__rakxzVersion;
+  $("checkVersion").hidden = false;
+};
+addEventListener("rakxz:app-version", showVersion);
+showVersion();
+$("checkVersion").onclick = async () => {
+  try {
+    const latest = await (await fetch("/api/app-version", { cache: "no-store" })).json();
+    if (!latest.version) throw new Error();
+    alert(latest.version === window.__rakxzVersion
+      ? "Aplikasi sudah versi terbaru (" + latest.version + ")."
+      : "Versi " + latest.version + " tersedia. Tutup aplikasi lalu buka lagi untuk memperbarui.");
+  } catch {
+    alert("Versi terbaru belum bisa dicek. Coba lagi nanti.");
+  }
+};
 
 supabase.auth.onAuthStateChange(event => {
   if (event === "SIGNED_OUT") {

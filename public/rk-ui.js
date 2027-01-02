@@ -47,6 +47,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       : { bg: '#F4F6FA', card: '#ffffff', line: '#E5E9F1', base: '#e2e8f2', shine: '#f7f9fc' };
     for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--rk-${name}`, value);
     root.style.setProperty('background', colors.bg, 'important');
+    root.toggleAttribute('data-rk-dark', dark);
   };
   waitColors();
 
@@ -224,7 +225,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
     const changed = new Map(); // elemen -> properti yang kita ubah
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
-    const skip = el => SKIP.test(el.tagName) || el.closest('.home-hero,.home-ico,#buy,.badge,#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
+    const skip = el => SKIP.test(el.tagName) || el.closest('.acc,#rk-nav,.home-hero,.home-ico,#buy,.badge,#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
 
     const restore = el => {
       const list = changed.get(el);
@@ -314,7 +315,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
     // Pengaturan tema di halaman Profil.
     const themeCard = () => {
-      if (!/^\/profile(\.html)?\/?$/.test(location.pathname) || document.getElementById('rk-theme')) return;
+      if (!/^\/profile(\.html)?\/?$/.test(location.pathname) || document.getElementById('rk-theme') || document.querySelector('.acc')) return;
       const first = document.querySelector('.profile-card, main section, main > div');
       if (!first) return;
       const card = document.createElement('section');

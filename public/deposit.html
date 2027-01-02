@@ -143,6 +143,17 @@
       color: #000;
       font-weight: bold;
     }
+
+    .history-panel{background:#fff;border:1px solid #ddd;border-radius:16px;padding:14px}
+    .deposit-item{border-bottom:1px solid #ddd}
+    .deposit-item:last-child{border-bottom:0}
+    .deposit-status{font-weight:bold;border-radius:20px;background:#eee}
+    .deposit-status.paid{background:#d8f5df;color:#16803c}
+    .deposit-status.pending{background:#fff0c2;color:#8a6100}
+    .deposit-status.failed{background:#ffdada;color:#b00020}
+    .deposit-details{font-size:12px;line-height:1.8}
+    .refresh-button{width:100%;margin-top:12px;min-height:44px}
+    .history-empty{text-align:center;padding:12px 0}
   </style>
   <link rel="stylesheet" href="/neobrutalism.css?v=logo-besar-20261226">
 </head>
@@ -218,16 +229,29 @@
         </section>
       </div>
 
-      <a class="history-link" href="/deposit-history.html">
+      <a class="history-link" id="historyLink" href="/deposit-history.html">
         Lihat Riwayat Deposit →
       </a>
+    </section>
+
+    <section class="history-panel" id="inlineHistory" hidden style="margin-top:12px">
+      <h2>Riwayat Deposit</h2>
+      <div id="historyList" class="history-empty">Memuat riwayat deposit...</div>
+      <button type="button" class="refresh-button" id="refreshButton">Muat Ulang</button>
     </section>
   </main>
 
   <script src="/supabase-config.js"></script>
   <script defer src="/motion.js"></script>
-  <script type="module" src="/buyer-shell.js?v=beranda-380"></script>
+  <script type="module" src="/buyer-shell.js?v=390"></script>
   <script type="module" src="/deposit.js?v=deposit-modal-fix-20261226"></script>
+  <script type="module">
+    if (window.RakxzDownload) {
+      document.getElementById("inlineHistory").hidden = false;
+      document.getElementById("historyLink").hidden = true;
+      import("/deposit-history.js?v=390");
+    }
+  </script>
   <script src="/emergency-lockdown.js?v=20261227-autologout"></script>
 </body>
 </html>

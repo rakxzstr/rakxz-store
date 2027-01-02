@@ -2,6 +2,9 @@
   "title": "RAKXZ STORE",
   "description": "Aplikasi resmi RAKXZ STORE untuk belanja produk digital.",
   "changes": [
-    "Bar pemuat di bagian atas layar sudah dihapus."
+    "Menu bawah baru: Dashboard, Riwayat, NOKOS, Saldo, dan Akun.",
+    "Halaman Akun baru dengan Kode Redeem.",
+    "Riwayat order dan deposit lebih ringkas.",
+    "Animasi pembuka baru."
   ]
 }

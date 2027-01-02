@@ -118,7 +118,7 @@ class _SplashState extends State<Splash> {
   void initState() {
     super.initState();
     if (!shown) {
-      timer = Timer(const Duration(milliseconds: 900), () => setState(() => shown = true));
+      timer = Timer(const Duration(milliseconds: 1200), () => setState(() => shown = true));
     }
   }
 

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 const site = 'https://rakxzstore.my.id';
+// Sama dengan versi di pubspec.yaml.
+const appVersion = '3.9.0';
 const host = 'rakxzstore.my.id';
 const dashboard = '$site/dashboard';
 // Halaman kosong tempat sesi login dipindahkan ke website.

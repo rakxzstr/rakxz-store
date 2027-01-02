@@ -33,6 +33,9 @@
 
     closeMenu();
 
+    if (viewId === "codesView") {
+      $("refreshCodes")?.click();
+    }
     if (viewId === "stockView") {
       $("refreshNokosStockList")?.click();
     }

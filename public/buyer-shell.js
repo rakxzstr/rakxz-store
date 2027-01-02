@@ -61,6 +61,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
   const icons = {
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    cart: '<path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     dashboard: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
     tools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.2-3.2a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
@@ -531,6 +532,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
   document.body.prepend(drawer);
   document.body.prepend(shell);
 
+  // Di aplikasi Android menu samping diganti menu bawah.
+  if (window.RakxzDownload) addBottomNav();
+
   const backButton = document.createElement("button");
   backButton.id = "rakxzGlobalBack";
   backButton.className = "rks-floating-back";
@@ -615,6 +619,33 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
       alert("Gagal keluar dari akun. Silakan coba lagi.");
     }
   });
+
+  function addBottomNav() {
+    const path = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+    const item = (href, name, label, main) =>
+      `<a href="${href}" class="${main ? "main" : ""}${path === href ? " on" : ""}" aria-label="${label}">` +
+      `<i>${icon(name)}</i>${main ? "" : `<span>${label}</span>`}</a>`;
+    const nav = document.createElement("nav");
+    nav.id = "rk-nav";
+    nav.innerHTML = item("/dashboard", "dashboard", "Dashboard") + item("/history", "order", "Riwayat") +
+      item("/nokos", "cart", "NOKOS", true) + item("/deposit", "wallet", "Saldo") + item("/profile", "profile", "Akun");
+    const css = document.createElement("style");
+    css.textContent = `
+      #rk-nav{box-sizing:border-box;position:fixed;left:10px;right:10px;bottom:8px;z-index:99990;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:64px;padding:0 4px 7px;border-radius:22px;background:var(--rk-card,#fff);border:1px solid var(--rk-line,#E5E9F1);box-shadow:0 8px 24px rgba(16,27,45,.14)}
+      #rk-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#64748b;font:600 11px system-ui,sans-serif}
+      #rk-nav i{display:grid;place-items:center;width:46px;height:28px;border-radius:14px;font-style:normal}
+      #rk-nav svg{width:22px;height:22px;flex:none}
+      #rk-nav a.on{color:#1977e8}
+      #rk-nav a.on i{background:rgba(11,95,208,.14)}
+      #rk-nav a.main i{width:62px;height:62px;border-radius:50%;background:#0B5FD0;color:#fff;border:4px solid var(--rk-card,#fff);box-shadow:0 8px 18px rgba(11,95,208,.4);margin-bottom:6px}
+      #rk-nav a.main svg{width:30px;height:30px}
+      html body{padding-bottom:96px!important}
+      html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body :is(#rakxzBuyerShell .rks-menu-btn,#rakxzBuyerShell .rks-profile,#rakxzBuyerDrawer,#rakxzBuyerOverlay,#rakxzGlobalBack){display:none!important}
+      ${["/dashboard", "/history", "/nokos", "/deposit", "/profile"].includes(path) ? "#rk-back{display:none!important}" : ""}
+    `;
+    document.head.appendChild(css);
+    document.body.appendChild(nav);
+  }
 
   let balanceLoading = false;
 

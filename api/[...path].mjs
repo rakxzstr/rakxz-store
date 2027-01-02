@@ -1,4 +1,6 @@
 
+import * as redeem from "../netlify/functions/redeem.mjs";
+import * as adminRedeem from "../netlify/functions/admin-redeem.mjs";
 import * as otp from "../netlify/functions/otp.mjs";
 import * as ppob from "../netlify/functions/ppob.mjs";
 import * as smm from "../netlify/functions/smm.mjs";
@@ -49,6 +51,8 @@ import * as emergencyLockdown from "../netlify/functions/emergency-lockdown.mjs"
 import { db } from "../netlify/functions/_shared.mjs";
 
 const functions = {
+  "redeem": redeem.handler,
+  "admin-redeem": adminRedeem.handler,
   "otp": otp.handler,
   "ppob": ppob.handler,
   "smm": smm.handler,

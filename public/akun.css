@@ -1,0 +1,41 @@
+/* Halaman Akun. Warna mengikuti tema lewat variabel dari rk-ui.js. */
+.acc{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px;color:var(--ink);--ink:#101B2D;--dim:#5C6A80}
+html[data-rk-dark] .acc{--ink:#f1f5f9;--dim:#94a3b8}
+.acc *{box-sizing:border-box}
+.acc b{color:var(--ink)!important}
+.acc .acc-card{background:var(--rk-card,#fff)!important;border:1px solid var(--rk-line,#E5E9F1)!important;border-radius:18px!important;padding:14px!important;margin:0!important;box-shadow:none!important}
+.acc .acc-head{padding:0 0 14px!important;overflow:hidden;text-align:center}
+.acc-banner{height:84px;background:#0B5FD0}
+.acc-avatar{width:76px;height:76px;margin:-38px auto 8px;border-radius:50%;background:#0B5FD0;color:#fff;border:4px solid var(--rk-card,#fff);display:grid;place-items:center;font:800 30px system-ui}
+.acc .acc-head h1{margin:0!important;font-size:19px!important;color:var(--ink)!important;overflow-wrap:anywhere}
+.acc .acc-head p{margin:2px 12px 12px!important;font-size:13px;color:var(--dim)!important;overflow-wrap:anywhere}
+.acc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px;text-align:left}
+.acc-stats div{border-radius:12px;padding:10px}
+.acc-stats small{display:block;font-size:11px;color:var(--dim)}
+.acc-stats b{display:block;font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.t-blue{background:rgba(11,95,208,.12);color:#1977e8}
+.t-green{background:rgba(22,163,74,.13);color:#159a47}
+.t-purple{background:rgba(124,58,237,.13);color:#8b5cf6}
+.t-orange{background:rgba(234,88,12,.13);color:#ea580c}
+.t-red{background:rgba(225,29,72,.13);color:#e11d48}
+.acc .acc-title{display:flex;align-items:center;gap:10px;margin:0 0 6px!important;font-size:15px!important;color:var(--ink)!important}
+.acc-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none}
+.acc-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.acc .acc-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin:0!important;padding:8px 2px!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;text-decoration:none;text-align:left;font:inherit;cursor:pointer;list-style:none}
+.acc .acc-row::-webkit-details-marker{display:none}
+.acc-row b{flex:1;font-size:14px;font-weight:600}
+.acc-chev{color:var(--dim);font-size:20px;transition:transform .15s}
+.acc-fold[open] .acc-chev{transform:rotate(90deg)}
+.acc .danger{color:#e11d48!important}
+.acc [hidden]{display:none!important}
+.acc .acc-form{display:flex;flex-direction:column;gap:8px;padding:4px 0 12px;margin:0}
+.acc-form label{font-size:12.5px;font-weight:700;color:var(--ink)}
+.acc-form small{font-size:11.5px;line-height:1.5;color:var(--dim)}
+.acc .acc-form input{width:100%;min-height:46px;margin:0;padding:11px 13px;border:1px solid var(--rk-line,#E5E9F1)!important;border-radius:12px!important;background:transparent!important;color:var(--ink)!important;font-size:14px;box-shadow:none!important}
+.acc .acc-form button,.acc .acc-seg button{min-height:44px;border-radius:12px!important;font:700 14px system-ui;cursor:pointer;box-shadow:none!important}
+.acc .acc-form button{background:#0B5FD0!important;border:0!important;color:#fff!important}
+.acc-msg{font-size:12.5px;line-height:1.5}
+.acc-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acc .acc-seg button{background:transparent!important;border:1px solid var(--rk-line,#E5E9F1)!important;color:var(--ink)!important}
+.acc .acc-seg button[aria-pressed="true"]{background:#0B5FD0!important;border-color:#0B5FD0!important;color:#fff!important}
+.acc .acc-foot{text-align:center;font-size:12px;color:var(--dim)!important;margin:4px 0}

@@ -171,44 +171,24 @@ async function loadHistory() {
       const status = statusInfo(deposit.status);
 
       return `
-        <article class="deposit-item">
-          <div class="deposit-top">
-            <div class="deposit-amount">
-              ${rupiah(deposit.amount)}
-            </div>
-
-            <span class="deposit-status ${status.className}">
-              ${escapeHTML(status.text)}
+        <details class="deposit-item">
+          <summary class="row-sum">
+            <span class="row-main">
+              <b>${rupiah(deposit.amount)}</b>
+              <span class="row-date">${formatDate(deposit.created_at)}</span>
             </span>
-          </div>
+            <span class="row-end">
+              <span class="deposit-status ${status.className}">${escapeHTML(status.text)}</span>
+            </span>
+          </summary>
 
           <div class="deposit-details">
-            <strong>ID Deposit:</strong>
-            ${escapeHTML(deposit.deposit_id || "-")}
-            <br>
-
-            <strong>Total Pembayaran:</strong>
-            ${rupiah(deposit.payment_total)}
-            <br>
-
-            <strong>Metode Pembayaran:</strong>
-            Dipayuk
-            <br>
-
-            <strong>Tanggal Deposit:</strong>
-            ${formatDate(deposit.created_at)}
-
-            ${
-              deposit.paid_at
-                ? `
-                  <br>
-                  <strong>Waktu Pembayaran:</strong>
-                  ${formatDate(deposit.paid_at)}
-                `
-                : ""
-            }
+            <strong>ID Deposit:</strong> ${escapeHTML(deposit.deposit_id || "-")}<br>
+            <strong>Total Pembayaran:</strong> ${rupiah(deposit.payment_total)}<br>
+            <strong>Metode Pembayaran:</strong> Dipayuk
+            ${deposit.paid_at ? `<br><strong>Waktu Pembayaran:</strong> ${formatDate(deposit.paid_at)}` : ""}
           </div>
-        </article>
+        </details>
       `;
     }).join("");
 

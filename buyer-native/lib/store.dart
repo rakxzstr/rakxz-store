@@ -67,6 +67,8 @@ class _StorePageState extends State<StorePage> {
           remember(url);
           if (isStore(Uri.tryParse(url))) {
             await web.runJavaScript('window.__rakxzDark=$isDark;');
+            await web.runJavaScript(
+                'window.__rakxzVersion="$appVersion";dispatchEvent(new Event("rakxz:app-version"));');
             for (final script in widget.scripts) {
               await web.runJavaScript(script);
             }
