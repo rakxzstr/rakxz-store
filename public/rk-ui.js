@@ -438,7 +438,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
   const start = () => {
     const layout = document.createElement('link');
     layout.rel = 'stylesheet';
-    layout.href = '/safir.css?v=391';
+    layout.href = '/safir.css?v=394';
     layout.onload = layout.onerror = () => {
       try { paintTheme(); } catch (error) { console.error(error); }
       painted();

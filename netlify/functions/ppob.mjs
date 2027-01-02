@@ -1,13 +1,12 @@
-// Produk otomatis via Ditznesia: tp = game, ap = premium.
-// Pulsa/data (pd) dan voucher (vc) sudah tidak dijual; labelnya disimpan untuk pesanan lama.
+// Produk otomatis via Ditznesia: ap = aplikasi premium.
+// Top up game (tp), pulsa/data (pd), dan voucher (vc) sudah tidak dijual; pesanan lamanya tetap diproses.
 import { randomUUID, randomInt } from "node:crypto";
 import { db, json } from "./_shared.mjs";
 import { sendReceipt } from "./_receipt.mjs";
-import { gameLogo } from "./_gamelogo.mjs";
 
 const BASE = "https://www.ditznesia.com/api/dev";
 const MARKUP = 1000;
-const KINDS = ["tp", "ap"];
+const KINDS = ["ap"];
 const LABEL = { tp: "TOP UP GAME", pd: "PULSA & DATA", ap: "APLIKASI PREMIUM", vc: "VOUCHER" };
 
 async function ditz(path, params = {}) {
@@ -92,16 +91,10 @@ async function placeOrder(sb, userId, body) {
   if (!item) return json(400, { error: "Produk sedang tidak tersedia." });
   // Harga selalu dihitung ulang di server.
   if (item.price !== Number(body.price)) return json(409, { error: "Harga berubah. Muat ulang halaman." });
-  const needTarget = kind === "tp" || kind === "pd";
-  const target = needTarget ? String(body.target || "").trim() : "";
-  const zone = item.needZone ? String(body.zone || "").trim() : "";
-  if (needTarget && !/^[\w.#@+-]{3,60}$/.test(target)) return json(400, { error: "Nomor / ID tujuan tidak valid." });
-  if (item.needZone && !/^[\w-]{1,20}$/.test(zone)) return json(400, { error: "Zone ID wajib diisi." });
-
   const orderId = "RKZ-" + String(randomInt(0, 1e10)).padStart(10, "0");
   const { error } = await sb.rpc("ppob_reserve", {
     p_id: id, p_order_id: orderId, p_buyer_id: userId, p_kind: kind, p_code: item.code, p_name: item.name,
-    p_category: item.group, p_target: target, p_zone: zone, p_cost: item.cost, p_price: item.price
+    p_category: item.group, p_target: "", p_zone: "", p_cost: item.cost, p_price: item.price
   });
   if (error) {
     const code = Object.keys(ERRORS).find(k => String(error.message).includes(k));
@@ -110,11 +103,7 @@ async function placeOrder(sb, userId, body) {
   }
 
   try {
-    const params = kind === "tp" ? { code: item.code, target, zone }
-      : kind === "pd" ? { k: kind, code: item.code, target }
-      : kind === "ap" ? { k: kind, code: item.code, qty: 1 }
-      : { k: kind, code: item.code };
-    const result = await ditz(kind === "tp" ? "/tp-order" : "/ap-order", params);
+    const result = await ditz("/ap-order", { k: kind, code: item.code, qty: 1 });
     const providerId = result.id ?? result.data?.id;
     if (!providerId) throw new Error("Respons order tidak lengkap.");
     must(await sb.from("ppob_orders").update({ provider_order_id: String(providerId), status: "processing" }).eq("id", id));
@@ -144,15 +133,6 @@ export async function handler(event) {
       for (const order of rows || []) await sync(sb, order);
       return json(200, { ok: true });
     }
-    // Ikon game untuk <img src>; disimpan di CDN supaya Google Play jarang dipanggil.
-    if (event.httpMethod === "GET" && q.action === "logo") {
-      const name = String(q.game || "").trim().slice(0, 60);
-      const image = name ? await gameLogo(name).catch(() => "") : "";
-      return { statusCode: image ? 302 : 404, body: "", headers: {
-        ...(image ? { Location: image } : {}),
-        "Cache-Control": image ? "public, s-maxage=604800, max-age=86400" : "public, max-age=600"
-      } };
-    }
     if (event.httpMethod === "GET" && q.action === "products") {
       if (!KINDS.includes(q.kind)) return json(400, { error: "Kategori tidak tersedia." });
       return json(200, { products: (await products(q.kind)).map(({ cost, ...p }) => p) });
@@ -167,14 +147,6 @@ export async function handler(event) {
     if (event.httpMethod !== "POST") return json(405, { error: "Method tidak diizinkan." });
     const body = JSON.parse(event.body || "{}");
     if (body.action === "order") return await placeOrder(sb, auth.user.id, body);
-    if (body.action === "check") {
-      if (body.kind !== "tp") return json(400, { error: "Tidak tersedia." });
-      const params = { code: String(body.code || ""), target: String(body.target || "") };
-      const info = body.kind === "tp"
-        ? await ditz("/tp-check", { ...params, zone: String(body.zone || "") })
-        : await ditz("/ap-validate", { ...params, k: body.kind });
-      return json(200, { name: String(info.name ?? info.nickname ?? info.username ?? info.data?.name ?? "") });
-    }
     return json(400, { error: "Aksi tidak dikenal." });
   } catch (error) {
     console.error("PPOB:", error.message);
