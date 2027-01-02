@@ -63,11 +63,11 @@ async function sync(sb, order) {
   const info = await ditz("/status", { id: order.provider_order_id });
   const otp = realOtp(info.otp);
   if (otp) {
-    must(await sb.from("otp_orders")
+    const changed = must(await sb.from("otp_orders")
       .update({ status: "success", otp, sms_text: info.sms_text || null })
-      .eq("id", order.id).is("refunded_at", null));
-    // Struk hanya saat OTP pertama masuk, bukan saat kirim ulang.
-    if (order.status === "pending") await sendReceipt("ORDER BERHASIL", [
+      .eq("id", order.id).eq("status", "pending").is("refunded_at", null).select("id"));
+    // Update bersyarat menjadi klaim atomik agar polling paralel tidak mengirim struk ganda.
+    if (changed?.length) await sendReceipt("ORDER BERHASIL", [
       ["ID Order", "NKS-" + order.id.replace(/-/g, "").slice(0, 10).toUpperCase()],
       ["Produk", "NOKOS " + order.service_name], ["Negara", order.country_name],
       ["Total", "Rp" + Number(order.price).toLocaleString("id-ID")], ["Pembayaran", "Saldo wallet (LUNAS)"]
