@@ -39,8 +39,9 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 @keyframes rk-shine{from{background-position:120% 0}to{background-position:-100% 0}}
 @keyframes rk-pulse{50%{opacity:.45}}`;
   root.appendChild(shimmer);
+  const separate = location.pathname.startsWith('/catatnokos'); // proyek terpisah, jangan diubah
   // Warna tema memakai !important; kilau harus lebih kuat supaya barnya tidak hilang. Catat NOKOS dibiarkan.
-  if (!location.pathname.startsWith('/catatnokos')) {
+  if (!separate) {
     const top = 'html' + ':not(#_)'.repeat(12);
     shimmer.textContent += `
 @property --rk-x{syntax:'<percentage>';inherits:false;initial-value:120%}
@@ -63,7 +64,7 @@ ${top} [data-rk-wait]:not(input):not(select) *{visibility:hidden!important}
 
   // Bagian yang masih menulis "Memuat..." di dalam halaman ikut berkilau.
   const markWaiting = () => {
-    const waiting = /^\s*(saldo:\s*)?(memuat|mengambil)\b/i;
+    const waiting = separate ? /^\s*(memuat|mengambil)\b/i : /^\s*(saldo:\s*)?(memuat|mengambil)\b/i;
     for (const el of document.body.querySelectorAll('*')) {
       if (/^(SCRIPT|STYLE|OPTION)$/.test(el.tagName)) continue;
       const busy = el.tagName === 'INPUT' ? waiting.test(el.placeholder)
@@ -71,7 +72,7 @@ ${top} [data-rk-wait]:not(input):not(select) *{visibility:hidden!important}
         : [...el.childNodes].some(node => node.nodeType === 3 && waiting.test(node.textContent));
       if (busy !== el.hasAttribute('data-rk-wait')) {
         el.toggleAttribute('data-rk-wait', busy);
-        if (busy) for (const prop of ['background', 'background-color', 'background-image', 'color', '-webkit-text-fill-color']) el.style.removeProperty(prop);
+        if (busy && !separate) for (const prop of ['background', 'background-color', 'background-image', 'color', '-webkit-text-fill-color']) el.style.removeProperty(prop);
       }
     }
   };
@@ -238,7 +239,7 @@ ${top} [data-rk-wait]:not(input):not(select) *{visibility:hidden!important}
 
     const changed = new Map(); // elemen -> properti yang kita ubah
     // Latar dan warna teks elemen yang sedang memuat dibiarkan, supaya kilaunya terlihat.
-    const shining = (el, prop) => el.hasAttribute('data-rk-wait') && /^(background|color|-webkit-text-fill-color|text-shadow)/.test(prop);
+    const shining = (el, prop) => !separate && el.hasAttribute('data-rk-wait') && /^(background|color|-webkit-text-fill-color|text-shadow)/.test(prop);
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
     const skip = el => SKIP.test(el.tagName) || el.closest('.acc,#rk-nav,.home-hero,.home-ico,#buy,.badge,#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
 
@@ -460,7 +461,7 @@ ${top} [data-rk-wait]:not(input):not(select) *{visibility:hidden!important}
       painted();
     };
     document.head.appendChild(layout);
-    if (!location.pathname.startsWith('/catatnokos')) {
+    if (!separate) {
       document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/halus.css?v=395' }));
     }
   };
