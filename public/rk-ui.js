@@ -39,6 +39,16 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 @keyframes rk-shine{from{background-position:120% 0}to{background-position:-100% 0}}
 @keyframes rk-pulse{50%{opacity:.45}}`;
   root.appendChild(shimmer);
+  // Warna tema memakai !important; kilau harus lebih kuat supaya barnya tidak hilang. Catat NOKOS dibiarkan.
+  if (!location.pathname.startsWith('/catatnokos')) {
+    const top = 'html' + ':not(#_)'.repeat(12);
+    shimmer.textContent += `
+@property --rk-x{syntax:'<percentage>';inherits:false;initial-value:120%}
+@keyframes rk-sweep{from{--rk-x:120%}to{--rk-x:-100%}}
+${top} [data-rk-wait]:not(input):not(select){background-color:var(--rk-base)!important;background-image:linear-gradient(100deg,var(--rk-base) 30%,var(--rk-shine) 50%,var(--rk-base) 70%)!important;background-size:220% 100%!important;background-position:var(--rk-x) 0!important;background-repeat:repeat!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;opacity:1!important;animation:rk-sweep 1.1s linear infinite!important}
+${top} [data-rk-wait]:not(input):not(select) *{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){${top} [data-rk-wait]:not(input):not(select){animation:none!important}}`;
+  }
   const painted = () => root.classList.add('rk-painted');
   setTimeout(painted, 4000); // cadangan kalau halaman macet
   const waitColors = () => {
@@ -53,13 +63,16 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
 
   // Bagian yang masih menulis "Memuat..." di dalam halaman ikut berkilau.
   const markWaiting = () => {
-    const waiting = /^\s*(memuat|mengambil)\b/i;
+    const waiting = /^\s*(saldo:\s*)?(memuat|mengambil)\b/i;
     for (const el of document.body.querySelectorAll('*')) {
       if (/^(SCRIPT|STYLE|OPTION)$/.test(el.tagName)) continue;
       const busy = el.tagName === 'INPUT' ? waiting.test(el.placeholder)
         : el.tagName === 'SELECT' ? waiting.test(el.selectedOptions[0]?.text || '')
         : [...el.childNodes].some(node => node.nodeType === 3 && waiting.test(node.textContent));
-      if (busy !== el.hasAttribute('data-rk-wait')) el.toggleAttribute('data-rk-wait', busy);
+      if (busy !== el.hasAttribute('data-rk-wait')) {
+        el.toggleAttribute('data-rk-wait', busy);
+        if (busy) for (const prop of ['background', 'background-color', 'background-image', 'color', '-webkit-text-fill-color']) el.style.removeProperty(prop);
+      }
     }
   };
   addEventListener('DOMContentLoaded', () => {
@@ -224,6 +237,8 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     };
 
     const changed = new Map(); // elemen -> properti yang kita ubah
+    // Latar dan warna teks elemen yang sedang memuat dibiarkan, supaya kilaunya terlihat.
+    const shining = (el, prop) => el.hasAttribute('data-rk-wait') && /^(background|color|-webkit-text-fill-color|text-shadow)/.test(prop);
     const SKIP = /^(IMG|VIDEO|CANVAS|IFRAME|SCRIPT|STYLE|SOURCE|BR|META|LINK)$/;
     const skip = el => SKIP.test(el.tagName) || el.closest('.acc,#rk-nav,.home-hero,.home-ico,#buy,.badge,#rk-theme,#rk-dl,#rakxzEmergencyLockdown,[class*="qr" i],[id*="qr" i]');
 
@@ -287,6 +302,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       for (const { el, cs, look } of plan) {
         const list = [];
         const set = (prop, value) => {
+          if (shining(el, prop)) return;
           const old = el.style.getPropertyValue(prop), priority = el.style.getPropertyPriority(prop);
           el.style.setProperty(prop, value, 'important');
           list.push([prop, old, priority, el.style.getPropertyValue(prop)]);
@@ -363,7 +379,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     // Aksen tema Biru Safir di atas warna dasar.
     const decorate = () => {
       const set = (selector, styles) => document.querySelectorAll(selector).forEach(el => {
-        for (const [prop, value] of Object.entries(styles)) el.style.setProperty(prop, value, 'important');
+        for (const [prop, value] of Object.entries(styles)) if (!shining(el, prop)) el.style.setProperty(prop, value, 'important');
       });
       const ink = color => ({ color, '-webkit-text-fill-color': color });
       set('.dash-balance,.deposit-card .balance', { background: theme.hero, 'border-color': theme.hero });
@@ -412,7 +428,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
       if (queue.size && !timer) timer = setTimeout(flush, 50);
     });
     const watch = () => observer.observe(document.body, { subtree: true, childList: true, attributes: true,
-      attributeFilter: ['class', 'hidden', 'open', 'disabled', 'aria-selected', 'aria-expanded', 'aria-pressed'] });
+      attributeFilter: ['class', 'hidden', 'open', 'disabled', 'aria-selected', 'aria-expanded', 'aria-pressed', 'data-rk-wait'] });
     const flush = () => {
       timer = null;
       const targets = [...queue].filter(el => el.isConnected);
@@ -445,7 +461,7 @@ input[data-rk-wait],select[data-rk-wait]{animation:rk-pulse 1s ease-in-out infin
     };
     document.head.appendChild(layout);
     if (!location.pathname.startsWith('/catatnokos')) {
-      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/halus.css?v=394' }));
+      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/halus.css?v=395' }));
     }
   };
   if (document.body && document.readyState !== 'loading') start();
