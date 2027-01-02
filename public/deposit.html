@@ -228,13 +228,9 @@
           </div>
         </section>
       </div>
-
-      <a class="history-link" id="historyLink" href="/deposit-history.html">
-        Lihat Riwayat Deposit →
-      </a>
     </section>
 
-    <section class="history-panel" id="inlineHistory" hidden style="margin-top:12px">
+    <section class="history-panel" id="inlineHistory" style="margin-top:12px">
       <h2>Riwayat Deposit</h2>
       <div id="historyList" class="history-empty">Memuat riwayat deposit...</div>
       <button type="button" class="refresh-button" id="refreshButton">Muat Ulang</button>
@@ -245,13 +241,7 @@
   <script defer src="/motion.js"></script>
   <script type="module" src="/buyer-shell.js?v=390"></script>
   <script type="module" src="/deposit.js?v=deposit-modal-fix-20261226"></script>
-  <script type="module">
-    if (window.RakxzDownload) {
-      document.getElementById("inlineHistory").hidden = false;
-      document.getElementById("historyLink").hidden = true;
-      import("/deposit-history.js?v=390");
-    }
-  </script>
+  <script type="module" src="/deposit-history.js?v=390"></script>
   <script src="/emergency-lockdown.js?v=20261227-autologout"></script>
 </body>
 </html>
